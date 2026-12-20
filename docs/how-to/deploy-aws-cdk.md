@@ -6,28 +6,28 @@ diataxis_type: how-to
 # How to Deploy Serverless Stack via AWS CDK
 
 Movie Ranking v2 targets **~$0–$1/month** (`<$2/month` ceiling) for sporadic personal usage (`PRD-0008`, `ADR-0018`, `ADR-0019`):
-- **Neon Postgres**: Scale-to-zero after 5 minutes idle; pooled URL at runtime (`NullPool`), unpooled URL for Alembic migrations.
-- **ARM64 Python 3.13 Lambda + API Gateway HTTP API**: Zero VPC / NAT Gateway; 14-day CloudWatch log retention.
-- **S3 + CloudFront OAC**: Single origin serving the Vite SPA and proxying `/api/*` + `/healthz` with caching disabled so Cookie BFF cookies stay same-origin.
+- **Neon Postgres**: Scale-to-zero after 5 minutes idle; pooled `DATABASE_URL` at runtime (`NullPool`), unpooled `DATABASE_URL_UNPOOLED` for Alembic migrations.
+- **ARM64 Container Lambda (`MovieRankingV2Stack`) + HTTP API + `live` alias**: Zero VPC / NAT Gateway; 14-day CloudWatch log retention; ECR `maxImageCount: 10`.
+- **S3 + CloudFront OAC + SPA Rewrite + Route53/ACM**: Single origin serving the Vite SPA at `movies-2.stephenmccray.com` (configurable via `DOMAIN_NAME` for future cutover to `movies.stephenmccray.com`) and proxying `/api/*` + `/healthz` with caching disabled.
+- **GitHub OIDC Roles (`MovieRankingOidcRoleStack`)**: `movie-ranking-v2-deploy` and `movie-ranking-v2-preflight` scoped to `srmccray/movie-ranking-v2`.
 
 ## 1. Provision SSM Secrets
-Store production secrets as `SecureString` parameters under `/movie-ranking-v2/prod/` (never in Lambda environment variables):
-- `DATABASE_URL`
-- `IDENTITY_ISSUER` (`https://auth.stephenmccray.com`)
-- `IDENTITY_CLIENT_ID` (`movie-ranking-web`)
-- `IDENTITY_WEBHOOK_SECRET`
-- `BFF_STATE_SIGNING_KEY`
-- `TMDB_MODE` (`http`) and `TMDB_API_KEY`
-
-## 2. Verify & Synthesize CDK Stack
+Store production secrets as `SecureString` parameters under `/movie-ranking-v2/prod/` using `scripts/bootstrap_ssm.py`:
 ```bash
-npm --prefix infra ci
+uv run python scripts/bootstrap_ssm.py --copy-tmdb-key-from-ssm /movie-ranking/prod/TMDB_API_KEY --apply
+```
+
+## 2. Register OIDC Redirect URI on Identity Service
+```bash
+uv run python scripts/register_oidc_client.py --admin-key-ssm /identity-service/prod/ADMIN_API_KEY --apply
+```
+
+## 3. Deploy OIDC Roles & Verify CDK Synth
+```bash
+npm --prefix infra ci --ignore-scripts
 npm --prefix infra test
-npm --prefix infra run synth
+npx --prefix infra cdk deploy MovieRankingOidcRoleStack --require-approval never
 ```
 
-## 3. Build Frontend & Deploy
-```bash
-npm --prefix web run build
-npx --prefix infra cdk deploy
-```
+## 4. Trigger CI/CD Rollout
+Set repository secrets (`AWS_DEPLOY_ROLE_ARN`, `AWS_PREFLIGHT_ROLE_ARN`) and variables (`HOSTED_ZONE_ID`, `DOMAIN_NAME`, `ENABLE_CDK_DEPLOY=true`, `ENABLE_SMOKE_CHECK=true`), then push to `main` or dispatch `.github/workflows/deploy.yml`.

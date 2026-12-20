@@ -1,0 +1,30 @@
+name: Synthetic Production Canary
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    name: Probe Live Site
+    if: vars.ENABLE_SMOKE_CHECK == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Run smoke check against live domain
+        env:
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME || 'movies-2.stephenmccray.com' }}
+        run: |
+          uv sync --locked
+          uv run python scripts/smoke_check.py --base-url "https://${DOMAIN_NAME}" --retries 3 --retry-delay 5 --timeout 20
