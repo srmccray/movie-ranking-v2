@@ -1,7 +1,9 @@
 ---
 id: '0006'
 title: "Amazon Prime CSV import & v1 Neon export/import API"
-status: Refined
+status: Complete
+prs:
+  - "#7"
 created: 2026-12-20
 persona: Sam
 target_bc: imports

@@ -42,4 +42,4 @@ component: imports
 ## Implementing Backlog Tasks
 
 - [`TASK-0005`: Verify v1 user id becomes the JWT sub (G5)](../../backlog/proposed/0005-verify-v1-sub-mapping.md)
-- [`TASK-0006`: Amazon Prime CSV import & v1 Neon export/import API](../../backlog/refined/0006-v1-export-script-and-import-api.md)
+- [`TASK-0006`: Amazon Prime CSV import & v1 Neon export/import API](../../backlog/complete/0006-v1-export-script-and-import-api.md)

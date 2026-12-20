@@ -1,7 +1,9 @@
 ---
 id: '0007'
 title: "Catalog port & WatchEvent library backend slice"
-status: Refined
+status: Complete
+prs:
+  - "#5"
 created: 2026-12-20
 persona: Sam
 target_bc: library

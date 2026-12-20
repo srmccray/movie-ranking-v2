@@ -39,5 +39,5 @@ component: imports
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0006`: Amazon Prime CSV import & v1 Neon export/import API](../../backlog/refined/0006-v1-export-script-and-import-api.md)
-- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0006`: Amazon Prime CSV import & v1 Neon export/import API](../../backlog/complete/0006-v1-export-script-and-import-api.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)

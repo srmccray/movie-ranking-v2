@@ -1,7 +1,9 @@
 ---
 id: '0001'
 title: "Initial Architecture Spike and System Foundation"
-status: Refined
+status: Complete
+prs:
+  - "#3"
 created: 2026-12-20
 persona: Dev
 target_bc: core

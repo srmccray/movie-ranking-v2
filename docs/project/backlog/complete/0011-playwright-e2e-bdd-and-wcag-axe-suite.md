@@ -1,7 +1,9 @@
 ---
 id: '0011'
 title: "Playwright E2E BDD & WCAG AA accessibility suite"
-status: Refined
+status: Complete
+prs:
+  - "#9"
 created: 2026-12-20
 persona: Robin
 target_bc: web

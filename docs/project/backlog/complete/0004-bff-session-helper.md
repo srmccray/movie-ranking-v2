@@ -1,7 +1,9 @@
 ---
 id: '0004'
 title: "Cookie BFF auth routes, CSRF enforcement & user.deleted webhook (G1, G8)"
-status: Refined
+status: Complete
+prs:
+  - "#4"
 created: 2026-12-20
 persona: Sam
 target_bc: composition

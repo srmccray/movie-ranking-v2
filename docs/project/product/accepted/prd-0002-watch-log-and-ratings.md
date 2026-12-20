@@ -44,5 +44,5 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0007`: Catalog port & WatchEvent library backend slice](../../backlog/refined/0007-catalog-and-watch-event-library-slice.md)
-- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0007`: Catalog port & WatchEvent library backend slice](../../backlog/complete/0007-catalog-and-watch-event-library-slice.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)

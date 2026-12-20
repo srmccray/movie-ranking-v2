@@ -1,7 +1,9 @@
 ---
 id: '0009'
 title: "Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs"
-status: Refined
+status: Complete
+prs:
+  - "#10"
 created: 2026-12-20
 persona: Sam
 target_bc: infra

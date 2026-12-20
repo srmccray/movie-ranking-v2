@@ -1,7 +1,9 @@
 ---
 id: '0010'
 title: "React + TypeScript + Vite web frontend & OpenAPI codegen"
-status: Refined
+status: Complete
+prs:
+  - "#8"
 created: 2026-12-20
 persona: Quinn
 target_bc: web

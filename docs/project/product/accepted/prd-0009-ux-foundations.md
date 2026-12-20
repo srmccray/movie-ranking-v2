@@ -39,5 +39,5 @@ component: web
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)
-- [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/refined/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)

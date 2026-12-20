@@ -1,7 +1,9 @@
 ---
 id: '0008'
 title: "Viewing analytics backend slice"
-status: Refined
+status: Complete
+prs:
+  - "#6"
 created: 2026-12-20
 persona: Sam
 target_bc: analytics

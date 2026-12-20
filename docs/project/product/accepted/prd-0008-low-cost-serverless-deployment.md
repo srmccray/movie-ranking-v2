@@ -39,4 +39,4 @@ component: infra
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/refined/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
+- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
