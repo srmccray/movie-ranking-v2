@@ -11,8 +11,9 @@ from pathlib import Path
 _SOURCE_ROOTS = ("src", "tests", "scripts", "alembic", "web", "infra")
 _SOURCE_EXTS = frozenset({".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".html"})
 _IGNORE_DIRS = frozenset(
-    {"node_modules", ".cdk.out", "__pycache__", ".venv", ".git", "dist", "site"}
+    {"node_modules", ".cdk.out", "__pycache__", ".venv", ".git", "dist", "site", "mutants"}
 )
+_GENERATED_NAMES = frozenset({"schema.generated.ts"})
 _ARTIFACT_GROUPS = ("adrs", "product", "backlog", "user_stories")
 _ID_RE = re.compile(r"^id:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", re.MULTILINE)
 _MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
@@ -38,6 +39,7 @@ def check_file_limits(root: Path, *, max_lines: int = 499, warn_lines: int = 400
             if (
                 f.is_file()
                 and f.suffix in _SOURCE_EXTS
+                and f.name not in _GENERATED_NAMES
                 and not any(part in _IGNORE_DIRS for part in f.parts)
             ):
                 lines = len(f.read_text(encoding="utf-8").splitlines())
