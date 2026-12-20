@@ -1,0 +1,20 @@
+# Delivery Roadmap
+
+## Milestone 1: Platform Foundation, Guardrails & 2-Minute Local DX (`PRD-0006`, `PRD-0007`)
+- Establish Python 3.13 + `uv` workspace, hexagonal bounded contexts (`core`, `composition`, `catalog`, `library`, `analytics`, `imports`), Docker Postgres 16, and shared strict CI/preflight gates (`ADR-0013`, `ADR-0014`, `ADR-0024`).
+- Deliver `scripts/dev.py up` (ports `5173` / `8100` + sibling `../identity-service` `:8000` + `--offline` `LocalIssuer` mode) and `dev.py doctor --json` (`ADR-0020`).
+
+## Milestone 2: Cookie BFF Identity Sign-In, Catalog & Watch/Rewatch Library (`PRD-0001`, `PRD-0002`, `PRD-0009`)
+- Implement Stateless Cookie BFF routes (`/api/v1/auth/login`, `/callback`, `/refresh`, `/logout`, `/me`), `X-CSRF-Token` double-submit verification via `identity-client`, and `user.deleted` webhook purge (`ADR-0015`, `ADR-0016`).
+- Deliver `catalog` (`MovieMetadataPort` + fixture fake), `library` (`LibraryEntry` + `WatchEvent` with `watched_at` and `1–5` rating, rewatches, edit/delete), and mobile-first React/Vite UI with design tokens and WCAG AA checks (`ADR-0017`, `ADR-0021`, `ADR-0025`).
+
+## Milestone 3: Viewing Analytics & Amazon Prime Watch-History Import (`PRD-0003`, `PRD-0004`)
+- Compute activity timelines from `WatchEvent.watched_at`, rewatch totals, genre breakdown, and `1–5` rating distribution.
+- Deliver idempotent Amazon Prime CSV import preserving watch dates and appending repeat viewings as rewatches.
+
+## Milestone 4: Ultra-Low-Cost Serverless Deploy & v1 Neon Ratings Migration (`PRD-0008`, `PRD-0005`)
+- Provision ARM64 Lambda, HTTP API, CloudFront/S3 OAC, SSM secrets, and Neon scale-to-zero Postgres via AWS CDK targeting `<$2/month` (`~$0–$1/month` expected) (`ADR-0018`, `ADR-0019`).
+- Run one-time read-only v1 Neon JSON export and idempotent frontdoor import mapped to Sam's `sub`, verified by count and SHA-256 checksum parity (`ADR-0023`).
+
+## Future Horizon (`Idea`): Per-Watch Notes & Custom Tags (`PRD-0010`)
+- Add optional per-watch text notes and custom `LibraryEntry` tags/collections on top of the `WatchEvent` seam without slowing down the quick-add flow.

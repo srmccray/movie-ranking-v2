@@ -1,0 +1,131 @@
+name: CI Quality Gate (movie-ranking)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  preflight-and-invariants:
+    name: SpecOps Invariant & Health Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Verify SpecOps invariants (file limits, unique IDs, PRIORITY.md sync, markdown links)
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          root = Path(".")
+          errors: list[str] = []
+
+          # 1. File length limit (<500 lines) for source/test files
+          exts = {".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".html"}
+          ignore = {"node_modules", ".cdk.out", "__pycache__", ".venv", ".git", "dist", "site"}
+          for folder in ("src", "web", "infra", "tests", "scripts"):
+              p = root / folder
+              if not p.is_dir():
+                  continue
+              for f in sorted(p.rglob("*")):
+                  if f.is_file() and f.suffix in exts and not any(part in ignore for part in f.parts):
+                      lines = len(f.read_text(encoding="utf-8").splitlines())
+                      if lines > 499:
+                          errors.append(f"File length violation (>499): {f} ({lines} lines)")
+
+          # 2. Unique YAML frontmatter IDs per docs/project group
+          id_re = re.compile(r"^id:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", re.MULTILINE)
+          for group in ("adrs", "product", "backlog", "user_stories"):
+              gdir = root / "docs" / "project" / group
+              if not gdir.is_dir():
+                  continue
+              seen: dict[str, list[Path]] = {}
+              for md in sorted(gdir.rglob("*.md")):
+                  txt = md.read_text(encoding="utf-8")
+                  if txt.startswith("---"):
+                      parts = txt.split("---", 2)
+                      if len(parts) >= 3:
+                          m = id_re.search(parts[1])
+                          if m:
+                              seen.setdefault(m.group(1).strip(), []).append(md)
+              for aid, paths in seen.items():
+                  if len(paths) > 1:
+                      errors.append(f"Duplicate ID {aid} in {group}: {[str(x) for x in paths]}")
+
+          # 3. PRIORITY.md synchronized with backlog task files
+          backlog = root / "docs" / "project" / "backlog"
+          prio_text = (backlog / "PRIORITY.md").read_text(encoding="utf-8")
+          indexed = {f"TASK-{m.zfill(4)}" for m in re.findall(r"TASK-0*(\d+)", prio_text, re.IGNORECASE)}
+          on_disk: set[str] = set()
+          for sub in ("refined", "proposed", "complete"):
+              sdir = backlog / sub
+              if not sdir.is_dir():
+                  continue
+              for md in sorted(sdir.glob("*.md")):
+                  stem_num = md.stem.split("-")[0]
+                  if stem_num.isdigit():
+                      on_disk.add(f"TASK-{stem_num.zfill(4)}")
+          for missing in sorted(on_disk - indexed):
+              errors.append(f"Unindexed task in PRIORITY.md: {missing}")
+          for orphan in sorted(indexed - on_disk):
+              errors.append(f"Missing task file for PRIORITY.md entry: {orphan}")
+
+          # 4. Relative markdown link integrity in docs/
+          link_re = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+          ext = ("http://", "https://", "mailto:", "file://", "#")
+          for md in sorted((root / "docs").rglob("*.md")):
+              in_fence = False
+              for line in md.read_text(encoding="utf-8").splitlines():
+                  if line.strip().startswith("```"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  for target in link_re.findall(line):
+                      if target.startswith(ext) or target == "visualizer/":
+                          continue
+                      clean = target.split("#", 1)[0]
+                      if clean and not (md.parent / clean).resolve().exists():
+                          errors.append(f"Broken link in {md}: {target}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"All SpecOps CI invariants passed ({len(on_disk)} tasks synced).")
+          PY
+
+      - name: Install uv
+        if: hashFiles('pyproject.toml') != ''
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Install dependencies
+        if: hashFiles('pyproject.toml') != ''
+        run: uv sync --locked
+
+      - name: Verify dependency lockfile integrity
+        if: hashFiles('uv.lock') != ''
+        run: uv lock --check
+
+      - name: Execute blackbox test suite
+        if: hashFiles('pyproject.toml') != '' && hashFiles('tests/**') != ''
+        run: uv run pytest

@@ -1,0 +1,42 @@
+---
+id: '0008'
+title: Low-Cost Serverless Deployment
+status: Shaped
+created: 2026-12-20
+target_persona: Sam
+component: infra
+---
+
+# PRD-0008 — Low-Cost Serverless Deployment
+
+## Who this is for
+
+- **Sam**: Lambda, CloudFront/S3 and Neon with near-zero idle cost.
+
+## What the person cannot do today
+
+- No v2 hosting; v1 hosting choices are not binding.
+
+## What good looks like
+
+1. Serverless (ARM64 Lambda, HTTP API, CloudFront/S3 OAC, Neon scale-to-zero) tuned for sporadic ~1x/week average (~1x/day max) usage.
+2. CDK-defined infra; CI-gated deploys; SSM secrets; no VPC/NAT Gateway; 14-day CloudWatch log retention.
+3. Target **~$0–$1/month expected spend (<$2/month ceiling)**.
+
+## What this does not do
+
+- High-availability, multi-region, or NAT Gateway VPCs.
+
+## Checkable Outcomes
+
+1. Monthly idle/light-usage AWS + Neon spend stays under the `$2/month` ceiling (`~$0–$1/month` target).
+2. Deploy is reproducible from CI with automated Alembic migrations.
+3. Cold start + Neon wake remains acceptable for the quick-add flow.
+
+## Linked User Stories
+
+- [`US-0010`: Deploy cheaply and reproducibly](../../user_stories/accepted/us-0010-deploy-cheaply-and-reproducibly.md)
+
+## Implementing Backlog Tasks
+
+- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy](../../backlog/proposed/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
