@@ -16,7 +16,7 @@ scenarios:
 # US-0012 — Record rewatches and watch dates
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/shaped/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

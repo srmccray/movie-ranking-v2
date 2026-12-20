@@ -15,7 +15,7 @@ scenarios:
 # US-0002 — Account deletion purges my data
 
 ## Governing PRD
-- [`PRD-0001: Identity-Service Sign-In`](../../product/shaped/prd-0001-identity-service-sign-in.md)
+- [`PRD-0001: Identity-Service Sign-In`](../../product/accepted/prd-0001-identity-service-sign-in.md)
 
 ## User Story
 

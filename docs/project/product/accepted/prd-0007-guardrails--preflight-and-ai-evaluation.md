@@ -1,7 +1,7 @@
 ---
 id: '0007'
 title: Guardrails, Preflight and AI Evaluation
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Robin
 component: core
@@ -40,3 +40,5 @@ component: core
 ## Implementing Backlog Tasks
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/refined/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
+- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/refined/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)

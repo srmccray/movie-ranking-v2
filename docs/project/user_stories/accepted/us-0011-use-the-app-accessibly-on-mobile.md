@@ -15,7 +15,7 @@ scenarios:
 # US-0011 — Use the app accessibly on mobile
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/shaped/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
 
 ## User Story
 

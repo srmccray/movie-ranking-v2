@@ -16,7 +16,7 @@ scenarios:
 # US-0007 — Migrate my v1 ratings
 
 ## Governing PRD
-- [`PRD-0005: v1 Ratings Migration`](../../product/shaped/prd-0005-v1-ratings-migration.md)
+- [`PRD-0005: v1 Ratings Migration`](../../product/accepted/prd-0005-v1-ratings-migration.md)
 
 ## User Story
 
