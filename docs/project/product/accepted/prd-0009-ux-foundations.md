@@ -42,4 +42,4 @@ component: web
 
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
-- [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/refined/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)

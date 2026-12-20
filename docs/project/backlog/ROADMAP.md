@@ -16,7 +16,7 @@
 - Provision ARM64 Lambda, HTTP API, CloudFront/S3 OAC, SSM secrets, and Neon scale-to-zero Postgres via AWS CDK targeting `<$2/month` (`~$0–$1/month` expected) (`ADR-0018`, `ADR-0019`).
 - Run one-time read-only v1 Neon JSON export and idempotent frontdoor import mapped to Sam's `sub`, verified by count and SHA-256 checksum parity (`ADR-0023`).
 
-## Milestone 5 (In Progress — PRs #12–#15): Visual Poster UX, Inline Home Logging & Live-Enriched v1 Migration (`PRD-0002`, `PRD-0005`, `PRD-0009`)
+## Milestone 5 (Complete — PRs #12–#15): Visual Poster UX, Inline Home Logging & Live-Enriched v1 Migration (`PRD-0002`, `PRD-0005`, `PRD-0009`)
 - Defer Amazon Prime CSV import (`PRD-0004`) to `idea/` and streamline navigation to `Movies` and `Analytics`.
 - Expand `movies` persistence (`Alembic 0003`) to store full TMDB stats, credits (`director`, `top_cast`), financials (`budget`, `revenue`), and `imdb_id`, plus live-TMDB-enriched v1 Neon migration (`scripts/migrate_v1_to_v2.py`).
 - Deliver inline home-page Add Movie composer with debounced poster autocomplete (`US-0013`, `US-0014`) and `80x120` visual poster cards (`US-0016`).

@@ -1,7 +1,9 @@
 ---
 id: '0013'
 title: "Inline home composer, debounced autocomplete & visual poster cards"
-status: Refined
+status: Complete
+prs:
+  - "#14"
 created: 2026-12-20
 persona: Quinn
 target_bc: web

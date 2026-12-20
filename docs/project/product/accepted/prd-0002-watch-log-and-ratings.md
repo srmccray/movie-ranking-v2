@@ -49,5 +49,5 @@ component: library
 
 - [`TASK-0007`: Catalog port & WatchEvent library backend slice](../../backlog/complete/0007-catalog-and-watch-event-library-slice.md)
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
-- [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/refined/0012-rich-tmdb-metadata-and-v1-live-migration.md)
-- [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/refined/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
+- [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
