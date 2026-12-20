@@ -99,6 +99,12 @@ jobs:
           npm --prefix web run test
           npm --prefix web run build
 
+      - name: Run Playwright E2E BDD & WCAG AA accessibility checks
+        if: hashFiles('web/playwright.config.ts') != ''
+        run: |
+          npx --prefix web playwright install --with-deps chromium
+          npm --prefix web run test:e2e
+
       - name: Run Infra CDK checks
         if: hashFiles('infra/package.json') != ''
         run: |
