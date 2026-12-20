@@ -65,3 +65,6 @@ enforce_lockfile = true
 sandbox_enabled = true
 allowed_commands = ["pytest", "git", "uv", "npm"]
 reporting_contact = "security@example.com"
+
+[invariants.file_limits]
+grandfathered = ["web/src/api/schema.generated.ts"]

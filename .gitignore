@@ -18,3 +18,8 @@ HANDOVER.md
 .mutmut_cache/
 *.db
 *.sqlite
+web/node_modules/
+web/dist/
+infra/node_modules/
+infra/.cdk.out/
+infra/cdk.out/

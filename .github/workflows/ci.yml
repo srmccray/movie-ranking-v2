@@ -48,6 +48,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install dependencies
         run: uv sync --locked
 
@@ -85,10 +90,14 @@ jobs:
       - name: Run Web frontend checks
         if: hashFiles('web/package.json') != ''
         run: |
-          npm --prefix web ci --ignore-scripts
+          uv run python scripts/export_openapi.py --check
+          npm --prefix web ci
+          npm --prefix web run generate:api
+          git diff --exit-code web/src/api/schema.generated.ts
           npm --prefix web run lint
           npm --prefix web run typecheck
           npm --prefix web run test
+          npm --prefix web run build
 
       - name: Run Infra CDK checks
         if: hashFiles('infra/package.json') != ''
