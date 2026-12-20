@@ -16,7 +16,7 @@ scenarios:
 # US-0006 — Import Prime Video history
 
 ## Governing PRD
-- [`PRD-0004: Amazon Prime Watch-History Import`](../../product/shaped/prd-0004-amazon-prime-watch-history-import.md)
+- [`PRD-0004: Amazon Prime Watch-History Import`](../../product/accepted/prd-0004-amazon-prime-watch-history-import.md)
 
 ## User Story
 

@@ -1,7 +1,7 @@
 ---
 id: '0002'
 title: Watch Log, Ratings, and Rewatch History
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Sam
 component: library
@@ -44,4 +44,5 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0007`: Catalog port, WatchEvent library & mobile quick-add UI](../../backlog/proposed/0007-catalog-and-watch-event-library-slice.md)
+- [`TASK-0007`: Catalog port & WatchEvent library backend slice](../../backlog/refined/0007-catalog-and-watch-event-library-slice.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)

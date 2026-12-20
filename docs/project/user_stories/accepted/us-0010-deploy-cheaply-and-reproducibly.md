@@ -15,7 +15,7 @@ scenarios:
 # US-0010 — Deploy cheaply and reproducibly
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shaped/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

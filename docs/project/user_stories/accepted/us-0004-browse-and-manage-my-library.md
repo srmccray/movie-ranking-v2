@@ -15,7 +15,7 @@ scenarios:
 # US-0004 — Browse and manage my library
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/shaped/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

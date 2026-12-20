@@ -1,7 +1,7 @@
 ---
 id: '0003'
 title: Viewing Analytics
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Sam
 component: analytics
@@ -39,4 +39,5 @@ component: analytics
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0008`: Viewing analytics & Prime CSV import slice](../../backlog/proposed/0008-analytics-and-prime-csv-import-slice.md)
+- [`TASK-0008`: Viewing analytics backend slice](../../backlog/refined/0008-analytics-and-prime-csv-import-slice.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)

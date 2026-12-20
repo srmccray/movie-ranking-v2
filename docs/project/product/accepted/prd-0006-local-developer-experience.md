@@ -1,7 +1,7 @@
 ---
 id: '0006'
 title: Local Developer Experience
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Dev
 component: core

@@ -1,7 +1,7 @@
 ---
 id: '0008'
 title: Low-Cost Serverless Deployment
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Sam
 component: infra
@@ -39,4 +39,4 @@ component: infra
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy](../../backlog/proposed/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
+- [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/refined/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)

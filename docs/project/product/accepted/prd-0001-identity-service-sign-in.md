@@ -1,7 +1,7 @@
 ---
 id: '0001'
 title: Identity-Service Sign-In
-status: Shaped
+status: Accepted
 created: 2026-12-20
 target_persona: Sam
 component: web
@@ -46,4 +46,5 @@ component: web
 ## Implementing Backlog Tasks
 
 - [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
-- [`TASK-0004`: BFF code-exchange and cookie session (G1)](../../backlog/proposed/0004-bff-session-helper.md)
+- [`TASK-0004`: Cookie BFF auth routes, CSRF enforcement & user.deleted webhook (G1, G8)](../../backlog/refined/0004-bff-session-helper.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)

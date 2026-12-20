@@ -16,7 +16,7 @@ scenarios:
 # US-0003 — Quick-add a movie I just watched
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/shaped/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

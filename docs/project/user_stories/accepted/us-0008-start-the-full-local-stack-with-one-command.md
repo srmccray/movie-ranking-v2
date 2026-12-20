@@ -16,7 +16,7 @@ scenarios:
 # US-0008 — Start the full local stack with one command
 
 ## Governing PRD
-- [`PRD-0006: Local Developer Experience`](../../product/shaped/prd-0006-local-developer-experience.md)
+- [`PRD-0006: Local Developer Experience`](../../product/accepted/prd-0006-local-developer-experience.md)
 
 ## User Story
 

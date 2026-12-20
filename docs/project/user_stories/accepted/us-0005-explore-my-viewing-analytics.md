@@ -16,7 +16,7 @@ scenarios:
 # US-0005 — Explore my viewing analytics
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/shaped/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
 
 ## User Story
 
