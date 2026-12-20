@@ -1,0 +1,177 @@
+"""Idempotent v1 Neon ratings migration import and verification router."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from catalog.domain import CatalogMovie
+from catalog.models import MovieModel, upsert_from_catalog
+from core.database import get_db_session
+from core.errors import ProblemException
+from core.owner import OwnerId
+from imports.domain import V1RankingRecord, compute_v1_checksum, v1_watch_external_key
+from library.models import LibraryEntryModel, WatchEventModel
+from library.repository import add_watch_to_library
+
+
+class V1MovieDTO(BaseModel):
+    """Movie payload inside a versioned v1 export bundle."""
+
+    tmdb_id: int = Field(ge=1)
+    title: str = Field(min_length=1, max_length=255)
+    year: int | None = None
+    poster_url: str | None = None
+    genre_ids: list[int] = Field(default_factory=list)
+    runtime_minutes: int | None = None
+
+
+class V1RankingDTO(BaseModel):
+    """Ranking payload inside a versioned v1 export bundle."""
+
+    tmdb_id: int = Field(ge=1)
+    rating: int = Field(ge=1, le=5)
+    rated_at: datetime
+
+
+class V1ManifestDTO(BaseModel):
+    """Checksum and count manifest for v1 export bundles."""
+
+    version: str = "1.0"
+    movie_count: int = Field(ge=0)
+    ranking_count: int = Field(ge=0)
+    sha256_checksum: str = Field(min_length=64, max_length=64)
+
+
+class V1MigrationBundleDTO(BaseModel):
+    """Full versioned v1 ratings export payload."""
+
+    manifest: V1ManifestDTO
+    movies: list[V1MovieDTO]
+    rankings: list[V1RankingDTO]
+
+
+class V1MigrationResultDTO(BaseModel):
+    """Idempotent migration summary returned after import."""
+
+    movies_upserted: int
+    watches_created: int
+    duplicates_skipped: int
+    sha256_checksum: str
+
+
+class V1MigrationVerifyDTO(BaseModel):
+    """Parity verification report computed from persisted v2 rows."""
+
+    movie_count: int
+    ranking_count: int
+    sha256_checksum: str
+
+
+def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:
+    """Create the v1 migration import and verification router."""
+    router = APIRouter(prefix="/api/v1/imports/v1-migration", tags=["imports"])
+
+    @router.post("", response_model=V1MigrationResultDTO)
+    async def import_v1_bundle(
+        bundle: V1MigrationBundleDTO,
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> V1MigrationResultDTO:
+        records = [
+            V1RankingRecord(tmdb_id=r.tmdb_id, rating=r.rating, rated_at=r.rated_at)
+            for r in bundle.rankings
+        ]
+        expected_checksum = compute_v1_checksum(records)
+        if bundle.manifest.sha256_checksum != expected_checksum:
+            raise ProblemException("v1 migration bundle checksum mismatch.")
+        if bundle.manifest.movie_count != len(
+            bundle.movies
+        ) or bundle.manifest.ranking_count != len(bundle.rankings):
+            raise ProblemException("v1 migration manifest counts do not match payload.")
+
+        movie_models: dict[int, MovieModel] = {}
+        for m in bundle.movies:
+            model = await upsert_from_catalog(
+                session,
+                CatalogMovie(
+                    tmdb_id=m.tmdb_id,
+                    title=m.title,
+                    year=m.year,
+                    poster_url=m.poster_url,
+                    genre_ids=tuple(m.genre_ids),
+                    runtime_minutes=m.runtime_minutes,
+                ),
+            )
+            movie_models[m.tmdb_id] = model
+
+        existing_keys = set(
+            (
+                await session.scalars(
+                    select(WatchEventModel.external_key).where(
+                        WatchEventModel.owner_id == owner_id.value,
+                        WatchEventModel.external_key.is_not(None),
+                    )
+                )
+            ).all()
+        )
+
+        created = 0
+        duplicates = 0
+        for r in bundle.rankings:
+            movie_model = movie_models.get(r.tmdb_id)
+            if movie_model is None:
+                raise ProblemException(f"Ranking references missing movie tmdb_id={r.tmdb_id}.")
+            ext_key = v1_watch_external_key(r.tmdb_id, r.rated_at)
+            if ext_key in existing_keys:
+                duplicates += 1
+                continue
+            await add_watch_to_library(
+                session,
+                owner_id=owner_id,
+                movie=movie_model,
+                rating=r.rating,
+                watched_at=r.rated_at,
+                source="v1_migration",
+                external_key=ext_key,
+            )
+            existing_keys.add(ext_key)
+            created += 1
+
+        await session.commit()
+        return V1MigrationResultDTO(
+            movies_upserted=len(movie_models),
+            watches_created=created,
+            duplicates_skipped=duplicates,
+            sha256_checksum=expected_checksum,
+        )
+
+    @router.get("/verify", response_model=V1MigrationVerifyDTO)
+    async def verify_v1_migration(
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> V1MigrationVerifyDTO:
+        stmt = (
+            select(MovieModel.tmdb_id, WatchEventModel.rating, WatchEventModel.watched_at)
+            .join(LibraryEntryModel, LibraryEntryModel.id == WatchEventModel.library_entry_id)
+            .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
+            .where(
+                WatchEventModel.owner_id == owner_id.value,
+                WatchEventModel.source == "v1_migration",
+            )
+        )
+        rows = (await session.execute(stmt)).all()
+        records = [V1RankingRecord(tmdb_id=r[0], rating=r[1], rated_at=r[2]) for r in rows]
+        unique_tmdbs = {r.tmdb_id for r in records}
+        return V1MigrationVerifyDTO(
+            movie_count=len(unique_tmdbs),
+            ranking_count=len(records),
+            sha256_checksum=compute_v1_checksum(records),
+        )
+
+    return router
