@@ -10,7 +10,8 @@ from pathlib import Path
 import httpx
 import pytest
 from alembic.config import Config as AlembicConfig
-from sqlalchemy import text
+from sqlalchemy import String, Text, event, inspect, text
+from sqlalchemy.orm import Session
 
 from alembic import command as alembic_command
 from composition.app import create_app
@@ -18,6 +19,24 @@ from core.config import Settings
 from core.database import create_engine_and_sessionmaker
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _enforce_string_lengths(session: Session, _flush_context: object, _instances: object) -> None:
+    """Reject String(N) overflows during SQLite test flushes to mirror PostgreSQL VARCHAR(N)."""
+    for obj in tuple(session.new) + tuple(session.dirty):
+        mapper = inspect(type(obj))
+        for prop in mapper.column_attrs:
+            col = prop.columns[0]
+            if isinstance(col.type, String) and not isinstance(col.type, Text) and col.type.length:
+                val = getattr(obj, prop.key, None)
+                if isinstance(val, str) and len(val) > col.type.length:
+                    raise ValueError(
+                        f"Column {col.table.name}.{col.name} length {len(val)} "
+                        f"exceeds VARCHAR({col.type.length})"
+                    )
+
+
+event.listen(Session, "before_flush", _enforce_string_lengths)
 
 
 def make_alembic_config(db_url: str) -> AlembicConfig:

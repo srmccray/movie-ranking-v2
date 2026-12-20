@@ -1,4 +1,4 @@
-"""SpecOps file-length, DDD purity, ID uniqueness, link, and secret checks."""
+"""SpecOps file limits, DDD purity, DAG, IDs, registries, links, and supply-chain checks."""
 
 from __future__ import annotations
 
@@ -8,6 +8,12 @@ import re
 import sys
 from pathlib import Path
 
+_REPO_ROOT_STR = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT_STR not in sys.path:
+    sys.path.insert(0, _REPO_ROOT_STR)
+
+from scripts.supply_chain_invariants import find_supply_chain_violations  # noqa: E402
+
 _SOURCE_ROOTS = ("src", "tests", "scripts", "alembic", "web", "infra")
 _SOURCE_EXTS = frozenset({".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".html"})
 _IGNORE_DIRS = frozenset(
@@ -16,11 +22,13 @@ _IGNORE_DIRS = frozenset(
 _GENERATED_NAMES = frozenset({"schema.generated.ts"})
 _ARTIFACT_GROUPS = ("adrs", "product", "backlog", "user_stories")
 _ID_RE = re.compile(r"^id:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", re.MULTILINE)
+_FILENAME_NUM_RE = re.compile(r"^(adr|prd|us)-(\d{4})-", re.IGNORECASE)
 _MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
 _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "file://", "#")
 _FORBIDDEN_DOMAIN_IMPORTS = frozenset(
     {"fastapi", "starlette", "sqlalchemy", "httpx", "boto3", "identity_client", "alembic"}
 )
+_BC_NAMES = frozenset({"core", "composition", "catalog", "library", "analytics", "imports"})
 _SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
@@ -58,23 +66,18 @@ def check_ddd_purity(root: Path) -> list[str]:
     """Ensure pure domain modules never import web, DB, HTTP, or cloud frameworks."""
     errors: list[str] = []
     candidates = list((root / "src").glob("*/domain.py"))
-    owner_file = root / "src" / "core" / "owner.py"
-    pkce_file = root / "src" / "core" / "pkce.py"
-    for extra in (owner_file, pkce_file):
+    for extra in (root / "src" / "core" / "owner.py", root / "src" / "core" / "pkce.py"):
         if extra.is_file():
             candidates.append(extra)
     for mod_path in sorted(candidates):
         tree = ast.parse(mod_path.read_text(encoding="utf-8"), filename=str(mod_path))
         for node in ast.walk(tree):
+            tops: list[str] = []
             if isinstance(node, ast.Import):
-                for alias in node.names:
-                    top = alias.name.split(".", 1)[0]
-                    if top in _FORBIDDEN_DOMAIN_IMPORTS:
-                        errors.append(
-                            f"Forbidden domain import '{top}' in {mod_path.relative_to(root)}"
-                        )
+                tops = [alias.name.split(".", 1)[0] for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.module:
-                top = node.module.split(".", 1)[0]
+                tops = [node.module.split(".", 1)[0]]
+            for top in tops:
                 if top in _FORBIDDEN_DOMAIN_IMPORTS:
                     errors.append(
                         f"Forbidden domain import '{top}' in {mod_path.relative_to(root)}"
@@ -82,8 +85,34 @@ def check_ddd_purity(root: Path) -> list[str]:
     return errors
 
 
-def check_ids_and_priority(root: Path) -> list[str]:
-    """Verify unique YAML frontmatter IDs and PRIORITY.md synchronization."""
+def check_bounded_context_dag(root: Path) -> list[str]:
+    """Ensure core imports zero sibling BCs and domain BCs never import composition."""
+    errors: list[str] = []
+    src_dir = root / "src"
+    if not src_dir.is_dir():
+        return errors
+    for py in sorted(src_dir.rglob("*.py")):
+        rel = py.relative_to(src_dir)
+        bc = rel.parts[0]
+        if bc not in _BC_NAMES:
+            continue
+        tree = ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
+        for node in ast.walk(tree):
+            targets: list[str] = []
+            if isinstance(node, ast.Import):
+                targets = [a.name.split(".", 1)[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                targets = [node.module.split(".", 1)[0]]
+            for target in targets:
+                if bc == "core" and target in (_BC_NAMES - {"core"}):
+                    errors.append(f"Cycle risk: src/{rel} imports '{target}'")
+                if bc not in ("core", "composition") and target == "composition":
+                    errors.append(f"Layer violation: src/{rel} imports 'composition'")
+    return errors
+
+
+def check_ids_registries_and_priority(root: Path) -> list[str]:
+    """Verify unique YAML IDs, complete REGISTRY.md files, and PRIORITY.md sync."""
     errors: list[str] = []
     docs_proj = root / "docs" / "project"
     for group in _ARTIFACT_GROUPS:
@@ -102,6 +131,24 @@ def check_ids_and_priority(root: Path) -> list[str]:
         for aid, paths in seen.items():
             if len(paths) > 1:
                 errors.append(f"Duplicate ID {aid} in {group}: {[str(x) for x in paths]}")
+
+    checks = [
+        ("adrs", "ADR", ("accepted",)),
+        ("product", "PRD", ("idea", "shaped", "accepted", "shipped")),
+        ("user_stories", "US", ("accepted",)),
+    ]
+    for group, prefix, subdirs in checks:
+        gdir = docs_proj / group
+        reg_file = gdir / "REGISTRY.md"
+        reg_text = reg_file.read_text(encoding="utf-8") if reg_file.is_file() else ""
+        for sub in subdirs:
+            sdir = gdir / sub
+            if not sdir.is_dir():
+                continue
+            for md in sorted(sdir.glob(f"{prefix.lower()}-*.md")):
+                m = _FILENAME_NUM_RE.match(md.name)
+                if m and f"{prefix}-{m.group(2)}" not in reg_text:
+                    errors.append(f"Missing {prefix}-{m.group(2)} in {group}/REGISTRY.md")
 
     backlog = docs_proj / "backlog"
     prio_file = backlog / "PRIORITY.md"
@@ -167,13 +214,18 @@ def main(argv: list[str] | None = None) -> int:
     errors = [
         *check_file_limits(root),
         *check_ddd_purity(root),
-        *check_ids_and_priority(root),
+        *check_bounded_context_dag(root),
+        *check_ids_registries_and_priority(root),
         *check_links_and_secrets(root),
+        *find_supply_chain_violations(root),
     ]
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("All SpecOps CI invariants passed (file limits, DDD purity, IDs, links, secrets).")
+    print(
+        "All SpecOps CI invariants passed "
+        "(file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)."
+    )
     return 0
 
 

@@ -7,9 +7,8 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import Depends, FastAPI, Query, Request, Response
+from fastapi import FastAPI, Query, Request, Response
 from identity_client import JWKSClient, JWTVerifier
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from analytics.router import build_analytics_router
 from catalog.fake_adapter import FakeMovieMetadataAdapter
@@ -20,7 +19,7 @@ from composition.auth_acl import build_verifier, create_auth_dependencies
 from composition.auth_bff import build_auth_bff_router
 from composition.webhooks import OwnerPurgeHandler, build_webhook_router
 from core.config import Settings, get_settings
-from core.database import check_db_ready, create_engine_and_sessionmaker, get_db_session
+from core.database import check_db_ready, create_engine_and_sessionmaker
 from core.errors import ServiceUnavailableProblem, register_problem_handlers
 from imports.v1_migration_router import build_v1_migration_router
 from library.models import purge_owner_library
@@ -96,13 +95,16 @@ def create_app(
 
     @app.get("/healthz", tags=["system"])
     async def healthz(
+        request: Request,
         check_db: bool = Query(default=False),
-        session: AsyncSession = Depends(get_db_session),
     ) -> dict[str, object]:
-        if check_db and not await check_db_ready(session):
-            raise ServiceUnavailableProblem("Database readiness probe failed.")
+        if check_db:
+            async with request.app.state.sessionmaker() as session:
+                if not await check_db_ready(session):
+                    raise ServiceUnavailableProblem("Database readiness probe failed.")
         return {
             "status": "ok",
+            "service": "movie-ranking-v2",
             "env": runtime_settings.app_env,
             "db_checked": check_db,
         }

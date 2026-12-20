@@ -1,7 +1,5 @@
-name: Deploy Documentation & Living Visualizer to GitHub Pages (movie-ranking)
+name: Deploy Documentation to GitHub Pages (movie-ranking)
 
-# Re-add `push: branches: [main]` once GitHub Pages is enabled in repository settings
-# and TASK-0001 adds pyproject.toml / SpecOps docs build dependencies.
 on:
   workflow_dispatch:
 
@@ -23,35 +21,35 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "latest"
+          version: "0.9.26"
           enable-cache: true
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Build Diataxis Documentation and Living Visualizer
-        run: uv run spec-ops docs build --base-url /${{ github.event.repository.name }}/
+      - name: Build Diataxis Documentation and OpenAPI reference
+        run: uv run python scripts/build_docs.py --out site --base-url /${{ github.event.repository.name }}/
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: site/
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

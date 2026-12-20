@@ -14,11 +14,11 @@ jobs:
   preflight-and-invariants:
     name: SpecOps Invariant & Health Check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -33,23 +33,23 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.9.26"
           enable-cache: true
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13"
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
 
@@ -59,7 +59,7 @@ jobs:
       - name: Verify dependency lockfile integrity
         run: uv lock --check
 
-      - name: Verify SpecOps invariants (file limits, DDD purity, IDs, links, secrets)
+      - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
         run: uv run python scripts/ci_invariants.py --all
 
       - name: Run Ruff lint checks
@@ -91,7 +91,7 @@ jobs:
         if: hashFiles('web/package.json') != ''
         run: |
           uv run python scripts/export_openapi.py --check
-          npm --prefix web ci
+          npm --prefix web ci --ignore-scripts
           npm --prefix web run generate:api
           git diff --exit-code web/src/api/schema.generated.ts
           npm --prefix web run lint
@@ -105,8 +105,37 @@ jobs:
           npx --prefix web playwright install --with-deps chromium
           npm --prefix web run test:e2e
 
-      - name: Run Infra CDK checks
+      - name: Run Infra CDK checks and offline synth
         if: hashFiles('infra/package.json') != ''
         run: |
-          npm --prefix infra ci
-          npm --prefix infra run test
+          cd infra
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm run test
+          npx cdk synth --quiet
+
+      - name: Set up QEMU for ARM64 container build
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        with:
+          platforms: arm64
+
+      - name: Build ARM64 Lambda container image and smoke-invoke
+        env:
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+        run: |
+          docker build --platform linux/arm64 --provenance=false -t movie-ranking-v2-lambda:ci .
+          docker run --rm --entrypoint /var/lang/bin/python3 \
+            -e PYTHONPATH=/var/task/src:/var/task \
+            -v "$(pwd)/scripts/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
+            movie-ranking-v2-lambda:ci \
+            /tmp/lambda_smoke.py
+
+      - name: Scan ARM64 Lambda container image for fixable CRITICAL CVEs
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 image \
+            --severity CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            movie-ranking-v2-lambda:ci
