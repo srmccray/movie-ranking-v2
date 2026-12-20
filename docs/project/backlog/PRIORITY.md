@@ -2,9 +2,9 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0014 (Refined)**: [`0014-guardrails-sqlite-parity-and-supply-chain-pinning`](refined/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
-- **TASK-0015 (Refined)**: [`0015-per-watch-editable-tiles-and-activity-heatmap`](refined/0015-per-watch-editable-tiles-and-activity-heatmap.md)
-- **TASK-0016 (Refined)**: [`0016-cdk-ecr-movies-2-domain-and-deploy-pipeline`](refined/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
+- **TASK-0014 (Complete)**: [`0014-guardrails-sqlite-parity-and-supply-chain-pinning`](complete/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
+- **TASK-0015 (Complete)**: [`0015-per-watch-editable-tiles-and-activity-heatmap`](complete/0015-per-watch-editable-tiles-and-activity-heatmap.md)
+- **TASK-0016 (Complete)**: [`0016-cdk-ecr-movies-2-domain-and-deploy-pipeline`](complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - **TASK-0001 (Complete)**: [`0001-initial-architecture-spike-and-setup`](complete/0001-initial-architecture-spike-and-setup.md)
 - **TASK-0004 (Complete)**: [`0004-bff-session-helper`](complete/0004-bff-session-helper.md)
 - **TASK-0007 (Complete)**: [`0007-catalog-and-watch-event-library-slice`](complete/0007-catalog-and-watch-event-library-slice.md)

@@ -1,7 +1,9 @@
 ---
 id: '0015'
 title: "Per-watch inline-editable feed tiles & activity heatmap"
-status: Refined
+status: Complete
+prs:
+  - "#18"
 created: 2026-12-20
 persona: Sam
 target_bc: web

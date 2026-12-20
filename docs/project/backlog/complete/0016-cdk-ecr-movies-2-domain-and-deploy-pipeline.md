@@ -1,7 +1,9 @@
 ---
 id: '0016'
 title: "CDK ECR stack, movies-2.stephenmccray.com domain & deploy pipeline"
-status: Refined
+status: Complete
+prs:
+  - "#19"
 created: 2026-12-20
 persona: Sam
 target_bc: infra

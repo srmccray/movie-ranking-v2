@@ -1,7 +1,9 @@
 ---
 id: '0014'
 title: "Guardrails, SQLite VARCHAR parity & supply-chain pinning"
-status: Refined
+status: Complete
+prs:
+  - "#17"
 created: 2026-12-20
 persona: Robin
 target_bc: core
