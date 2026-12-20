@@ -77,3 +77,25 @@ def test_owner_id_boundary_lengths_and_ascii_controls() -> None:
     for bad in ("usr\x1f1", "usr\x7f1", "a" * (MAX_OWNER_ID_LENGTH + 1)):
         with pytest.raises(ValueError):
             OwnerId(bad)
+
+
+def test_sqlite_session_rejects_oversized_varchar_string() -> None:
+    import asyncio
+
+    from catalog.models import MovieModel
+    from core.database import Base, create_engine_and_sessionmaker
+
+    async def _attempt_overflow() -> None:
+        settings = Settings(app_env="test", database_url="sqlite+aiosqlite:///:memory:")
+        engine, session_factory = create_engine_and_sessionmaker(settings)
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            async with session_factory() as session:
+                session.add(MovieModel(tmdb_id=999999, title="x" * 256))
+                await session.flush()
+        finally:
+            await engine.dispose()
+
+    with pytest.raises(ValueError, match="exceeds VARCHAR\\(255\\)"):
+        asyncio.run(_attempt_overflow())

@@ -1,0 +1,36 @@
+#!/bin/sh
+set -e
+
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+case "$BRANCH" in
+    main|master|chore/*|sync/*)
+        ;;
+    *)
+        STAGED_BACKLOG=$(git diff --cached --name-only 2>/dev/null | grep '^docs/project/backlog/' || true)
+        if [ -n "$STAGED_BACKLOG" ]; then
+            echo "Invariant Violation (ADR-0005): Feature branches must not modify docs/project/backlog/." >&2
+            exit 1
+        fi
+        ;;
+esac
+
+if git diff --cached --name-only 2>/dev/null | grep -q -E '^(uv\.lock|pyproject\.toml)$'; then
+    uv lock --check
+fi
+
+STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '\.sh$|^scripts/hooks/' || true)
+if [ -n "$STAGED_SH" ]; then
+    for sh_file in $STAGED_SH; do
+        if [ -f "$sh_file" ]; then
+            bash -n "$sh_file"
+        fi
+    done
+fi
+
+STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '\.py$' || true)
+if [ -n "$STAGED_PY" ]; then
+    # shellcheck disable=SC2086
+    uv run ruff check $STAGED_PY
+fi
+
+uv run python scripts/ci_invariants.py --all
