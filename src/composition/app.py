@@ -22,6 +22,8 @@ from composition.webhooks import OwnerPurgeHandler, build_webhook_router
 from core.config import Settings, get_settings
 from core.database import check_db_ready, create_engine_and_sessionmaker, get_db_session
 from core.errors import ServiceUnavailableProblem, register_problem_handlers
+from imports.prime_router import build_prime_import_router
+from imports.v1_migration_router import build_v1_migration_router
 from library.models import purge_owner_library
 from library.router import build_library_router
 
@@ -111,5 +113,7 @@ def create_app(
     app.include_router(build_catalog_router(current_owner_id))
     app.include_router(build_library_router(current_owner_id))
     app.include_router(build_analytics_router(current_owner_id))
+    app.include_router(build_prime_import_router(current_owner_id))
+    app.include_router(build_v1_migration_router(current_owner_id))
 
     return app
