@@ -61,6 +61,15 @@ class LibraryEntryDTO(BaseModel):
     year: int | None
     poster_url: str | None
     genre_names: list[str]
+    runtime_minutes: int | None = None
+    director: str | None = None
+    top_cast: list[str] = Field(default_factory=list)
+    overview: str | None = None
+    vote_average: float | None = None
+    vote_count: int | None = None
+    imdb_id: str | None = None
+    budget: int | None = None
+    revenue: int | None = None
     current_rating: int
     watch_count: int
     first_watched_at: datetime
@@ -89,6 +98,15 @@ def _serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntr
         year=movie.year,
         poster_url=movie.poster_url,
         genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
+        runtime_minutes=movie.runtime_minutes,
+        director=movie.director,
+        top_cast=list(movie.top_cast or []),
+        overview=movie.overview,
+        vote_average=movie.vote_average,
+        vote_count=movie.vote_count,
+        imdb_id=movie.imdb_id,
+        budget=movie.budget,
+        revenue=movie.revenue,
         current_rating=entry.current_rating,
         watch_count=entry.watch_count,
         first_watched_at=normalize_utc(entry.first_watched_at),

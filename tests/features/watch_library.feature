@@ -5,6 +5,7 @@ Feature: Movie Catalog Search, Watch Log, Rewatches, and Owner Isolation (US-000
     When Sam searches for "Dune" and logs Dune: Part Two on 2025-01-10 with rating 5
     And Sam records a rewatch of Dune: Part Two on 2026-12-19 with rating 4
     Then Sam's library entry shows current_rating 4 and watch_count 2
+    And rich TMDB stats including runtime, director, cast, and budget are persisted
     And editing the earlier watch rating to 3 keeps watch_count 2
     And catalog search for "Dune" shows watch_count 2 and current_rating 4
 

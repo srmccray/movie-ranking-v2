@@ -159,9 +159,31 @@
       "LibraryEntryDTO": {
         "description": "Serialized movie library entry with newest-first watch history.",
         "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
           "current_rating": {
             "title": "Current Rating",
             "type": "integer"
+          },
+          "director": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Director"
           },
           "first_watched_at": {
             "format": "date-time",
@@ -179,6 +201,17 @@
             "title": "Id",
             "type": "string"
           },
+          "imdb_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imdb Id"
+          },
           "last_watched_at": {
             "format": "date-time",
             "title": "Last Watched At",
@@ -187,6 +220,17 @@
           "movie_id": {
             "title": "Movie Id",
             "type": "string"
+          },
+          "overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overview"
           },
           "poster_url": {
             "anyOf": [
@@ -199,6 +243,28 @@
             ],
             "title": "Poster Url"
           },
+          "revenue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -206,6 +272,35 @@
           "tmdb_id": {
             "title": "Tmdb Id",
             "type": "integer"
+          },
+          "top_cast": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Cast",
+            "type": "array"
+          },
+          "vote_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Average"
+          },
+          "vote_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Count"
           },
           "watch_count": {
             "title": "Watch Count",
@@ -354,6 +449,17 @@
             ],
             "title": "Current Rating"
           },
+          "director": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Director"
+          },
           "genre_ids": {
             "items": {
               "type": "integer"
@@ -378,6 +484,17 @@
               }
             ],
             "title": "Library Entry Id"
+          },
+          "overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overview"
           },
           "poster_url": {
             "anyOf": [
@@ -419,6 +536,17 @@
               }
             ],
             "title": "Vote Average"
+          },
+          "vote_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Count"
           },
           "watch_count": {
             "default": 0,
@@ -800,6 +928,10 @@
             "title": "Duplicates Skipped",
             "type": "integer"
           },
+          "movies_enriched_from_tmdb": {
+            "title": "Movies Enriched From Tmdb",
+            "type": "integer"
+          },
           "movies_upserted": {
             "title": "Movies Upserted",
             "type": "integer"
@@ -815,6 +947,7 @@
         },
         "required": [
           "movies_upserted",
+          "movies_enriched_from_tmdb",
           "watches_created",
           "duplicates_skipped",
           "sha256_checksum"
@@ -856,6 +989,17 @@
             "title": "Genre Ids",
             "type": "array"
           },
+          "original_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Language"
+          },
           "poster_url": {
             "anyOf": [
               {
@@ -866,6 +1010,18 @@
               }
             ],
             "title": "Poster Url"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
           },
           "runtime_minutes": {
             "anyOf": [
@@ -888,6 +1044,28 @@
             "minimum": 1.0,
             "title": "Tmdb Id",
             "type": "integer"
+          },
+          "vote_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Average"
+          },
+          "vote_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Count"
           },
           "year": {
             "anyOf": [
