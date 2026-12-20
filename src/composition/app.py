@@ -1,4 +1,4 @@
-"""FastAPI composition root, X-Request-ID middleware, and readiness probe."""
+"""FastAPI composition root, X-Request-ID middleware, and bounded-context wiring."""
 
 from __future__ import annotations
 
@@ -11,12 +11,31 @@ from fastapi import Depends, FastAPI, Query, Request, Response
 from identity_client import JWKSClient, JWTVerifier
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from catalog.fake_adapter import FakeMovieMetadataAdapter
+from catalog.ports import MovieMetadataPort
+from catalog.router import build_catalog_router
+from catalog.tmdb_adapter import TmdbMovieMetadataAdapter
 from composition.auth_acl import build_verifier, create_auth_dependencies
 from composition.auth_bff import build_auth_bff_router
 from composition.webhooks import OwnerPurgeHandler, build_webhook_router
 from core.config import Settings, get_settings
 from core.database import check_db_ready, create_engine_and_sessionmaker, get_db_session
 from core.errors import ServiceUnavailableProblem, register_problem_handlers
+from library.models import purge_owner_library
+from library.router import build_library_router
+
+
+def _build_metadata_port(
+    settings: Settings, override: MovieMetadataPort | None
+) -> MovieMetadataPort:
+    if override is not None:
+        return override
+    if settings.tmdb_mode == "http" and settings.tmdb_api_key.strip():
+        return TmdbMovieMetadataAdapter(
+            settings.tmdb_api_key,
+            base_url=settings.tmdb_base_url,
+        )
+    return FakeMovieMetadataAdapter()
 
 
 def create_app(
@@ -25,6 +44,7 @@ def create_app(
     jwks_client: JWKSClient | None = None,
     verifier: JWTVerifier | None = None,
     identity_http_transport: httpx.AsyncBaseTransport | None = None,
+    movie_metadata_port: MovieMetadataPort | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     runtime_settings = settings or get_settings()
@@ -53,9 +73,10 @@ def create_app(
     app.state.engine = engine
     app.state.sessionmaker = session_factory
     app.state.identity_http_transport = identity_http_transport
+    app.state.movie_metadata_port = _build_metadata_port(runtime_settings, movie_metadata_port)
     app.state.current_principal_dep = current_principal
     app.state.current_owner_id_dep = current_owner_id
-    purge_handlers: list[OwnerPurgeHandler] = []
+    purge_handlers: list[OwnerPurgeHandler] = [purge_owner_library]
     app.state.purge_handlers = purge_handlers
 
     register_problem_handlers(app)
@@ -86,5 +107,7 @@ def create_app(
 
     app.include_router(build_auth_bff_router(runtime_settings, jwt_verifier, current_principal))
     app.include_router(build_webhook_router(runtime_settings))
+    app.include_router(build_catalog_router(current_owner_id))
+    app.include_router(build_library_router(current_owner_id))
 
     return app
