@@ -11,3 +11,10 @@ mutants/
 HANDOVER.md
 .specops/*
 !.specops/grandfathered_debt.json
+.venv/
+.local/
+.mypy_cache/
+.ruff_cache/
+.mutmut_cache/
+*.db
+*.sqlite

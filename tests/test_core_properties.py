@@ -1,0 +1,71 @@
+"""Hypothesis property tests for core domain invariants (OwnerId, URL normalization, safety)."""
+
+from __future__ import annotations
+
+import string
+from urllib.parse import urlsplit
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from core.config import Settings
+from core.database import prepare_async_database_url
+from core.owner import MAX_OWNER_ID_LENGTH, OwnerId
+
+_VALID_SUB_CHARS = st.text(
+    alphabet=string.ascii_letters + string.digits + "_-.:",
+    min_size=1,
+    max_size=MAX_OWNER_ID_LENGTH,
+)
+
+
+@given(sub=_VALID_SUB_CHARS)
+def test_owner_id_accepts_and_strips_valid_subjects(sub: str) -> None:
+    padded = f"  {sub}  "
+    owner = OwnerId(padded)
+    assert owner.value == sub.strip()
+    assert str(owner) == sub.strip()
+
+
+@given(
+    bad=st.one_of(
+        st.just(""),
+        st.just("   "),
+        st.text(alphabet=string.ascii_letters, min_size=MAX_OWNER_ID_LENGTH + 1, max_size=200),
+        st.text(alphabet="\x00\n\r\t", min_size=1, max_size=10).map(lambda c: f"usr{c}1"),
+    )
+)
+def test_owner_id_rejects_empty_oversized_or_control_chars(bad: str) -> None:
+    with pytest.raises(ValueError):
+        OwnerId(bad)
+
+
+@given(
+    scheme=st.sampled_from(["postgres", "postgresql", "postgresql+asyncpg"]),
+    host=st.from_regex(r"[a-z]{3,12}\.neon\.tech", fullmatch=True),
+    db=st.from_regex(r"[a-z_]{3,12}", fullmatch=True),
+    sslmode=st.sampled_from(["require", "verify-full", "prefer"]),
+)
+def test_prepare_async_database_url_normalizes_neon_ssl_params(
+    scheme: str,
+    host: str,
+    db: str,
+    sslmode: str,
+) -> None:
+    raw = f"{scheme}://user:pass@{host}/{db}?sslmode={sslmode}&channel_binding=require&application_name=mr"
+    normalized, connect_args = prepare_async_database_url(raw)
+    parsed = urlsplit(normalized)
+    assert parsed.scheme == "postgresql+asyncpg"
+    assert "sslmode" not in parsed.query
+    assert "channel_binding" not in parsed.query
+    assert "application_name=mr" in parsed.query
+    assert connect_args == {"ssl": True}
+
+
+def test_settings_fails_closed_when_local_env_runs_on_lambda(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "movie-ranking-api")
+    with pytest.raises(RuntimeError, match="APP_ENV=local is forbidden"):
+        Settings(app_env="local")
