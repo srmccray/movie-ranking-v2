@@ -16,9 +16,7 @@ class OwnerId:
     def __post_init__(self) -> None:
         cleaned = self.value.strip()
         if not cleaned or len(cleaned) > MAX_OWNER_ID_LENGTH:
-            raise ValueError(
-                f"OwnerId must be 1..{MAX_OWNER_ID_LENGTH} non-whitespace characters."
-            )
+            raise ValueError(f"OwnerId must be 1..{MAX_OWNER_ID_LENGTH} non-whitespace characters.")
         if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
             raise ValueError("OwnerId must not contain ASCII control characters.")
         object.__setattr__(self, "value", cleaned)
