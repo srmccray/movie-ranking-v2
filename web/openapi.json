@@ -962,6 +962,152 @@
         ],
         "title": "WatchEventDTO",
         "type": "object"
+      },
+      "WatchFeedPageDTO": {
+        "description": "Paginated per-watch feed response.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WatchTileDTO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "items"
+        ],
+        "title": "WatchFeedPageDTO",
+        "type": "object"
+      },
+      "WatchTileDTO": {
+        "description": "Serialized per-watch feed tile for home feed rendering and inline editing.",
+        "properties": {
+          "director": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Director"
+          },
+          "entry_id": {
+            "title": "Entry Id",
+            "type": "string"
+          },
+          "genre_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Genre Names",
+            "type": "array"
+          },
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tmdb_id": {
+            "title": "Tmdb Id",
+            "type": "integer"
+          },
+          "total_watches": {
+            "title": "Total Watches",
+            "type": "integer"
+          },
+          "watch_id": {
+            "title": "Watch Id",
+            "type": "string"
+          },
+          "watch_number": {
+            "title": "Watch Number",
+            "type": "integer"
+          },
+          "watched_at": {
+            "format": "date-time",
+            "title": "Watched At",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "watch_id",
+          "entry_id",
+          "movie_id",
+          "tmdb_id",
+          "title",
+          "year",
+          "poster_url",
+          "genre_names",
+          "rating",
+          "watched_at",
+          "source",
+          "watch_number",
+          "total_watches"
+        ],
+        "title": "WatchTileDTO",
+        "type": "object"
       }
     }
   },
@@ -1359,6 +1505,77 @@
       }
     },
     "/api/v1/library/watches": {
+      "get": {
+        "operationId": "list_watches_feed_api_v1_library_watches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "enum": [
+                "recent",
+                "oldest",
+                "rating",
+                "title",
+                "year"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchFeedPageDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Watches Feed",
+        "tags": [
+          "library"
+        ]
+      },
       "post": {
         "operationId": "log_watch_api_v1_library_watches_post",
         "requestBody": {

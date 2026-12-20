@@ -5,8 +5,12 @@ export type MovieSearchResponse = components["schemas"]["MovieSearchResponseDTO"
 export type MovieSearchResult = components["schemas"]["MovieSearchResultDTO"];
 export type LibraryPage = components["schemas"]["LibraryPageDTO"];
 export type LibraryEntry = components["schemas"]["LibraryEntryDTO"];
+export type WatchTile = components["schemas"]["WatchTileDTO"];
+export type WatchFeedPage = components["schemas"]["WatchFeedPageDTO"];
 export type WatchEventItem = components["schemas"]["WatchEventDTO"];
 export type StatsResponse = components["schemas"]["StatsResponseDTO"];
+export type ActivityResponse = components["schemas"]["ActivityResponseDTO"];
+export type ActivityDay = components["schemas"]["ActivityDayDTO"];
 export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 
@@ -62,8 +66,14 @@ export const api = {
   logout: () => apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false),
   searchMovies: (q: string, signal?: AbortSignal) =>
     apiFetch<MovieSearchResponse>(`/api/v1/movies/search?q=${encodeURIComponent(q)}`, { signal }),
-  listLibrary: (page = 1, pageSize = 20, sort: "recent" | "rating" | "title" = "recent") =>
-    apiFetch<LibraryPage>(`/api/v1/library?page=${page}&page_size=${pageSize}&sort=${sort}`),
+  listWatches: (
+    page = 1,
+    pageSize = 20,
+    sort: "recent" | "oldest" | "rating" | "title" | "year" = "recent",
+  ) =>
+    apiFetch<WatchFeedPage>(
+      `/api/v1/library/watches?page=${page}&page_size=${pageSize}&sort=${sort}`,
+    ),
   logWatch: (payload: { tmdb_id: number; rating: number; watched_at?: string }) =>
     apiFetch<LibraryEntry>("/api/v1/library/watches", {
       method: "POST",
@@ -78,9 +88,8 @@ export const api = {
     }),
   deleteWatch: (watchId: string) =>
     apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" }),
-  deleteEntry: (entryId: string) =>
-    apiFetch<void>(`/api/v1/library/${entryId}`, { method: "DELETE" }),
   getStats: () => apiFetch<StatsResponse>("/api/v1/analytics/stats"),
+  getActivity: () => apiFetch<ActivityResponse>("/api/v1/analytics/activity"),
   getGenres: () => apiFetch<GenreResponse>("/api/v1/analytics/genres"),
   getRatings: () => apiFetch<RatingDistributionResponse>("/api/v1/analytics/ratings"),
 };

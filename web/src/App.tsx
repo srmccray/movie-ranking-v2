@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, type LibraryEntry, type LibraryPage, type MeResponse } from "./api/client";
+import { api, type MeResponse, type WatchFeedPage } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
-import { InlineAddMoviePanel, type SelectedMovieTarget } from "./components/InlineAddMoviePanel";
-import { LibraryView, type LibrarySort } from "./components/LibraryView";
+import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
+import { LibraryView, type WatchSort } from "./components/LibraryView";
 
 type TabKey = "movies" | "analytics";
 
@@ -10,16 +10,15 @@ export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [tab, setTab] = useState<TabKey>("movies");
-  const [sort, setSort] = useState<LibrarySort>("recent");
-  const [libraryPage, setLibraryPage] = useState<LibraryPage | null>(null);
+  const [sort, setSort] = useState<WatchSort>("recent");
+  const [feedPage, setFeedPage] = useState<WatchFeedPage | null>(null);
   const [loadingLib, setLoadingLib] = useState(false);
-  const [rewatchTarget, setRewatchTarget] = useState<SelectedMovieTarget | null>(null);
 
-  const loadLibrary = useCallback(async (page = 1, sortMode: LibrarySort = sort) => {
+  const loadWatches = useCallback(async (page = 1, sortMode: WatchSort = sort) => {
     setLoadingLib(true);
     try {
-      const data = await api.listLibrary(page, 12, sortMode);
-      setLibraryPage(data);
+      const data = await api.listWatches(page, 12, sortMode);
+      setFeedPage(data);
     } finally {
       setLoadingLib(false);
     }
@@ -33,7 +32,7 @@ export function App() {
         if (!active) return;
         setMe(profile);
         setAuthChecked(true);
-        void loadLibrary(1, "recent");
+        void loadWatches(1, "recent");
       })
       .catch(() => {
         if (!active) return;
@@ -43,7 +42,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [loadLibrary]);
+  }, [loadWatches]);
 
   if (!authChecked) {
     return (
@@ -106,35 +105,16 @@ export function App() {
       <main>
         {tab === "movies" && (
           <div className="movies-page-stack">
-            <InlineAddMoviePanel
-              rewatchTarget={rewatchTarget}
-              onClearRewatch={() => setRewatchTarget(null)}
-              onSaved={async () => {
-                await loadLibrary(1, sort);
-              }}
-            />
+            <InlineAddMoviePanel onSaved={() => loadWatches(1, sort)} />
             <LibraryView
-              pageData={libraryPage}
+              pageData={feedPage}
               loading={loadingLib}
               sort={sort}
               onSortChange={(nextSort) => {
                 setSort(nextSort);
-                void loadLibrary(1, nextSort);
+                void loadWatches(1, nextSort);
               }}
-              onRefresh={loadLibrary}
-              onRewatch={(entry: LibraryEntry) => {
-                setRewatchTarget({
-                  tmdb_id: entry.tmdb_id,
-                  title: entry.title,
-                  year: entry.year ?? null,
-                  poster_url: entry.poster_url ?? null,
-                  current_rating: entry.current_rating,
-                  watch_count: entry.watch_count,
-                });
-                if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }
-              }}
+              onRefresh={loadWatches}
             />
           </div>
         )}

@@ -1,13 +1,12 @@
 import { useState } from "react";
-import type { LibraryEntry } from "../api/client";
+import { api, type WatchTile } from "../api/client";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 
 type Props = {
-  entry: LibraryEntry;
-  onRewatch: (entry: LibraryEntry) => void;
-  onHistory: (entry: LibraryEntry) => void;
-  onDelete: (entryId: string) => Promise<void>;
+  tile: WatchTile;
+  onUpdated: () => Promise<void>;
+  onDelete: (watchId: string) => Promise<void>;
 };
 
 function formatRuntime(minutes: number | null | undefined): string | null {
@@ -17,74 +16,157 @@ function formatRuntime(minutes: number | null | undefined): string | null {
   return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
 }
 
-export function MovieCard({ entry, onRewatch, onHistory, onDelete }: Props) {
+export function MovieCard({ tile, onUpdated, onDelete }: Props) {
+  const isoDate = tile.watched_at.slice(0, 10);
+  const [editingDate, setEditingDate] = useState(false);
+  const [draftDate, setDraftDate] = useState(isoDate);
+  const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const runtimeLabel = formatRuntime(entry.runtime_minutes);
+  const runtimeLabel = formatRuntime(tile.runtime_minutes);
   const metaParts = [
-    entry.year ? String(entry.year) : null,
-    entry.genre_names.slice(0, 2).join(" / ") || null,
+    tile.year ? String(tile.year) : null,
+    tile.genre_names.slice(0, 2).join(" / ") || null,
     runtimeLabel,
   ].filter(Boolean);
 
+  async function handleRatingChange(nextRating: number) {
+    setSaving(true);
+    setError(null);
+    try {
+      await api.editWatch(tile.watch_id, { rating: nextRating });
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update rating");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSaveDate() {
+    if (!draftDate) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api.editWatch(tile.watch_id, { watched_at: `${draftDate}T12:00:00Z` });
+      setEditingDate(false);
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update date");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <article className="card movie-card-visual">
-      <PosterArtwork posterUrl={entry.poster_url} title={entry.title} size="md" />
+      <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="md" />
       <div className="movie-card-body">
         <div className="movie-card-top">
-          <h3 className="card-title">{entry.title}</h3>
+          <div className="header-actions">
+            <h3 className="card-title">{tile.title}</h3>
+            {tile.watch_number > 1 && (
+              <span className="badge">Rewatch #{tile.watch_number}</span>
+            )}
+          </div>
           {metaParts.length > 0 && <div className="muted">{metaParts.join(" · ")}</div>}
-          {entry.director && <div className="muted">Dir. {entry.director}</div>}
+          {tile.director && <div className="muted">Dir. {tile.director}</div>}
         </div>
 
         <div className="header-actions">
-          <StarRating value={entry.current_rating} readonly size="sm" />
-          <span className="rating-pill">{entry.current_rating} / 5</span>
-          <span className="badge">
-            {entry.watch_count} {entry.watch_count === 1 ? "watch" : "watches"}
-          </span>
-          <span className="muted">Last: {entry.last_watched_at.slice(0, 10)}</span>
+          <StarRating
+            value={tile.rating}
+            onChange={handleRatingChange}
+            size="sm"
+            label={`Rating for ${tile.title} watched ${isoDate}`}
+          />
+          <span className="rating-pill">{tile.rating} / 5</span>
         </div>
 
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
+          </div>
+        )}
+
         <div className="header-actions movie-card-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onRewatch(entry)}>
-            Log Rewatch
-          </button>
-          <button type="button" className="btn" onClick={() => onHistory(entry)}>
-            History
-          </button>
-          {!confirmDelete ? (
+          {!editingDate ? (
             <button
               type="button"
-              className="btn btn-danger"
-              onClick={() => setConfirmDelete(true)}
+              className="btn-link"
+              aria-label={`Edit watch date for ${tile.title}, currently ${isoDate}`}
+              disabled={saving}
+              onClick={() => {
+                setDraftDate(isoDate);
+                setEditingDate(true);
+              }}
             >
-              Delete
+              Watched {isoDate}
             </button>
           ) : (
-            <>
+            <div className="header-actions">
+              <input
+                type="date"
+                className="input"
+                aria-label={`Watch date for ${tile.title}`}
+                value={draftDate}
+                onChange={(e) => setDraftDate(e.target.value)}
+                disabled={saving}
+              />
               <button
                 type="button"
-                className="btn btn-danger"
-                disabled={deleting}
-                onClick={async () => {
-                  setDeleting(true);
-                  await onDelete(entry.id);
-                }}
+                className="btn btn-primary"
+                disabled={saving}
+                onClick={handleSaveDate}
               >
-                {deleting ? "Deleting..." : "Confirm Delete"}
+                Save Date
               </button>
               <button
                 type="button"
                 className="btn"
-                disabled={deleting}
-                onClick={() => setConfirmDelete(false)}
+                disabled={saving}
+                onClick={() => setEditingDate(false)}
               >
                 Cancel
               </button>
-            </>
+            </div>
           )}
+
+          <div style={{ marginLeft: "auto" }} className="header-actions">
+            {!confirmDelete ? (
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={saving}
+                onClick={() => setConfirmDelete(true)}
+              >
+                Delete
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true);
+                    await onDelete(tile.watch_id);
+                  }}
+                >
+                  {saving ? "Deleting..." : "Confirm Delete"}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={saving}
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  Cancel
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </article>

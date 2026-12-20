@@ -98,6 +98,21 @@ def then_entry_updated(ctx: dict[str, object]) -> None:
     assert data["watches"][1]["rating"] == 5
 
 
+@then("GET /api/v1/library/watches returns 2 watch tiles with watch_number 2 and 1")
+def then_watches_feed_has_two_tiles(ctx: dict[str, object]) -> None:
+    client = ctx["client"]
+    headers = ctx["sam_headers"]
+    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
+    resp = asyncio.get_event_loop().run_until_complete(
+        client.get("/api/v1/library/watches", headers=headers)
+    )
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["total"] == 2
+    assert [item["watch_number"] for item in payload["items"]] == [2, 1]
+    assert [item["rating"] for item in payload["items"]] == [4, 5]
+
+
 @then("rich TMDB stats including runtime, director, cast, and budget are persisted")
 def then_rich_stats_persisted(ctx: dict[str, object]) -> None:
     data = ctx["rewatch_resp"]

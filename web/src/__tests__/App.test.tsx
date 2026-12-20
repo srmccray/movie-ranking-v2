@@ -30,20 +30,21 @@ describe("Movie Ranking App", () => {
     expect(link).toHaveAttribute("href", "/api/v1/auth/login?return_to=/");
   });
 
-  it("autocompletes inline, logs watch with gold stars and X-CSRF-Token, and renders poster cards", async () => {
+  it("renders per-watch tiles with inline edits, logs watch, and renders ActivityHeatmap", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
         return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
       }
-      if (url.startsWith("/api/v1/library?")) {
+      if (url.startsWith("/api/v1/library/watches?")) {
         return mockJsonResponse({
           page: 1,
           page_size: 12,
-          total: 1,
+          total: 2,
           items: [
             {
-              id: "ent_1",
+              watch_id: "w_2",
+              entry_id: "ent_1",
               movie_id: "mov_1",
               tmdb_id: 693134,
               title: "Dune: Part Two",
@@ -52,13 +53,28 @@ describe("Movie Ranking App", () => {
               genre_names: ["Science Fiction", "Adventure"],
               runtime_minutes: 166,
               director: "Denis Villeneuve",
-              current_rating: 5,
-              watch_count: 1,
-              first_watched_at: "2026-12-19T12:00:00Z",
-              last_watched_at: "2026-12-19T12:00:00Z",
-              watches: [
-                { id: "w_1", watched_at: "2026-12-19T12:00:00Z", rating: 5, source: "manual" },
-              ],
+              rating: 4,
+              watched_at: "2026-12-19T12:00:00Z",
+              source: "manual",
+              watch_number: 2,
+              total_watches: 2,
+            },
+            {
+              watch_id: "w_1",
+              entry_id: "ent_1",
+              movie_id: "mov_1",
+              tmdb_id: 693134,
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Science Fiction", "Adventure"],
+              runtime_minutes: 166,
+              director: "Denis Villeneuve",
+              rating: 5,
+              watched_at: "2025-01-10T12:00:00Z",
+              source: "manual",
+              watch_number: 1,
+              total_watches: 2,
             },
           ],
         });
@@ -90,24 +106,34 @@ describe("Movie Ranking App", () => {
         expect(headers.get("X-CSRF-Token")).toBe("csrf_test_123");
         return mockJsonResponse({ id: "ent_2" }, 201);
       }
+      if (url.includes("/api/v1/library/watches/w_2") && init?.method === "PATCH") {
+        return mockJsonResponse({ id: "ent_1" }, 200);
+      }
+      if (url.endsWith("/api/v1/analytics/activity")) {
+        return mockJsonResponse({
+          start_date: "2026-12-01",
+          end_date: "2026-12-20",
+          activity: [{ date: "2026-12-19", count: 2 }],
+        });
+      }
       if (url.endsWith("/api/v1/analytics/stats")) {
         return mockJsonResponse({
-          unique_movies: 2,
-          total_watches: 3,
+          unique_movies: 1,
+          total_watches: 2,
           total_rewatches: 1,
           average_rating: 4.5,
-          total_runtime_minutes: 400,
-          longest_streak_days: 2,
+          total_runtime_minutes: 332,
+          longest_streak_days: 1,
         });
       }
       if (url.endsWith("/api/v1/analytics/genres")) {
         return mockJsonResponse({
-          genres: [{ genre_id: 878, genre_name: "Science Fiction", watch_count: 3, average_rating: 4.5 }],
+          genres: [{ genre_id: 878, genre_name: "Science Fiction", watch_count: 2, average_rating: 4.5 }],
         });
       }
       if (url.endsWith("/api/v1/analytics/ratings")) {
         return mockJsonResponse({
-          distribution: [1, 2, 3, 4, 5].map((r) => ({ rating: r, count: r === 5 ? 2 : 0 })),
+          distribution: [1, 2, 3, 4, 5].map((r) => ({ rating: r, count: r >= 4 ? 1 : 0 })),
         });
       }
       return mockJsonResponse({}, 404);
@@ -116,25 +142,34 @@ describe("Movie Ranking App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Verify no Import tab and no + Log Watch modal button; poster card & director render
-    expect(await screen.findByText("Dune: Part Two")).toBeInTheDocument();
-    expect(screen.getByText(/Dir\. Denis Villeneuve/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Import$/i })).not.toBeInTheDocument();
+    // Two tiles for Dune: Part Two, Rewatch #2 badge, and no Log Rewatch / History buttons
+    expect(await screen.findByText("Rewatch #2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Log Rewatch/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^History$/i })).not.toBeInTheDocument();
 
-    // Verify broken poster falls back cleanly to accessible placeholder
+    // Broken poster falls back cleanly
     const img = screen.getByAltText("Dune: Part Two poster");
     fireEvent.error(img);
-    expect(await screen.findByRole("img", { name: /No poster available for Dune: Part Two/i })).toBeInTheDocument();
+    expect(
+      (await screen.findAllByRole("img", { name: /No poster available for Dune: Part Two/i }))
+        .length,
+    ).toBeGreaterThanOrEqual(1);
 
-    // Debounced autocomplete without clicking a Search button
+    // Inline star edit on first tile
+    const cardRadios = screen.getAllByRole("radio", { name: "5 stars" });
+    await user.click(cardRadios[0]);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/library/watches/w_2",
+        expect.objectContaining({ method: "PATCH" }),
+      ),
+    );
+
+    // Debounced autocomplete + save
     await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
     const option = await screen.findByRole("option", { name: /Arrival/i });
     await user.click(option);
-
-    // Rate 5 stars inline and save
-    await user.click(screen.getByRole("radio", { name: "5 stars" }));
     await user.click(screen.getByRole("button", { name: /Save Watch/i }));
-
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/v1/library/watches",
@@ -142,8 +177,9 @@ describe("Movie Ranking App", () => {
       ),
     );
 
+    // Analytics renders GitHub-style ActivityHeatmap
     await user.click(screen.getByRole("button", { name: /Analytics/i }));
-    expect(await screen.findByText("Unique Movies")).toBeInTheDocument();
-    expect(screen.getByText("4.50")).toBeInTheDocument();
+    expect(await screen.findByText("2 watches in the last year")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Rolling year watch activity/i })).toBeInTheDocument();
   });
 });
