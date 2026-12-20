@@ -1,0 +1,67 @@
+[project]
+name = "movie-ranking"
+repo = "https://github.com/srmccray/movie-ranking-v2.git"
+docs_dir = "docs/project"
+site_output = "dist/site"
+
+[architecture]
+file_length_limit = 500
+buffer_target = 10
+buffer_warning_threshold = 6
+
+components = [
+  { id = "core", name = "Core Shared Kernel, Config, Database & Errors", path = "src/core" },
+  { id = "composition", name = "FastAPI Composition Root & OpenAPI Frontdoor", path = "src/composition" },
+  { id = "catalog", name = "Movie Catalog & TMDB Adapter", path = "src/catalog" },
+  { id = "library", name = "Watch Log & Ratings", path = "src/library" },
+  { id = "analytics", name = "Viewing Analytics", path = "src/analytics" },
+  { id = "imports", name = "Amazon Prime Import & v1 Ratings Migration", path = "src/imports" },
+  { id = "web", name = "React Web Frontend", path = "web/src" },
+  { id = "infra", name = "AWS CDK Serverless Infrastructure", path = "infra" }
+]
+
+[vertical_slices]
+slices = [
+  { type = "spike", name = "Architectural Spike", prefix = "SPIKE:", requires_adr = true },
+  { type = "domain", name = "Domain Model & State Handlers" },
+  { type = "api", name = "Public API Contracts" },
+  { type = "ui", name = "User Interface & Component Stories" },
+  { type = "test", name = "Blackbox Frontdoor Test Suite" }
+]
+
+[quality]
+testing_style = "blackbox-frontdoor"
+require_bdd = true
+# NOTE: these commands become live once code exists (src/, web/, scripts/, infra/ are planned, not yet created).
+preflight = [
+  "uv lock --check",
+  "uv run spec-ops health",
+  "uv run spec-ops health --architecture",
+  "uv run ruff check src tests scripts alembic",
+  "uv run mypy src scripts",
+  "uv run pytest",
+  "npm --prefix web run lint",
+  "npm --prefix web run typecheck",
+  "npm --prefix web test",
+  "npm --prefix infra test"
+]
+
+[execution]
+agent_command = "agy --dangerously-skip-permissions -p {prompt}"
+agent_max_attempts = 3
+git_branch_prefix = "feat/"
+backlog_isolation = true
+
+target_agents = ["antigravity"]
+
+[profiles]
+installed = ["core", "bdd", "ddd", "security"]
+version = "0.1.0"
+
+[security]
+secret_scanning = true
+lockfile_immutability = true
+enforce_lockfile = true
+sandbox_enabled = true
+allowed_commands = ["pytest", "git", "uv", "npm"]
+reporting_contact = "security@example.com"

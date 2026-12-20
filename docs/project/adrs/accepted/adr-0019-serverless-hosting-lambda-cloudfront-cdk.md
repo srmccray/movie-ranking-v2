@@ -1,0 +1,21 @@
+---
+id: ADR-0019
+title: "Serverless Hosting: ARM64 Lambda, HTTP API, CloudFront/S3 via AWS CDK"
+status: Accepted
+domain: "Infrastructure"
+date: '2026-12-20'
+---
+
+# ADR-0019: Serverless Hosting: ARM64 Lambda, HTTP API, CloudFront/S3 via AWS CDK
+
+## Status
+Accepted
+
+## Context
+Usage is sporadic (~1x/week average, ~1x/day max), so fixed monthly compute/VPC charges are unacceptable.
+
+## Decision
+Host FastAPI on ARM64 AWS Lambda behind API Gateway HTTP API, and serve the Vite SPA from S3 behind CloudFront OAC (single origin for BFF cookies), managed in AWS CDK TypeScript and deployed from CI with automated migrations. Store secrets in SSM Parameter Store (`SecureString`). Omit VPC/NAT Gateways and cap CloudWatch log retention at 14 days. Target **~$0–$1/month expected spend (<$2/month ceiling)**.
+
+## Consequences
+- Near-zero idle spend and reproducible infra. Cold starts (~1–2s with Neon wake) are handled gracefully with frontend loading skeletons.

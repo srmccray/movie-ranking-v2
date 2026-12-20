@@ -1,0 +1,42 @@
+---
+id: '0007'
+title: Guardrails, Preflight and AI Evaluation
+status: Shaped
+created: 2026-12-20
+target_persona: Robin
+component: core
+---
+
+# PRD-0007 — Guardrails, Preflight and AI Evaluation
+
+## Who this is for
+
+- **Robin**: Strict preflight and evidence-based gating of agent-generated changes.
+
+## What the person cannot do today
+
+- Agent-authored changes need strong, automatic evidence before merge.
+
+## What good looks like
+
+1. Strict preflight identical locally and in CI, sharing conventions with `identity-service` (`ADR-0024`).
+2. Blackbox frontdoor and BDD evidence per story; invariants (file limits, lockfile, secret scanning, 4/4 active persona audit).
+3. Traceability from persona to PRD to story to task to commit.
+
+## What this does not do
+
+- Manual-only review processes.
+
+## Checkable Outcomes
+
+1. `spec-ops` preflight fails the build on lint, type, test, file-length, lockfile, or secret violations.
+2. Every accepted story has an executable scenario.
+3. `spec-ops trace` and `spec-ops persona audit` report zero orphaned artifacts and 100% active persona coverage.
+
+## Linked User Stories
+
+- [`US-0009`: Gate agent changes with preflight](../../user_stories/accepted/us-0009-gate-agent-changes-with-preflight.md)
+
+## Implementing Backlog Tasks
+
+- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)

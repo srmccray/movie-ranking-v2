@@ -1,0 +1,49 @@
+---
+id: '0001'
+title: Identity-Service Sign-In
+status: Shaped
+created: 2026-12-20
+target_persona: Sam
+component: web
+---
+
+# PRD-0001 — Identity-Service Sign-In
+
+## Who this is for
+
+- **Sam**: Sign in via identity-service OIDC Auth Code + PKCE; no local passwords or user table; sub is the owner key.
+
+## What the person cannot do today
+
+- Cannot sign in to v2; v1 passwords/Google auth are not reused.
+- No shared account across Stephen's apps.
+
+## What good looks like
+
+1. Sign-in redirects to `identity-service` (OIDC Auth Code + `S256` PKCE, client `movie-ranking-web`) via a **Stateless Cookie BFF** (`ADR-0016`: `/api/v1/auth/login`, `/callback`, `/refresh`, `/logout`, `/me`).
+2. API verifies `EdDSA` JWTs offline via `identity-client` (`create_principal_dependency` with `mr_access_token` cookie + `X-CSRF-Token` double-submit, plus `Authorization: Bearer` for CLI/tests); `sub` is the owner key with zero local user/password tables.
+3. Weekly return visits silently rotate tokens via the `HttpOnly` refresh cookie without losing form state.
+4. `user.deleted` webhook purges that user's data.
+
+## What this does not do
+
+- Local password/Google auth or MFA UI (owned by `identity-service`).
+- Multi-user sharing or workspaces.
+- Storing OAuth tokens in `localStorage` or browser JavaScript.
+
+## Checkable Outcomes
+
+1. An unauthenticated request to any data endpoint returns `401` (RFC 7807).
+2. Completing the Cookie BFF `/api/v1/auth/callback` sets `HttpOnly` session cookies and `csrf_token` without exposing tokens in the URL or `localStorage`.
+3. Unsafe cookie-authenticated requests without a matching `X-CSRF-Token` header return `403`.
+4. A token for a different `sub` cannot read another user's data, and a signed `user.deleted` webhook removes all rows for that `sub`.
+
+## Linked User Stories
+
+- [`US-0001`: Sign in through identity-service](../../user_stories/accepted/us-0001-sign-in-through-identity-service.md)
+- [`US-0002`: Account deletion purges my data](../../user_stories/accepted/us-0002-account-deletion-purges-my-data.md)
+
+## Implementing Backlog Tasks
+
+- [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
+- [`TASK-0004`: BFF code-exchange and cookie session (G1)](../../backlog/proposed/0004-bff-session-helper.md)

@@ -1,0 +1,45 @@
+---
+id: '0006'
+title: Local Developer Experience
+status: Shaped
+created: 2026-12-20
+target_persona: Dev
+component: core
+---
+
+# PRD-0006 — Local Developer Experience
+
+## Who this is for
+
+- **Dev**: Clone to running app with sign-in in under two minutes via one command.
+
+## What the person cannot do today
+
+- Local setup requires deployed services or many manual steps.
+
+## What good looks like
+
+1. One command (`scripts/dev.py up`) starts v2 Postgres, starts/reuses sibling `../identity-service` sandbox (`:8000`), applies migrations, seeds data, and runs v2 API (`:8100`) + Vite web (`:5173` proxying `/api`).
+2. Fast `--offline` mode and test default using `identity_client.testing.LocalIssuer` and a fake TMDB.
+3. `scripts/dev.py doctor --json` diagnoses readiness; hot reload for API and web.
+
+## What this does not do
+
+- Deploying to AWS from a laptop.
+
+## Checkable Outcomes
+
+1. Clone to signed-in running app in under 2 minutes on a warm machine (prereqs installed).
+2. `dev.py doctor --json` reports all green.
+3. The full test suite runs with zero network access.
+4. v2 ports (`5173` web, `8100` API) never collide with `identity-service` (`8000`).
+
+## Linked User Stories
+
+- [`US-0008`: Start the full local stack with one command](../../user_stories/accepted/us-0008-start-the-full-local-stack-with-one-command.md)
+
+## Implementing Backlog Tasks
+
+- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0002`: identity-service: detachable sandbox status contract (G3)](../../backlog/proposed/0002-identity-sandbox-contract.md)
+- [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
