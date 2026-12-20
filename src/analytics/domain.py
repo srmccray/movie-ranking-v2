@@ -1,0 +1,146 @@
+"""Pure viewing analytics domain calculations over WatchEvent samples."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
+
+
+@dataclass(frozen=True, slots=True)
+class WatchAnalyticsSample:
+    """Pure projection of a watch event joined with movie metadata."""
+
+    movie_id: str
+    watched_at: datetime
+    rating: int
+    genre_ids: tuple[int, ...] = ()
+    runtime_minutes: int | None = None
+
+    @property
+    def watched_date(self) -> date:
+        """Return UTC calendar date of the watch."""
+        dt = self.watched_at
+        utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+        return utc_dt.date()
+
+
+@dataclass(frozen=True, slots=True)
+class SummaryStats:
+    """Overall viewing summary including rewatch counts and streaks."""
+
+    unique_movies: int
+    total_watches: int
+    total_rewatches: int
+    average_rating: float
+    total_runtime_minutes: int
+    longest_streak_days: int
+
+
+@dataclass(frozen=True, slots=True)
+class GenreStat:
+    """Aggregated watch count and average rating for a single genre."""
+
+    genre_id: int
+    genre_name: str
+    watch_count: int
+    average_rating: float
+
+
+def rolling_year_bounds(today: date) -> tuple[date, date]:
+    """Return [start_date, end_date] covering the rolling year through end of month."""
+    rolling_start = date(today.year - 1, today.month, 1)
+    start_date = rolling_start - timedelta(days=(rolling_start.weekday() + 1) % 7)
+    if today.month == 12:
+        end_date = date(today.year + 1, 1, 1) - timedelta(days=1)
+    else:
+        end_date = date(today.year, today.month + 1, 1) - timedelta(days=1)
+    return start_date, end_date
+
+
+def _longest_streak(dates: set[date]) -> int:
+    if not dates:
+        return 0
+    ordered = sorted(dates)
+    longest = 1
+    current = 1
+    for idx in range(1, len(ordered)):
+        if ordered[idx] - ordered[idx - 1] == timedelta(days=1):
+            current += 1
+            if current > longest:
+                longest = current
+        else:
+            current = 1
+    return longest
+
+
+def compute_summary_stats(samples: Sequence[WatchAnalyticsSample]) -> SummaryStats:
+    """Compute summary viewing statistics across all watch samples."""
+    if not samples:
+        return SummaryStats(
+            unique_movies=0,
+            total_watches=0,
+            total_rewatches=0,
+            average_rating=0.0,
+            total_runtime_minutes=0,
+            longest_streak_days=0,
+        )
+    unique_movies = len({s.movie_id for s in samples})
+    total_watches = len(samples)
+    total_rewatches = max(0, total_watches - unique_movies)
+    avg_rating = round(sum(s.rating for s in samples) / total_watches, 2)
+    total_runtime = sum(s.runtime_minutes or 0 for s in samples)
+    streak = _longest_streak({s.watched_date for s in samples})
+    return SummaryStats(
+        unique_movies=unique_movies,
+        total_watches=total_watches,
+        total_rewatches=total_rewatches,
+        average_rating=avg_rating,
+        total_runtime_minutes=total_runtime,
+        longest_streak_days=streak,
+    )
+
+
+def compute_activity_days(
+    samples: Sequence[WatchAnalyticsSample],
+    *,
+    start_date: date,
+    end_date: date,
+) -> list[tuple[date, int]]:
+    """Count watches per UTC calendar day within [start_date, end_date]."""
+    counts: Counter[date] = Counter()
+    for sample in samples:
+        day = sample.watched_date
+        if start_date <= day <= end_date:
+            counts[day] += 1
+    return sorted(counts.items(), key=lambda pair: pair[0])
+
+
+def compute_genre_breakdown(
+    samples: Sequence[WatchAnalyticsSample],
+    genre_names_map: dict[int, str],
+) -> list[GenreStat]:
+    """Compute per-genre watch counts and average ratings."""
+    counts: Counter[int] = Counter()
+    rating_sums: Counter[int] = Counter()
+    for sample in samples:
+        for gid in set(sample.genre_ids):
+            counts[gid] += 1
+            rating_sums[gid] += sample.rating
+    stats = [
+        GenreStat(
+            genre_id=gid,
+            genre_name=genre_names_map.get(gid, f"Genre {gid}"),
+            watch_count=count,
+            average_rating=round(rating_sums[gid] / count, 2),
+        )
+        for gid, count in counts.items()
+    ]
+    return sorted(stats, key=lambda g: (-g.watch_count, g.genre_name))
+
+
+def compute_rating_distribution(samples: Sequence[WatchAnalyticsSample]) -> list[tuple[int, int]]:
+    """Return deterministic (rating, count) pairs for ratings 1 through 5."""
+    counts: Counter[int] = Counter(s.rating for s in samples)
+    return [(rating, counts.get(rating, 0)) for rating in range(1, 6)]

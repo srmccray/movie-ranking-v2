@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, Query, Request, Response
 from identity_client import JWKSClient, JWTVerifier
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from analytics.router import build_analytics_router
 from catalog.fake_adapter import FakeMovieMetadataAdapter
 from catalog.ports import MovieMetadataPort
 from catalog.router import build_catalog_router
@@ -109,5 +110,6 @@ def create_app(
     app.include_router(build_webhook_router(runtime_settings))
     app.include_router(build_catalog_router(current_owner_id))
     app.include_router(build_library_router(current_owner_id))
+    app.include_router(build_analytics_router(current_owner_id))
 
     return app
