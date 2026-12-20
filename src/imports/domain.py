@@ -1,43 +1,12 @@
-"""Pure domain parsing, matching, and checksum helpers for Prime CSV and v1 migration."""
+"""Pure domain matching and checksum helpers for v1 Neon ratings migration."""
 
 from __future__ import annotations
 
-import csv
 import hashlib
-import io
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from difflib import SequenceMatcher
-
-_DATE_FORMATS = (
-    "%Y-%m-%d",
-    "%m/%d/%Y",
-    "%d/%m/%Y",
-    "%Y-%m-%dT%H:%M:%S",
-    "%Y-%m-%dT%H:%M:%SZ",
-    "%Y-%m-%d %H:%M:%S",
-)
-
-
-@dataclass(frozen=True, slots=True)
-class ParsedPrimeMovie:
-    """Single parsed movie row from an Amazon Prime watch-history CSV."""
-
-    title: str
-    watched_at: datetime | None
-    year: int | None
-    fingerprint: str
-
-
-@dataclass(frozen=True, slots=True)
-class PrimeCsvParseResult:
-    """Summary of parsing an Amazon Prime CSV file."""
-
-    movies: tuple[ParsedPrimeMovie, ...]
-    total_rows: int
-    tv_shows_filtered: int
-    skipped_rows: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,75 +35,6 @@ def normalize_utc_dt(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
-
-
-def parse_prime_date(raw: str | None) -> tuple[datetime | None, int | None]:
-    """Parse common Amazon Prime CSV date strings into UTC datetime and year."""
-    if not raw or not raw.strip():
-        return None, None
-    cleaned = raw.strip()
-    for fmt in _DATE_FORMATS:
-        try:
-            dt = datetime.strptime(cleaned, fmt).replace(tzinfo=UTC)
-            return dt, dt.year
-        except ValueError:
-            continue
-    if len(cleaned) >= 4 and cleaned[:4].isdigit():
-        year = int(cleaned[:4])
-        if 1900 <= year <= 2100:
-            return None, year
-    return None, None
-
-
-def compute_prime_fingerprint(title: str, watched_at: datetime | None) -> str:
-    """Compute a deterministic idempotency key for a Prime watch row."""
-    date_part = normalize_utc_dt(watched_at).date().isoformat() if watched_at else "undated"
-    raw = f"{title.strip().lower()}|{date_part}".encode()
-    return f"prime:{hashlib.sha256(raw).hexdigest()[:24]}"
-
-
-def parse_amazon_prime_csv(raw_bytes: bytes) -> PrimeCsvParseResult:
-    """Parse an Amazon Prime Video watch-history CSV into movie entries."""
-    if not raw_bytes.strip():
-        raise ValueError("CSV file is empty.")
-    try:
-        text = raw_bytes.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = raw_bytes.decode("latin-1")
-
-    reader = csv.DictReader(io.StringIO(text))
-    if not reader.fieldnames or not {"Type", "Title"}.issubset(set(reader.fieldnames)):
-        raise ValueError("CSV missing required 'Type' and 'Title' columns.")
-
-    movies: list[ParsedPrimeMovie] = []
-    total_rows = 0
-    tv_filtered = 0
-    skipped = 0
-    for row in reader:
-        total_rows += 1
-        row_type = (row.get("Type") or "").strip().lower()
-        title = (row.get("Title") or "").strip()
-        if not title:
-            skipped += 1
-            continue
-        if row_type != "movie":
-            tv_filtered += 1
-            continue
-        watched_at, year = parse_prime_date(row.get("Date Watched"))
-        movies.append(
-            ParsedPrimeMovie(
-                title=title,
-                watched_at=watched_at,
-                year=year,
-                fingerprint=compute_prime_fingerprint(title, watched_at),
-            )
-        )
-    return PrimeCsvParseResult(
-        movies=tuple(movies),
-        total_rows=total_rows,
-        tv_shows_filtered=tv_filtered,
-        skipped_rows=skipped,
-    )
 
 
 def score_title_match(query_title: str, candidate_title: str) -> float:

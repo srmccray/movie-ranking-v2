@@ -1,32 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type LibraryEntry, type LibraryPage, type MeResponse } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
-import { ImportView } from "./components/ImportView";
-import { LibraryView } from "./components/LibraryView";
-import { QuickAddModal } from "./components/QuickAddModal";
+import { InlineAddMoviePanel, type SelectedMovieTarget } from "./components/InlineAddMoviePanel";
+import { LibraryView, type LibrarySort } from "./components/LibraryView";
 
-type TabKey = "library" | "analytics" | "import";
+type TabKey = "movies" | "analytics";
 
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [me, setMe] = useState<MeResponse | null>(null);
-  const [tab, setTab] = useState<TabKey>("library");
+  const [tab, setTab] = useState<TabKey>("movies");
+  const [sort, setSort] = useState<LibrarySort>("recent");
   const [libraryPage, setLibraryPage] = useState<LibraryPage | null>(null);
   const [loadingLib, setLoadingLib] = useState(false);
-  const [quickAddTarget, setQuickAddTarget] = useState<{
-    open: boolean;
-    movie: { tmdb_id: number; title: string; year: number | null } | null;
-  }>({ open: false, movie: null });
+  const [rewatchTarget, setRewatchTarget] = useState<SelectedMovieTarget | null>(null);
 
-  const loadLibrary = useCallback(async (page = 1) => {
+  const loadLibrary = useCallback(async (page = 1, sortMode: LibrarySort = sort) => {
     setLoadingLib(true);
     try {
-      const data = await api.listLibrary(page, 12, "recent");
+      const data = await api.listLibrary(page, 12, sortMode);
       setLibraryPage(data);
     } finally {
       setLoadingLib(false);
     }
-  }, []);
+  }, [sort]);
 
   useEffect(() => {
     let active = true;
@@ -36,7 +33,7 @@ export function App() {
         if (!active) return;
         setMe(profile);
         setAuthChecked(true);
-        void loadLibrary(1);
+        void loadLibrary(1, "recent");
       })
       .catch(() => {
         if (!active) return;
@@ -82,13 +79,6 @@ export function App() {
         <div className="header-actions">
           <button
             type="button"
-            className="btn btn-primary"
-            onClick={() => setQuickAddTarget({ open: true, movie: null })}
-          >
-            + Log Watch
-          </button>
-          <button
-            type="button"
             className="btn"
             onClick={async () => {
               await api.logout();
@@ -101,46 +91,55 @@ export function App() {
       </header>
 
       <nav className="tab-nav" aria-label="Primary sections">
-        {(["library", "analytics", "import"] as TabKey[]).map((key) => (
+        {(["movies", "analytics"] as TabKey[]).map((key) => (
           <button
             key={key}
             type="button"
             className={`btn ${tab === key ? "btn-active" : ""}`}
             onClick={() => setTab(key)}
           >
-            {key === "library" ? "Library" : key === "analytics" ? "Analytics" : "Import"}
+            {key === "movies" ? "Movies" : "Analytics"}
           </button>
         ))}
       </nav>
 
       <main>
-        {tab === "library" && (
-          <LibraryView
-            pageData={libraryPage}
-            loading={loadingLib}
-            onRefresh={loadLibrary}
-            onRewatch={(entry: LibraryEntry) =>
-              setQuickAddTarget({
-                open: true,
-                movie: { tmdb_id: entry.tmdb_id, title: entry.title, year: entry.year ?? null },
-              })
-            }
-          />
+        {tab === "movies" && (
+          <div className="movies-page-stack">
+            <InlineAddMoviePanel
+              rewatchTarget={rewatchTarget}
+              onClearRewatch={() => setRewatchTarget(null)}
+              onSaved={async () => {
+                await loadLibrary(1, sort);
+              }}
+            />
+            <LibraryView
+              pageData={libraryPage}
+              loading={loadingLib}
+              sort={sort}
+              onSortChange={(nextSort) => {
+                setSort(nextSort);
+                void loadLibrary(1, nextSort);
+              }}
+              onRefresh={loadLibrary}
+              onRewatch={(entry: LibraryEntry) => {
+                setRewatchTarget({
+                  tmdb_id: entry.tmdb_id,
+                  title: entry.title,
+                  year: entry.year ?? null,
+                  poster_url: entry.poster_url ?? null,
+                  current_rating: entry.current_rating,
+                  watch_count: entry.watch_count,
+                });
+                if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+            />
+          </div>
         )}
         {tab === "analytics" && <AnalyticsView />}
-        {tab === "import" && <ImportView onImported={() => loadLibrary(1)} />}
       </main>
-
-      {quickAddTarget.open && (
-        <QuickAddModal
-          initialMovie={quickAddTarget.movie}
-          onClose={() => setQuickAddTarget({ open: false, movie: null })}
-          onSaved={async () => {
-            await loadLibrary(1);
-            setTab("library");
-          }}
-        />
-      )}
     </div>
   );
 }
