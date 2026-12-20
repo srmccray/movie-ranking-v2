@@ -2,37 +2,48 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
+import { MovieRankingOidcRoleStack } from "../lib/deploy-role";
 import { MovieRankingStack } from "../lib/movie-ranking-stack";
 
-function synthTemplate(): Template {
+function synthTemplate(extraProps?: Partial<cdk.StackProps> & {
+  hostedZoneId?: string;
+  domainName?: string;
+  hostedZoneName?: string;
+}): Template {
   const app = new cdk.App();
   const stack = new MovieRankingStack(app, "TestMovieRankingV2Stack", {
     ssmParameterPrefix: "/movie-ranking-v2/prod/",
     env: { account: "111122223333", region: "us-east-1" },
+    ...extraProps,
   });
   return Template.fromStack(stack);
 }
 
 const template = synthTemplate();
 
-test("Lambda uses ARM64 Python 3.13, 512 MB, 14-day logs, and zero secrets in env", () => {
+test("Lambda uses ARM64 container image, 512 MB, live alias, ECR scan, 14-day logs, zero secrets", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
-    Runtime: "python3.13",
+    PackageType: "Image",
     Architectures: ["arm64"],
     MemorySize: 512,
     Timeout: 15,
     TracingConfig: { Mode: "Active" },
   });
-
+  template.hasResourceProperties("AWS::Lambda::Alias", {
+    Name: "live",
+  });
+  template.hasResourceProperties("AWS::ECR::Repository", {
+    ImageScanningConfiguration: { ScanOnPush: true },
+  });
   template.hasResourceProperties("AWS::Logs::LogGroup", {
     RetentionInDays: 14,
   });
 
   const functions = template.findResources("AWS::Lambda::Function");
   const apiFn = Object.values(functions).find(
-    (res) => res.Properties?.Handler === "lambda_handler.handler",
+    (res) => res.Properties?.PackageType === "Image",
   );
-  assert.ok(apiFn, "Expected API Lambda function");
+  assert.ok(apiFn, "Expected container-image API Lambda function");
   const envVars = apiFn.Properties?.Environment?.Variables ?? {};
   assert.equal(envVars.APP_ENV, "production");
   assert.equal(envVars.SSM_PARAMETER_PREFIX, "/movie-ranking-v2/prod/");
@@ -59,7 +70,7 @@ test("Zero VPC or NAT Gateway resources to stay under $2/month idle ceiling", ()
   );
 });
 
-test("S3 bucket is private and CloudFront routes /api/* with caching disabled", () => {
+test("S3 bucket is private and CloudFront configures SPA rewrite + uncached /api/*", () => {
   template.hasResourceProperties("AWS::S3::Bucket", {
     PublicAccessBlockConfiguration: {
       BlockPublicAcls: true,
@@ -68,6 +79,10 @@ test("S3 bucket is private and CloudFront routes /api/* with caching disabled", 
       RestrictPublicBuckets: true,
     },
   });
+  assert.equal(
+    Object.keys(template.findResources("AWS::CloudFront::Function")).length,
+    1,
+  );
 
   const distributions = template.findResources("AWS::CloudFront::Distribution");
   const dist = Object.values(distributions)[0];
@@ -79,6 +94,45 @@ test("S3 bucket is private and CloudFront routes /api/* with caching disabled", 
   assert.ok(apiBehavior, "Expected /api/* cache behavior");
   assert.equal(
     apiBehavior.CachePolicyId,
-    "4135ea2d-6df8-44a3-9df3-4b5a84be39ad", // Managed-CachingDisabled
+    "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
   );
+});
+
+test("Custom domain provisions ACM certificate, CloudFront alias, and Route53 A/AAAA records", () => {
+  const domainTemplate = synthTemplate({
+    domainName: "movies-2.stephenmccray.com",
+    hostedZoneName: "stephenmccray.com",
+    hostedZoneId: "ZKW7VVP2HVBFL",
+  });
+  domainTemplate.hasResourceProperties("AWS::CertificateManager::Certificate", {
+    DomainName: "movies-2.stephenmccray.com",
+  });
+  domainTemplate.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      Aliases: ["movies-2.stephenmccray.com"],
+    },
+  });
+  domainTemplate.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "movies-2.stephenmccray.com.",
+    Type: "A",
+  });
+  domainTemplate.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "movies-2.stephenmccray.com.",
+    Type: "AAAA",
+  });
+});
+
+test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranking-v2", () => {
+  const app = new cdk.App();
+  const roleStack = new MovieRankingOidcRoleStack(app, "TestOidcRoles", {
+    githubRepo: "srmccray/movie-ranking-v2",
+    stackNamePrefix: "MovieRankingV2Stack",
+    cleanSsmPrefix: "movie-ranking-v2/prod",
+    env: { account: "111122223333", region: "us-east-1" },
+  });
+  const roleTemplate = Template.fromStack(roleStack);
+  const roles = roleTemplate.findResources("AWS::IAM::Role");
+  assert.equal(Object.keys(roles).length, 2);
+  const serialized = JSON.stringify(roles);
+  assert.ok(serialized.includes("repo:srmccray/movie-ranking-v2:*"));
 });

@@ -1,0 +1,293 @@
+name: Deploy Movie Ranking v2 (AWS Serverless)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-movie-ranking-v2
+  cancel-in-progress: false
+
+env:
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test-and-verify:
+    name: Deploy Preflight Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      - name: Verify lockfile and run Python suite
+        run: |
+          uv lock --check
+          uv sync --locked
+          uv run pytest --ignore=tests/e2e
+      - name: Verify CDK tests and offline synth
+        run: |
+          cd infra
+          npm ci --ignore-scripts
+          npm test
+          npx cdk synth --quiet
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        with:
+          platforms: arm64
+      - name: Build ARM64 Lambda container image and smoke-invoke
+        run: |
+          docker build --platform linux/arm64 --provenance=false -t movie-ranking-v2-lambda:ci .
+          docker run --rm --entrypoint /var/lang/bin/python3 \
+            -e PYTHONPATH=/var/task \
+            -v "$(pwd)/scripts/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
+            movie-ranking-v2-lambda:ci \
+            /tmp/lambda_smoke.py
+
+  aws-preflight:
+    name: AWS Preflight (cdk diff & IAM Simulation)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: infra_filter
+        with:
+          filters: |
+            infra:
+              - 'infra/**'
+      - name: Check read-only AWS preflight role
+        id: check_preflight
+        env:
+          PREFLIGHT_ROLE: ${{ secrets.AWS_PREFLIGHT_ROLE_ARN }}
+        run: |
+          if [ -z "$PREFLIGHT_ROLE" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
+        with:
+          role-to-assume: ${{ secrets.AWS_PREFLIGHT_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
+        with:
+          python-version: "3.13"
+      - name: Run cdk diff replacement check and IAM simulation
+        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
+        env:
+          DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+        run: |
+          uv sync --locked
+          cd infra && npm ci --ignore-scripts && npx cdk diff MovieRankingV2Stack --no-color > /tmp/cdk-diff.txt 2>&1 || true
+          cd ..
+          cat /tmp/cdk-diff.txt
+          uv run python scripts/simulate_deploy_iam.py --check-diff-file /tmp/cdk-diff.txt
+          if [ -n "$DEPLOY_ROLE_ARN" ]; then
+            uv run python scripts/simulate_deploy_iam.py --role-arn "$DEPLOY_ROLE_ARN"
+          fi
+
+  deploy:
+    name: Deploy SPA & Container Lambda
+    needs: [test-and-verify]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: changes
+        with:
+          filters: |
+            infra:
+              - 'infra/**'
+            alembic:
+              - 'alembic/**'
+              - 'alembic.ini'
+            web:
+              - 'web/**'
+            runtime:
+              - 'src/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'lambda_handler.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+      - name: Compute deploy scope
+        id: scope
+        run: |
+          DISPATCH="${{ github.event_name == 'workflow_dispatch' }}"
+          RUN_CDK="false"; RUN_ALEMBIC="false"; RUN_WEB="false"; RUN_RUNTIME="false"; SHOULD_DEPLOY="false"
+          if [ "$DISPATCH" = "true" ] || [ "${{ steps.changes.outputs.infra }}" = "true" ]; then RUN_CDK="true"; fi
+          if [ "$DISPATCH" = "true" ] || [ "${{ steps.changes.outputs.alembic }}" = "true" ]; then RUN_ALEMBIC="true"; fi
+          if [ "$DISPATCH" = "true" ] || [ "${{ steps.changes.outputs.web }}" = "true" ]; then RUN_WEB="true"; fi
+          if [ "$DISPATCH" = "true" ] || [ "${{ steps.changes.outputs.runtime }}" = "true" ]; then RUN_RUNTIME="true"; fi
+          if [ "$RUN_CDK" = "true" ] || [ "$RUN_ALEMBIC" = "true" ] || [ "$RUN_WEB" = "true" ] || [ "$RUN_RUNTIME" = "true" ]; then
+            SHOULD_DEPLOY="true"
+          fi
+          echo "should_deploy=${SHOULD_DEPLOY}" >> "$GITHUB_OUTPUT"
+          echo "run_cdk=${RUN_CDK}" >> "$GITHUB_OUTPUT"
+          echo "run_alembic=${RUN_ALEMBIC}" >> "$GITHUB_OUTPUT"
+          echo "run_web=${RUN_WEB}" >> "$GITHUB_OUTPUT"
+          echo "run_runtime=${RUN_RUNTIME}" >> "$GITHUB_OUTPUT"
+      - name: Check AWS deploy role secret
+        id: check_aws
+        if: steps.scope.outputs.should_deploy == 'true'
+        env:
+          ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE_ARN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        if: steps.scope.outputs.should_deploy == 'true' && steps.check_aws.outputs.configured == 'true'
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_cdk == 'true' || steps.scope.outputs.run_runtime == 'true')
+        with:
+          platforms: arm64
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.check_aws.outputs.configured == 'true' && ((steps.scope.outputs.run_cdk == 'true' && vars.ENABLE_CDK_DEPLOY == 'true') || steps.scope.outputs.run_web == 'true')
+        with:
+          node-version: "22"
+      - name: Deploy CDK infrastructure
+        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_cdk == 'true' && vars.ENABLE_CDK_DEPLOY == 'true'
+        env:
+          ACM_CERTIFICATE_ARN: ${{ vars.ACM_CERTIFICATE_ARN }}
+          HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+        run: |
+          cd infra
+          npm ci --ignore-scripts
+          npx cdk deploy MovieRankingV2Stack --require-approval never
+      - name: Resolve CloudFormation stack outputs
+        id: stack
+        if: steps.check_aws.outputs.configured == 'true'
+        run: |
+          OUTPUTS=$(aws cloudformation describe-stacks --stack-name MovieRankingV2Stack --query 'Stacks[0].Outputs' --output json)
+          BUCKET=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="SiteBucketName").OutputValue // empty')
+          FN=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="LambdaFunctionName").OutputValue // empty')
+          DIST=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="DistributionId").OutputValue // empty')
+          ECR_URI=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="EcrRepositoryUri").OutputValue // empty')
+          DOMAIN_URL=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="DomainUrl").OutputValue // empty')
+          echo "bucket=${BUCKET}" >> "$GITHUB_OUTPUT"
+          echo "lambda=${FN}" >> "$GITHUB_OUTPUT"
+          echo "dist=${DIST}" >> "$GITHUB_OUTPUT"
+          echo "ecr_uri=${ECR_URI}" >> "$GITHUB_OUTPUT"
+          echo "domain_url=${DOMAIN_URL}" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_alembic == 'true' || vars.ENABLE_SMOKE_CHECK == 'true')
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_alembic == 'true' || vars.ENABLE_SMOKE_CHECK == 'true')
+        with:
+          python-version: "3.13"
+      - name: Run Alembic database migrations
+        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_alembic == 'true'
+        run: |
+          uv sync --locked
+          SSM_PREFIX="/movie-ranking-v2/prod"
+          DB_URL=$(aws ssm get-parameter --name "${SSM_PREFIX}/DATABASE_URL_UNPOOLED" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null || aws ssm get-parameter --name "${SSM_PREFIX}/DATABASE_URL" --with-decryption --query 'Parameter.Value' --output text)
+          DATABASE_URL="$DB_URL" uv run alembic upgrade head
+      - name: Build and sync web SPA to S3
+        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_web == 'true'
+        run: |
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web run build
+          aws s3 sync web/dist/ "s3://${{ steps.stack.outputs.bucket }}/" \
+            --exclude "index.html" \
+            --cache-control "public,max-age=31536000,immutable" --delete
+          aws s3 cp web/dist/index.html "s3://${{ steps.stack.outputs.bucket }}/index.html" \
+            --cache-control "public,max-age=300"
+      - name: Build and push ARM64 Lambda container image to ECR
+        id: ecr_push
+        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_runtime == 'true'
+        env:
+          ECR_URI: ${{ steps.stack.outputs.ecr_uri }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          ECR_REGISTRY="${ECR_URI%%/*}"
+          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+          docker build --platform linux/arm64 --provenance=false \
+            -t "${ECR_URI}:${IMAGE_TAG}" \
+            -t "${ECR_URI}:latest" .
+          docker push "${ECR_URI}:${IMAGE_TAG}"
+          docker push "${ECR_URI}:latest"
+          echo "image_uri=${ECR_URI}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+      - name: Publish Lambda container version and promote live alias
+        id: lambda_release
+        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_runtime == 'true'
+        env:
+          FN: ${{ steps.stack.outputs.lambda }}
+          IMAGE_URI: ${{ steps.ecr_push.outputs.image_uri }}
+        run: |
+          PREV_VERSION=$(aws lambda get-alias --function-name "$FN" --name live --query 'FunctionVersion' --output text 2>/dev/null || true)
+          NEW_VERSION=$(aws lambda update-function-code \
+            --function-name "$FN" \
+            --image-uri "$IMAGE_URI" \
+            --publish \
+            --query 'Version' \
+            --output text)
+          aws lambda wait function-updated --function-name "$FN"
+          if [ -n "$PREV_VERSION" ] && [ "$PREV_VERSION" != "None" ]; then
+            aws lambda update-alias --function-name "$FN" --name live --function-version "$NEW_VERSION"
+          else
+            aws lambda create-alias --function-name "$FN" --name live --function-version "$NEW_VERSION"
+          fi
+          echo "prev_version=${PREV_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+      - name: Invalidate CloudFront distribution
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_web == 'true' || steps.scope.outputs.run_runtime == 'true' || steps.scope.outputs.run_cdk == 'true')
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ steps.stack.outputs.dist }}" \
+            --paths "/*"
+      - name: Deep smoke check live endpoints with automatic alias rollback
+        if: steps.check_aws.outputs.configured == 'true' && vars.ENABLE_SMOKE_CHECK == 'true'
+        env:
+          FN: ${{ steps.stack.outputs.lambda }}
+          PREV_VERSION: ${{ steps.lambda_release.outputs.prev_version }}
+          NEW_VERSION: ${{ steps.lambda_release.outputs.new_version }}
+          DID_RUNTIME: ${{ steps.scope.outputs.run_runtime }}
+          TARGET_URL: ${{ steps.stack.outputs.domain_url }}
+        run: |
+          uv sync --locked
+          if ! uv run python scripts/smoke_check.py --base-url "${TARGET_URL}" --retries 5 --retry-delay 5 --timeout 20; then
+            echo "::error::Post-deploy smoke check failed."
+            if [ "$DID_RUNTIME" = "true" ] && [ -n "$PREV_VERSION" ] && [ "$PREV_VERSION" != "None" ] && [ "$PREV_VERSION" != "$NEW_VERSION" ]; then
+              echo "Rolling back live alias to version ${PREV_VERSION}..."
+              aws lambda update-alias --function-name "$FN" --name live --function-version "$PREV_VERSION"
+            fi
+            exit 1
+          fi
