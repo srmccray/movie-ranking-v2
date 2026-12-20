@@ -22,7 +22,7 @@ class MovieModel(Base):
     tmdb_id: Mapped[int] = mapped_column(Integer, unique=True, index=True, nullable=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     year: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    poster_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    poster_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     genre_ids: Mapped[list[int]] = mapped_column(JSON, nullable=False, default=list)
     release_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     runtime_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)

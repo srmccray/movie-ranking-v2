@@ -16,6 +16,12 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     with op.batch_alter_table("movies") as batch_op:
+        batch_op.alter_column(
+            "poster_url",
+            existing_type=sa.String(length=512),
+            type_=sa.Text(),
+            existing_nullable=True,
+        )
         batch_op.add_column(sa.Column("vote_count", sa.Integer(), nullable=True))
         batch_op.add_column(sa.Column("overview", sa.Text(), nullable=True))
         batch_op.add_column(sa.Column("tagline", sa.String(length=512), nullable=True))
@@ -42,3 +48,9 @@ def downgrade() -> None:
         batch_op.drop_column("tagline")
         batch_op.drop_column("overview")
         batch_op.drop_column("vote_count")
+        batch_op.alter_column(
+            "poster_url",
+            existing_type=sa.Text(),
+            type_=sa.String(length=512),
+            existing_nullable=True,
+        )
