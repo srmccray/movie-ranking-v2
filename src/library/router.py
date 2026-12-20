@@ -16,13 +16,15 @@ from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
 from library.domain import normalize_utc
-from library.models import LibraryEntryModel
+from library.models import LibraryEntryModel, WatchEventModel
 from library.repository import (
     SortMode,
+    WatchSortMode,
     add_watch_to_library,
     delete_watch_from_library,
     get_entry_by_id,
     list_library_entries,
+    list_watch_events,
     update_watch_in_library,
 )
 
@@ -84,6 +86,60 @@ class LibraryPageDTO(BaseModel):
     page_size: int
     total: int
     items: list[LibraryEntryDTO]
+
+
+class WatchTileDTO(BaseModel):
+    """Serialized per-watch feed tile for home feed rendering and inline editing."""
+
+    watch_id: str
+    entry_id: str
+    movie_id: str
+    tmdb_id: int
+    title: str
+    year: int | None
+    poster_url: str | None
+    genre_names: list[str]
+    runtime_minutes: int | None = None
+    director: str | None = None
+    rating: int
+    watched_at: datetime
+    source: str
+    watch_number: int
+    total_watches: int
+
+
+class WatchFeedPageDTO(BaseModel):
+    """Paginated per-watch feed response."""
+
+    page: int
+    page_size: int
+    total: int
+    items: list[WatchTileDTO]
+
+
+def _serialize_watch_tile(
+    watch: WatchEventModel,
+    entry: LibraryEntryModel,
+    movie: MovieModel,
+    watch_number: int,
+) -> WatchTileDTO:
+    return WatchTileDTO(
+        watch_id=watch.id,
+        entry_id=entry.id,
+        movie_id=movie.id,
+        tmdb_id=movie.tmdb_id,
+        title=movie.title,
+        year=movie.year,
+        poster_url=movie.poster_url,
+        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
+        runtime_minutes=movie.runtime_minutes,
+        director=movie.director,
+        rating=watch.rating,
+        watched_at=normalize_utc(watch.watched_at),
+        source=watch.source,
+        watch_number=watch_number,
+        total_watches=entry.watch_count,
+    )
 
 
 def _serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntryDTO:
@@ -168,6 +224,27 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             page_size=page_size,
             total=total,
             items=[_serialize_entry(entry, movie) for entry, movie in rows],
+        )
+
+    @router.get("/watches", response_model=WatchFeedPageDTO)
+    async def list_watches_feed(
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=20, ge=1, le=100),
+        sort: WatchSortMode = Query(default="recent"),
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> WatchFeedPageDTO:
+        rows, total = await list_watch_events(
+            session, owner_id=owner_id, page=page, page_size=page_size, sort=sort
+        )
+        return WatchFeedPageDTO(
+            page=page,
+            page_size=page_size,
+            total=total,
+            items=[
+                _serialize_watch_tile(watch, entry, movie, watch_num)
+                for watch, entry, movie, watch_num in rows
+            ],
         )
 
     @router.get("/{entry_id}", response_model=LibraryEntryDTO)

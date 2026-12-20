@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 
-export type SelectedMovieTarget = {
+type SelectedMovie = {
   tmdb_id: number;
   title: string;
   year: number | null;
@@ -14,8 +14,6 @@ export type SelectedMovieTarget = {
 };
 
 type Props = {
-  rewatchTarget: SelectedMovieTarget | null;
-  onClearRewatch: () => void;
   onSaved: () => Promise<void>;
 };
 
@@ -27,7 +25,7 @@ function todayDateInput(): string {
   return `${y}-${m}-${d}`;
 }
 
-function toTarget(movie: MovieSearchResult): SelectedMovieTarget {
+function toSelected(movie: MovieSearchResult): SelectedMovie {
   return {
     tmdb_id: movie.tmdb_id,
     title: movie.title,
@@ -38,27 +36,12 @@ function toTarget(movie: MovieSearchResult): SelectedMovieTarget {
   };
 }
 
-export function InlineAddMoviePanel({ rewatchTarget, onClearRewatch, onSaved }: Props) {
-  const [selected, setSelected] = useState<SelectedMovieTarget | null>(rewatchTarget);
+export function InlineAddMoviePanel({ onSaved }: Props) {
+  const [selected, setSelected] = useState<SelectedMovie | null>(null);
   const [rating, setRating] = useState<number>(4);
   const [watchDate, setWatchDate] = useState<string>(todayDateInput());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (rewatchTarget) {
-      setSelected(rewatchTarget);
-      setRating(rewatchTarget.current_rating ?? 4);
-      setWatchDate(todayDateInput());
-      setError(null);
-    }
-  }, [rewatchTarget]);
-
-  const handleChooseDifferent = () => {
-    setSelected(null);
-    setError(null);
-    onClearRewatch();
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +57,6 @@ export function InlineAddMoviePanel({ rewatchTarget, onClearRewatch, onSaved }: 
       setSelected(null);
       setRating(4);
       setWatchDate(todayDateInput());
-      onClearRewatch();
       await onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save watch.");
@@ -88,7 +70,7 @@ export function InlineAddMoviePanel({ rewatchTarget, onClearRewatch, onSaved }: 
       <div className="inline-composer-header">
         <h2 className="card-title">Log a Movie</h2>
         <span className="muted">
-          {selected ? "Rate and save your watch" : "Search by title to add or rewatch"}
+          {selected ? "Rate and save your watch" : "Search by title to log a watch or rewatch"}
         </span>
       </div>
 
@@ -101,7 +83,7 @@ export function InlineAddMoviePanel({ rewatchTarget, onClearRewatch, onSaved }: 
       {!selected ? (
         <MovieAutocomplete
           onSelect={(movie) => {
-            setSelected(toTarget(movie));
+            setSelected(toSelected(movie));
             setRating(movie.current_rating ?? 4);
             setWatchDate(todayDateInput());
             setError(null);
@@ -126,7 +108,10 @@ export function InlineAddMoviePanel({ rewatchTarget, onClearRewatch, onSaved }: 
                 <button
                   type="button"
                   className="btn-link"
-                  onClick={handleChooseDifferent}
+                  onClick={() => {
+                    setSelected(null);
+                    setError(null);
+                  }}
                 >
                   Choose different movie
                 </button>

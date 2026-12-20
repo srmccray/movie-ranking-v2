@@ -215,7 +215,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Watches Feed */
+        get: operations["list_watches_feed_api_v1_library_watches_get"];
         put?: never;
         /** Log Watch */
         post: operations["log_watch_api_v1_library_watches_post"];
@@ -676,6 +677,59 @@ export interface components {
              */
             watched_at: string;
         };
+        /**
+         * WatchFeedPageDTO
+         * @description Paginated per-watch feed response.
+         */
+        WatchFeedPageDTO: {
+            /** Items */
+            items: components["schemas"]["WatchTileDTO"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * WatchTileDTO
+         * @description Serialized per-watch feed tile for home feed rendering and inline editing.
+         */
+        WatchTileDTO: {
+            /** Director */
+            director?: string | null;
+            /** Entry Id */
+            entry_id: string;
+            /** Genre Names */
+            genre_names: string[];
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Rating */
+            rating: number;
+            /** Runtime Minutes */
+            runtime_minutes?: number | null;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Total Watches */
+            total_watches: number;
+            /** Watch Id */
+            watch_id: string;
+            /** Watch Number */
+            watch_number: number;
+            /**
+             * Watched At
+             * Format: date-time
+             */
+            watched_at: string;
+            /** Year */
+            year: number | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -970,6 +1024,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryPageDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_watches_feed_api_v1_library_watches_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                sort?: "recent" | "oldest" | "rating" | "title" | "year";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchFeedPageDTO"];
                 };
             };
             /** @description Validation Error */

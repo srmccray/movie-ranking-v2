@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import {
   api,
+  type ActivityResponse,
   type GenreResponse,
   type RatingDistributionResponse,
   type StatsResponse,
 } from "../api/client";
+import { ActivityHeatmap } from "./ActivityHeatmap";
 
 export function AnalyticsView() {
+  const [activity, setActivity] = useState<ActivityResponse | null>(null);
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [genres, setGenres] = useState<GenreResponse | null>(null);
   const [ratings, setRatings] = useState<RatingDistributionResponse | null>(null);
@@ -14,9 +17,10 @@ export function AnalyticsView() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.getStats(), api.getGenres(), api.getRatings()])
-      .then(([s, g, r]) => {
+    Promise.all([api.getActivity(), api.getStats(), api.getGenres(), api.getRatings()])
+      .then(([a, s, g, r]) => {
         if (!active) return;
+        setActivity(a);
         setStats(s);
         setGenres(g);
         setRatings(r);
@@ -30,7 +34,7 @@ export function AnalyticsView() {
   }, []);
 
   if (error) return <div className="error-banner" role="alert">{error}</div>;
-  if (!stats || !genres || !ratings) {
+  if (!activity || !stats || !genres || !ratings) {
     return (
       <div className="card-grid" aria-busy="true" aria-label="Loading analytics">
         <div className="skeleton" />
@@ -43,6 +47,12 @@ export function AnalyticsView() {
 
   return (
     <section aria-label="Viewing analytics" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <ActivityHeatmap
+        activity={activity.activity}
+        startDate={activity.start_date}
+        endDate={activity.end_date}
+      />
+
       <div className="card-grid">
         <div className="card">
           <span className="muted">Unique Movies</span>

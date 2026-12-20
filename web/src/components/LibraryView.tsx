@@ -1,17 +1,14 @@
-import { useState } from "react";
-import { api, type LibraryEntry, type LibraryPage } from "../api/client";
+import { api, type WatchFeedPage } from "../api/client";
 import { MovieCard } from "./MovieCard";
-import { WatchHistoryModal } from "./WatchHistoryModal";
 
-export type LibrarySort = "recent" | "rating" | "title";
+export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
 
 type Props = {
-  pageData: LibraryPage | null;
+  pageData: WatchFeedPage | null;
   loading: boolean;
-  sort: LibrarySort;
-  onSortChange: (sort: LibrarySort) => void;
-  onRefresh: (page?: number, sort?: LibrarySort) => Promise<void>;
-  onRewatch: (entry: LibraryEntry) => void;
+  sort: WatchSort;
+  onSortChange: (sort: WatchSort) => void;
+  onRefresh: (page?: number, sort?: WatchSort) => Promise<void>;
 };
 
 export function LibraryView({
@@ -20,10 +17,7 @@ export function LibraryView({
   sort,
   onSortChange,
   onRefresh,
-  onRewatch,
 }: Props) {
-  const [historyEntry, setHistoryEntry] = useState<LibraryEntry | null>(null);
-
   if (loading && !pageData) {
     return (
       <div className="card-grid" aria-busy="true" aria-label="Loading library">
@@ -58,24 +52,25 @@ export function LibraryView({
           <select
             className="input"
             value={sort}
-            onChange={(e) => onSortChange(e.target.value as LibrarySort)}
+            onChange={(e) => onSortChange(e.target.value as WatchSort)}
           >
             <option value="recent">Recent Watches</option>
+            <option value="oldest">Oldest Watches</option>
             <option value="rating">Highest Rated</option>
             <option value="title">Title (A–Z)</option>
+            <option value="year">Release Year</option>
           </select>
         </label>
       </div>
 
       <div className="movie-list-grid">
-        {pageData.items.map((entry) => (
+        {pageData.items.map((tile) => (
           <MovieCard
-            key={entry.id}
-            entry={entry}
-            onRewatch={onRewatch}
-            onHistory={setHistoryEntry}
-            onDelete={async (entryId) => {
-              await api.deleteEntry(entryId);
+            key={tile.watch_id}
+            tile={tile}
+            onUpdated={() => onRefresh(pageData.page, sort)}
+            onDelete={async (watchId) => {
+              await api.deleteWatch(watchId);
               await onRefresh(pageData.page, sort);
             }}
           />
@@ -104,17 +99,6 @@ export function LibraryView({
             Next
           </button>
         </div>
-      )}
-
-      {historyEntry && (
-        <WatchHistoryModal
-          entry={historyEntry}
-          onClose={() => setHistoryEntry(null)}
-          onChanged={async () => {
-            await onRefresh(pageData.page, sort);
-            setHistoryEntry(null);
-          }}
-        />
       )}
     </section>
   );
