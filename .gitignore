@@ -25,3 +25,4 @@ infra/.cdk.out/
 infra/cdk.out/
 web/playwright-report/
 web/test-results/
+*.tsbuildinfo

@@ -90,3 +90,25 @@ def test_signed_state_round_trips_and_rejects_expiry_or_tamper(
     tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
     with pytest.raises(ValueError):
         decode_signed_state(key, tampered, now_ts=now_ts + 10)
+
+
+def test_pkce_and_state_edge_cases() -> None:
+    v_auto, c_auto = generate_pkce_pair()
+    assert len(v_auto) >= 43 and "=" not in c_auto
+    assert generate_pkce_pair(v_auto)[1] == c_auto
+
+    assert sanitize_return_to(None) == "/"
+    assert sanitize_return_to("  /library?p=1  ") == "/library?p=1"
+    assert sanitize_return_to("/bad\x7fpath") == "/"
+    assert sanitize_return_to("/bad\x00path") == "/"
+
+    tok = encode_signed_state(
+        "secret-key-123456", state="st", code_verifier="cv", return_to="/", now_ts=100
+    )
+    assert decode_signed_state("secret-key-123456", tok, now_ts=400)["state"] == "st"
+    with pytest.raises(ValueError, match="Expired"):
+        decode_signed_state("secret-key-123456", tok, now_ts=401)
+    with pytest.raises(ValueError, match="Malformed"):
+        decode_signed_state("secret-key-123456", "nodot", now_ts=100)
+    with pytest.raises(ValueError, match="Invalid"):
+        decode_signed_state("wrong-key-123456", tok, now_ts=100)

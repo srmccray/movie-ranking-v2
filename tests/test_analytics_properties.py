@@ -68,3 +68,33 @@ def test_activity_bounds_and_genre_breakdown_consistency(
     )
     counts = [g.watch_count for g in genres]
     assert counts == sorted(counts, reverse=True)
+
+
+def test_analytics_exact_edges_december_streaks_and_genres() -> None:
+    dec_start, dec_end = rolling_year_bounds(date(2026, 12, 15))
+    assert dec_end == date(2026, 12, 31)
+    assert dec_start <= date(2025, 12, 1)
+
+    s1 = WatchAnalyticsSample("m1", datetime(2026, 5, 1, 23, 0, tzinfo=UTC), 4, (18, 18, 999), 100)
+    s2 = WatchAnalyticsSample("m2", datetime(2026, 5, 2, 10, 0, tzinfo=UTC), 5, (18,), None)
+    s3 = WatchAnalyticsSample("m3", datetime(2026, 5, 5, 10, 0, tzinfo=UTC), 3, (28,), 90)
+    s4 = WatchAnalyticsSample("m4", datetime(2026, 5, 6, 10, 0), 4, (28,), 80)
+    s5 = WatchAnalyticsSample("m5", datetime(2026, 5, 7, 10, 0, tzinfo=UTC), 4, (28,), 70)
+
+    stats = compute_summary_stats([s1, s2, s3, s4, s5])
+    assert stats.unique_movies == 5
+    assert stats.total_watches == 5
+    assert stats.total_rewatches == 0
+    assert stats.average_rating == 4.0
+    assert stats.total_runtime_minutes == 340
+    assert stats.longest_streak_days == 3
+
+    act = compute_activity_days(
+        [s1, s2, s3], start_date=date(2026, 5, 1), end_date=date(2026, 5, 2)
+    )
+    assert act == [(date(2026, 5, 1), 1), (date(2026, 5, 2), 1)]
+
+    genres = compute_genre_breakdown([s1, s2, s3], {18: "Drama", 28: "Action"})
+    assert genres[0].genre_name == "Drama" and genres[0].watch_count == 2
+    assert genres[0].average_rating == 4.5
+    assert [g.genre_name for g in genres[1:]] == ["Action", "Genre 999"]

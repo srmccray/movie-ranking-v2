@@ -66,3 +66,22 @@ no_implicit_optional = true
 check_untyped_defs = true
 explicit_package_bases = true
 mypy_path = ["src"]
+
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = [
+    "src/core/owner.py",
+    "src/core/pkce.py",
+    "src/library/domain.py",
+    "src/analytics/domain.py",
+    "src/imports/domain.py",
+]
+also_copy = ["scripts"]
+disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_core_properties.py",
+    "tests/test_pkce_properties.py",
+    "tests/test_library_properties.py",
+    "tests/test_analytics_properties.py",
+    "tests/test_imports_properties.py",
+]
