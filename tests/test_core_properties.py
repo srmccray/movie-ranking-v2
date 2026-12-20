@@ -69,3 +69,11 @@ def test_settings_fails_closed_when_local_env_runs_on_lambda(
     monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "movie-ranking-api")
     with pytest.raises(RuntimeError, match="APP_ENV=local is forbidden"):
         Settings(app_env="local")
+
+
+def test_owner_id_boundary_lengths_and_ascii_controls() -> None:
+    assert OwnerId("a" * MAX_OWNER_ID_LENGTH).value == "a" * MAX_OWNER_ID_LENGTH
+    assert OwnerId("usr 1").value == "usr 1"  # ASCII 32 allowed
+    for bad in ("usr\x1f1", "usr\x7f1", "a" * (MAX_OWNER_ID_LENGTH + 1)):
+        with pytest.raises(ValueError):
+            OwnerId(bad)

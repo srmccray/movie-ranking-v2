@@ -1,19 +1,41 @@
-# Getting Started with movie-ranking
+---
+title: Getting Started Locally
+diataxis_type: tutorial
+---
 
-Welcome to movie-ranking! This tutorial guides you through setting up your environment and running your first autonomous feature cycle.
+# Getting Started Locally
+
+Run Movie Ranking v2 locally in under 2 minutes with zero external network dependencies.
 
 ## Prerequisites
-- Python 3.11+
-- UV package manager (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
-- Git
+- Python **3.13+** and [`uv`](https://docs.astral.sh/uv/)
+- Node.js **22+**
+- Docker (optional; required for PostgreSQL 16, or pass `--db sqlite` for local SQLite)
 
-## Step 1: Install Dependencies
+## 1. Install Dependencies & Check Readiness
 ```bash
-uv sync
+uv sync --locked
+npm --prefix web ci
+uv run python scripts/dev.py doctor --json
 ```
 
-## Step 2: Verify System Health
-Run the SpecOps invariant scanner:
+## 2. Start Backend (`:8100`) & Frontend (`:5173`)
 ```bash
-uv run spec-ops health
+# Offline mode (uses FakeMovieMetadataAdapter + LocalIssuer):
+uv run python scripts/dev.py up --db sqlite --offline
+
+# In a second terminal:
+npm --prefix web run dev
+```
+Vite proxies `/api/*` and `/healthz` from `http://localhost:5173` to `http://127.0.0.1:8100`, keeping Cookie BFF sessions same-origin without CORS configuration.
+
+## 3. Run Verification Gates
+```bash
+uv run python scripts/ci_invariants.py --all
+uv run ruff check src tests scripts alembic
+uv run mypy src scripts
+uv run pytest
+npm --prefix web run test
+npm --prefix web run test:e2e
+npm --prefix infra test
 ```

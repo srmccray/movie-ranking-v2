@@ -13,7 +13,9 @@ from imports.domain import (
     compute_prime_fingerprint,
     compute_v1_checksum,
     parse_amazon_prime_csv,
+    parse_prime_date,
     score_title_match,
+    v1_watch_external_key,
 )
 
 _BASE_DT = datetime(2025, 6, 1, tzinfo=UTC)
@@ -60,3 +62,28 @@ def test_parse_amazon_prime_csv_rejects_empty_or_missing_columns() -> None:
         parse_amazon_prime_csv(b"   ")
     with pytest.raises(ValueError, match="columns"):
         parse_amazon_prime_csv(b"Foo,Bar\n1,2\n")
+
+
+def test_prime_date_formats_encoding_matching_and_v1_keys() -> None:
+    assert parse_prime_date(None) == (None, None)
+    assert parse_prime_date("01/15/2024") == (datetime(2024, 1, 15, tzinfo=UTC), 2024)
+    assert parse_prime_date("2024-03-01T10:20:30Z")[1] == 2024
+    assert parse_prime_date("2023-xx") == (None, 2023)
+    assert parse_prime_date("unknown") == (None, None)
+
+    latin_csv = b"Date Watched,Type,Title\n,Movie,Am\xe9lie\n2024-01-01,Movie,\n"
+    res = parse_amazon_prime_csv(latin_csv)
+    assert res.skipped_rows == 1
+    assert len(res.movies) == 1
+    assert res.movies[0].fingerprint.startswith("prime:")
+
+    assert score_title_match("", "Dune") == 0.0
+    assert 0.0 < score_title_match("Dune", "Dune: Part Two") < 1.0
+
+    dt = datetime(2024, 1, 15, 12, 0, tzinfo=UTC)
+    k1 = v1_watch_external_key(603, dt)
+    k2 = v1_watch_external_key(604, dt)
+    assert k1.startswith("v1:") and k1 != k2
+    c1 = compute_v1_checksum([V1RankingRecord(603, 5, dt)])
+    c2 = compute_v1_checksum([V1RankingRecord(603, 4, dt)])
+    assert c1 != c2
