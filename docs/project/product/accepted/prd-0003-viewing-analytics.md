@@ -36,8 +36,10 @@ component: analytics
 ## Linked User Stories
 
 - [`US-0005`: Explore my viewing analytics](../../user_stories/accepted/us-0005-explore-my-viewing-analytics.md)
+- [`US-0019`: View GitHub-style rolling-year activity heatmap](../../user_stories/accepted/us-0019-view-github-style-rolling-year-activity-heatmap.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0008`: Viewing analytics backend slice](../../backlog/complete/0008-analytics-and-prime-csv-import-slice.md)
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/refined/0015-per-watch-editable-tiles-and-activity-heatmap.md)

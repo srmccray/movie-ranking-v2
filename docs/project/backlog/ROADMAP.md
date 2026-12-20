@@ -21,5 +21,10 @@
 - Expand `movies` persistence (`Alembic 0003`) to store full TMDB stats, credits (`director`, `top_cast`), financials (`budget`, `revenue`), and `imdb_id`, plus live-TMDB-enriched v1 Neon migration (`scripts/migrate_v1_to_v2.py`).
 - Deliver inline home-page Add Movie composer with debounced poster autocomplete (`US-0013`, `US-0014`) and `80x120` visual poster cards (`US-0016`).
 
+## Milestone 6 (In Progress — PRs #16–#20): Per-Watch Feed Tiles, Activity Heatmap, Hardened Guardrails & Launch at `movies-2.stephenmccray.com` (`PRD-0002`, `PRD-0003`, `PRD-0007`, `PRD-0008`)
+- Harden local/CI guardrails (SQLite `String(N)` overflow check, PR ARM64 container smoke + Trivy scan, SHA/digest pinning, `main` branch protection).
+- Render each watch/rewatch as its own inline-editable feed tile (`US-0018`) and add the GitHub-style rolling-year `ActivityHeatmap` (`US-0019`).
+- Provision Neon `movie-ranking-v2`, `/movie-ranking-v2/prod/*` SSM secrets, `auth.stephenmccray.com` callback, ECR container Lambda + CloudFront custom domain, and launch live at `https://movies-2.stephenmccray.com` (`US-0021`).
+
 ## Future Horizon (`Idea`): Per-Watch Notes, Custom Tags & Prime Import (`PRD-0010`, `PRD-0004`)
 - Add optional per-watch text notes and custom `LibraryEntry` tags/collections on top of the `WatchEvent` seam without slowing down the quick-add flow.

@@ -18,3 +18,7 @@
 | `US-0015` | Persist rich TMDB movie stats and credits | Accepted | Sam | FEAT-CATA-15 | `PRD-0002` |
 | `US-0016` | View movie posters and rich metadata cards | Accepted | Quinn | FEAT-WEB-16 | `PRD-0009` |
 | `US-0017` | Migrate v1 ratings with live TMDB enrichment | Accepted | Sam | FEAT-IMPO-17 | `PRD-0005` |
+| `US-0018` | View and edit each watch as its own feed tile | Accepted | Sam | FEAT-WEB-18 | `PRD-0002` |
+| `US-0019` | View GitHub-style rolling-year activity heatmap | Accepted | Sam | FEAT-ANAL-19 | `PRD-0003` |
+| `US-0020` | Enforce pre-deploy and supply-chain guardrails | Accepted | Robin | FEAT-CORE-20 | `PRD-0007` |
+| `US-0021` | Launch at movies-2 custom domain with alias rollback | Accepted | Sam | FEAT-INFR-21 | `PRD-0008` |

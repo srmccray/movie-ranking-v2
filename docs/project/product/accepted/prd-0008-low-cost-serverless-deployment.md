@@ -36,7 +36,9 @@ component: infra
 ## Linked User Stories
 
 - [`US-0010`: Deploy cheaply and reproducibly](../../user_stories/accepted/us-0010-deploy-cheaply-and-reproducibly.md)
+- [`US-0021`: Launch at movies-2 custom domain with alias rollback](../../user_stories/accepted/us-0021-launch-at-movies-2-custom-domain-with-alias-rollback.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
+- [`TASK-0016`: CDK ECR stack, movies-2.stephenmccray.com domain & deploy pipeline](../../backlog/refined/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
