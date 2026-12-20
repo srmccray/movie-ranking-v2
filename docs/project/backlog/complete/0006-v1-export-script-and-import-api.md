@@ -14,10 +14,8 @@ governing_adrs:
   - ADR-0023
   - ADR-0025
 governing_prds:
-  - PRD-0004
   - PRD-0005
 governing_stories:
-  - US-0006
   - US-0007
 ---
 
@@ -32,4 +30,4 @@ Implement `src/imports` pure Prime Video CSV parser & title/year scorer (`src/im
 ## Definition of Done
 1. Prime CSV upload filters TV episodes, preserves `Date Watched`, proposes TMDB matches, skips/commits cleanly, and deduplicates repeat uploads.
 2. v1 JSON import creates `LibraryEntry` + initial `WatchEvent(watched_at=rated_at, source='v1_migration')` idempotently with matching counts and SHA-256 checksums.
-3. Hypothesis property tests cover `src/imports/csv_parser.py`; frontdoor `pytest-bdd` covers `US-0006` and `US-0007`.
+3. Hypothesis property tests cover `src/imports/domain.py`; frontdoor `pytest-bdd` covers `US-0007`.

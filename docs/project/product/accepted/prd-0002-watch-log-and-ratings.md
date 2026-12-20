@@ -20,9 +20,9 @@ component: library
 
 ## What good looks like
 
-1. Quick-add: search TMDB, tap, pick `1–5` rating and watch date (`watched_at`, defaulting to today), done.
+1. Inline first-page quick-add: debounced autocomplete search as you type (with posters & library watch badges), tap or keyboard-select, pick `1–5` gold stars and watch date (`watched_at`, defaulting to today) right above your recently watched movies, done.
 2. Full rewatch history (`ADR-0025`): logging a repeat viewing appends a new `WatchEvent` without overwriting earlier watch dates or ratings; editing fixes a specific watch; deleting removes a watch or entire entry.
-3. List with deterministic pagination; movie metadata cached from TMDB behind `MovieMetadataPort`.
+3. Rich TMDB movie metadata (`runtime_minutes`, `genre_ids`, `vote_average`, `vote_count`, `overview`, `tagline`, `backdrop_url`, `imdb_id`, `budget`, `revenue`, `director`, `top_cast`) pulled via `MovieMetadataPort` and cached non-destructively in `movies`.
 
 ## What this does not do
 
@@ -31,9 +31,9 @@ component: library
 
 ## Checkable Outcomes
 
-1. A movie can be found and logged with `watched_at` and rating `1–5` via the public API in two calls.
-2. Recording a rewatch appends a second `WatchEvent` and updates the library summary rating while preserving the earlier watch date and rating.
-3. Editing a specific watch fixes its date or rating without increasing the watch count.
+1. Typing in the home-page search input autocompletes movies with posters without clicking a search button.
+2. Logging a watch persists full TMDB stats and credits (`runtime_minutes`, `director`, `top_cast`, `budget`, `revenue`, `imdb_id`) without clobbering existing non-null fields.
+3. Recording a rewatch appends a second `WatchEvent` and updates the library summary rating while preserving the earlier watch date and rating.
 4. List endpoint pages deterministically and works offline with a fake TMDB adapter.
 
 ## Linked User Stories
@@ -41,8 +41,13 @@ component: library
 - [`US-0003`: Quick-add a movie I just watched](../../user_stories/accepted/us-0003-quick-add-a-movie-i-just-watched.md)
 - [`US-0004`: Browse and manage my library](../../user_stories/accepted/us-0004-browse-and-manage-my-library.md)
 - [`US-0012`: Record rewatches and watch dates](../../user_stories/accepted/us-0012-record-rewatches-and-watch-dates.md)
+- [`US-0013`: Autocomplete movie search as I type](../../user_stories/accepted/us-0013-autocomplete-movie-search-as-i-type.md)
+- [`US-0014`: Add movies inline on the home page](../../user_stories/accepted/us-0014-add-movies-inline-on-home-page.md)
+- [`US-0015`: Persist rich TMDB movie stats and credits](../../user_stories/accepted/us-0015-persist-rich-tmdb-movie-stats-and-credits.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0007`: Catalog port & WatchEvent library backend slice](../../backlog/complete/0007-catalog-and-watch-event-library-slice.md)
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/refined/0012-rich-tmdb-metadata-and-v1-live-migration.md)
+- [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/refined/0013-inline-home-composer-autocomplete-and-poster-cards.md)

@@ -1,7 +1,7 @@
 ---
 id: '0004'
 title: Amazon Prime Watch-History Import
-status: Accepted
+status: Idea
 created: 2026-12-20
 target_persona: Sam
 component: imports
@@ -11,7 +11,7 @@ component: imports
 
 ## Who this is for
 
-- **Sam**: CSV upload, match, review, add or skip.
+- **Sam**: CSV upload, match, review, add or skip (deferred post-MVP).
 
 ## What the person cannot do today
 
@@ -35,9 +35,8 @@ component: imports
 
 ## Linked User Stories
 
-- [`US-0006`: Import Prime Video history](../../user_stories/accepted/us-0006-import-prime-video-history.md)
+<!-- Added when shaped and decomposed -->
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0006`: Amazon Prime CSV import & v1 Neon export/import API](../../backlog/complete/0006-v1-export-script-and-import-api.md)
-- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
+<!-- Added when shaped and decomposed -->
