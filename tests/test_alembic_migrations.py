@@ -41,7 +41,18 @@ def test_alembic_upgrade_downgrade_upgrade_round_trip(tmp_path: Path) -> None:
     alembic_command.upgrade(cfg, "head")
     with sqlite3.connect(db_path) as conn:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        movie_cols = {r[1] for r in conn.execute("PRAGMA table_info(movies)")}
     assert "processed_webhook_events" in tables
+    expected_cols = {
+        "vote_count",
+        "overview",
+        "director",
+        "top_cast",
+        "imdb_id",
+        "budget",
+        "revenue",
+    }
+    assert expected_cols <= movie_cols
 
     alembic_command.downgrade(cfg, "base")
     with sqlite3.connect(db_path) as conn:

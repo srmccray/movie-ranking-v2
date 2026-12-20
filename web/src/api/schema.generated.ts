@@ -431,8 +431,12 @@ export interface components {
          * @description Serialized movie library entry with newest-first watch history.
          */
         LibraryEntryDTO: {
+            /** Budget */
+            budget?: number | null;
             /** Current Rating */
             current_rating: number;
+            /** Director */
+            director?: string | null;
             /**
              * First Watched At
              * Format: date-time
@@ -442,6 +446,8 @@ export interface components {
             genre_names: string[];
             /** Id */
             id: string;
+            /** Imdb Id */
+            imdb_id?: string | null;
             /**
              * Last Watched At
              * Format: date-time
@@ -449,12 +455,24 @@ export interface components {
             last_watched_at: string;
             /** Movie Id */
             movie_id: string;
+            /** Overview */
+            overview?: string | null;
             /** Poster Url */
             poster_url: string | null;
+            /** Revenue */
+            revenue?: number | null;
+            /** Runtime Minutes */
+            runtime_minutes?: number | null;
             /** Title */
             title: string;
             /** Tmdb Id */
             tmdb_id: number;
+            /** Top Cast */
+            top_cast?: string[];
+            /** Vote Average */
+            vote_average?: number | null;
+            /** Vote Count */
+            vote_count?: number | null;
             /** Watch Count */
             watch_count: number;
             /** Watches */
@@ -507,12 +525,16 @@ export interface components {
         MovieSearchResultDTO: {
             /** Current Rating */
             current_rating?: number | null;
+            /** Director */
+            director?: string | null;
             /** Genre Ids */
             genre_ids: number[];
             /** Genre Names */
             genre_names: string[];
             /** Library Entry Id */
             library_entry_id?: string | null;
+            /** Overview */
+            overview?: string | null;
             /** Poster Url */
             poster_url: string | null;
             /** Runtime Minutes */
@@ -523,6 +545,8 @@ export interface components {
             tmdb_id: number;
             /** Vote Average */
             vote_average: number | null;
+            /** Vote Count */
+            vote_count?: number | null;
             /**
              * Watch Count
              * @default 0
@@ -683,6 +707,8 @@ export interface components {
         V1MigrationResultDTO: {
             /** Duplicates Skipped */
             duplicates_skipped: number;
+            /** Movies Enriched From Tmdb */
+            movies_enriched_from_tmdb: number;
             /** Movies Upserted */
             movies_upserted: number;
             /** Sha256 Checksum */
@@ -709,14 +735,22 @@ export interface components {
         V1MovieDTO: {
             /** Genre Ids */
             genre_ids?: number[];
+            /** Original Language */
+            original_language?: string | null;
             /** Poster Url */
             poster_url?: string | null;
+            /** Release Date */
+            release_date?: string | null;
             /** Runtime Minutes */
             runtime_minutes?: number | null;
             /** Title */
             title: string;
             /** Tmdb Id */
             tmdb_id: number;
+            /** Vote Average */
+            vote_average?: number | null;
+            /** Vote Count */
+            vote_count?: number | null;
             /** Year */
             year?: number | null;
         };

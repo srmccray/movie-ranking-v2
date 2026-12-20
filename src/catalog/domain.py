@@ -41,7 +41,58 @@ class CatalogMovie:
     runtime_minutes: int | None = None
     vote_average: float | None = None
     original_language: str | None = None
+    vote_count: int | None = None
+    overview: str | None = None
+    tagline: str | None = None
+    backdrop_url: str | None = None
+    imdb_id: str | None = None
+    budget: int | None = None
+    revenue: int | None = None
+    director: str | None = None
+    top_cast: tuple[str, ...] = ()
 
     def genre_names(self) -> tuple[str, ...]:
         """Map TMDB genre IDs to human-readable genre names."""
         return tuple(TMDB_GENRE_NAMES.get(gid, f"Genre {gid}") for gid in self.genre_ids)
+
+
+def merge_catalog_metadata(existing: CatalogMovie, incoming: CatalogMovie) -> CatalogMovie:
+    """Merge incoming metadata onto existing without overwriting non-null values with None."""
+    if existing.tmdb_id != incoming.tmdb_id:
+        raise ValueError(
+            f"Cannot merge different movies: {existing.tmdb_id} != {incoming.tmdb_id}"
+        )
+    return CatalogMovie(
+        tmdb_id=incoming.tmdb_id,
+        title=incoming.title.strip() or existing.title,
+        year=incoming.year if incoming.year is not None else existing.year,
+        poster_url=incoming.poster_url if incoming.poster_url is not None else existing.poster_url,
+        genre_ids=incoming.genre_ids if incoming.genre_ids else existing.genre_ids,
+        release_date=(
+            incoming.release_date if incoming.release_date is not None else existing.release_date
+        ),
+        runtime_minutes=(
+            incoming.runtime_minutes
+            if incoming.runtime_minutes is not None
+            else existing.runtime_minutes
+        ),
+        vote_average=(
+            incoming.vote_average if incoming.vote_average is not None else existing.vote_average
+        ),
+        original_language=(
+            incoming.original_language
+            if incoming.original_language is not None
+            else existing.original_language
+        ),
+        vote_count=incoming.vote_count if incoming.vote_count is not None else existing.vote_count,
+        overview=incoming.overview if incoming.overview is not None else existing.overview,
+        tagline=incoming.tagline if incoming.tagline is not None else existing.tagline,
+        backdrop_url=(
+            incoming.backdrop_url if incoming.backdrop_url is not None else existing.backdrop_url
+        ),
+        imdb_id=incoming.imdb_id if incoming.imdb_id is not None else existing.imdb_id,
+        budget=incoming.budget if incoming.budget is not None else existing.budget,
+        revenue=incoming.revenue if incoming.revenue is not None else existing.revenue,
+        director=incoming.director if incoming.director is not None else existing.director,
+        top_cast=incoming.top_cast if incoming.top_cast else existing.top_cast,
+    )

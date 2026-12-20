@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from datetime import datetime
+from datetime import date, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from catalog.domain import CatalogMovie
+from catalog.domain import CatalogMovie, merge_catalog_metadata
 from catalog.models import MovieModel, upsert_from_catalog
+from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
 from core.errors import ProblemException
 from core.owner import OwnerId
@@ -29,6 +30,10 @@ class V1MovieDTO(BaseModel):
     poster_url: str | None = None
     genre_ids: list[int] = Field(default_factory=list)
     runtime_minutes: int | None = None
+    release_date: date | None = None
+    vote_average: float | None = None
+    vote_count: int | None = None
+    original_language: str | None = None
 
 
 class V1RankingDTO(BaseModel):
@@ -60,6 +65,7 @@ class V1MigrationResultDTO(BaseModel):
     """Idempotent migration summary returned after import."""
 
     movies_upserted: int
+    movies_enriched_from_tmdb: int
     watches_created: int
     duplicates_skipped: int
     sha256_checksum: str
@@ -73,12 +79,28 @@ class V1MigrationVerifyDTO(BaseModel):
     sha256_checksum: str
 
 
+def _v1_movie_to_catalog(movie: V1MovieDTO) -> CatalogMovie:
+    return CatalogMovie(
+        tmdb_id=movie.tmdb_id,
+        title=movie.title,
+        year=movie.year,
+        poster_url=movie.poster_url,
+        genre_ids=tuple(movie.genre_ids),
+        release_date=movie.release_date,
+        runtime_minutes=movie.runtime_minutes,
+        vote_average=movie.vote_average,
+        vote_count=movie.vote_count,
+        original_language=movie.original_language,
+    )
+
+
 def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:
     """Create the v1 migration import and verification router."""
     router = APIRouter(prefix="/api/v1/imports/v1-migration", tags=["imports"])
 
     @router.post("", response_model=V1MigrationResultDTO)
     async def import_v1_bundle(
+        request: Request,
         bundle: V1MigrationBundleDTO,
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
@@ -95,20 +117,18 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
         ) or bundle.manifest.ranking_count != len(bundle.rankings):
             raise ProblemException("v1 migration manifest counts do not match payload.")
 
+        port: MovieMetadataPort = request.app.state.movie_metadata_port
         movie_models: dict[int, MovieModel] = {}
+        enriched_count = 0
         for m in bundle.movies:
-            model = await upsert_from_catalog(
-                session,
-                CatalogMovie(
-                    tmdb_id=m.tmdb_id,
-                    title=m.title,
-                    year=m.year,
-                    poster_url=m.poster_url,
-                    genre_ids=tuple(m.genre_ids),
-                    runtime_minutes=m.runtime_minutes,
-                ),
-            )
-            movie_models[m.tmdb_id] = model
+            fallback_vo = _v1_movie_to_catalog(m)
+            live_vo = await port.get_movie(m.tmdb_id)
+            if live_vo is not None:
+                catalog_vo = merge_catalog_metadata(fallback_vo, live_vo)
+                enriched_count += 1
+            else:
+                catalog_vo = fallback_vo
+            movie_models[m.tmdb_id] = await upsert_from_catalog(session, catalog_vo)
 
         existing_keys = set(
             (
@@ -146,6 +166,7 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
         await session.commit()
         return V1MigrationResultDTO(
             movies_upserted=len(movie_models),
+            movies_enriched_from_tmdb=enriched_count,
             watches_created=created,
             duplicates_skipped=duplicates,
             sha256_checksum=expected_checksum,

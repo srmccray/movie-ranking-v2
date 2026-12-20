@@ -160,12 +160,16 @@ def when_submit_v1_twice(v1_ctx: dict[str, object]) -> None:
     ).json()
 
 
-@then("the first import creates 2 watches and the second skips 2 duplicates")
+@then(
+    "the first import creates 2 watches, enriches 2 movies from TMDB, "
+    "and the second skips 2 duplicates"
+)
 def then_v1_idempotent(v1_ctx: dict[str, object]) -> None:
     res1 = v1_ctx["res1"]
     res2 = v1_ctx["res2"]
     assert isinstance(res1, dict) and isinstance(res2, dict)
     assert res1["watches_created"] == 2 and res1["duplicates_skipped"] == 0
+    assert res1["movies_enriched_from_tmdb"] == 2
     assert res2["watches_created"] == 0 and res2["duplicates_skipped"] == 2
 
 

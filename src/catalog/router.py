@@ -27,6 +27,9 @@ class MovieSearchResultDTO(BaseModel):
     genre_names: list[str]
     runtime_minutes: int | None
     vote_average: float | None
+    vote_count: int | None = None
+    overview: str | None = None
+    director: str | None = None
     library_entry_id: str | None = None
     current_rating: int | None = None
     watch_count: int = 0
@@ -82,6 +85,9 @@ def build_catalog_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                     genre_names=list(movie.genre_names()),
                     runtime_minutes=movie.runtime_minutes,
                     vote_average=movie.vote_average,
+                    vote_count=movie.vote_count,
+                    overview=movie.overview,
+                    director=movie.director,
                     library_entry_id=entry.id if entry else None,
                     current_rating=entry.current_rating if entry else None,
                     watch_count=entry.watch_count if entry else 0,

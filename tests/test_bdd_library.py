@@ -98,6 +98,18 @@ def then_entry_updated(ctx: dict[str, object]) -> None:
     assert data["watches"][1]["rating"] == 5
 
 
+@then("rich TMDB stats including runtime, director, cast, and budget are persisted")
+def then_rich_stats_persisted(ctx: dict[str, object]) -> None:
+    data = ctx["rewatch_resp"]
+    assert isinstance(data, dict)
+    assert data["runtime_minutes"] == 166
+    assert data["director"] == "Denis Villeneuve"
+    assert "Timothee Chalamet" in data["top_cast"]
+    assert data["budget"] == 190_000_000
+    assert data["revenue"] == 714_000_000
+    assert data["imdb_id"] == "tt0693134"
+
+
 @then("editing the earlier watch rating to 3 keeps watch_count 2")
 def then_edit_earlier_watch(ctx: dict[str, object]) -> None:
     client = ctx["client"]
