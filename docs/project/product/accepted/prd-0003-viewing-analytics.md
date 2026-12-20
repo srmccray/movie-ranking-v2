@@ -42,4 +42,4 @@ component: analytics
 
 - [`TASK-0008`: Viewing analytics backend slice](../../backlog/complete/0008-analytics-and-prime-csv-import-slice.md)
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
-- [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/refined/0015-per-watch-editable-tiles-and-activity-heatmap.md)
+- [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/complete/0015-per-watch-editable-tiles-and-activity-heatmap.md)
