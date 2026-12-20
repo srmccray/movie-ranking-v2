@@ -7,10 +7,14 @@
 | `US-0003` | Quick-add a movie I just watched | Accepted | Sam | FEAT-LIBR-03 | `PRD-0002` |
 | `US-0004` | Browse and manage my library | Accepted | Sam | FEAT-LIBR-04 | `PRD-0002` |
 | `US-0005` | Explore my viewing analytics | Accepted | Sam | FEAT-ANAL-05 | `PRD-0003` |
-| `US-0006` | Import Prime Video history | Accepted | Sam | FEAT-IMPO-06 | `PRD-0004` |
 | `US-0007` | Migrate my v1 ratings | Accepted | Sam | FEAT-IMPO-07 | `PRD-0005` |
 | `US-0008` | Start the full local stack with one command | Accepted | Dev | FEAT-CORE-08 | `PRD-0006` |
 | `US-0009` | Gate agent changes with preflight | Accepted | Robin | FEAT-CORE-09 | `PRD-0007` |
 | `US-0010` | Deploy cheaply and reproducibly | Accepted | Sam | FEAT-INFR-10 | `PRD-0008` |
 | `US-0011` | Use the app accessibly on mobile | Accepted | Quinn | FEAT-WEB-11 | `PRD-0009` |
 | `US-0012` | Record rewatches and watch dates | Accepted | Sam | FEAT-LIBR-12 | `PRD-0002` |
+| `US-0013` | Autocomplete movie search as I type | Accepted | Sam | FEAT-WEB-13 | `PRD-0002` |
+| `US-0014` | Add movies inline on the home page | Accepted | Sam | FEAT-WEB-14 | `PRD-0002` |
+| `US-0015` | Persist rich TMDB movie stats and credits | Accepted | Sam | FEAT-CATA-15 | `PRD-0002` |
+| `US-0016` | View movie posters and rich metadata cards | Accepted | Quinn | FEAT-WEB-16 | `PRD-0009` |
+| `US-0017` | Migrate v1 ratings with live TMDB enrichment | Accepted | Sam | FEAT-IMPO-17 | `PRD-0005` |

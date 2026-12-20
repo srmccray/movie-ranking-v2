@@ -19,14 +19,12 @@ governing_prds:
   - PRD-0001
   - PRD-0002
   - PRD-0003
-  - PRD-0004
   - PRD-0009
 governing_stories:
   - US-0001
   - US-0003
   - US-0004
   - US-0005
-  - US-0006
   - US-0011
   - US-0012
 ---
