@@ -1,7 +1,9 @@
 ---
 id: '0012'
 title: "Rich TMDB metadata & live-enriched v1 migration"
-status: Refined
+status: Complete
+prs:
+  - "#13"
 created: 2026-12-20
 persona: Sam
 target_bc: catalog

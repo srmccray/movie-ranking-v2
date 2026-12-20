@@ -43,4 +43,4 @@ component: imports
 ## Implementing Backlog Tasks
 
 - [`TASK-0006`: v1 Neon export/import API](../../backlog/complete/0006-v1-export-script-and-import-api.md)
-- [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/refined/0012-rich-tmdb-metadata-and-v1-live-migration.md)
+- [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)

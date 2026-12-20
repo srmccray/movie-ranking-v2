@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0012 (Refined)**: [`0012-rich-tmdb-metadata-and-v1-live-migration`](refined/0012-rich-tmdb-metadata-and-v1-live-migration.md)
-- **TASK-0013 (Refined)**: [`0013-inline-home-composer-autocomplete-and-poster-cards`](refined/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- **TASK-0012 (Complete)**: [`0012-rich-tmdb-metadata-and-v1-live-migration`](complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
+- **TASK-0013 (Complete)**: [`0013-inline-home-composer-autocomplete-and-poster-cards`](complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
 - **TASK-0001 (Complete)**: [`0001-initial-architecture-spike-and-setup`](complete/0001-initial-architecture-spike-and-setup.md)
 - **TASK-0004 (Complete)**: [`0004-bff-session-helper`](complete/0004-bff-session-helper.md)
 - **TASK-0007 (Complete)**: [`0007-catalog-and-watch-event-library-slice`](complete/0007-catalog-and-watch-event-library-slice.md)
