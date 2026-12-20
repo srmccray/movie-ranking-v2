@@ -44,6 +44,7 @@ component: library
 - [`US-0013`: Autocomplete movie search as I type](../../user_stories/accepted/us-0013-autocomplete-movie-search-as-i-type.md)
 - [`US-0014`: Add movies inline on the home page](../../user_stories/accepted/us-0014-add-movies-inline-on-home-page.md)
 - [`US-0015`: Persist rich TMDB movie stats and credits](../../user_stories/accepted/us-0015-persist-rich-tmdb-movie-stats-and-credits.md)
+- [`US-0018`: View and edit each watch as its own feed tile](../../user_stories/accepted/us-0018-view-and-edit-each-watch-as-its-own-feed-tile.md)
 
 ## Implementing Backlog Tasks
 
@@ -51,3 +52,4 @@ component: library
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
 - [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/refined/0015-per-watch-editable-tiles-and-activity-heatmap.md)

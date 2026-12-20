@@ -36,9 +36,11 @@ component: core
 ## Linked User Stories
 
 - [`US-0009`: Gate agent changes with preflight](../../user_stories/accepted/us-0009-gate-agent-changes-with-preflight.md)
+- [`US-0020`: Enforce pre-deploy and supply-chain guardrails](../../user_stories/accepted/us-0020-enforce-pre-deploy-and-supply-chain-guardrails.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
 - [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
 - [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
+- [`TASK-0014`: Guardrails, SQLite VARCHAR parity & supply-chain pinning](../../backlog/refined/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
