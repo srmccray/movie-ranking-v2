@@ -23,3 +23,5 @@ web/dist/
 infra/node_modules/
 infra/.cdk.out/
 infra/cdk.out/
+web/playwright-report/
+web/test-results/
