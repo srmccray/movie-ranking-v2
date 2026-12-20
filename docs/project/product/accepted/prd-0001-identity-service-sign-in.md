@@ -46,5 +46,5 @@ component: web
 ## Implementing Backlog Tasks
 
 - [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
-- [`TASK-0004`: Cookie BFF auth routes, CSRF enforcement & user.deleted webhook (G1, G8)](../../backlog/refined/0004-bff-session-helper.md)
-- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/refined/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0004`: Cookie BFF auth routes, CSRF enforcement & user.deleted webhook (G1, G8)](../../backlog/complete/0004-bff-session-helper.md)
+- [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)

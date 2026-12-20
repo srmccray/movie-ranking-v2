@@ -2,14 +2,14 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0001 (Refined)**: [`0001-initial-architecture-spike-and-setup`](refined/0001-initial-architecture-spike-and-setup.md)
-- **TASK-0004 (Refined)**: [`0004-bff-session-helper`](refined/0004-bff-session-helper.md)
-- **TASK-0007 (Refined)**: [`0007-catalog-and-watch-event-library-slice`](refined/0007-catalog-and-watch-event-library-slice.md)
-- **TASK-0008 (Refined)**: [`0008-analytics-and-prime-csv-import-slice`](refined/0008-analytics-and-prime-csv-import-slice.md)
-- **TASK-0006 (Refined)**: [`0006-v1-export-script-and-import-api`](refined/0006-v1-export-script-and-import-api.md)
-- **TASK-0010 (Refined)**: [`0010-react-vite-web-frontend-and-openapi-types`](refined/0010-react-vite-web-frontend-and-openapi-types.md)
-- **TASK-0011 (Refined)**: [`0011-playwright-e2e-bdd-and-wcag-axe-suite`](refined/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
-- **TASK-0009 (Refined)**: [`0009-low-cost-cdk-lambda-cloudfront-neon-deploy`](refined/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
+- **TASK-0001 (Complete)**: [`0001-initial-architecture-spike-and-setup`](complete/0001-initial-architecture-spike-and-setup.md)
+- **TASK-0004 (Complete)**: [`0004-bff-session-helper`](complete/0004-bff-session-helper.md)
+- **TASK-0007 (Complete)**: [`0007-catalog-and-watch-event-library-slice`](complete/0007-catalog-and-watch-event-library-slice.md)
+- **TASK-0008 (Complete)**: [`0008-analytics-and-prime-csv-import-slice`](complete/0008-analytics-and-prime-csv-import-slice.md)
+- **TASK-0006 (Complete)**: [`0006-v1-export-script-and-import-api`](complete/0006-v1-export-script-and-import-api.md)
+- **TASK-0010 (Complete)**: [`0010-react-vite-web-frontend-and-openapi-types`](complete/0010-react-vite-web-frontend-and-openapi-types.md)
+- **TASK-0011 (Complete)**: [`0011-playwright-e2e-bdd-and-wcag-axe-suite`](complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
+- **TASK-0009 (Complete)**: [`0009-low-cost-cdk-lambda-cloudfront-neon-deploy`](complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - **TASK-0002 (Proposed)**: [`0002-identity-sandbox-contract`](proposed/0002-identity-sandbox-contract.md)
 - **TASK-0003 (Proposed)**: [`0003-identity-client-redirects-and-cors`](proposed/0003-identity-client-redirects-and-cors.md)
 - **TASK-0005 (Proposed)**: [`0005-verify-v1-sub-mapping`](proposed/0005-verify-v1-sub-mapping.md)
