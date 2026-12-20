@@ -19,6 +19,7 @@ from scripts.register_oidc_client import (
     plan_client_registration,
 )
 from scripts.simulate_deploy_iam import (
+    default_action_resources,
     detect_cdk_diff_replacements,
     evaluate_simulation_results,
 )
@@ -112,3 +113,7 @@ def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: P
     )
     assert report.compliant is False
     assert report.denied_actions == ("ecr:PutImage",)
+
+    res_map = default_action_resources("arn:aws:iam::111122223333:role/movie-ranking-v2-deploy")
+    assert res_map["lambda:PublishVersion"].endswith(":function:movie-ranking-v2-api")
+    assert res_map["ecr:GetAuthorizationToken"] == "*"

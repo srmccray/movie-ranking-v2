@@ -97,6 +97,47 @@ def detect_cdk_diff_replacements(diff_text: str) -> list[str]:
     return findings
 
 
+def default_action_resources(
+    role_arn: str,
+    *,
+    region: str = "us-east-1",
+    stack_prefix: str = "MovieRankingV2Stack",
+    ssm_prefix: str = "movie-ranking-v2/prod",
+    fn_name: str = "movie-ranking-v2-api",
+    repo_name: str = "movie-ranking-v2-api",
+) -> dict[str, str]:
+    """Build concrete target resource ARNs per IAM action for accurate simulation."""
+    parts = role_arn.split(":")
+    account = parts[4] if len(parts) > 4 and parts[4] else "000000000000"
+    cfn_arn = f"arn:aws:cloudformation:{region}:{account}:stack/{stack_prefix}/example"
+    ssm_arn = f"arn:aws:ssm:{region}:{account}:parameter/{ssm_prefix}/DATABASE_URL"
+    cdk_role_arn = f"arn:aws:iam::{account}:role/cdk-hnb659fds-deploy-role-{account}-{region}"
+    return {
+        "cloudformation:DescribeStacks": cfn_arn,
+        "ssm:GetParameter": ssm_arn,
+        "ssm:GetParametersByPath": ssm_arn,
+        "lambda:UpdateFunctionCode": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:GetFunction": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:GetFunctionConfiguration": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:PublishVersion": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:GetAlias": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:UpdateAlias": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "lambda:CreateAlias": f"arn:aws:lambda:{region}:{account}:function:{fn_name}",
+        "cloudfront:CreateInvalidation": f"arn:aws:cloudfront::{account}:distribution/EEXAMPLE",
+        "ecr:GetAuthorizationToken": "*",
+        "ecr:BatchCheckLayerAvailability": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:InitiateLayerUpload": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:UploadLayerPart": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:CompleteLayerUpload": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:PutImage": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:BatchGetImage": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:GetDownloadUrlForLayer": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:GetRepositoryPolicy": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "ecr:SetRepositoryPolicy": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "sts:AssumeRole": cdk_role_arn,
+    }
+
+
 def simulate_deploy_role(
     *,
     role_arn: str,
@@ -111,14 +152,29 @@ def simulate_deploy_role(
 
         iam_client = boto3.client("iam", region_name=region_name)
 
-    kwargs: dict[str, Any] = {
-        "PolicySourceArn": role_arn,
-        "ActionNames": list(actions),
-    }
     if resource_arns:
-        kwargs["ResourceArns"] = resource_arns
-    resp = iam_client.simulate_principal_policy(**kwargs)
-    return evaluate_simulation_results(list(resp.get("EvaluationResults", [])))
+        resp = iam_client.simulate_principal_policy(
+            PolicySourceArn=role_arn,
+            ActionNames=list(actions),
+            ResourceArns=resource_arns,
+        )
+        return evaluate_simulation_results(list(resp.get("EvaluationResults", [])))
+
+    target_map = default_action_resources(role_arn, region=region_name)
+    by_resource: dict[str, list[str]] = {}
+    for action in actions:
+        res = target_map.get(action, "*")
+        by_resource.setdefault(res, []).append(action)
+
+    all_results: list[dict[str, Any]] = []
+    for res, group_actions in by_resource.items():
+        resp = iam_client.simulate_principal_policy(
+            PolicySourceArn=role_arn,
+            ActionNames=group_actions,
+            ResourceArns=[res],
+        )
+        all_results.extend(resp.get("EvaluationResults", []))
+    return evaluate_simulation_results(all_results)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:

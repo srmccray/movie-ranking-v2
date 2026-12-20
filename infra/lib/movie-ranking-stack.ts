@@ -47,7 +47,6 @@ const DOCKER_ASSET_EXCLUDES = [
   ".mutmut-cache/**",
   ".cdk.out",
   ".cdk.out/**",
-  "*.md",
   ".env*",
   "**/__pycache__",
   "**/__pycache__/**",
