@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
@@ -30,7 +30,7 @@ describe("Movie Ranking App", () => {
     expect(link).toHaveAttribute("href", "/api/v1/auth/login?return_to=/");
   });
 
-  it("renders library, logs a watch with X-CSRF-Token, and switches to analytics", async () => {
+  it("autocompletes inline, logs watch with gold stars and X-CSRF-Token, and renders poster cards", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
@@ -48,8 +48,10 @@ describe("Movie Ranking App", () => {
               tmdb_id: 693134,
               title: "Dune: Part Two",
               year: 2024,
-              poster_url: null,
-              genre_names: ["Science Fiction"],
+              poster_url: "https://image.tmdb.org/t/p/w500/broken.jpg",
+              genre_names: ["Science Fiction", "Adventure"],
+              runtime_minutes: 166,
+              director: "Denis Villeneuve",
               current_rating: 5,
               watch_count: 1,
               first_watched_at: "2026-12-19T12:00:00Z",
@@ -75,6 +77,7 @@ describe("Movie Ranking App", () => {
               genre_names: ["Drama", "Science Fiction"],
               runtime_minutes: 116,
               vote_average: 7.6,
+              director: "Denis Villeneuve",
               library_entry_id: null,
               current_rating: null,
               watch_count: 0,
@@ -112,12 +115,24 @@ describe("Movie Ranking App", () => {
 
     const user = userEvent.setup();
     render(<App />);
-    expect(await screen.findByText(/Dune: Part Two/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /\+ Log Watch/i }));
-    await user.type(screen.getByLabelText(/Movie Title/i), "Arrival");
-    await user.click(screen.getByRole("button", { name: /^Search$/i }));
-    await user.click(await screen.findByRole("button", { name: /Arrival/i }));
+    // Verify no Import tab and no + Log Watch modal button; poster card & director render
+    expect(await screen.findByText("Dune: Part Two")).toBeInTheDocument();
+    expect(screen.getByText(/Dir\. Denis Villeneuve/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Import$/i })).not.toBeInTheDocument();
+
+    // Verify broken poster falls back cleanly to accessible placeholder
+    const img = screen.getByAltText("Dune: Part Two poster");
+    fireEvent.error(img);
+    expect(await screen.findByRole("img", { name: /No poster available for Dune: Part Two/i })).toBeInTheDocument();
+
+    // Debounced autocomplete without clicking a Search button
+    await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
+    const option = await screen.findByRole("option", { name: /Arrival/i });
+    await user.click(option);
+
+    // Rate 5 stars inline and save
+    await user.click(screen.getByRole("radio", { name: "5 stars" }));
     await user.click(screen.getByRole("button", { name: /Save Watch/i }));
 
     await waitFor(() =>

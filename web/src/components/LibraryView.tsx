@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { api, type LibraryEntry, type LibraryPage } from "../api/client";
+import { MovieCard } from "./MovieCard";
 import { WatchHistoryModal } from "./WatchHistoryModal";
+
+export type LibrarySort = "recent" | "rating" | "title";
 
 type Props = {
   pageData: LibraryPage | null;
   loading: boolean;
-  onRefresh: (page?: number) => Promise<void>;
+  sort: LibrarySort;
+  onSortChange: (sort: LibrarySort) => void;
+  onRefresh: (page?: number, sort?: LibrarySort) => Promise<void>;
   onRewatch: (entry: LibraryEntry) => void;
 };
 
-export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) {
+export function LibraryView({
+  pageData,
+  loading,
+  sort,
+  onSortChange,
+  onRefresh,
+  onRewatch,
+}: Props) {
   const [historyEntry, setHistoryEntry] = useState<LibraryEntry | null>(null);
 
   if (loading && !pageData) {
@@ -26,7 +38,9 @@ export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) 
     return (
       <section className="card" aria-label="Empty library">
         <h2 className="card-title">Your watch library is empty</h2>
-        <p className="muted">Tap + Log Watch to record your first movie and rating.</p>
+        <p className="muted">
+          Use the search bar above to find a movie and log your first rating.
+        </p>
       </section>
     );
   }
@@ -35,39 +49,36 @@ export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) 
 
   return (
     <section aria-label="Watched movies">
-      <div className="card-grid">
+      <div className="section-header">
+        <h2 className="section-title">
+          Recently Watched <span className="muted">({pageData.total})</span>
+        </h2>
+        <label className="sort-control">
+          <span className="muted">Sort by</span>
+          <select
+            className="input"
+            value={sort}
+            onChange={(e) => onSortChange(e.target.value as LibrarySort)}
+          >
+            <option value="recent">Recent Watches</option>
+            <option value="rating">Highest Rated</option>
+            <option value="title">Title (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="movie-list-grid">
         {pageData.items.map((entry) => (
-          <article key={entry.id} className="card">
-            <h2 className="card-title">
-              {entry.title} {entry.year ? `(${entry.year})` : ""}
-            </h2>
-            <div className="header-actions">
-              <span className="rating-pill">{entry.current_rating} / 5</span>
-              <span className="badge">
-                {entry.watch_count} {entry.watch_count === 1 ? "watch" : "watches"}
-              </span>
-              <span className="muted">Last: {entry.last_watched_at.slice(0, 10)}</span>
-            </div>
-            <div className="muted">{entry.genre_names.join(" · ") || "Uncategorized"}</div>
-            <div className="header-actions" style={{ marginTop: "auto", paddingTop: 8 }}>
-              <button type="button" className="btn btn-primary" onClick={() => onRewatch(entry)}>
-                Log Rewatch
-              </button>
-              <button type="button" className="btn" onClick={() => setHistoryEntry(entry)}>
-                History
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={async () => {
-                  await api.deleteEntry(entry.id);
-                  await onRefresh(pageData.page);
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </article>
+          <MovieCard
+            key={entry.id}
+            entry={entry}
+            onRewatch={onRewatch}
+            onHistory={setHistoryEntry}
+            onDelete={async (entryId) => {
+              await api.deleteEntry(entryId);
+              await onRefresh(pageData.page, sort);
+            }}
+          />
         ))}
       </div>
 
@@ -77,7 +88,7 @@ export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) 
             type="button"
             className="btn"
             disabled={pageData.page <= 1}
-            onClick={() => void onRefresh(pageData.page - 1)}
+            onClick={() => void onRefresh(pageData.page - 1, sort)}
           >
             Previous
           </button>
@@ -88,7 +99,7 @@ export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) 
             type="button"
             className="btn"
             disabled={pageData.page >= totalPages}
-            onClick={() => void onRefresh(pageData.page + 1)}
+            onClick={() => void onRefresh(pageData.page + 1, sort)}
           >
             Next
           </button>
@@ -100,7 +111,7 @@ export function LibraryView({ pageData, loading, onRefresh, onRewatch }: Props) 
           entry={historyEntry}
           onClose={() => setHistoryEntry(null)}
           onChanged={async () => {
-            await onRefresh(pageData.page);
+            await onRefresh(pageData.page, sort);
             setHistoryEntry(null);
           }}
         />

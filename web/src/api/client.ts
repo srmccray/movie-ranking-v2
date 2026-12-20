@@ -9,9 +9,6 @@ export type WatchEventItem = components["schemas"]["WatchEventDTO"];
 export type StatsResponse = components["schemas"]["StatsResponseDTO"];
 export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
-export type PrimePreviewResponse = components["schemas"]["PrimePreviewResponseDTO"];
-export type PrimeCommitResponse = components["schemas"]["PrimeCommitResponseDTO"];
-export type PrimeCommitItem = components["schemas"]["PrimeCommitItemDTO"];
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -63,8 +60,8 @@ async function apiFetch<T>(
 export const api = {
   getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, false),
   logout: () => apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false),
-  searchMovies: (q: string) =>
-    apiFetch<MovieSearchResponse>(`/api/v1/movies/search?q=${encodeURIComponent(q)}`),
+  searchMovies: (q: string, signal?: AbortSignal) =>
+    apiFetch<MovieSearchResponse>(`/api/v1/movies/search?q=${encodeURIComponent(q)}`, { signal }),
   listLibrary: (page = 1, pageSize = 20, sort: "recent" | "rating" | "title" = "recent") =>
     apiFetch<LibraryPage>(`/api/v1/library?page=${page}&page_size=${pageSize}&sort=${sort}`),
   logWatch: (payload: { tmdb_id: number; rating: number; watched_at?: string }) =>
@@ -86,18 +83,4 @@ export const api = {
   getStats: () => apiFetch<StatsResponse>("/api/v1/analytics/stats"),
   getGenres: () => apiFetch<GenreResponse>("/api/v1/analytics/genres"),
   getRatings: () => apiFetch<RatingDistributionResponse>("/api/v1/analytics/ratings"),
-  previewPrimeCsv: (file: File) => {
-    const form = new FormData();
-    form.append("file", file);
-    return apiFetch<PrimePreviewResponse>("/api/v1/imports/prime/preview", {
-      method: "POST",
-      body: form,
-    });
-  },
-  commitPrimeImport: (items: PrimeCommitItem[]) =>
-    apiFetch<PrimeCommitResponse>("/api/v1/imports/prime/commit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items }),
-    }),
 };

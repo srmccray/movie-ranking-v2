@@ -1,20 +1,18 @@
-"""Hypothesis property tests for Prime CSV parsing and v1 migration checksums."""
+"""Hypothesis property tests for v1 migration matching, keys, and checksums."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
-import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from imports.domain import (
     V1RankingRecord,
-    compute_prime_fingerprint,
     compute_v1_checksum,
-    parse_amazon_prime_csv,
-    parse_prime_date,
+    normalize_utc_dt,
     score_title_match,
+    select_best_tmdb_candidate,
     v1_watch_external_key,
 )
 
@@ -35,55 +33,39 @@ def test_v1_checksum_is_permutation_invariant(records: list[V1RankingRecord]) ->
     assert len(forward) == 64
 
 
-@given(
-    title=st.from_regex(r"[A-Za-z0-9 ]{2,25}", fullmatch=True),
-    day=st.dates(min_value=datetime(2020, 1, 1).date(), max_value=datetime(2026, 12, 31).date()),
-)
-def test_prime_csv_filters_tv_and_preserves_movie_watch_date(title: str, day: object) -> None:
+@given(title=st.from_regex(r"[A-Za-z0-9 ]{2,25}", fullmatch=True))
+def test_score_title_match_identity_and_bounds(title: str) -> None:
     clean = title.strip()
     if not clean:
+        assert score_title_match(title, title) == 0.0
         return
-    csv_text = (
-        "Date Watched,Type,Title,Episode Title\n"
-        f"{day},Movie,{clean},\n"
-        f"{day},TV Series,Some Show,Episode 1\n"
-    )
-    res = parse_amazon_prime_csv(csv_text.encode("utf-8"))
-    assert res.total_rows == 2
-    assert res.tv_shows_filtered == 1
-    assert len(res.movies) == 1
-    assert res.movies[0].title == clean
-    assert res.movies[0].fingerprint == compute_prime_fingerprint(clean, res.movies[0].watched_at)
-    assert score_title_match(clean, clean) == 1.0
+    assert score_title_match(clean, f"  {clean.upper()}  ") == 1.0
+    score = score_title_match(clean, f"{clean} II")
+    assert 0.0 <= score <= 1.0
 
 
-def test_parse_amazon_prime_csv_rejects_empty_or_missing_columns() -> None:
-    with pytest.raises(ValueError, match="empty"):
-        parse_amazon_prime_csv(b"   ")
-    with pytest.raises(ValueError, match="columns"):
-        parse_amazon_prime_csv(b"Foo,Bar\n1,2\n")
+def test_select_best_tmdb_candidate_year_bonuses_and_threshold() -> None:
+    candidates = [
+        (10, "Dune", 1984),
+        (20, "Dune", 2021),
+    ]
+    assert select_best_tmdb_candidate("Dune", 2021, candidates) == 20
+    assert select_best_tmdb_candidate("Dune", 2022, [(20, "Dune", 2021)]) == 20
+    assert select_best_tmdb_candidate("Dune", 1984, [(20, "Dune", 2021)]) == 20
+    assert select_best_tmdb_candidate("Totally Unrelated", 2021, candidates) is None
+    assert select_best_tmdb_candidate("Dune", None, []) is None
 
 
-def test_prime_date_formats_encoding_matching_and_v1_keys() -> None:
-    assert parse_prime_date(None) == (None, None)
-    assert parse_prime_date("01/15/2024") == (datetime(2024, 1, 15, tzinfo=UTC), 2024)
-    assert parse_prime_date("2024-03-01T10:20:30Z")[1] == 2024
-    assert parse_prime_date("2023-xx") == (None, 2023)
-    assert parse_prime_date("unknown") == (None, None)
-
-    latin_csv = b"Date Watched,Type,Title\n,Movie,Am\xe9lie\n2024-01-01,Movie,\n"
-    res = parse_amazon_prime_csv(latin_csv)
-    assert res.skipped_rows == 1
-    assert len(res.movies) == 1
-    assert res.movies[0].fingerprint.startswith("prime:")
-
-    assert score_title_match("", "Dune") == 0.0
-    assert 0.0 < score_title_match("Dune", "Dune: Part Two") < 1.0
+def test_normalize_utc_v1_keys_and_checksum_sensitivity() -> None:
+    naive = datetime(2024, 1, 15, 12, 0)
+    offset = datetime(2024, 1, 15, 7, 0, tzinfo=timezone(timedelta(hours=-5)))
+    assert normalize_utc_dt(naive).tzinfo == UTC
+    assert normalize_utc_dt(offset) == datetime(2024, 1, 15, 12, 0, tzinfo=UTC)
 
     dt = datetime(2024, 1, 15, 12, 0, tzinfo=UTC)
     k1 = v1_watch_external_key(603, dt)
     k2 = v1_watch_external_key(604, dt)
-    assert k1.startswith("v1:") and k1 != k2
+    assert k1.startswith("v1:") and len(k1) == 27 and k1 != k2
     c1 = compute_v1_checksum([V1RankingRecord(603, 5, dt)])
     c2 = compute_v1_checksum([V1RankingRecord(603, 4, dt)])
     assert c1 != c2

@@ -157,40 +157,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/imports/prime/commit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Commit Prime Import */
-        post: operations["commit_prime_import_api_v1_imports_prime_commit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/prime/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Preview Prime Csv */
-        post: operations["preview_prime_csv_api_v1_imports_prime_preview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/imports/v1-migration": {
         parameters: {
             query?: never;
@@ -381,14 +347,6 @@ export interface components {
              */
             start_date: string;
         };
-        /** Body_preview_prime_csv_api_v1_imports_prime_preview_post */
-        Body_preview_prime_csv_api_v1_imports_prime_preview_post: {
-            /**
-             * File
-             * Format: binary
-             */
-            file: string;
-        };
         /**
          * EditWatchRequestDTO
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
@@ -554,87 +512,6 @@ export interface components {
             watch_count: number;
             /** Year */
             year: number | null;
-        };
-        /**
-         * PrimeCommitItemDTO
-         * @description Single reviewed Prime CSV item to add or skip.
-         */
-        PrimeCommitItemDTO: {
-            /**
-             * Action
-             * @default add
-             * @enum {string}
-             */
-            action: "add" | "skip";
-            /** Fingerprint */
-            fingerprint: string;
-            /**
-             * Rating
-             * @default 3
-             */
-            rating: number;
-            /** Tmdb Id */
-            tmdb_id: number;
-            /** Watched At */
-            watched_at?: string | null;
-        };
-        /**
-         * PrimeCommitRequestDTO
-         * @description Payload for POST /api/v1/imports/prime/commit.
-         */
-        PrimeCommitRequestDTO: {
-            /** Items */
-            items: components["schemas"]["PrimeCommitItemDTO"][];
-        };
-        /**
-         * PrimeCommitResponseDTO
-         * @description Result summary for Prime CSV import commit.
-         */
-        PrimeCommitResponseDTO: {
-            /** Added Count */
-            added_count: number;
-            /** Duplicate Count */
-            duplicate_count: number;
-            /** Skipped Count */
-            skipped_count: number;
-        };
-        /**
-         * PrimePreviewResponseDTO
-         * @description Response from POST /api/v1/imports/prime/preview.
-         */
-        PrimePreviewResponseDTO: {
-            /** Items */
-            items: components["schemas"]["PrimeProposedMatchDTO"][];
-            /** Movies Found */
-            movies_found: number;
-            /** Skipped Rows */
-            skipped_rows: number;
-            /** Total Rows */
-            total_rows: number;
-            /** Tv Shows Filtered */
-            tv_shows_filtered: number;
-        };
-        /**
-         * PrimeProposedMatchDTO
-         * @description Proposed TMDB match for a parsed Amazon Prime movie row.
-         */
-        PrimeProposedMatchDTO: {
-            /** Already Imported */
-            already_imported: boolean;
-            /** Confidence */
-            confidence: number;
-            /** Csv Title */
-            csv_title: string;
-            /** Fingerprint */
-            fingerprint: string;
-            /** Proposed Title */
-            proposed_title: string | null;
-            /** Proposed Tmdb Id */
-            proposed_tmdb_id: number | null;
-            /** Proposed Year */
-            proposed_year: number | null;
-            /** Watched At */
-            watched_at: string | null;
         };
         /**
          * RatingBucketDTO
@@ -1017,72 +894,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    commit_prime_import_api_v1_imports_prime_commit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PrimeCommitRequestDTO"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PrimeCommitResponseDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    preview_prime_csv_api_v1_imports_prime_preview_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_preview_prime_csv_api_v1_imports_prime_preview_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PrimePreviewResponseDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
             };
         };
     };

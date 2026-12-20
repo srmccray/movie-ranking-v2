@@ -1,4 +1,4 @@
-"""BDD frontdoor tests for Prime CSV import and v1 migration (US-0006, US-0007)."""
+"""BDD frontdoor tests for v1 migration with live TMDB enrichment (US-0007, US-0017)."""
 
 from __future__ import annotations
 
@@ -32,89 +32,6 @@ async def imp_ctx(test_settings: Settings) -> AsyncIterator[dict[str, object]]:
     ) as client:
         yield {"client": client, "headers": {"Authorization": f"Bearer {token}"}}
     await app.state.engine.dispose()
-
-
-@given("an authenticated owner Sam", target_fixture="ctx")
-def given_owner(imp_ctx: dict[str, object]) -> dict[str, object]:
-    return imp_ctx
-
-
-@when("Sam previews a Prime Video CSV containing 2 movies and 1 TV episode")
-def when_preview_prime(ctx: dict[str, object]) -> None:
-    client = ctx["client"]
-    headers = ctx["headers"]
-    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    csv_bytes = (
-        b"Date Watched,Type,Title,Episode Title\n"
-        b"2025-05-01,Movie,Arrival,\n"
-        b"2025-05-02,Movie,Parasite,\n"
-        b"2025-05-03,TV Series,Fallout,Ep 1\n"
-    )
-    resp = asyncio.get_event_loop().run_until_complete(
-        client.post(
-            "/api/v1/imports/prime/preview",
-            files={"file": ("prime.csv", csv_bytes, "text/csv")},
-            headers=headers,
-        )
-    )
-    assert resp.status_code == 200
-    ctx["preview"] = resp.json()
-
-
-@then("preview proposes 2 matches and filters 1 TV show")
-def then_preview_matches(ctx: dict[str, object]) -> None:
-    p = ctx["preview"]
-    assert isinstance(p, dict)
-    assert p["movies_found"] == 2
-    assert p["tv_shows_filtered"] == 1
-    assert p["items"][0]["proposed_tmdb_id"] == 329865
-
-
-@when("Sam commits 1 movie and skips the other, then re-commits the same item")
-def when_commit_and_recommit(ctx: dict[str, object]) -> None:
-    client = ctx["client"]
-    headers = ctx["headers"]
-    p = ctx["preview"]
-    assert (
-        isinstance(client, httpx.AsyncClient) and isinstance(headers, dict) and isinstance(p, dict)
-    )
-    items = p["items"]
-    payload = {
-        "items": [
-            {
-                "tmdb_id": items[0]["proposed_tmdb_id"],
-                "rating": 5,
-                "watched_at": items[0]["watched_at"],
-                "fingerprint": items[0]["fingerprint"],
-                "action": "add",
-            },
-            {
-                "tmdb_id": items[1]["proposed_tmdb_id"],
-                "rating": 4,
-                "watched_at": items[1]["watched_at"],
-                "fingerprint": items[1]["fingerprint"],
-                "action": "skip",
-            },
-        ]
-    }
-    loop = asyncio.get_event_loop()
-    ctx["commit1"] = loop.run_until_complete(
-        client.post("/api/v1/imports/prime/commit", json=payload, headers=headers)
-    ).json()
-    ctx["commit2"] = loop.run_until_complete(
-        client.post(
-            "/api/v1/imports/prime/commit", json={"items": [payload["items"][0]]}, headers=headers
-        )
-    ).json()
-
-
-@then("1 watch is added, 1 is skipped, and the duplicate commit adds 0")
-def then_commit_counts(ctx: dict[str, object]) -> None:
-    c1 = ctx["commit1"]
-    c2 = ctx["commit2"]
-    assert isinstance(c1, dict) and isinstance(c2, dict)
-    assert c1 == {"added_count": 1, "skipped_count": 1, "duplicate_count": 0}
-    assert c2 == {"added_count": 0, "skipped_count": 0, "duplicate_count": 1}
 
 
 @given(

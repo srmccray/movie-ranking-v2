@@ -8,7 +8,7 @@ A ground-up rewrite of Movie Ranking, managed via **SpecOps** Project Management
 - `src/catalog/`: `MovieMetadataPort`, deterministic `FakeMovieMetadataAdapter`, production `TmdbMovieMetadataAdapter`, `GET /api/v1/movies/search`.
 - `src/library/`: Pure `LibraryEntryAggregate` + `WatchEvent(watched_at, rating 1..5, source)` aggregate supporting rewatches without overwriting history.
 - `src/analytics/`: Rolling-year activity timeline, rewatch totals, genre breakdown, and `1–5` rating distribution.
-- `src/imports/`: Amazon Prime Video CSV preview/commit and idempotent v1 Neon JSON export/import + SHA-256 parity verification.
+- `src/imports/`: Idempotent v1 Neon JSON export/import with live TMDB metadata re-enrichment and SHA-256 parity verification.
 - `web/`: React 18 + strict TypeScript + Vite SPA (`:5173` proxying `/api` to `:8100`), WCAG AA tokens, OpenAPI-generated types, Playwright + Axe E2E.
 - `infra/`: AWS CDK v2 TypeScript serverless stack (ARM64 Python 3.13 Lambda, HTTP API, S3 + CloudFront OAC, SSM secrets, 14-day logs, zero VPC/NAT targeting `<$2/mo`).
 

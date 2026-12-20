@@ -14,8 +14,10 @@ Local developer experience CLI (`--port` defaults to `8100`, non-conflicting wit
 - `uv run python scripts/export_openapi.py`: Exports deterministic FastAPI OpenAPI JSON to `web/openapi.json`.
 - `uv run python scripts/export_openapi.py --check`: Fails non-zero on OpenAPI schema drift (enforced in CI alongside `npm --prefix web run generate:api`).
 
-## `scripts/export_v1_ratings.py`
-- `uv run python scripts/export_v1_ratings.py --database-url "$V1_DATABASE_URL" --email you@example.com --out v1-export.json`: Read-only exporter producing a versioned JSON bundle + SHA-256 checksum manifest.
+## `scripts/export_v1_ratings.py` & `scripts/migrate_v1_to_v2.py`
+- `uv run python scripts/export_v1_ratings.py --database-url "$V1_DATABASE_URL" [--email you@example.com] --out v1-export.json`: Read-only exporter auto-selecting the sole v1 user (when `--email` is omitted) and producing a versioned JSON bundle + SHA-256 checksum manifest.
+- `uv run python scripts/migrate_v1_to_v2.py --v1-database-url "$V1_DATABASE_URL" [--tmdb-api-key "$TMDB_API_KEY"] --dry-run`: Previews the sole v1 user's movies/rankings, resolves or flags manual `tmdb_id IS NULL` rows, and prints the SHA-256 manifest checksum.
+- `uv run python scripts/migrate_v1_to_v2.py --v1-database-url "$V1_DATABASE_URL" --v2-base-url https://movies.stephenmccray.com --token "$ACCESS_TOKEN" --apply`: Uploads the bundle (re-pulling fresh TMDB stats & credits) and verifies count + SHA-256 parity.
 
 ## `scripts/ci_invariants.py`
 - `uv run python scripts/ci_invariants.py --all`: Enforces `<500` line limits (`>=400` fail), pure-domain AST import isolation (`src/*/domain.py`, `src/core/owner.py`, `src/core/pkce.py`), unique frontmatter IDs, `PRIORITY.md` sync, relative Markdown links, and secret pattern scanning.

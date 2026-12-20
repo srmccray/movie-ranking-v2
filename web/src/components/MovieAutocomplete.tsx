@@ -1,0 +1,160 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { api, type MovieSearchResult } from "../api/client";
+import { PosterArtwork } from "./PosterArtwork";
+
+type Props = {
+  onSelect: (movie: MovieSearchResult) => void;
+};
+
+const DEBOUNCE_MS = 300;
+
+export function MovieAutocomplete({ onSelect }: Props) {
+  const listboxId = useId();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<MovieSearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      abortRef.current?.abort();
+      setResults([]);
+      setLoading(false);
+      setError(null);
+      setHasSearched(false);
+      setHighlightedIndex(-1);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setLoading(true);
+      setError(null);
+
+      api
+        .searchMovies(trimmed, controller.signal)
+        .then((res) => {
+          if (controller.signal.aborted) return;
+          setResults(res.results.slice(0, 8));
+          setHasSearched(true);
+          setHighlightedIndex(-1);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setError(err instanceof Error ? err.message : "Failed to search movies");
+          setResults([]);
+          setHasSearched(true);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+          }
+        });
+    }, DEBOUNCE_MS);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const showResults = results.length > 0;
+  const showEmpty = hasSearched && !loading && !error && results.length === 0 && query.trim().length >= 2;
+
+  const handleSelect = (movie: MovieSearchResult) => {
+    setQuery("");
+    setResults([]);
+    setHighlightedIndex(-1);
+    setHasSearched(false);
+    onSelect(movie);
+  };
+
+  return (
+    <div className="autocomplete-root">
+      <div className="autocomplete-input-wrap">
+        <input
+          type="text"
+          className="input autocomplete-input"
+          placeholder="Start typing a movie title to log..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (!showResults) return;
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setHighlightedIndex((prev) => (prev < results.length - 1 ? prev + 1 : prev));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+            } else if (e.key === "Enter" && highlightedIndex >= 0 && results[highlightedIndex]) {
+              e.preventDefault();
+              handleSelect(results[highlightedIndex]);
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              setResults([]);
+              setHighlightedIndex(-1);
+            }
+          }}
+          role="combobox"
+          aria-label="Search movies to add"
+          aria-autocomplete="list"
+          aria-expanded={showResults}
+          aria-controls={showResults ? listboxId : undefined}
+        />
+        {loading && (
+          <span className="autocomplete-status muted" aria-live="polite">
+            Searching...
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <div className="error-banner" role="alert">
+          {error}
+        </div>
+      )}
+
+      {showEmpty && (
+        <p className="muted autocomplete-empty" role="status">
+          No movies found for "{query.trim()}".
+        </p>
+      )}
+
+      {showResults && (
+        <ul id={listboxId} className="autocomplete-list" role="listbox" aria-label="Matching movies">
+          {results.map((movie, idx) => (
+            <li
+              key={movie.tmdb_id}
+              className={`autocomplete-option ${highlightedIndex === idx ? "highlighted" : ""}`}
+              role="option"
+              aria-selected={highlightedIndex === idx}
+              onClick={() => handleSelect(movie)}
+              onMouseEnter={() => setHighlightedIndex(idx)}
+            >
+              <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="sm" />
+              <div className="autocomplete-option-body">
+                <div className="autocomplete-option-title">
+                  <span>{movie.title}</span>
+                  {movie.year && <span className="muted"> ({movie.year})</span>}
+                </div>
+                <div className="muted autocomplete-option-meta">
+                  {movie.director ? `Dir. ${movie.director}` : movie.genre_names.slice(0, 2).join(" · ")}
+                </div>
+              </div>
+              {movie.watch_count > 0 && (
+                <span className="badge">Watched {movie.watch_count}x</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

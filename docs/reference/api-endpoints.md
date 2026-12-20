@@ -29,14 +29,12 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `DELETE /api/v1/library/watches/{watch_id}` | Required | Remove watch (and parent entry if sole watch) |
 | `DELETE /api/v1/library/{entry_id}` | Required | Remove entry and all watches |
 
-## Viewing Analytics & Imports
+## Viewing Analytics & v1 Migration
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/analytics/stats` | Required | Unique movies, total watches, rewatches, avg rating, runtime, streak |
 | `GET /api/v1/analytics/activity` | Required | Rolling-year daily `watched_at` counts |
 | `GET /api/v1/analytics/genres` | Required | Genre watch counts & average ratings |
 | `GET /api/v1/analytics/ratings` | Required | `1..5` rating distribution |
-| `POST /api/v1/imports/prime/preview` | Required | Upload Prime CSV, filter TV episodes, propose TMDB matches |
-| `POST /api/v1/imports/prime/commit` | Required | Idempotently commit reviewed Prime watches |
-| `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle |
+| `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle and re-pull fresh TMDB stats |
 | `GET /api/v1/imports/v1-migration/verify` | Required | Compute persisted `movie_count`, `ranking_count`, and SHA-256 checksum |

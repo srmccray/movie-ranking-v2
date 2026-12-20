@@ -5,30 +5,27 @@ diataxis_type: how-to
 
 # How to Migrate v1 Neon Ratings
 
-Move your existing single-user v1 rankings from the v1 Neon database into Movie Ranking v2 idempotently (`PRD-0005`, `ADR-0023`).
+Move your existing single-user v1 rankings from the v1 Neon database into Movie Ranking v2 idempotently under your new `identity-service` user (`PRD-0005`, `ADR-0023`).
 
-## 1. Export Read-Only Bundle from v1 Neon
-```bash
-uv run python scripts/export_v1_ratings.py \
-  --database-url "$V1_NEON_DATABASE_URL" \
-  --email "you@example.com" \
-  --out /tmp/v1-export.json
-```
-This computes a canonical SHA-256 checksum over `(tmdb_id, rating, rated_at)` without modifying the v1 database.
+## 1. Sign In as Your New v2 User
+Sign in to Movie Ranking v2 via `identity-service` and grab an `ACCESS_TOKEN` (or export first with `--dry-run` before uploading). No `identity-service` user-table migration is required.
 
-## 2. Import via v2 Public Frontdoor
-Sign in as your `identity-service` user (obtaining a Bearer token or Cookie BFF session) and submit the bundle:
+## 2. Dry-Run Export from v1 Neon
 ```bash
-curl -fsS -X POST https://movies.stephenmccray.com/api/v1/imports/v1-migration \
-  -H "Authorization: Bearer $ACCESS_TOKEN" \
-  -H "Content-Type: application/json" \
-  --data-binary @/tmp/v1-export.json
+uv run python scripts/migrate_v1_to_v2.py \
+  --v1-database-url "$V1_NEON_DATABASE_URL" \
+  --tmdb-api-key "$TMDB_API_KEY" \
+  --save-bundle /tmp/v1-export.json \
+  --dry-run
 ```
-Each ranking becomes a `LibraryEntry` + initial `WatchEvent` (`watched_at = rated_at`, `source = "v1_migration"`). Re-running the same request skips duplicates cleanly.
+This reads the v1 database read-only, auto-selects the sole v1 user, resolves any manual `tmdb_id IS NULL` rows via TMDB search (or flags unresolved rows), and computes the canonical SHA-256 checksum over `(tmdb_id, rating, rated_at)`.
 
-## 3. Verify Parity
+## 3. Apply & Verify Parity
 ```bash
-curl -fsS https://movies.stephenmccray.com/api/v1/imports/v1-migration/verify \
-  -H "Authorization: Bearer $ACCESS_TOKEN"
+uv run python scripts/migrate_v1_to_v2.py \
+  --bundle /tmp/v1-export.json \
+  --v2-base-url https://movies.stephenmccray.com \
+  --token "$ACCESS_TOKEN" \
+  --apply
 ```
-Confirm `movie_count`, `ranking_count`, and `sha256_checksum` match `/tmp/v1-export.json` `manifest`.
+During upload, `POST /api/v1/imports/v1-migration` **re-pulls fresh TMDB movie stats, credits (`director`, `top_cast`), financials, and posters** while preserving your exact v1 `rating` and `rated_at` -> `watched_at` (`source = "v1_migration"`), then asserts `GET /api/v1/imports/v1-migration/verify` matches the manifest counts and SHA-256 checksum. Re-running `--apply` skips duplicates cleanly.
