@@ -67,7 +67,12 @@ def check_ddd_purity(root: Path) -> list[str]:
     """Ensure pure domain modules never import web, DB, HTTP, or cloud frameworks."""
     errors: list[str] = []
     candidates = list((root / "src").glob("*/domain.py"))
-    for extra in (root / "src" / "core" / "owner.py", root / "src" / "core" / "pkce.py"):
+    for extra in (
+        root / "src" / "core" / "owner.py",
+        root / "src" / "core" / "pkce.py",
+        root / "src" / "analytics" / "wrapped.py",
+        root / "src" / "analytics" / "wrapped_models.py",
+    ):
         if extra.is_file():
             candidates.append(extra)
     for mod_path in sorted(candidates):

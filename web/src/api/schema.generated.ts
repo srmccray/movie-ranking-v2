@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/wrapped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Wrapped */
+        get: operations["get_wrapped_api_v1_analytics_wrapped_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/callback": {
         parameters: {
             query?: never;
@@ -382,6 +399,13 @@ export interface components {
              */
             start_date: string;
         };
+        /** CinephileArchetypeDTO */
+        CinephileArchetypeDTO: {
+            /** Tagline */
+            tagline: string;
+            /** Title */
+            title: string;
+        };
         /**
          * EditWatchRequestDTO
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
@@ -401,6 +425,24 @@ export interface components {
             watched_at?: string | null;
             /** Would Not Rewatch */
             would_not_rewatch?: boolean | null;
+        };
+        /** EraSpanDTO */
+        EraSpanDTO: {
+            /** Newest Title */
+            newest_title: string;
+            /** Newest Year */
+            newest_year: number;
+            /** Oldest Title */
+            oldest_title: string;
+            /** Oldest Year */
+            oldest_year: number;
+        };
+        /** FormatCountDTO */
+        FormatCountDTO: {
+            /** Count */
+            count: number;
+            /** Watch Format */
+            watch_format: string;
         };
         /**
          * GenreResponseDTO
@@ -600,6 +642,19 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /** MovieHighlightDTO */
+        MovieHighlightDTO: {
+            /** Metric Label */
+            metric_label: string;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
         /**
          * MovieSearchResponseDTO
          * @description Paginated search response payload.
@@ -645,6 +700,41 @@ export interface components {
              * Watch Count
              * @default 0
              */
+            watch_count: number;
+            /** Year */
+            year: number | null;
+        };
+        /** PeakMonthDTO */
+        PeakMonthDTO: {
+            /** Month */
+            month: number;
+            /** Month Name */
+            month_name: string;
+            /** Watch Count */
+            watch_count: number;
+        };
+        /** PersonStatDTO */
+        PersonStatDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Name */
+            name: string;
+            /** Watch Count */
+            watch_count: number;
+        };
+        /** PodiumMovieDTO */
+        PodiumMovieDTO: {
+            /** Is Favorite */
+            is_favorite: boolean;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Rating */
+            rating: number;
+            /** Title */
+            title: string;
+            /** Watch Count */
             watch_count: number;
             /** Year */
             year: number | null;
@@ -890,6 +980,52 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /**
+         * WrappedResponseDTO
+         * @description Year-in-Review Wrapped payload.
+         */
+        WrappedResponseDTO: {
+            archetype: components["schemas"]["CinephileArchetypeDTO"];
+            /** Available Years */
+            available_years: number[];
+            /** Average Rating */
+            average_rating: number;
+            biggest_blockbuster: components["schemas"]["MovieHighlightDTO"] | null;
+            era_span: components["schemas"]["EraSpanDTO"] | null;
+            /** Format Breakdown */
+            format_breakdown: components["schemas"]["FormatCountDTO"][];
+            /** Genres */
+            genres: components["schemas"]["GenreStatDTO"][];
+            hidden_gem: components["schemas"]["MovieHighlightDTO"] | null;
+            /** Longest Streak Days */
+            longest_streak_days: number;
+            peak_month: components["schemas"]["PeakMonthDTO"] | null;
+            /** Podium */
+            podium: components["schemas"]["PodiumMovieDTO"][];
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "year" | "all";
+            /** Selected Year */
+            selected_year: number | null;
+            /** Slides Available */
+            slides_available: string[];
+            /** Top Cast */
+            top_cast: components["schemas"]["PersonStatDTO"][];
+            /** Top Directors */
+            top_directors: components["schemas"]["PersonStatDTO"][];
+            /** Total Hours */
+            total_hours: number;
+            /** Total Rewatches */
+            total_rewatches: number;
+            /** Total Runtime Minutes */
+            total_runtime_minutes: number;
+            /** Total Watches */
+            total_watches: number;
+            /** Unique Movies */
+            unique_movies: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -986,6 +1122,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatsResponseDTO"];
+                };
+            };
+        };
+    };
+    get_wrapped_api_v1_analytics_wrapped_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+                scope?: "year" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrappedResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
