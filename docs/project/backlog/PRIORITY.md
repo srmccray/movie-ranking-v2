@@ -3,6 +3,8 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0029 (Proposed)**: [`0029-streamline-watch-formats-to-theater-home-and-airplane`](proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
+- **TASK-0030 (Proposed)**: [`0030-modern-unified-top-navigation-and-account-menu`](proposed/0030-modern-unified-top-navigation-and-account-menu.md)
+- **TASK-0031 (Proposed)**: [`0031-ui-usability-control-alignment-and-log-watch-composer-polish`](proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
 - **TASK-0028 (Complete)**: [`0028-spotify-wrapped-story-deck-ui-and-canvas-share-card`](complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
 - **TASK-0027 (Complete)**: [`0027-wrapped-year-in-review-backend-aggregator-and-api`](complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
 - **TASK-0026 (Complete)**: [`0026-responsive-cinema-ui-and-mobile-ux-revamp`](complete/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)

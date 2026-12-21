@@ -34,3 +34,5 @@
 | `US-0031` | Experience modern performant web and mobile cinema UI | Accepted | Quinn | FEAT-WEB-31 | `PRD-0011` |
 | `US-0032` | Explore Spotify Wrapped-style year in review | Accepted | Sam | FEAT-ANAL-32 | `PRD-0012` |
 | `US-0033` | Streamline watch formats to theater, home, and airplane | Accepted | Sam | FEAT-LIBR-33 | `PRD-0010` |
+| `US-0034` | Modernize top navigation bar and compact account header | Accepted | Quinn | FEAT-WEB-34 | `PRD-0011` |
+| `US-0035` | Polish movie logging composer layout, control baseline alignment, and feed action hierarchy | Accepted | Quinn | FEAT-WEB-35 | `PRD-0011` |
