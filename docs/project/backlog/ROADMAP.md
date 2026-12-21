@@ -37,8 +37,10 @@
 - Revamp the React/Vite UI into an OLED cinema dark theme with thumb-zone mobile bottom navigation, Detailed Feed vs. Compact Poster Wall view modes, and in-place optimistic inline edits (`TASK-0026`).
 - Deliver `GET /api/v1/analytics/wrapped` (`TASK-0027`) and the `9:16` Spotify Wrapped–style story deck UI with taint-safe `<canvas>` PNG summary card export (`TASK-0028`).
 
-## Candidate Backlog (Proposed): Streamline Watch Formats (`PRD-0010`, `US-0033`, `TASK-0029`)
-- Narrow tracked `watch_format` choices strictly to `theater | home | airplane` (removing `imax` and `streaming` and normalizing any existing stored rows cleanly).
+## Candidate Backlog (Proposed): Watch Format Streamlining & UI/Navigation Polish (`PRD-0010`, `PRD-0011`, `US-0033`–`US-0035`, `TASK-0029`–`TASK-0031`)
+- Narrow tracked `watch_format` choices strictly to `theater | home | airplane` (`TASK-0029`).
+- Modernize the desktop/mobile top navigation bar & compact account menu (`TASK-0030`).
+- Polish control baseline alignment, `Log a Movie` post-selection ergonomics, filter bar grouping, and card action hierarchy (`TASK-0031`).
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
