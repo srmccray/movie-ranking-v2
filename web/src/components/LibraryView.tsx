@@ -10,8 +10,10 @@ import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
+import { PosterWallGrid } from "./PosterWallGrid";
 
 export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
+export type LibraryViewMode = "feed" | "wall";
 
 type Props = {
   pageData: WatchFeedPage | null;
@@ -28,6 +30,11 @@ type Props = {
   onClearFilters?: () => void;
   onPickRewatch?: () => Promise<void>;
   onDismissRewatchPick?: () => void;
+  onPatchWatch?: (
+    watchId: string,
+    entryId: string,
+    payload: Parameters<typeof api.editWatch>[1],
+  ) => Promise<void>;
   onRefresh: () => Promise<void>;
   onLoadMore?: () => Promise<void>;
 };
@@ -47,10 +54,12 @@ export function LibraryView({
   onClearFilters,
   onPickRewatch,
   onDismissRewatchPick,
+  onPatchWatch,
   onRefresh,
   onLoadMore,
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [viewMode, setViewMode] = useState<LibraryViewMode>("feed");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailData, setDetailData] = useState<MovieDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -215,36 +224,65 @@ export function LibraryView({
             </h2>
             {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
           </div>
-          <label className="sort-control">
-            <span className="muted">Sort by</span>
-            <select
-              className="input"
-              value={sort}
-              onChange={(e) => onSortChange(e.target.value as WatchSort)}
-            >
-              <option value="recent">Recent Watches</option>
-              <option value="oldest">Oldest Watches</option>
-              <option value="rating">Highest Rated</option>
-              <option value="title">Title (A–Z)</option>
-              <option value="year">Release Year</option>
-            </select>
-          </label>
+          <div className="header-actions">
+            <div className="view-mode-toggle" role="group" aria-label="Library view mode">
+              <button
+                type="button"
+                className={`btn btn-chip ${viewMode === "feed" ? "btn-active" : ""}`}
+                aria-pressed={viewMode === "feed"}
+                onClick={() => setViewMode("feed")}
+              >
+                Detailed Feed
+              </button>
+              <button
+                type="button"
+                className={`btn btn-chip ${viewMode === "wall" ? "btn-active" : ""}`}
+                aria-pressed={viewMode === "wall"}
+                onClick={() => setViewMode("wall")}
+              >
+                Poster Wall
+              </button>
+            </div>
+
+            <label className="sort-control">
+              <span className="muted">Sort by</span>
+              <select
+                className="input"
+                value={sort}
+                onChange={(e) => onSortChange(e.target.value as WatchSort)}
+              >
+                <option value="recent">Recent Watches</option>
+                <option value="oldest">Oldest Watches</option>
+                <option value="rating">Highest Rated</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="year">Release Year</option>
+              </select>
+            </label>
+          </div>
         </div>
 
-        <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-          {pageData.items.map((tile) => (
-            <MovieCard
-              key={tile.watch_id}
-              tile={tile}
-              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-              onUpdated={onRefresh}
-              onDelete={async (watchId) => {
-                await api.deleteWatch(watchId);
-                await onRefresh();
-              }}
-            />
-          ))}
-        </div>
+        {viewMode === "wall" ? (
+          <PosterWallGrid
+            items={pageData.items}
+            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+          />
+        ) : (
+          <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+            {pageData.items.map((tile) => (
+              <MovieCard
+                key={tile.watch_id}
+                tile={tile}
+                onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+                onPatchWatch={onPatchWatch}
+                onUpdated={onRefresh}
+                onDelete={async (watchId) => {
+                  await api.deleteWatch(watchId);
+                  await onRefresh();
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="feed-scroll-footer">
           <span className="muted">

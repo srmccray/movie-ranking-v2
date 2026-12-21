@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type MeResponse } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
+import { BottomNav } from "./components/BottomNav";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
 import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
@@ -29,6 +30,7 @@ export function App() {
     loadWatches,
     loadMore,
     refreshCurrent,
+    patchWatchOptimistically,
     changeSort,
     applyFilters,
     clearFilters,
@@ -152,6 +154,7 @@ export function App() {
               onClearFilters={clearFilters}
               onPickRewatch={triggerRewatchPick}
               onDismissRewatchPick={dismissRewatchPick}
+              onPatchWatch={patchWatchOptimistically}
               onRefresh={refreshCurrent}
               onLoadMore={loadMore}
             />
@@ -159,6 +162,21 @@ export function App() {
         )}
         {tab === "analytics" && <AnalyticsView />}
       </main>
+
+      <BottomNav
+        tab={tab}
+        onSelectTab={(next) => {
+          if (next !== "wrapped") setTab(next);
+        }}
+        onQuickLog={() => {
+          setTab("movies");
+          window.setTimeout(() => {
+            const combo = document.querySelector<HTMLInputElement>('input[role="combobox"]');
+            combo?.focus();
+            combo?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 0);
+        }}
+      />
     </div>
   );
 }

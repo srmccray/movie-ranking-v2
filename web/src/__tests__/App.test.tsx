@@ -178,7 +178,7 @@ describe("Movie Ranking App", () => {
     );
 
     // Analytics renders GitHub-style ActivityHeatmap
-    await user.click(screen.getByRole("button", { name: /Analytics/i }));
+    await user.click(screen.getAllByRole("button", { name: /Analytics/i })[0]);
     expect(await screen.findByText("2 watches in the last year")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: /Rolling year watch activity/i })).toBeInTheDocument();
   });

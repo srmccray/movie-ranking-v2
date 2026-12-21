@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 type Props = {
   posterUrl: string | null | undefined;
   title: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "wall";
 };
 
 export function PosterArtwork({ posterUrl, title, size = "md" }: Props) {
@@ -23,6 +23,7 @@ export function PosterArtwork({ posterUrl, title, size = "md" }: Props) {
           alt={`${title} poster`}
           className="poster-img"
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
         />
       ) : (
