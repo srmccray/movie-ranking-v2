@@ -8,6 +8,7 @@ type Props = {
   tile: WatchTile;
   onUpdated: () => Promise<void>;
   onDelete: (watchId: string) => Promise<void>;
+  onInspectMovie?: (movieId: string, triggerEl: HTMLElement) => void;
 };
 
 function formatRuntime(minutes: number | null | undefined): string | null {
@@ -17,7 +18,7 @@ function formatRuntime(minutes: number | null | undefined): string | null {
   return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
 }
 
-export function MovieCard({ tile, onUpdated, onDelete }: Props) {
+export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) {
   const isoDate = tile.watched_at.slice(0, 10);
   const [editingDate, setEditingDate] = useState(false);
   const [draftDate, setDraftDate] = useState(isoDate);
@@ -62,11 +63,34 @@ export function MovieCard({ tile, onUpdated, onDelete }: Props) {
 
   return (
     <article className="card movie-card-visual">
-      <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="md" />
+      {onInspectMovie ? (
+        <button
+          type="button"
+          className="card-inspect-btn"
+          aria-label={`Inspect details for ${tile.title}`}
+          onClick={(e) => onInspectMovie(tile.movie_id, e.currentTarget)}
+        >
+          <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="md" />
+        </button>
+      ) : (
+        <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="md" />
+      )}
       <div className="movie-card-body">
         <div className="movie-card-top">
           <div className="header-actions">
-            <h3 className="card-title">{tile.title}</h3>
+            <h3 className="card-title">
+              {onInspectMovie ? (
+                <button
+                  type="button"
+                  className="card-inspect-btn"
+                  onClick={(e) => onInspectMovie(tile.movie_id, e.currentTarget)}
+                >
+                  {tile.title}
+                </button>
+              ) : (
+                tile.title
+              )}
+            </h3>
             {tile.watch_number > 1 && (
               <span className="badge">Rewatch #{tile.watch_number}</span>
             )}

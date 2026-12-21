@@ -8,6 +8,7 @@ export type LibraryEntry = components["schemas"]["LibraryEntryDTO"];
 export type WatchTile = components["schemas"]["WatchTileDTO"];
 export type WatchFeedPage = components["schemas"]["WatchFeedPageDTO"];
 export type WatchEventItem = components["schemas"]["WatchEventDTO"];
+export type MovieDetailResponse = components["schemas"]["MovieDetailResponseDTO"];
 export type StatsResponse = components["schemas"]["StatsResponseDTO"];
 export type ActivityResponse = components["schemas"]["ActivityResponseDTO"];
 export type ActivityDay = components["schemas"]["ActivityDayDTO"];
@@ -22,6 +23,7 @@ export type WatchFilters = {
 };
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const movieDetailCache = new Map<string, MovieDetailResponse>();
 
 export function readCsrfCookie(): string {
   const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
@@ -70,7 +72,10 @@ async function apiFetch<T>(
 
 export const api = {
   getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, false),
-  logout: () => apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false),
+  logout: async () => {
+    movieDetailCache.clear();
+    return apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false);
+  },
   searchMovies: (q: string, signal?: AbortSignal) =>
     apiFetch<MovieSearchResponse>(`/api/v1/movies/search?q=${encodeURIComponent(q)}`, { signal }),
   listWatches: (
@@ -94,20 +99,46 @@ export const api = {
   },
   pickRewatch: (minRating = 4) =>
     apiFetch<LibraryEntry>(`/api/v1/library/rewatch-pick?min_rating=${minRating}`),
-  logWatch: (payload: { tmdb_id: number; rating: number; watched_at?: string }) =>
-    apiFetch<LibraryEntry>("/api/v1/library/watches", {
+  clearMovieDetailCache: (movieId?: string) => {
+    if (movieId) {
+      movieDetailCache.delete(movieId);
+    } else {
+      movieDetailCache.clear();
+    }
+  },
+  getMovieDetail: async (movieId: string, forceRefresh = false): Promise<MovieDetailResponse> => {
+    if (!forceRefresh) {
+      const cached = movieDetailCache.get(movieId);
+      if (cached) return cached;
+    }
+    const detail = await apiFetch<MovieDetailResponse>(
+      `/api/v1/library/movies/${encodeURIComponent(movieId)}`,
+    );
+    movieDetailCache.set(movieId, detail);
+    return detail;
+  },
+  logWatch: async (payload: { tmdb_id: number; rating: number; watched_at?: string }) => {
+    const entry = await apiFetch<LibraryEntry>("/api/v1/library/watches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    }),
-  editWatch: (watchId: string, payload: { rating?: number; watched_at?: string }) =>
-    apiFetch<LibraryEntry>(`/api/v1/library/watches/${watchId}`, {
+    });
+    movieDetailCache.delete(entry.movie_id);
+    return entry;
+  },
+  editWatch: async (watchId: string, payload: { rating?: number; watched_at?: string }) => {
+    const entry = await apiFetch<LibraryEntry>(`/api/v1/library/watches/${watchId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    }),
-  deleteWatch: (watchId: string) =>
-    apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" }),
+    });
+    movieDetailCache.delete(entry.movie_id);
+    return entry;
+  },
+  deleteWatch: async (watchId: string) => {
+    await apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" });
+    movieDetailCache.clear();
+  },
   getStats: () => apiFetch<StatsResponse>("/api/v1/analytics/stats"),
   getActivity: () => apiFetch<ActivityResponse>("/api/v1/analytics/activity"),
   getGenres: () => apiFetch<GenreResponse>("/api/v1/analytics/genres"),

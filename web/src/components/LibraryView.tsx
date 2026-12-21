@@ -1,8 +1,15 @@
-import { useEffect, useRef } from "react";
-import { api, type LibraryEntry, type WatchFeedPage, type WatchFilters } from "../api/client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  api,
+  type LibraryEntry,
+  type MovieDetailResponse,
+  type WatchFeedPage,
+  type WatchFilters,
+} from "../api/client";
 import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
+import { MovieDetailDrawer } from "./MovieDetailDrawer";
 
 export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
 
@@ -44,6 +51,32 @@ export function LibraryView({
   onLoadMore,
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailData, setDetailData] = useState<MovieDetailResponse | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [drawerTrigger, setDrawerTrigger] = useState<HTMLElement | null>(null);
+
+  const inspectMovie = useCallback(async (movieId: string, triggerEl: HTMLElement) => {
+    setDrawerTrigger(triggerEl);
+    setDrawerOpen(true);
+    setDetailData(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const detail = await api.getMovieDetail(movieId);
+      setDetailData(detail);
+    } catch (err) {
+      setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+  }, []);
+
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
 
   useEffect(() => {
@@ -148,7 +181,14 @@ export function LibraryView({
         <div className="card rewatch-pick-banner" role="region" aria-label="Rewatch suggestion">
           <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
             <div>
-              <strong>Tonight&apos;s Rewatch Pick:</strong> {rewatchPick.title}
+              <strong>Tonight&apos;s Rewatch Pick:</strong>{" "}
+              <button
+                type="button"
+                className="btn-link"
+                onClick={(e) => void inspectMovie(rewatchPick.movie_id, e.currentTarget)}
+              >
+                {rewatchPick.title}
+              </button>
               {rewatchPick.year ? ` (${rewatchPick.year})` : ""} ·{" "}
               <span className="rating-pill">{rewatchPick.current_rating} ★</span>
             </div>
@@ -196,6 +236,7 @@ export function LibraryView({
             <MovieCard
               key={tile.watch_id}
               tile={tile}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
               onUpdated={onRefresh}
               onDelete={async (watchId) => {
                 await api.deleteWatch(watchId);
@@ -235,6 +276,15 @@ export function LibraryView({
 
         {hasMore && <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />}
       </div>
+
+      <MovieDetailDrawer
+        open={drawerOpen}
+        detail={detailData}
+        loading={detailLoading}
+        error={detailError}
+        returnFocusTo={drawerTrigger}
+        onClose={closeDrawer}
+      />
     </section>
   );
 }

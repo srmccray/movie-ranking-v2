@@ -208,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/movies/{movie_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Movie Detail */
+        get: operations["get_movie_detail_api_v1_library_movies__movie_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/rewatch-pick": {
         parameters: {
             query?: never;
@@ -481,6 +498,70 @@ export interface components {
             tmdb_id: number;
             /** Watched At */
             watched_at?: string | null;
+        };
+        /**
+         * MovieDetailResponseDTO
+         * @description Rich movie detail drawer payload served strictly from Postgres.
+         */
+        MovieDetailResponseDTO: {
+            /** Backdrop Url */
+            backdrop_url?: string | null;
+            /** Budget */
+            budget?: number | null;
+            /** Current Rating */
+            current_rating: number;
+            /** Director */
+            director?: string | null;
+            /** Entry Id */
+            entry_id: string;
+            /**
+             * First Watched At
+             * Format: date-time
+             */
+            first_watched_at: string;
+            /** Genre Names */
+            genre_names: string[];
+            /** Imdb Id */
+            imdb_id?: string | null;
+            /** Imdb Url */
+            imdb_url?: string | null;
+            /**
+             * Last Watched At
+             * Format: date-time
+             */
+            last_watched_at: string;
+            /** Movie Id */
+            movie_id: string;
+            /** Original Language */
+            original_language?: string | null;
+            /** Overview */
+            overview?: string | null;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Revenue */
+            revenue?: number | null;
+            /** Runtime Minutes */
+            runtime_minutes?: number | null;
+            /** Tagline */
+            tagline?: string | null;
+            /** Title */
+            title: string;
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Top Cast */
+            top_cast?: string[];
+            /** Vote Average */
+            vote_average?: number | null;
+            /** Vote Count */
+            vote_count?: number | null;
+            /** Watch Count */
+            watch_count: number;
+            /** Watches */
+            watches: components["schemas"]["WatchEventDTO"][];
+            /** Year */
+            year: number | null;
         };
         /**
          * MovieSearchResponseDTO
@@ -1041,6 +1122,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryPageDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_movie_detail_api_v1_library_movies__movie_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDetailResponseDTO"];
                 };
             };
             /** @description Validation Error */

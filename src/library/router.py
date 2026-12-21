@@ -6,17 +6,15 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from catalog.domain import TMDB_GENRE_NAMES
 from catalog.models import MovieModel, upsert_from_catalog
 from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
-from library.domain import normalize_utc
-from library.models import LibraryEntryModel, WatchEventModel
+from library.detail_router import build_movie_detail_router
 from library.queries import WatchFilterParams, pick_random_rewatch_candidate
 from library.repository import (
     SortMode,
@@ -28,161 +26,30 @@ from library.repository import (
     list_watch_events,
     update_watch_in_library,
 )
+from library.schemas import (
+    EditWatchRequestDTO,
+    LibraryEntryDTO,
+    LibraryPageDTO,
+    LogWatchRequestDTO,
+    WatchFeedPageDTO,
+    serialize_entry,
+    serialize_watch_tile,
+)
 
 
-class LogWatchRequestDTO(BaseModel):
-    """Request body for POST /api/v1/library/watches."""
-
-    tmdb_id: int = Field(ge=1)
-    rating: int = Field(ge=1, le=5)
-    watched_at: datetime | None = None
-
-
-class EditWatchRequestDTO(BaseModel):
-    """Request body for PATCH /api/v1/library/watches/{watch_id}."""
-
-    rating: int | None = Field(default=None, ge=1, le=5)
-    watched_at: datetime | None = None
-
-
-class WatchEventDTO(BaseModel):
-    """Serialized watch/rewatch event."""
-
-    id: str
-    watched_at: datetime
-    rating: int
-    source: str
-
-
-class LibraryEntryDTO(BaseModel):
-    """Serialized movie library entry with newest-first watch history."""
-
-    id: str
-    movie_id: str
-    tmdb_id: int
-    title: str
-    year: int | None
-    poster_url: str | None
-    genre_names: list[str]
-    runtime_minutes: int | None = None
-    director: str | None = None
-    top_cast: list[str] = Field(default_factory=list)
-    overview: str | None = None
-    vote_average: float | None = None
-    vote_count: int | None = None
-    imdb_id: str | None = None
-    budget: int | None = None
-    revenue: int | None = None
-    current_rating: int
-    watch_count: int
-    first_watched_at: datetime
-    last_watched_at: datetime
-    watches: list[WatchEventDTO]
-
-
-class LibraryPageDTO(BaseModel):
-    """Paginated library response."""
-
-    page: int
-    page_size: int
-    total: int
-    items: list[LibraryEntryDTO]
-
-
-class WatchTileDTO(BaseModel):
-    """Serialized per-watch feed tile for home feed rendering and inline editing."""
-
-    watch_id: str
-    entry_id: str
-    movie_id: str
-    tmdb_id: int
-    title: str
-    year: int | None
-    poster_url: str | None
-    genre_names: list[str]
-    runtime_minutes: int | None = None
-    director: str | None = None
-    rating: int
-    watched_at: datetime
-    source: str
-    watch_number: int
-    total_watches: int
-
-
-class WatchFeedPageDTO(BaseModel):
-    """Paginated per-watch feed response."""
-
-    page: int
-    page_size: int
-    total: int
-    items: list[WatchTileDTO]
-
-
-def _serialize_watch_tile(
-    watch: WatchEventModel,
-    entry: LibraryEntryModel,
-    movie: MovieModel,
-    watch_number: int,
-) -> WatchTileDTO:
-    return WatchTileDTO(
-        watch_id=watch.id,
-        entry_id=entry.id,
-        movie_id=movie.id,
-        tmdb_id=movie.tmdb_id,
-        title=movie.title,
-        year=movie.year,
-        poster_url=movie.poster_url,
-        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
-        runtime_minutes=movie.runtime_minutes,
-        director=movie.director,
-        rating=watch.rating,
-        watched_at=normalize_utc(watch.watched_at),
-        source=watch.source,
-        watch_number=watch_number,
-        total_watches=entry.watch_count,
-    )
-
-
-def _serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntryDTO:
-    ordered_watches = sorted(
-        entry.watches, key=lambda w: (normalize_utc(w.watched_at), w.id), reverse=True
-    )
-    return LibraryEntryDTO(
-        id=entry.id,
-        movie_id=movie.id,
-        tmdb_id=movie.tmdb_id,
-        title=movie.title,
-        year=movie.year,
-        poster_url=movie.poster_url,
-        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
-        runtime_minutes=movie.runtime_minutes,
-        director=movie.director,
-        top_cast=list(movie.top_cast or []),
-        overview=movie.overview,
-        vote_average=movie.vote_average,
-        vote_count=movie.vote_count,
-        imdb_id=movie.imdb_id,
-        budget=movie.budget,
-        revenue=movie.revenue,
-        current_rating=entry.current_rating,
-        watch_count=entry.watch_count,
-        first_watched_at=normalize_utc(entry.first_watched_at),
-        last_watched_at=normalize_utc(entry.last_watched_at),
-        watches=[
-            WatchEventDTO(
-                id=w.id,
-                watched_at=normalize_utc(w.watched_at),
-                rating=w.rating,
-                source=w.source,
-            )
-            for w in ordered_watches
-        ],
+def _has_rich_metadata(movie: MovieModel | None) -> bool:
+    return (
+        movie is not None
+        and movie.runtime_minutes is not None
+        and movie.director is not None
+        and movie.overview is not None
     )
 
 
 def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:
     """Create the owner-scoped library and watch-event router."""
     router = APIRouter(prefix="/api/v1/library", tags=["library"])
+    router.include_router(build_movie_detail_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)
     async def log_watch(
@@ -191,11 +58,19 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryEntryDTO:
-        port: MovieMetadataPort = request.app.state.movie_metadata_port
-        catalog_movie = await port.get_movie(body.tmdb_id)
-        if catalog_movie is None:
-            raise NotFoundProblem(f"Movie tmdb_id={body.tmdb_id} not found in catalog.")
-        movie_model = await upsert_from_catalog(session, catalog_movie)
+        existing_movie = await session.scalar(
+            select(MovieModel).where(MovieModel.tmdb_id == body.tmdb_id)
+        )
+        if _has_rich_metadata(existing_movie):
+            assert existing_movie is not None
+            movie_model = existing_movie
+        else:
+            port: MovieMetadataPort = request.app.state.movie_metadata_port
+            catalog_movie = await port.get_movie(body.tmdb_id)
+            if catalog_movie is None:
+                raise NotFoundProblem(f"Movie tmdb_id={body.tmdb_id} not found in catalog.")
+            movie_model = await upsert_from_catalog(session, catalog_movie)
+
         watched_at = body.watched_at or datetime.now(UTC)
         entry = await add_watch_to_library(
             session,
@@ -207,7 +82,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         await session.commit()
         pair = await get_entry_by_id(session, owner_id, entry.id)
         assert pair is not None
-        return _serialize_entry(pair[0], pair[1])
+        return serialize_entry(pair[0], pair[1])
 
     @router.get("", response_model=LibraryPageDTO)
     async def list_library(
@@ -224,7 +99,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             page=page,
             page_size=page_size,
             total=total,
-            items=[_serialize_entry(entry, movie) for entry, movie in rows],
+            items=[serialize_entry(entry, movie) for entry, movie in rows],
         )
 
     @router.get("/watches", response_model=WatchFeedPageDTO)
@@ -259,7 +134,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             page_size=page_size,
             total=total,
             items=[
-                _serialize_watch_tile(watch, entry, movie, watch_num)
+                serialize_watch_tile(watch, entry, movie, watch_num)
                 for watch, entry, movie, watch_num in rows
             ],
         )
@@ -275,7 +150,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         )
         if picked is None:
             raise NotFoundProblem("No qualifying high-rated movies found for a rewatch pick.")
-        return _serialize_entry(picked[0], picked[1])
+        return serialize_entry(picked[0], picked[1])
 
     @router.get("/{entry_id}", response_model=LibraryEntryDTO)
     async def get_library_entry(
@@ -286,7 +161,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         pair = await get_entry_by_id(session, owner_id, entry_id)
         if pair is None:
             raise NotFoundProblem(f"Library entry '{entry_id}' not found.")
-        return _serialize_entry(pair[0], pair[1])
+        return serialize_entry(pair[0], pair[1])
 
     @router.patch("/watches/{watch_id}", response_model=LibraryEntryDTO)
     async def edit_watch(
@@ -307,7 +182,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         await session.commit()
         refreshed = await get_entry_by_id(session, owner_id, pair[0].id)
         assert refreshed is not None
-        return _serialize_entry(refreshed[0], refreshed[1])
+        return serialize_entry(refreshed[0], refreshed[1])
 
     @router.delete("/watches/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)
     async def delete_watch(
