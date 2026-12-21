@@ -173,4 +173,7 @@ def build_analytics_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
             distribution=[RatingBucketDTO(rating=r, count=c) for r, c in dist]
         )
 
+    from analytics.wrapped_router import build_wrapped_router
+
+    router.include_router(build_wrapped_router(current_owner_dep))
     return router

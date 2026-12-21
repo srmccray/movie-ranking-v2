@@ -75,6 +75,7 @@ only_mutate = [
     "src/catalog/domain.py",
     "src/library/domain.py",
     "src/analytics/domain.py",
+    "src/analytics/wrapped.py",
     "src/imports/domain.py",
 ]
 also_copy = ["scripts"]
@@ -85,5 +86,6 @@ pytest_add_cli_args_test_selection = [
     "tests/test_catalog_properties.py",
     "tests/test_library_properties.py",
     "tests/test_analytics_properties.py",
+    "tests/test_wrapped_properties.py",
     "tests/test_imports_properties.py",
 ]

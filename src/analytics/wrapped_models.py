@@ -1,0 +1,133 @@
+"""Pure domain value objects for Year-in-Review (Wrapped) analytics."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from typing import Literal
+
+from analytics.domain import GenreStat
+
+WrappedScope = Literal["year", "all"]
+
+
+@dataclass(frozen=True, slots=True)
+class WrappedWatchSample:
+    """Pure projection of a watch event joined with movie & library entry metadata."""
+
+    movie_id: str
+    title: str
+    year: int | None
+    poster_url: str | None
+    watched_at: datetime
+    rating: int
+    runtime_minutes: int | None = None
+    genre_ids: tuple[int, ...] = ()
+    director: str | None = None
+    top_cast: tuple[str, ...] = ()
+    budget: int | None = None
+    vote_count: int | None = None
+    watch_format: str | None = None
+    is_favorite: bool = False
+
+    @property
+    def watched_date(self) -> date:
+        """Return UTC calendar date of the watch."""
+        dt = self.watched_at
+        utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+        return utc_dt.date()
+
+
+@dataclass(frozen=True, slots=True)
+class PeakMonth:
+    """Busiest calendar month in the wrapped period."""
+
+    month: int
+    month_name: str
+    watch_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class CinephileArchetype:
+    """Deterministic cinephile persona derived from viewing habits."""
+
+    title: str
+    tagline: str
+
+
+@dataclass(frozen=True, slots=True)
+class PersonStat:
+    """Director or cast member frequency and rating summary."""
+
+    name: str
+    watch_count: int
+    average_rating: float
+
+
+@dataclass(frozen=True, slots=True)
+class EraSpan:
+    """Oldest vs. newest release year span across watched movies."""
+
+    oldest_year: int
+    oldest_title: str
+    newest_year: int
+    newest_title: str
+
+
+@dataclass(frozen=True, slots=True)
+class MovieHighlight:
+    """Single-movie superlative highlight (blockbuster or hidden gem)."""
+
+    movie_id: str
+    title: str
+    year: int | None
+    poster_url: str | None
+    metric_label: str
+
+
+@dataclass(frozen=True, slots=True)
+class FormatCount:
+    """Watch count by viewing format."""
+
+    watch_format: str
+    count: int
+
+
+@dataclass(frozen=True, slots=True)
+class PodiumMovie:
+    """Top-rated / favorite movie in the Wrapped podium."""
+
+    movie_id: str
+    title: str
+    year: int | None
+    poster_url: str | None
+    rating: int
+    is_favorite: bool
+    watch_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class WrappedReport:
+    """Complete deterministic Year-in-Review Wrapped payload."""
+
+    selected_year: int | None
+    scope: WrappedScope
+    available_years: tuple[int, ...]
+    total_watches: int
+    unique_movies: int
+    total_rewatches: int
+    total_runtime_minutes: int
+    total_hours: float
+    average_rating: float
+    longest_streak_days: int
+    peak_month: PeakMonth | None
+    genres: tuple[GenreStat, ...]
+    archetype: CinephileArchetype
+    top_directors: tuple[PersonStat, ...]
+    top_cast: tuple[PersonStat, ...]
+    era_span: EraSpan | None
+    biggest_blockbuster: MovieHighlight | None
+    hidden_gem: MovieHighlight | None
+    format_breakdown: tuple[FormatCount, ...]
+    podium: tuple[PodiumMovie, ...]
+    slides_available: tuple[str, ...]
