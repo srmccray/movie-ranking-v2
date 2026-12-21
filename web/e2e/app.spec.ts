@@ -87,6 +87,15 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByText(/Tonight's Rewatch Pick:/i)).toBeVisible();
   await expectAccessible(page, "library with filters and rewatch pick");
 
+  // 4d. Open DB-first Movie Detail Drawer, inspect metadata, check WCAG AA, close on Escape
+  await page.locator("article.movie-card-visual h3 button").first().click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("link", { name: /View on IMDb/i })).toBeVisible();
+  await expectAccessible(page, "movie detail drawer open");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
   await page.getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();

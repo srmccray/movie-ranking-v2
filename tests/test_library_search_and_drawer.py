@@ -6,6 +6,9 @@ import httpx
 import pytest
 from identity_client.testing import LocalIssuer
 
+from catalog.domain import CatalogMovie
+from catalog.fake_adapter import FakeMovieMetadataAdapter
+from catalog.ports import MovieMetadataPort
 from composition.app import create_app
 from core.config import Settings
 
@@ -90,5 +93,71 @@ async def test_watched_library_search_filters_and_rewatch_picker(
         pick = await client.get("/api/v1/library/rewatch-pick", headers=sam_headers)
         assert pick.status_code == 200
         assert pick.json()["title"] == "Dune: Part Two"
+
+    await app.state.engine.dispose()
+
+
+class _SpyMoviePort(MovieMetadataPort):
+    def __init__(self) -> None:
+        self._inner = FakeMovieMetadataAdapter()
+        self.get_movie_calls = 0
+
+    async def search(self, query: str) -> list[CatalogMovie]:
+        return await self._inner.search(query)
+
+    async def get_movie(self, tmdb_id: int) -> CatalogMovie | None:
+        self.get_movie_calls += 1
+        return await self._inner.get_movie(tmdb_id)
+
+
+@pytest.mark.asyncio
+async def test_movie_detail_drawer_db_only_and_rewatch_short_circuit(
+    test_settings: Settings,
+) -> None:
+    issuer = LocalIssuer(
+        issuer=test_settings.identity_issuer,
+        audience=test_settings.identity_client_id,
+    )
+    spy_port = _SpyMoviePort()
+    app = create_app(test_settings, verifier=issuer.verifier(), movie_metadata_port=spy_port)
+    sam_headers = {"Authorization": f"Bearer {issuer.mint_token(sub='usr_sam')}"}
+    bob_headers = {"Authorization": f"Bearer {issuer.mint_token(sub='usr_bob')}"}
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://testserver",
+    ) as client:
+        first = await client.post(
+            "/api/v1/library/watches",
+            json={"tmdb_id": 693134, "rating": 5, "watched_at": "2025-01-10T12:00:00Z"},
+            headers=sam_headers,
+        )
+        assert first.status_code == 201
+        assert spy_port.get_movie_calls == 1
+        movie_id = first.json()["movie_id"]
+
+        # Rewatch of cached movie skips MovieMetadataPort.get_movie
+        second = await client.post(
+            "/api/v1/library/watches",
+            json={"tmdb_id": 693134, "rating": 4, "watched_at": "2026-12-10T12:00:00Z"},
+            headers=sam_headers,
+        )
+        assert second.status_code == 201
+        assert spy_port.get_movie_calls == 1
+
+        # Detail drawer reads strictly from Postgres (0 TMDB calls)
+        detail = await client.get(f"/api/v1/library/movies/{movie_id}", headers=sam_headers)
+        assert detail.status_code == 200
+        payload = detail.json()
+        assert payload["title"] == "Dune: Part Two"
+        assert payload["director"] == "Denis Villeneuve"
+        assert payload["imdb_url"] == "https://www.imdb.com/title/tt0693134/"
+        assert payload["watch_count"] == 2
+        assert len(payload["watches"]) == 2
+        assert spy_port.get_movie_calls == 1
+
+        # Owner isolation
+        other = await client.get(f"/api/v1/library/movies/{movie_id}", headers=bob_headers)
+        assert other.status_code == 404
 
     await app.state.engine.dispose()
