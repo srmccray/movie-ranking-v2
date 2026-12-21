@@ -55,6 +55,27 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.getByRole("button", { name: /Confirm Delete/i }).click();
   await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(1);
 
+  // 4b. Log Arrival (lower rating, older year, alphabetically first) and verify sort persists
+  await searchInput.fill("Arrival");
+  await page.getByRole("option", { name: /Arrival/i }).click();
+  await page
+    .getByRole("radiogroup", { name: "Your rating" })
+    .getByRole("radio", { name: "4 stars" })
+    .click();
+  await page.getByLabel("Watch Date", { exact: true }).fill("2026-12-20");
+  await page.getByRole("button", { name: /Save Watch/i }).click();
+  await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
+
+  // Recent puts Arrival first; Highest Rated puts Dune: Part Two (5 stars) first
+  await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");
+  const sortSelect = page.getByLabel(/Sort by/i);
+  await sortSelect.selectOption("rating");
+  await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Dune: Part Two");
+  await expect(sortSelect).toHaveValue("rating");
+  await sortSelect.selectOption("title");
+  await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");
+  await expect(sortSelect).toHaveValue("title");
+
   // 5. Analytics renders GitHub-style ActivityHeatmap
   await page.getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();
