@@ -29,8 +29,9 @@ Local developer experience CLI (`--port` defaults to `8100`, non-conflicting wit
 - `uv run python scripts/smoke_check.py --base-url https://movies.stephenmccray.com [--retries 5]`: Probes `/healthz`, `/healthz?check_db=true`, and `/` SPA HTML.
 - `uv run python scripts/verify_branch_protection.py [--check|--apply]`: Audits or enforces GitHub `main` branch protection rules.
 
-## `scripts/ci_invariants.py`
-- `uv run python scripts/ci_invariants.py --all`: Enforces `<500` line limits (`>=400` fail), pure-domain AST import isolation (`src/*/domain.py`, `src/core/owner.py`, `src/core/pkce.py`), DAG, unique frontmatter IDs, `PRIORITY.md` sync, relative Markdown links, secret scanning, and supply-chain pinning.
+## `scripts/ci_invariants.py` & `scripts/specops_guard.py`
+- `uv run python scripts/ci_invariants.py --all`: Enforces `<500` line limits (`>=400` fail), pure-domain AST import isolation (`src/*/domain.py`, `src/core/owner.py`, `src/core/pkce.py`), DAG, unique frontmatter IDs, `PRIORITY.md` sync, bidirectional SpecOps relational graph integrity, relative Markdown links, secret scanning, and supply-chain pinning.
+- `uv run python scripts/specops_guard.py [--check-graph|--verify-commit-msg <file>|--verify-pr]`: Blocks non-`docs/` commits and PRs unless they cite an active `Refined` task in `docs/project/backlog/refined/`.
 
 ## `scripts/check_mutation_score.py`
 - `uv run python scripts/check_mutation_score.py --results-file /tmp/mutmut-results.txt --min-score 80 --require-mutants`: Enforces the `>=80%` core domain `mutmut` kill threshold.

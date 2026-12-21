@@ -12,6 +12,7 @@ _REPO_ROOT_STR = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT_STR not in sys.path:
     sys.path.insert(0, _REPO_ROOT_STR)
 
+from scripts.specops_guard import check_specops_graph  # noqa: E402
 from scripts.supply_chain_invariants import find_supply_chain_violations  # noqa: E402
 
 _SOURCE_ROOTS = ("src", "tests", "scripts", "alembic", "web", "infra")
@@ -217,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         *check_bounded_context_dag(root),
         *check_ids_registries_and_priority(root),
         *check_links_and_secrets(root),
+        *check_specops_graph(root),
         *find_supply_chain_violations(root),
     ]
     if errors:

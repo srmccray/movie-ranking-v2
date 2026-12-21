@@ -8,6 +8,7 @@ Welcome to **movie-ranking**, governed by **SpecOps** Project Management as Code
 3. **Strict Backlog Isolation**: Never modify files in `docs/project/backlog/` on task branches. Transitions are synchronized centrally upon integration. (ADR-0005)
 4. **UV Workspace**: Always use `uv run pytest` and `uv run spec-ops ...`. Never invoke system pip.
 5. **Specification as Code**: Specifications live under `docs/project/` with YAML frontmatter. (ADR-0001)
+6. **Strict SpecOps Lifecycle Gate**: Every non-`docs/` implementation branch, commit, or PR must cite an active `status: Refined` task in `docs/project/backlog/refined/` via `SpecOps-Task: TASK-XXXX`. Reusing `Complete` or `Proposed` task IDs is blocked by `commit-msg` and CI (`scripts/specops_guard.py`).
 
 - **Executable BDD Scenarios (ADR-0006)**: Acceptance tests execute Gherkin scenarios via `pytest-bdd` through public frontdoors without mock backdoors.
 - **Domain-Driven Design (ADR-0007)**: Code is segmented into explicit bounded contexts with pure domain models isolated from infrastructure.
