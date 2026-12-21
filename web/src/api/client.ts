@@ -70,9 +70,11 @@ export const api = {
     page = 1,
     pageSize = 20,
     sort: "recent" | "oldest" | "rating" | "title" | "year" = "recent",
+    signal?: AbortSignal,
   ) =>
     apiFetch<WatchFeedPage>(
       `/api/v1/library/watches?page=${page}&page_size=${pageSize}&sort=${sort}`,
+      { signal },
     ),
   logWatch: (payload: { tmdb_id: number; rating: number; watched_at?: string }) =>
     apiFetch<LibraryEntry>("/api/v1/library/watches", {

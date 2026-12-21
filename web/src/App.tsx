@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import { api, type MeResponse, type WatchFeedPage } from "./api/client";
+import { useEffect, useState } from "react";
+import { api, type MeResponse } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
-import { LibraryView, type WatchSort } from "./components/LibraryView";
+import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
+import { useWatchFeed } from "./hooks/useWatchFeed";
 
 type TabKey = "movies" | "analytics";
 
@@ -11,21 +12,11 @@ export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [tab, setTab] = useState<TabKey>("movies");
-  const [sort, setSort] = useState<WatchSort>("recent");
-  const [feedPage, setFeedPage] = useState<WatchFeedPage | null>(null);
-  const [loadingLib, setLoadingLib] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  const loadWatches = useCallback(async (page = 1, sortMode: WatchSort = sort) => {
-    setLoadingLib(true);
-    try {
-      const data = await api.listWatches(page, 12, sortMode);
-      setFeedPage(data);
-    } finally {
-      setLoadingLib(false);
-    }
-  }, [sort]);
+  const { sort, feedPage, loadingLib, setLoadingLib, loadWatches, changeSort, resetFeed } =
+    useWatchFeed();
 
   useEffect(() => {
     let active = true;
@@ -46,7 +37,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [loadWatches]);
+  }, [loadWatches, setLoadingLib]);
 
   if (!authChecked) {
     return (
@@ -99,6 +90,7 @@ export function App() {
               try {
                 await api.logout();
                 setMe(null);
+                resetFeed();
               } finally {
                 setSigningOut(false);
               }
@@ -130,10 +122,7 @@ export function App() {
               pageData={feedPage}
               loading={loadingLib}
               sort={sort}
-              onSortChange={(nextSort) => {
-                setSort(nextSort);
-                void loadWatches(1, nextSort);
-              }}
+              onSortChange={changeSort}
               onRefresh={loadWatches}
             />
           </div>
