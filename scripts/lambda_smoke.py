@@ -16,7 +16,7 @@ def _make_http_v2_event(method: str, path: str) -> dict[str, Any]:
         "routeKey": f"{method} {path}",
         "rawPath": path,
         "rawQueryString": "",
-        "headers": {"host": "movies-2.stephenmccray.com"},
+        "headers": {"host": "movies.stephenmccray.com"},
         "requestContext": {
             "http": {
                 "method": method,

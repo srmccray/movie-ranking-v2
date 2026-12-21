@@ -14,7 +14,7 @@ DEFAULT_CLIENT_ID = "movie-ranking-web"
 DEFAULT_DISPLAY_NAME = "Movie Ranking"
 DEFAULT_REDIRECT_URIS: tuple[str, ...] = (
     "http://localhost:5173/api/v1/auth/callback",
-    "https://movies-2.stephenmccray.com/api/v1/auth/callback",
+    "https://movies.stephenmccray.com/api/v1/auth/callback",
 )
 DEFAULT_ALLOWED_SCOPES: tuple[str, ...] = (
     "openid",
@@ -38,6 +38,7 @@ def plan_client_registration(
     client_id: str = DEFAULT_CLIENT_ID,
     display_name: str = DEFAULT_DISPLAY_NAME,
     required_redirect_uris: tuple[str, ...] = DEFAULT_REDIRECT_URIS,
+    replace_redirect_uris: bool = False,
 ) -> dict[str, Any]:
     """Compute create/update/unchanged plan while preserving existing redirect URIs."""
     current = next(
@@ -58,7 +59,11 @@ def plan_client_registration(
         }
 
     existing_uris = [str(u).strip() for u in current.get("redirect_uris", []) if str(u).strip()]
-    merged_uris = list(dict.fromkeys([*existing_uris, *required_redirect_uris]))
+    merged_uris = (
+        list(dict.fromkeys(required_redirect_uris))
+        if replace_redirect_uris
+        else list(dict.fromkeys([*existing_uris, *required_redirect_uris]))
+    )
     if merged_uris == existing_uris:
         return {"action": "unchanged", "client_id": client_id, "payload": {}}
     return {
@@ -75,6 +80,7 @@ def apply_client_registration(
     client_id: str = DEFAULT_CLIENT_ID,
     display_name: str = DEFAULT_DISPLAY_NAME,
     required_redirect_uris: tuple[str, ...] = DEFAULT_REDIRECT_URIS,
+    replace_redirect_uris: bool = False,
     apply: bool = False,
 ) -> dict[str, Any]:
     """Preview or apply OIDC client registration via /v1/admin/clients."""
@@ -87,6 +93,7 @@ def apply_client_registration(
         client_id=client_id,
         display_name=display_name,
         required_redirect_uris=required_redirect_uris,
+        replace_redirect_uris=replace_redirect_uris,
     )
     if not apply:
         return {"applied": False, **plan}
@@ -112,6 +119,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--client-id", default=DEFAULT_CLIENT_ID)
     parser.add_argument("--display-name", default=DEFAULT_DISPLAY_NAME)
     parser.add_argument("--redirect-uri", action="append", dest="redirect_uris", default=[])
+    parser.add_argument("--replace-redirect-uris", action="store_true")
     parser.add_argument("--admin-key", default=os.environ.get("IDENTITY_ADMIN_API_KEY", ""))
     parser.add_argument("--admin-key-ssm", default="")
     parser.add_argument("--region", default="us-east-1")
@@ -153,6 +161,7 @@ def main(
             client_id=args.client_id,
             display_name=args.display_name,
             required_redirect_uris=uris,
+            replace_redirect_uris=bool(args.replace_redirect_uris),
             apply=bool(args.apply),
         )
     else:
@@ -163,6 +172,7 @@ def main(
                 client_id=args.client_id,
                 display_name=args.display_name,
                 required_redirect_uris=uris,
+                replace_redirect_uris=bool(args.replace_redirect_uris),
                 apply=bool(args.apply),
             )
     sys.stdout.write(json.dumps(result, indent=2) + "\n")

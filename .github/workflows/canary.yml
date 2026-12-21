@@ -24,7 +24,7 @@ jobs:
           python-version: "3.13"
       - name: Run smoke check against live domain
         env:
-          DOMAIN_NAME: ${{ vars.DOMAIN_NAME || 'movies-2.stephenmccray.com' }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME || 'movies.stephenmccray.com' }}
         run: |
           uv sync --locked
           uv run python scripts/smoke_check.py --base-url "https://${DOMAIN_NAME}" --retries 3 --retry-delay 5 --timeout 20

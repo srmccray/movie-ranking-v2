@@ -35,7 +35,7 @@ class BootstrapConfig:
     """Configuration options for generating SSM parameters."""
 
     prefix: str = "/movie-ranking-v2/prod"
-    public_base_url: str = "https://movies-2.stephenmccray.com"
+    public_base_url: str = "https://movies.stephenmccray.com"
     identity_issuer: str = "https://auth.stephenmccray.com"
     identity_client_id: str = "movie-ranking-web"
     database_url: str = ""
@@ -126,7 +126,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--prefix", default="/movie-ranking-v2/prod")
     parser.add_argument("--region", default="us-east-1")
-    parser.add_argument("--public-base-url", default="https://movies-2.stephenmccray.com")
+    parser.add_argument("--public-base-url", default="https://movies.stephenmccray.com")
     parser.add_argument("--identity-issuer", default="https://auth.stephenmccray.com")
     parser.add_argument("--identity-client-id", default="movie-ranking-web")
     parser.add_argument("--database-url-env", default="DATABASE_URL")

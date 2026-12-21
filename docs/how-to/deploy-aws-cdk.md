@@ -8,7 +8,7 @@ diataxis_type: how-to
 Movie Ranking v2 targets **~$0–$1/month** (`<$2/month` ceiling) for sporadic personal usage (`PRD-0008`, `ADR-0018`, `ADR-0019`):
 - **Neon Postgres**: Scale-to-zero after 5 minutes idle; pooled `DATABASE_URL` at runtime (`NullPool`), unpooled `DATABASE_URL_UNPOOLED` for Alembic migrations.
 - **ARM64 Container Lambda (`MovieRankingV2Stack`) + HTTP API + `live` alias**: Zero VPC / NAT Gateway; 14-day CloudWatch log retention; ECR `maxImageCount: 10`.
-- **S3 + CloudFront OAC + SPA Rewrite + Route53/ACM**: Single origin serving the Vite SPA at `movies-2.stephenmccray.com` (configurable via `DOMAIN_NAME` for future cutover to `movies.stephenmccray.com`) and proxying `/api/*` + `/healthz` with caching disabled.
+- **S3 + CloudFront OAC + SPA Rewrite + Route53/ACM**: Single origin serving the Vite SPA at `movies.stephenmccray.com` (configurable via `DOMAIN_NAME`) and proxying `/api/*` + `/healthz` with caching disabled.
 - **GitHub OIDC Roles (`MovieRankingOidcRoleStack`)**: `movie-ranking-v2-deploy` and `movie-ranking-v2-preflight` scoped to `srmccray/movie-ranking-v2`.
 
 ## 1. Provision SSM Secrets
