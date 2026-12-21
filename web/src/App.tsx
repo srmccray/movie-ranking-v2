@@ -3,6 +3,7 @@ import { api, type MeResponse, type WatchFeedPage } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
 import { LibraryView, type WatchSort } from "./components/LibraryView";
+import { LoadingSpinner } from "./components/LoadingSpinner";
 
 type TabKey = "movies" | "analytics";
 
@@ -13,6 +14,8 @@ export function App() {
   const [sort, setSort] = useState<WatchSort>("recent");
   const [feedPage, setFeedPage] = useState<WatchFeedPage | null>(null);
   const [loadingLib, setLoadingLib] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const loadWatches = useCallback(async (page = 1, sortMode: WatchSort = sort) => {
     setLoadingLib(true);
@@ -30,6 +33,7 @@ export function App() {
       .getMe()
       .then((profile) => {
         if (!active) return;
+        setLoadingLib(true);
         setMe(profile);
         setAuthChecked(true);
         void loadWatches(1, "recent");
@@ -47,7 +51,9 @@ export function App() {
   if (!authChecked) {
     return (
       <main className="app-shell" aria-busy="true" aria-label="Loading session">
-        <div className="skeleton" />
+        <div className="card">
+          <LoadingSpinner size="lg" label="Checking your session..." />
+        </div>
       </main>
     );
   }
@@ -60,8 +66,16 @@ export function App() {
           <p className="muted">
             Fast movie watch logging, rewatch history, and personal viewing analytics.
           </p>
-          <a className="btn btn-primary" href="/api/v1/auth/login?return_to=/">
-            Sign in with Identity Service
+          <a
+            className="btn btn-primary"
+            href="/api/v1/auth/login?return_to=/"
+            onClick={() => setSigningIn(true)}
+          >
+            {signingIn ? (
+              <LoadingSpinner size="sm" label="Redirecting to Identity Service..." inline />
+            ) : (
+              "Sign in with Identity Service"
+            )}
           </a>
         </section>
       </main>
@@ -79,12 +93,18 @@ export function App() {
           <button
             type="button"
             className="btn"
+            disabled={signingOut}
             onClick={async () => {
-              await api.logout();
-              setMe(null);
+              setSigningOut(true);
+              try {
+                await api.logout();
+                setMe(null);
+              } finally {
+                setSigningOut(false);
+              }
             }}
           >
-            Sign Out
+            {signingOut ? <LoadingSpinner size="sm" label="Signing out..." inline /> : "Sign Out"}
           </button>
         </div>
       </header>

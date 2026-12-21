@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
@@ -109,8 +110,8 @@ export function MovieAutocomplete({ onSelect }: Props) {
           aria-controls={showResults ? listboxId : undefined}
         />
         {loading && (
-          <span className="autocomplete-status muted" aria-live="polite">
-            Searching...
+          <span className="autocomplete-status muted">
+            <LoadingSpinner size="sm" label="Searching..." inline />
           </span>
         )}
       </div>
