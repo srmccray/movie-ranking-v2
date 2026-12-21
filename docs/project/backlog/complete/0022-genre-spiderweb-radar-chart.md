@@ -1,7 +1,9 @@
 ---
 id: '0022'
 title: "Zero-dependency polar SVG genre spiderweb radar chart"
-status: Refined
+status: Complete
+prs:
+  - "#32"
 created: 2026-12-21
 persona: Sam
 target_bc: web

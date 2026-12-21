@@ -33,3 +33,4 @@
 | `US-0030` | Enrich watches with notes, format, tags, favorites and rewatchability | Accepted | Sam | FEAT-LIBR-30 | `PRD-0010` |
 | `US-0031` | Experience modern performant web and mobile cinema UI | Accepted | Quinn | FEAT-WEB-31 | `PRD-0011` |
 | `US-0032` | Explore Spotify Wrapped-style year in review | Accepted | Sam | FEAT-ANAL-32 | `PRD-0012` |
+| `US-0033` | Streamline watch formats to theater, home, and airplane | Accepted | Sam | FEAT-LIBR-33 | `PRD-0010` |

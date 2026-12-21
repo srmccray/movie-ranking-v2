@@ -1,7 +1,9 @@
 ---
 id: '0023'
 title: "Watched-library search, smart filters & random rewatch picker"
-status: Refined
+status: Complete
+prs:
+  - "#33"
 created: 2026-12-21
 persona: Sam
 target_bc: library

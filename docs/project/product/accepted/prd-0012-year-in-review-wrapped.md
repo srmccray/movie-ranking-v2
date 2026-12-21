@@ -25,7 +25,7 @@ component: analytics
    - **Opening Reel**: Total films, rewatches, hours watched, busiest month, and longest streak.
    - **Genre Aura**: Mini spiderweb silhouette + deterministic **Cinephile Archetype** title.
    - **Auteur & Cast Power**: Top directors and most-watched actors (`top_cast`).
-   - **Time Traveler & Superlatives**: Oldest vs. newest release year span, Biggest Blockbuster vs. Hidden Gem, and Watch Format split (`theater`, `imax`, `streaming`, etc.).
+   - **Time Traveler & Superlatives**: Oldest vs. newest release year span, Biggest Blockbuster vs. Hidden Gem, and Watch Format split (`theater`, `home`, `airplane`).
    - **Hall of Fame & Taint-Safe Share Card**: 5-Star / `♥` Favorites poster podium + 1-tap local HTML5 `<canvas>` PNG summary card download (`crossOrigin="anonymous"` poster preloading with automatic stylized typographic/gradient fallback so `toBlob()`/`toDataURL()` never fails with a CORS `SecurityError`, `ADR-0026`).
 
 ## What this does not do
@@ -44,5 +44,5 @@ component: analytics
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0027`: Wrapped year-in-review backend aggregator & API](../../backlog/refined/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
-- [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/refined/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
+- [`TASK-0027`: Wrapped year-in-review backend aggregator & API](../../backlog/complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
+- [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)

@@ -1,7 +1,9 @@
 ---
 id: '0027'
 title: "Wrapped year-in-review backend aggregator & API"
-status: Refined
+status: Complete
+prs:
+  - "#37"
 created: 2026-12-21
 persona: Sam
 target_bc: analytics
