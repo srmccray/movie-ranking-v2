@@ -11,4 +11,6 @@
 | [`PRD-0007`](accepted/prd-0007-guardrails--preflight-and-ai-evaluation.md) | Guardrails, Preflight and AI Evaluation | Accepted | Robin | `core` |
 | [`PRD-0008`](accepted/prd-0008-low-cost-serverless-deployment.md) | Low-Cost Serverless Deployment | Accepted | Sam | `infra` |
 | [`PRD-0009`](accepted/prd-0009-ux-foundations.md) | UX Foundations | Accepted | Quinn | `web` |
-| [`PRD-0010`](idea/prd-0010-watch-notes-and-custom-tags.md) | Watch Notes and Custom Tags | Idea | Sam | `library` |
+| [`PRD-0010`](accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md) | Low-Friction Watch Enrichment, Tags, and Favorites | Accepted | Sam | `library` |
+| [`PRD-0011`](accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md) | Responsive Cinema UI and Mobile UX Revamp | Accepted | Quinn | `web` |
+| [`PRD-0012`](accepted/prd-0012-year-in-review-wrapped.md) | Year in Review (Wrapped) | Accepted | Sam | `analytics` |

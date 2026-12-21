@@ -45,6 +45,10 @@ component: library
 - [`US-0014`: Add movies inline on the home page](../../user_stories/accepted/us-0014-add-movies-inline-on-home-page.md)
 - [`US-0015`: Persist rich TMDB movie stats and credits](../../user_stories/accepted/us-0015-persist-rich-tmdb-movie-stats-and-credits.md)
 - [`US-0018`: View and edit each watch as its own feed tile](../../user_stories/accepted/us-0018-view-and-edit-each-watch-as-its-own-feed-tile.md)
+- [`US-0025`: Persist selected watch feed sort order](../../user_stories/accepted/us-0025-persist-selected-watch-feed-sort-order.md)
+- [`US-0026`: Infinite scroll past movies feed](../../user_stories/accepted/us-0026-infinite-scroll-past-movies-feed.md)
+- [`US-0028`: Search, filter and pick a random rewatch](../../user_stories/accepted/us-0028-search-filter-and-pick-random-rewatch.md)
+- [`US-0029`: Inspect rich movie detail drawer](../../user_stories/accepted/us-0029-inspect-rich-movie-detail-drawer.md)
 
 ## Implementing Backlog Tasks
 
@@ -53,3 +57,7 @@ component: library
 - [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
 - [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
 - [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/complete/0015-per-watch-editable-tiles-and-activity-heatmap.md)
+- [`TASK-0020`: Fix watch feed sort flash and reset race](../../backlog/refined/0020-fix-watch-feed-sort-reset-race.md)
+- [`TASK-0021`: Infinite scroll past movies feed](../../backlog/refined/0021-infinite-scroll-watch-feed.md)
+- [`TASK-0023`: Watched-library search, smart filters & random rewatch picker](../../backlog/refined/0023-watched-library-search-filters-and-rewatch-picker.md)
+- [`TASK-0024`: Rich movie detail drawer and chronological watch sheet](../../backlog/refined/0024-rich-movie-detail-drawer.md)

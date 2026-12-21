@@ -41,5 +41,3 @@ component: core
 ## Implementing Backlog Tasks
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
-- [`TASK-0002`: identity-service: detachable sandbox status contract (G3)](../../backlog/proposed/0002-identity-sandbox-contract.md)
-- [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
