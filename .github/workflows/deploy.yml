@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.9.26"
@@ -63,6 +65,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         id: infra_filter
         with:
@@ -120,6 +124,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         id: changes
         with:
@@ -176,7 +182,7 @@ jobs:
         with:
           platforms: arm64
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.check_aws.outputs.configured == 'true' && ((steps.scope.outputs.run_cdk == 'true' && vars.ENABLE_CDK_DEPLOY == 'true') || steps.scope.outputs.run_web == 'true')
+        if: steps.check_aws.outputs.configured == 'true'
         with:
           node-version: "22"
       - name: Deploy CDK infrastructure
@@ -204,6 +210,11 @@ jobs:
           echo "dist=${DIST}" >> "$GITHUB_OUTPUT"
           echo "ecr_uri=${ECR_URI}" >> "$GITHUB_OUTPUT"
           echo "domain_url=${DOMAIN_URL}" >> "$GITHUB_OUTPUT"
+          if aws s3 ls "s3://${BUCKET}/index.html" >/dev/null 2>&1; then
+            echo "needs_web_bootstrap=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_web_bootstrap=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_alembic == 'true' || vars.ENABLE_SMOKE_CHECK == 'true')
         with:
@@ -221,7 +232,7 @@ jobs:
           DB_URL=$(aws ssm get-parameter --name "${SSM_PREFIX}/DATABASE_URL_UNPOOLED" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null || aws ssm get-parameter --name "${SSM_PREFIX}/DATABASE_URL" --with-decryption --query 'Parameter.Value' --output text)
           DATABASE_URL="$DB_URL" uv run alembic upgrade head
       - name: Build and sync web SPA to S3
-        if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_web == 'true'
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_web == 'true' || steps.stack.outputs.needs_web_bootstrap == 'true')
         run: |
           npm --prefix web ci --ignore-scripts
           npm --prefix web run build
@@ -268,7 +279,7 @@ jobs:
           echo "prev_version=${PREV_VERSION}" >> "$GITHUB_OUTPUT"
           echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
       - name: Invalidate CloudFront distribution
-        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_web == 'true' || steps.scope.outputs.run_runtime == 'true' || steps.scope.outputs.run_cdk == 'true')
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_web == 'true' || steps.stack.outputs.needs_web_bootstrap == 'true' || steps.scope.outputs.run_runtime == 'true' || steps.scope.outputs.run_cdk == 'true')
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ steps.stack.outputs.dist }}" \

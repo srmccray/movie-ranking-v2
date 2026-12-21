@@ -117,3 +117,5 @@ def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: P
     res_map = default_action_resources("arn:aws:iam::111122223333:role/movie-ranking-v2-deploy")
     assert res_map["lambda:PublishVersion"].endswith(":function:movie-ranking-v2-api")
     assert res_map["ecr:GetAuthorizationToken"] == "*"
+    assert res_map["s3:ListBucket"] == "arn:aws:s3:::movierankingv2stack-example"
+    assert res_map["s3:PutObject"].endswith("/index.html")
