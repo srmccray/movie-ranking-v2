@@ -1,18 +1,33 @@
 import { useCallback, useRef, useState } from "react";
-import { api, type WatchFeedPage } from "../api/client";
+import { api, type LibraryEntry, type WatchFeedPage, type WatchFilters } from "../api/client";
 import type { WatchSort } from "../components/LibraryView";
 
 function isAbortError(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";
 }
 
+export function hasAnyWatchFilter(filters: WatchFilters): boolean {
+  return Boolean(
+    filters.q?.trim() ||
+      filters.rating !== undefined ||
+      filters.min_rating !== undefined ||
+      filters.genre_id !== undefined ||
+      filters.rewatches_only,
+  );
+}
+
 export function useWatchFeed() {
   const [sort, setSort] = useState<WatchSort>("recent");
+  const [filters, setFilters] = useState<WatchFilters>({});
   const [feedPage, setFeedPage] = useState<WatchFeedPage | null>(null);
   const [loadingLib, setLoadingLib] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [rewatchPick, setRewatchPick] = useState<LibraryEntry | null>(null);
+  const [rewatchPickError, setRewatchPickError] = useState<string | null>(null);
+  const [pickingRewatch, setPickingRewatch] = useState(false);
 
   const sortRef = useRef<WatchSort>("recent");
+  const filtersRef = useRef<WatchFilters>({});
   const feedRef = useRef<WatchFeedPage | null>(null);
   const loadingMoreRef = useRef(false);
   const reqSeqRef = useRef(0);
@@ -34,7 +49,13 @@ export function useWatchFeed() {
       setLoadingMore(false);
       loadingMoreRef.current = false;
       try {
-        const data = await api.listWatches(page, pageSize, activeSort, controller.signal);
+        const data = await api.listWatches(
+          page,
+          pageSize,
+          activeSort,
+          controller.signal,
+          filtersRef.current,
+        );
         if (reqId === reqSeqRef.current) {
           updateFeed(data);
         }
@@ -63,7 +84,13 @@ export function useWatchFeed() {
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const data = await api.listWatches(nextPage, 12, sortRef.current, controller.signal);
+      const data = await api.listWatches(
+        nextPage,
+        12,
+        sortRef.current,
+        controller.signal,
+        filtersRef.current,
+      );
       if (reqId === reqSeqRef.current) {
         const seen = new Set(current.items.map((item) => item.watch_id));
         const appended = data.items.filter((item) => !seen.has(item.watch_id));
@@ -101,27 +128,74 @@ export function useWatchFeed() {
     [loadWatches],
   );
 
+  const applyFilters = useCallback(
+    (nextFilters: WatchFilters) => {
+      filtersRef.current = nextFilters;
+      setFilters(nextFilters);
+      void loadWatches(1, sortRef.current, 12);
+    },
+    [loadWatches],
+  );
+
+  const clearFilters = useCallback(() => {
+    applyFilters({});
+  }, [applyFilters]);
+
+  const triggerRewatchPick = useCallback(async () => {
+    setPickingRewatch(true);
+    setRewatchPickError(null);
+    try {
+      const picked = await api.pickRewatch(4);
+      setRewatchPick(picked);
+    } catch (err) {
+      setRewatchPick(null);
+      setRewatchPickError(
+        err instanceof Error ? err.message : "No qualifying 4-5 star movies found.",
+      );
+    } finally {
+      setPickingRewatch(false);
+    }
+  }, []);
+
+  const dismissRewatchPick = useCallback(() => {
+    setRewatchPick(null);
+    setRewatchPickError(null);
+  }, []);
+
   const resetFeed = useCallback(() => {
     abortRef.current?.abort();
     reqSeqRef.current += 1;
     sortRef.current = "recent";
+    filtersRef.current = {};
     loadingMoreRef.current = false;
     setSort("recent");
+    setFilters({});
     updateFeed(null);
     setLoadingLib(false);
     setLoadingMore(false);
+    setRewatchPick(null);
+    setRewatchPickError(null);
   }, [updateFeed]);
 
   return {
     sort,
+    filters,
+    hasActiveFilters: hasAnyWatchFilter(filters),
     feedPage,
     loadingLib,
     loadingMore,
+    rewatchPick,
+    rewatchPickError,
+    pickingRewatch,
     setLoadingLib,
     loadWatches,
     loadMore,
     refreshCurrent,
     changeSort,
+    applyFilters,
+    clearFilters,
+    triggerRewatchPick,
+    dismissRewatchPick,
     resetFeed,
   };
 }

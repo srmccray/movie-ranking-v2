@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { api, type WatchFeedPage } from "../api/client";
+import { api, type LibraryEntry, type WatchFeedPage, type WatchFilters } from "../api/client";
+import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
 
@@ -10,7 +11,16 @@ type Props = {
   loading: boolean;
   loadingMore?: boolean;
   sort: WatchSort;
+  filters?: WatchFilters;
+  hasActiveFilters?: boolean;
+  rewatchPick?: LibraryEntry | null;
+  rewatchPickError?: string | null;
+  pickingRewatch?: boolean;
   onSortChange: (sort: WatchSort) => void;
+  onFiltersChange?: (next: WatchFilters) => void;
+  onClearFilters?: () => void;
+  onPickRewatch?: () => Promise<void>;
+  onDismissRewatchPick?: () => void;
   onRefresh: () => Promise<void>;
   onLoadMore?: () => Promise<void>;
 };
@@ -20,7 +30,16 @@ export function LibraryView({
   loading,
   loadingMore = false,
   sort,
+  filters = {},
+  hasActiveFilters = false,
+  rewatchPick = null,
+  rewatchPickError = null,
+  pickingRewatch = false,
   onSortChange,
+  onFiltersChange,
+  onClearFilters,
+  onPickRewatch,
+  onDismissRewatchPick,
   onRefresh,
   onLoadMore,
 }: Props) {
@@ -61,13 +80,43 @@ export function LibraryView({
     );
   }
 
+  const showFilterBar = Boolean(
+    onFiltersChange &&
+      onClearFilters &&
+      onPickRewatch &&
+      (hasActiveFilters || (pageData && pageData.total > 0)),
+  );
+
   if (!pageData || pageData.items.length === 0) {
     return (
-      <section className="card" aria-label="Empty library">
-        <h2 className="card-title">Your watch library is empty</h2>
-        <p className="muted">
-          Use the search bar above to find a movie and log your first rating.
-        </p>
+      <section aria-label="Watched movies" className="movies-page-stack">
+        {showFilterBar && onFiltersChange && onClearFilters && onPickRewatch && (
+          <LibraryFilterBar
+            filters={filters}
+            hasActiveFilters={hasActiveFilters}
+            pickingRewatch={pickingRewatch}
+            onFiltersChange={onFiltersChange}
+            onClearFilters={onClearFilters}
+            onPickRewatch={onPickRewatch}
+          />
+        )}
+        <section className="card" aria-label={hasActiveFilters ? "No matching movies" : "Empty library"}>
+          <h2 className="card-title">
+            {hasActiveFilters ? "No watched movies match your filters" : "Your watch library is empty"}
+          </h2>
+          <p className="muted">
+            {hasActiveFilters
+              ? "Try broadening your search or clearing active rating and genre filters."
+              : "Use the search bar above to find a movie and log your first rating."}
+          </p>
+          {hasActiveFilters && onClearFilters && (
+            <div>
+              <button type="button" className="btn" onClick={onClearFilters}>
+                Clear filters
+              </button>
+            </div>
+          )}
+        </section>
       </section>
     );
   }
@@ -83,73 +132,109 @@ export function LibraryView({
   }
 
   return (
-    <section aria-label="Watched movies">
-      <div className="section-header">
-        <div className="header-actions">
-          <h2 className="section-title">
-            Recently Watched <span className="muted">({pageData.total})</span>
-          </h2>
-          {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
+    <section aria-label="Watched movies" className="movies-page-stack">
+      {showFilterBar && onFiltersChange && onClearFilters && onPickRewatch && (
+        <LibraryFilterBar
+          filters={filters}
+          hasActiveFilters={hasActiveFilters}
+          pickingRewatch={pickingRewatch}
+          onFiltersChange={onFiltersChange}
+          onClearFilters={onClearFilters}
+          onPickRewatch={onPickRewatch}
+        />
+      )}
+
+      {rewatchPick && (
+        <div className="card rewatch-pick-banner" role="region" aria-label="Rewatch suggestion">
+          <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+            <div>
+              <strong>Tonight&apos;s Rewatch Pick:</strong> {rewatchPick.title}
+              {rewatchPick.year ? ` (${rewatchPick.year})` : ""} ·{" "}
+              <span className="rating-pill">{rewatchPick.current_rating} ★</span>
+            </div>
+            {onDismissRewatchPick && (
+              <button type="button" className="btn" onClick={onDismissRewatchPick}>
+                Dismiss
+              </button>
+            )}
+          </div>
         </div>
-        <label className="sort-control">
-          <span className="muted">Sort by</span>
-          <select
-            className="input"
-            value={sort}
-            onChange={(e) => onSortChange(e.target.value as WatchSort)}
-          >
-            <option value="recent">Recent Watches</option>
-            <option value="oldest">Oldest Watches</option>
-            <option value="rating">Highest Rated</option>
-            <option value="title">Title (A–Z)</option>
-            <option value="year">Release Year</option>
-          </select>
-        </label>
-      </div>
+      )}
 
-      <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-        {pageData.items.map((tile) => (
-          <MovieCard
-            key={tile.watch_id}
-            tile={tile}
-            onUpdated={onRefresh}
-            onDelete={async (watchId) => {
-              await api.deleteWatch(watchId);
-              await onRefresh();
-            }}
-          />
-        ))}
-      </div>
+      {rewatchPickError && (
+        <div className="error-banner" role="status">
+          {rewatchPickError}
+        </div>
+      )}
 
-      <div className="feed-scroll-footer">
-        <span className="muted">
-          Showing {pageData.items.length} of {pageData.total}
-        </span>
-
-        <div className="header-actions">
-          {hasMore && onLoadMore && (
-            <button
-              type="button"
-              className="btn"
-              disabled={loadingMore}
-              onClick={() => void onLoadMore()}
+      <div>
+        <div className="section-header">
+          <div className="header-actions">
+            <h2 className="section-title">
+              Recently Watched <span className="muted">({pageData.total})</span>
+            </h2>
+            {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
+          </div>
+          <label className="sort-control">
+            <span className="muted">Sort by</span>
+            <select
+              className="input"
+              value={sort}
+              onChange={(e) => onSortChange(e.target.value as WatchSort)}
             >
-              {loadingMore ? (
-                <LoadingSpinner size="sm" label="Loading more watches..." inline />
-              ) : (
-                "Load more watches"
-              )}
-            </button>
-          )}
-          {showBackToTop && (
-            <button type="button" className="btn" onClick={scrollToTop}>
-              Back to top
-            </button>
-          )}
+              <option value="recent">Recent Watches</option>
+              <option value="oldest">Oldest Watches</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="year">Release Year</option>
+            </select>
+          </label>
         </div>
-      </div>
 
-      {hasMore && <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />}
+        <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+          {pageData.items.map((tile) => (
+            <MovieCard
+              key={tile.watch_id}
+              tile={tile}
+              onUpdated={onRefresh}
+              onDelete={async (watchId) => {
+                await api.deleteWatch(watchId);
+                await onRefresh();
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="feed-scroll-footer">
+          <span className="muted">
+            Showing {pageData.items.length} of {pageData.total}
+          </span>
+
+          <div className="header-actions">
+            {hasMore && onLoadMore && (
+              <button
+                type="button"
+                className="btn"
+                disabled={loadingMore}
+                onClick={() => void onLoadMore()}
+              >
+                {loadingMore ? (
+                  <LoadingSpinner size="sm" label="Loading more watches..." inline />
+                ) : (
+                  "Load more watches"
+                )}
+              </button>
+            )}
+            {showBackToTop && (
+              <button type="button" className="btn" onClick={scrollToTop}>
+                Back to top
+              </button>
+            )}
+          </div>
+        </div>
+
+        {hasMore && <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />}
+      </div>
     </section>
   );
 }

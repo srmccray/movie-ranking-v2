@@ -14,9 +14,9 @@ from catalog.models import MovieModel
 from core.owner import OwnerId
 from library.domain import LibraryEntryAggregate, WatchRecord, WatchSource
 from library.models import LibraryEntryModel, WatchEventModel
+from library.queries import WatchFilterParams, WatchSortMode, query_watch_events
 
 SortMode = Literal["recent", "rating", "title"]
-WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
 
 
 def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
@@ -195,60 +195,17 @@ async def list_watch_events(
     page: int,
     page_size: int,
     sort: WatchSortMode,
+    filters: WatchFilterParams | None = None,
 ) -> tuple[list[tuple[WatchEventModel, LibraryEntryModel, MovieModel, int]], int]:
     """Return deterministically paginated per-watch feed tiles with watch numbers."""
-    from library.domain import normalize_utc
-
-    total = int(
-        await session.scalar(
-            select(func.count(WatchEventModel.id)).where(
-                WatchEventModel.owner_id == owner_id.value
-            )
-        )
-        or 0
+    return await query_watch_events(
+        session,
+        owner_id=owner_id,
+        page=page,
+        page_size=page_size,
+        sort=sort,
+        filters=filters,
     )
-    order_cols = {
-        "recent": (WatchEventModel.watched_at.desc(), WatchEventModel.id.desc()),
-        "oldest": (WatchEventModel.watched_at.asc(), WatchEventModel.id.asc()),
-        "rating": (
-            WatchEventModel.rating.desc(),
-            WatchEventModel.watched_at.desc(),
-            WatchEventModel.id.desc(),
-        ),
-        "title": (
-            MovieModel.title.asc(),
-            WatchEventModel.watched_at.desc(),
-            WatchEventModel.id.desc(),
-        ),
-        "year": (
-            MovieModel.year.desc(),
-            WatchEventModel.watched_at.desc(),
-            WatchEventModel.id.desc(),
-        ),
-    }[sort]
-    stmt = (
-        select(WatchEventModel, LibraryEntryModel, MovieModel)
-        .join(LibraryEntryModel, LibraryEntryModel.id == WatchEventModel.library_entry_id)
-        .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
-        .options(selectinload(LibraryEntryModel.watches))
-        .where(WatchEventModel.owner_id == owner_id.value)
-        .order_by(*order_cols)
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    )
-    rows = (await session.execute(stmt)).all()
-    result: list[tuple[WatchEventModel, LibraryEntryModel, MovieModel, int]] = []
-    for watch_model, entry_model, movie_model in rows:
-        chronological = sorted(
-            entry_model.watches,
-            key=lambda w: (normalize_utc(w.watched_at), w.id),
-        )
-        watch_num = 1 + next(
-            (idx for idx, w in enumerate(chronological) if w.id == watch_model.id),
-            0,
-        )
-        result.append((watch_model, entry_model, movie_model, watch_num))
-    return result, total
 
 
 async def update_watch_in_library(

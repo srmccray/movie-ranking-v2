@@ -13,6 +13,13 @@ export type ActivityResponse = components["schemas"]["ActivityResponseDTO"];
 export type ActivityDay = components["schemas"]["ActivityDayDTO"];
 export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
+export type WatchFilters = {
+  q?: string;
+  rating?: number;
+  min_rating?: number;
+  genre_id?: number;
+  rewatches_only?: boolean;
+};
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -71,11 +78,22 @@ export const api = {
     pageSize = 20,
     sort: "recent" | "oldest" | "rating" | "title" | "year" = "recent",
     signal?: AbortSignal,
-  ) =>
-    apiFetch<WatchFeedPage>(
-      `/api/v1/library/watches?page=${page}&page_size=${pageSize}&sort=${sort}`,
-      { signal },
-    ),
+    filters?: WatchFilters,
+  ) => {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+      sort,
+    });
+    if (filters?.q?.trim()) params.set("q", filters.q.trim());
+    if (filters?.rating !== undefined) params.set("rating", String(filters.rating));
+    if (filters?.min_rating !== undefined) params.set("min_rating", String(filters.min_rating));
+    if (filters?.genre_id !== undefined) params.set("genre_id", String(filters.genre_id));
+    if (filters?.rewatches_only) params.set("rewatches_only", "true");
+    return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
+  },
+  pickRewatch: (minRating = 4) =>
+    apiFetch<LibraryEntry>(`/api/v1/library/rewatch-pick?min_rating=${minRating}`),
   logWatch: (payload: { tmdb_id: number; rating: number; watched_at?: string }) =>
     apiFetch<LibraryEntry>("/api/v1/library/watches", {
       method: "POST",

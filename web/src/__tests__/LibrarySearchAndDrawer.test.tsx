@@ -1,0 +1,89 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { App } from "../App";
+
+function mockJsonResponse(data: unknown, status = 200) {
+  return Promise.resolve(
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("filters watched library, handles empty filter state, and picks a random rewatch", async () => {
+    const user = userEvent.setup();
+    const duneTile = {
+      watch_id: "w_1",
+      entry_id: "ent_1",
+      movie_id: "mov_1",
+      tmdb_id: 693134,
+      title: "Dune: Part Two",
+      year: 2024,
+      poster_url: null,
+      genre_names: ["Science Fiction"],
+      runtime_minutes: 166,
+      director: "Denis Villeneuve",
+      rating: 5,
+      watched_at: "2026-12-01T12:00:00Z",
+      source: "manual",
+      watch_number: 1,
+      total_watches: 1,
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        const params = new URL(url, "http://localhost").searchParams;
+        const q = (params.get("q") ?? "").toLowerCase();
+        if (q === "nomatch") {
+          return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
+        }
+        return mockJsonResponse({ page: 1, page_size: 12, total: 1, items: [duneTile] });
+      }
+      if (url.startsWith("/api/v1/library/rewatch-pick")) {
+        return mockJsonResponse({
+          id: "ent_1",
+          movie_id: "mov_1",
+          tmdb_id: 693134,
+          title: "Dune: Part Two",
+          year: 2024,
+          poster_url: null,
+          genre_names: ["Science Fiction"],
+          current_rating: 5,
+          watch_count: 1,
+          first_watched_at: "2026-12-01T12:00:00Z",
+          last_watched_at: "2026-12-01T12:00:00Z",
+          watches: [],
+        });
+      }
+      return mockJsonResponse({ detail: "Unexpected" }, 404);
+    });
+
+    render(<App />);
+    await screen.findByRole("heading", { name: "Dune: Part Two" });
+
+    // Pick a rewatch
+    await user.click(screen.getByRole("button", { name: /Pick a Rewatch/i }));
+    expect(await screen.findByText(/Tonight's Rewatch Pick:/i)).toBeInTheDocument();
+
+    // Filter to empty state -> Clear filters restores
+    const filterInput = screen.getByRole("searchbox", { name: /Search watched library/i });
+    await user.type(filterInput, "nomatch");
+    await screen.findByText(/No watched movies match your filters/i);
+
+    await user.click(screen.getAllByRole("button", { name: /Clear filters/i })[0]);
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Dune: Part Two" })).toBeInTheDocument(),
+    );
+  });
+});
