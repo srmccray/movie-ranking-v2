@@ -26,5 +26,10 @@
 - Render each watch/rewatch as its own inline-editable feed tile (`US-0018`) and add the GitHub-style rolling-year `ActivityHeatmap` (`US-0019`).
 - Provision Neon `movie-ranking-v2`, `/movie-ranking-v2/prod/*` SSM secrets, `auth.stephenmccray.com` callback, ECR container Lambda + CloudFront custom domain, and launch live at `https://movies-2.stephenmccray.com` (`US-0021`).
 
+## Milestone 7 (In Progress — PRs #21–#27): Accessible Loading Spinners, Production 54-Movie v1 Migration, `movies.stephenmccray.com` Cutover, v1 Retirement & Strict SpecOps Enforcement (`PRD-0005`, `PRD-0007`, `PRD-0008`, `PRD-0009`)
+- Add accessible `LoadingSpinner` states across session check, sign-in/out, library, analytics, autocomplete, and watch-tile actions (`US-0022`), plus bounded-concurrency TMDB enrichment and live 54-movie v1 -> v2 Neon migration (`TASK-0017`).
+- Cut over production to `https://movies.stephenmccray.com` and retire v1 AWS `MovieRankingStack`, `/movie-ranking/prod/*` SSM secrets, Neon `hidden-leaf-23380090`, and archive `srmccray/movie-ranking` (`US-0023`, `TASK-0018`).
+- Mechanically enforce active `Refined` SpecOps tasks on non-`docs/` commits and PRs alongside full relational graph checks (`US-0024`, `TASK-0019`).
+
 ## Future Horizon (`Idea`): Per-Watch Notes, Custom Tags & Prime Import (`PRD-0010`, `PRD-0004`)
 - Add optional per-watch text notes and custom `LibraryEntry` tags/collections on top of the `WatchEvent` seam without slowing down the quick-add flow.

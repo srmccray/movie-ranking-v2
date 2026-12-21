@@ -37,9 +37,11 @@ component: web
 
 - [`US-0011`: Use the app accessibly on mobile](../../user_stories/accepted/us-0011-use-the-app-accessibly-on-mobile.md)
 - [`US-0016`: View movie posters and rich metadata cards](../../user_stories/accepted/us-0016-view-movie-posters-and-rich-cards.md)
+- [`US-0022`: See accessible loading spinners across views and actions](../../user_stories/accepted/us-0022-see-accessible-loading-spinners-across-views.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
 - [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- [`TASK-0017`: Accessible loading spinners, concurrent TMDB enrichment & live v1 migration](../../backlog/complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)

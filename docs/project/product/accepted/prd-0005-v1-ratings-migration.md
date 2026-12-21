@@ -44,3 +44,5 @@ component: imports
 
 - [`TASK-0006`: v1 Neon export/import API](../../backlog/complete/0006-v1-export-script-and-import-api.md)
 - [`TASK-0012`: Rich TMDB metadata & live-enriched v1 migration](../../backlog/complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
+- [`TASK-0017`: Accessible loading spinners, concurrent TMDB enrichment & live v1 migration](../../backlog/complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
+- [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
