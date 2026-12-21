@@ -17,14 +17,23 @@ export function App() {
 
   const {
     sort,
+    filters,
+    hasActiveFilters,
     feedPage,
     loadingLib,
     loadingMore,
+    rewatchPick,
+    rewatchPickError,
+    pickingRewatch,
     setLoadingLib,
     loadWatches,
     loadMore,
     refreshCurrent,
     changeSort,
+    applyFilters,
+    clearFilters,
+    triggerRewatchPick,
+    dismissRewatchPick,
     resetFeed,
   } = useWatchFeed();
 
@@ -133,7 +142,16 @@ export function App() {
               loading={loadingLib}
               loadingMore={loadingMore}
               sort={sort}
+              filters={filters}
+              hasActiveFilters={hasActiveFilters}
+              rewatchPick={rewatchPick}
+              rewatchPickError={rewatchPickError}
+              pickingRewatch={pickingRewatch}
               onSortChange={changeSort}
+              onFiltersChange={applyFilters}
+              onClearFilters={clearFilters}
+              onPickRewatch={triggerRewatchPick}
+              onDismissRewatchPick={dismissRewatchPick}
               onRefresh={refreshCurrent}
               onLoadMore={loadMore}
             />

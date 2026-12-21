@@ -76,6 +76,17 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");
   await expect(sortSelect).toHaveValue("title");
 
+  // 4c. Filter watched library & Pick a Rewatch
+  const libSearch = page.getByRole("searchbox", { name: /Search watched library/i });
+  await libSearch.fill("Amy Adams");
+  await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Clear filters/i }).click();
+  await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toBeVisible();
+  await page.getByRole("button", { name: /Pick a Rewatch/i }).click();
+  await expect(page.getByText(/Tonight's Rewatch Pick:/i)).toBeVisible();
+  await expectAccessible(page, "library with filters and rewatch pick");
+
   // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
   await page.getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();

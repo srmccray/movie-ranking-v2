@@ -17,6 +17,7 @@ from core.errors import NotFoundProblem
 from core.owner import OwnerId
 from library.domain import normalize_utc
 from library.models import LibraryEntryModel, WatchEventModel
+from library.queries import WatchFilterParams, pick_random_rewatch_candidate
 from library.repository import (
     SortMode,
     WatchSortMode,
@@ -231,11 +232,27 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         page: int = Query(default=1, ge=1),
         page_size: int = Query(default=20, ge=1, le=100),
         sort: WatchSortMode = Query(default="recent"),
+        q: str | None = Query(default=None, max_length=120),
+        rating: int | None = Query(default=None, ge=1, le=5),
+        min_rating: int | None = Query(default=None, ge=1, le=5),
+        genre_id: int | None = Query(default=None, ge=1),
+        rewatches_only: bool = Query(default=False),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> WatchFeedPageDTO:
         rows, total = await list_watch_events(
-            session, owner_id=owner_id, page=page, page_size=page_size, sort=sort
+            session,
+            owner_id=owner_id,
+            page=page,
+            page_size=page_size,
+            sort=sort,
+            filters=WatchFilterParams(
+                q=q,
+                rating=rating,
+                min_rating=min_rating,
+                genre_id=genre_id,
+                rewatches_only=rewatches_only,
+            ),
         )
         return WatchFeedPageDTO(
             page=page,
@@ -246,6 +263,19 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 for watch, entry, movie, watch_num in rows
             ],
         )
+
+    @router.get("/rewatch-pick", response_model=LibraryEntryDTO)
+    async def get_rewatch_pick(
+        min_rating: int = Query(default=4, ge=1, le=5),
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> LibraryEntryDTO:
+        picked = await pick_random_rewatch_candidate(
+            session, owner_id=owner_id, min_rating=min_rating
+        )
+        if picked is None:
+            raise NotFoundProblem("No qualifying high-rated movies found for a rewatch pick.")
+        return _serialize_entry(picked[0], picked[1])
 
     @router.get("/{entry_id}", response_model=LibraryEntryDTO)
     async def get_library_entry(

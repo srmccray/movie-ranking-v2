@@ -1,0 +1,174 @@
+"""Filtered watch-feed queries and rewatch recommendation selection."""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from typing import Literal
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from catalog.models import MovieModel
+from core.owner import OwnerId
+from library.domain import normalize_utc
+from library.models import LibraryEntryModel, WatchEventModel
+
+WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
+_RNG = random.SystemRandom()
+
+
+@dataclass(frozen=True, slots=True)
+class WatchFilterParams:
+    """Optional owner-scoped filters for GET /api/v1/library/watches."""
+
+    q: str | None = None
+    rating: int | None = None
+    min_rating: int | None = None
+    genre_id: int | None = None
+    rewatches_only: bool = False
+
+
+async def _resolve_matching_movie_ids(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    q: str | None,
+    genre_id: int | None,
+) -> set[str] | None:
+    """Return matching movie IDs when q or genre_id is active, or None if unfiltered."""
+    q_norm = (q or "").strip().lower()
+    if not q_norm and genre_id is None:
+        return None
+
+    stmt = (
+        select(
+            MovieModel.id,
+            MovieModel.title,
+            MovieModel.director,
+            MovieModel.top_cast,
+            MovieModel.genre_ids,
+        )
+        .join(LibraryEntryModel, LibraryEntryModel.movie_id == MovieModel.id)
+        .where(LibraryEntryModel.owner_id == owner_id.value)
+        .distinct()
+    )
+    rows = (await session.execute(stmt)).all()
+    matched: set[str] = set()
+    for movie_id, title, director, top_cast, genre_ids in rows:
+        genres = [int(g) for g in (genre_ids or [])]
+        if genre_id is not None and genre_id not in genres:
+            continue
+        if q_norm:
+            haystack = [title or "", director or "", *[str(c) for c in (top_cast or [])]]
+            if not any(q_norm in part.lower() for part in haystack):
+                continue
+        matched.add(str(movie_id))
+    return matched
+
+
+async def query_watch_events(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    page: int,
+    page_size: int,
+    sort: WatchSortMode,
+    filters: WatchFilterParams | None = None,
+) -> tuple[list[tuple[WatchEventModel, LibraryEntryModel, MovieModel, int]], int]:
+    """Return deterministically paginated and filtered per-watch feed tiles."""
+    active = filters or WatchFilterParams()
+    movie_ids = await _resolve_matching_movie_ids(
+        session, owner_id=owner_id, q=active.q, genre_id=active.genre_id
+    )
+    if movie_ids is not None and not movie_ids:
+        return [], 0
+
+    predicates = [WatchEventModel.owner_id == owner_id.value]
+    if movie_ids is not None:
+        predicates.append(LibraryEntryModel.movie_id.in_(movie_ids))
+    if active.rating is not None:
+        predicates.append(WatchEventModel.rating == active.rating)
+    if active.min_rating is not None:
+        predicates.append(WatchEventModel.rating >= active.min_rating)
+    if active.rewatches_only:
+        predicates.append(LibraryEntryModel.watch_count > 1)
+
+    total = int(
+        await session.scalar(
+            select(func.count(WatchEventModel.id))
+            .join(LibraryEntryModel, LibraryEntryModel.id == WatchEventModel.library_entry_id)
+            .where(*predicates)
+        )
+        or 0
+    )
+    if total == 0:
+        return [], 0
+
+    order_cols = {
+        "recent": (WatchEventModel.watched_at.desc(), WatchEventModel.id.desc()),
+        "oldest": (WatchEventModel.watched_at.asc(), WatchEventModel.id.asc()),
+        "rating": (
+            WatchEventModel.rating.desc(),
+            WatchEventModel.watched_at.desc(),
+            WatchEventModel.id.desc(),
+        ),
+        "title": (
+            MovieModel.title.asc(),
+            WatchEventModel.watched_at.desc(),
+            WatchEventModel.id.desc(),
+        ),
+        "year": (
+            MovieModel.year.desc(),
+            WatchEventModel.watched_at.desc(),
+            WatchEventModel.id.desc(),
+        ),
+    }[sort]
+
+    stmt = (
+        select(WatchEventModel, LibraryEntryModel, MovieModel)
+        .join(LibraryEntryModel, LibraryEntryModel.id == WatchEventModel.library_entry_id)
+        .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
+        .options(selectinload(LibraryEntryModel.watches))
+        .where(*predicates)
+        .order_by(*order_cols)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    rows = (await session.execute(stmt)).all()
+    result: list[tuple[WatchEventModel, LibraryEntryModel, MovieModel, int]] = []
+    for watch_model, entry_model, movie_model in rows:
+        chronological = sorted(
+            entry_model.watches,
+            key=lambda w: (normalize_utc(w.watched_at), w.id),
+        )
+        watch_num = 1 + next(
+            (idx for idx, w in enumerate(chronological) if w.id == watch_model.id),
+            0,
+        )
+        result.append((watch_model, entry_model, movie_model, watch_num))
+    return result, total
+
+
+async def pick_random_rewatch_candidate(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    min_rating: int = 4,
+) -> tuple[LibraryEntryModel, MovieModel] | None:
+    """Select a random qualifying high-rated library entry for the owner."""
+    stmt = (
+        select(LibraryEntryModel, MovieModel)
+        .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
+        .options(selectinload(LibraryEntryModel.watches))
+        .where(
+            LibraryEntryModel.owner_id == owner_id.value,
+            LibraryEntryModel.current_rating >= min_rating,
+        )
+    )
+    rows = (await session.execute(stmt)).all()
+    if not rows:
+        return None
+    picked = _RNG.choice(rows)
+    return picked[0], picked[1]

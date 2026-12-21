@@ -208,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/rewatch-pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rewatch Pick */
+        get: operations["get_rewatch_pick_api_v1_library_rewatch_pick_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/watches": {
         parameters: {
             query?: never;
@@ -1037,12 +1054,48 @@ export interface operations {
             };
         };
     };
+    get_rewatch_pick_api_v1_library_rewatch_pick_get: {
+        parameters: {
+            query?: {
+                min_rating?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryEntryDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_watches_feed_api_v1_library_watches_get: {
         parameters: {
             query?: {
                 page?: number;
                 page_size?: number;
                 sort?: "recent" | "oldest" | "rating" | "title" | "year";
+                q?: string | null;
+                rating?: number | null;
+                min_rating?: number | null;
+                genre_id?: number | null;
+                rewatches_only?: boolean;
             };
             header?: never;
             path?: never;
