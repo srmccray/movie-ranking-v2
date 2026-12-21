@@ -106,24 +106,24 @@ test("S3 bucket is private and CloudFront configures SPA rewrite + uncached /api
 
 test("Custom domain provisions ACM certificate, CloudFront alias, and Route53 A/AAAA records", () => {
   const domainTemplate = synthTemplate({
-    domainName: "movies-2.stephenmccray.com",
+    domainName: "movies.stephenmccray.com",
     hostedZoneName: "stephenmccray.com",
     hostedZoneId: "ZKW7VVP2HVBFL",
   });
   domainTemplate.hasResourceProperties("AWS::CertificateManager::Certificate", {
-    DomainName: "movies-2.stephenmccray.com",
+    DomainName: "movies.stephenmccray.com",
   });
   domainTemplate.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: {
-      Aliases: ["movies-2.stephenmccray.com"],
+      Aliases: ["movies.stephenmccray.com"],
     },
   });
   domainTemplate.hasResourceProperties("AWS::Route53::RecordSet", {
-    Name: "movies-2.stephenmccray.com.",
+    Name: "movies.stephenmccray.com.",
     Type: "A",
   });
   domainTemplate.hasResourceProperties("AWS::Route53::RecordSet", {
-    Name: "movies-2.stephenmccray.com.",
+    Name: "movies.stephenmccray.com.",
     Type: "AAAA",
   });
 });

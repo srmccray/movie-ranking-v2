@@ -45,7 +45,7 @@ def test_bootstrap_ssm_redacts_secrets_and_applies_secure_strings() -> None:
         tmdb_api_key="example-tmdb-value",
     )
     params = build_ssm_parameters(cfg)
-    assert params["/movie-ranking-v2/prod/PUBLIC_BASE_URL"] == "https://movies-2.stephenmccray.com"
+    assert params["/movie-ranking-v2/prod/PUBLIC_BASE_URL"] == "https://movies.stephenmccray.com"
     preview = format_redacted_preview(params)
     assert preview["/movie-ranking-v2/prod/DATABASE_URL"].startswith("[REDACTED")
     assert preview["/movie-ranking-v2/prod/TMDB_API_KEY"].startswith("[REDACTED")
@@ -69,7 +69,23 @@ def test_register_oidc_client_preserves_existing_uris_and_appends_movies_2() -> 
     assert plan["action"] == "update"
     assert plan["payload"]["redirect_uris"] == [
         "http://localhost:5173/api/v1/auth/callback",
-        "https://movies-2.stephenmccray.com/api/v1/auth/callback",
+        "https://movies.stephenmccray.com/api/v1/auth/callback",
+    ]
+    pruned = plan_client_registration(
+        [
+            {
+                "client_id": "movie-ranking-web",
+                "redirect_uris": [
+                    "http://localhost:5173/api/v1/auth/callback",
+                    "https://movies-2.stephenmccray.com/api/v1/auth/callback",
+                ],
+            }
+        ],
+        replace_redirect_uris=True,
+    )
+    assert pruned["payload"]["redirect_uris"] == [
+        "http://localhost:5173/api/v1/auth/callback",
+        "https://movies.stephenmccray.com/api/v1/auth/callback",
     ]
 
     patched: list[dict[str, Any]] = []

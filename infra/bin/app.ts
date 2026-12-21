@@ -13,7 +13,7 @@ const stackId = isProd ? "MovieRankingV2Stack" : `MovieRankingV2Stack-${stage}`;
 const domainName =
   app.node.tryGetContext("domainName") ||
   process.env.DOMAIN_NAME ||
-  (isProd ? "movies-2.stephenmccray.com" : `movies-2-${stage}.stephenmccray.com`);
+  (isProd ? "movies.stephenmccray.com" : `movies-${stage}.stephenmccray.com`);
 const hostedZoneId =
   app.node.tryGetContext("hostedZoneId") ||
   process.env.HOSTED_ZONE_ID ||

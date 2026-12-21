@@ -115,7 +115,7 @@ def run_smoke_checks(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run deep post-deploy smoke checks.")
-    parser.add_argument("--base-url", default="https://movies-2.stephenmccray.com")
+    parser.add_argument("--base-url", default="https://movies.stephenmccray.com")
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--retry-delay", type=float, default=2.0)
     parser.add_argument("--timeout", type=float, default=20.0)

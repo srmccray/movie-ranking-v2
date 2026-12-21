@@ -52,7 +52,7 @@ def test_smoke_check_against_mock_transport() -> None:
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         results = run_smoke_checks(
-            "https://movies-2.stephenmccray.com", retries=1, retry_delay=0.0, client=client
+            "https://movies.stephenmccray.com", retries=1, retry_delay=0.0, client=client
         )
     assert all(r.ok for r in results)
 
