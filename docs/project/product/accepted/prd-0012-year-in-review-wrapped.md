@@ -41,8 +41,11 @@ component: analytics
 ## Linked User Stories
 
 - [`US-0032`: Explore Spotify Wrapped-style year in review](../../user_stories/accepted/us-0032-explore-spotify-wrapped-style-year-in-review.md)
+- [`US-0038`: Explore and deliver expressive Spotify Wrapped-inspired visual storytelling and layout](../../user_stories/accepted/us-0038-deliver-expressive-spotify-wrapped-visual-storytelling.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0027`: Wrapped year-in-review backend aggregator & API](../../backlog/complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
 - [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
+- [`TASK-0034`: Wrapped visual design & storytelling research spike (options exploration)](../../backlog/proposed/0034-wrapped-visual-design-and-storytelling-research-spike.md)
+- [`TASK-0035`: Wrapped kinetic story-stage visual & share-card overhaul](../../backlog/proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)

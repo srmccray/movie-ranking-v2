@@ -37,7 +37,9 @@ component: core
 ## Linked User Stories
 
 - [`US-0008`: Start the full local stack with one command](../../user_stories/accepted/us-0008-start-the-full-local-stack-with-one-command.md)
+- [`US-0036`: Refresh README and Diataxis documentation to match shipped architecture and APIs](../../user_stories/accepted/us-0036-refresh-readme-and-diataxis-documentation.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0032`: Comprehensive README and Diataxis documentation refinement](../../backlog/proposed/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
