@@ -8,6 +8,11 @@ import { StarRating } from "./StarRating";
 type Props = {
   tile: WatchTile;
   onUpdated: () => Promise<void>;
+  onPatchWatch?: (
+    watchId: string,
+    entryId: string,
+    payload: Parameters<typeof api.editWatch>[1],
+  ) => Promise<void>;
   onDelete: (watchId: string) => Promise<void>;
   onInspectMovie?: (movieId: string, triggerEl: HTMLElement) => void;
 };
@@ -19,7 +24,7 @@ function formatRuntime(minutes: number | null | undefined): string | null {
   return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
 }
 
-export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) {
+export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMovie }: Props) {
   const isoDate = tile.watched_at.slice(0, 10);
   const [editingDate, setEditingDate] = useState(false);
   const [draftDate, setDraftDate] = useState(isoDate);
@@ -34,45 +39,35 @@ export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) 
     runtimeLabel,
   ].filter(Boolean);
 
-  async function handleRatingChange(nextRating: number) {
+  async function applyPatch(payload: Parameters<typeof api.editWatch>[1], fallbackMsg: string) {
     setSaving(true);
     setError(null);
     try {
-      await api.editWatch(tile.watch_id, { rating: nextRating });
-      await onUpdated();
+      if (onPatchWatch) {
+        await onPatchWatch(tile.watch_id, tile.entry_id, payload);
+      } else {
+        await api.editWatch(tile.watch_id, payload);
+        await onUpdated();
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update rating");
+      setError(err instanceof Error ? err.message : fallbackMsg);
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleRatingChange(nextRating: number) {
+    await applyPatch({ rating: nextRating }, "Failed to update rating");
   }
 
   async function handleSaveDate() {
     if (!draftDate) return;
-    setSaving(true);
-    setError(null);
-    try {
-      await api.editWatch(tile.watch_id, { watched_at: `${draftDate}T12:00:00Z` });
-      setEditingDate(false);
-      await onUpdated();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update date");
-    } finally {
-      setSaving(false);
-    }
+    await applyPatch({ watched_at: `${draftDate}T12:00:00Z` }, "Failed to update date");
+    setEditingDate(false);
   }
 
   async function handleToggleFavorite() {
-    setSaving(true);
-    setError(null);
-    try {
-      await api.editWatch(tile.watch_id, { is_favorite: !tile.is_favorite });
-      await onUpdated();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update favorite");
-    } finally {
-      setSaving(false);
-    }
+    await applyPatch({ is_favorite: !tile.is_favorite }, "Failed to update favorite");
   }
 
   return (
@@ -134,7 +129,13 @@ export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) 
           {saving && !confirmDelete && <LoadingSpinner size="sm" label="Saving..." inline />}
         </div>
 
-        <MovieCardDetails tile={tile} saving={saving} onUpdated={onUpdated} onError={setError} />
+        <MovieCardDetails
+          tile={tile}
+          saving={saving}
+          onUpdated={onUpdated}
+          onPatchWatch={onPatchWatch}
+          onError={setError}
+        />
 
         {error && (
           <div className="error-banner" role="alert">

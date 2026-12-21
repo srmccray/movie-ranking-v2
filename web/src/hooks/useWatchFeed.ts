@@ -122,6 +122,53 @@ export function useWatchFeed() {
     await loadWatches(1, sortRef.current, preserveSize);
   }, [loadWatches]);
 
+  const patchWatchOptimistically = useCallback(
+    async (
+      watchId: string,
+      entryId: string,
+      payload: Parameters<typeof api.editWatch>[1],
+    ) => {
+      const prev = feedRef.current;
+      if (prev) {
+        const nextItems = prev.items.map((tile) => {
+          const sameWatch = tile.watch_id === watchId;
+          const sameEntry = tile.entry_id === entryId;
+          if (!sameWatch && !sameEntry) return tile;
+          return {
+            ...tile,
+            rating: sameWatch && payload.rating !== undefined ? payload.rating : tile.rating,
+            watched_at:
+              sameWatch && payload.watched_at !== undefined ? payload.watched_at : tile.watched_at,
+            notes: sameWatch && payload.notes !== undefined ? payload.notes : tile.notes,
+            would_not_rewatch:
+              sameWatch && payload.would_not_rewatch !== undefined
+                ? payload.would_not_rewatch
+                : tile.would_not_rewatch,
+            watch_format:
+              sameWatch && payload.watch_format !== undefined
+                ? payload.watch_format
+                : tile.watch_format,
+            is_favorite:
+              sameEntry && payload.is_favorite !== undefined
+                ? payload.is_favorite
+                : tile.is_favorite,
+            tags: sameEntry && payload.tags !== undefined ? payload.tags : tile.tags,
+          };
+        });
+        updateFeed({ ...prev, items: nextItems });
+      }
+      try {
+        await api.editWatch(watchId, payload);
+      } catch (err) {
+        if (prev) {
+          updateFeed(prev);
+        }
+        throw err;
+      }
+    },
+    [updateFeed],
+  );
+
   const changeSort = useCallback(
     (nextSort: WatchSort) => {
       sortRef.current = nextSort;
@@ -194,6 +241,7 @@ export function useWatchFeed() {
     loadWatches,
     loadMore,
     refreshCurrent,
+    patchWatchOptimistically,
     changeSort,
     applyFilters,
     clearFilters,

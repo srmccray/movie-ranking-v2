@@ -1,8 +1,8 @@
 :root {
-  --bg-canvas: #0b0f17;
-  --bg-surface: #131a26;
-  --bg-elevated: #1b2434;
-  --border-subtle: #2c384e;
+  --bg-canvas: #0b0d12;
+  --bg-surface: #121722;
+  --bg-elevated: #1a2233;
+  --border-subtle: #29354d;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --accent-primary: #a855f7;
@@ -30,7 +30,7 @@
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--bg-canvas);
+  background: radial-gradient(circle at top, #141a29 0%, var(--bg-canvas) 52%);
   color: var(--text-primary);
   line-height: 1.5;
 }

@@ -104,8 +104,29 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.getByRole("button", { name: /Clear filters/i }).click();
   await expectAccessible(page, "library with favorite toggle");
 
+  // 4f. View mode toggle (Poster Wall <-> Detailed Feed) & mobile thumb-zone BottomNav
+  await page.getByRole("button", { name: "Poster Wall" }).click();
+  await expect(page.locator(".poster-wall-grid")).toBeVisible();
+  await expectAccessible(page, "poster wall view mode");
+  await page.getByRole("button", { name: "Detailed Feed" }).click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bottomNav = page.getByRole("navigation", { name: /Mobile navigation/i });
+  await expect(bottomNav).toBeVisible();
+  const box = await bottomNav.getByRole("button", { name: "Movies" }).boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const noOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+  expect(noOverflow).toBe(true);
+  await expectAccessible(page, "mobile 390x844 bottom nav");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(bottomNav).toBeHidden();
+  await expectAccessible(page, "desktop 1440x900 layout");
+
   // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
-  await page.getByRole("button", { name: "Analytics" }).click();
+  await page.getByRole("navigation", { name: /Primary sections/i }).getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();
   await expect(page.getByText(/watch(?:es)? in the last year/i)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Genre Breakdown" })).toBeVisible();

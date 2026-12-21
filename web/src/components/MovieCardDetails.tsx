@@ -11,10 +11,15 @@ type Props = {
   tile: WatchTile;
   saving: boolean;
   onUpdated: () => Promise<void>;
+  onPatchWatch?: (
+    watchId: string,
+    entryId: string,
+    payload: Parameters<typeof api.editWatch>[1],
+  ) => Promise<void>;
   onError: (msg: string) => void;
 };
 
-export function MovieCardDetails({ tile, saving, onUpdated, onError }: Props) {
+export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onError }: Props) {
   const [editing, setEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => ({
@@ -28,15 +33,20 @@ export function MovieCardDetails({ tile, saving, onUpdated, onError }: Props) {
   async function handleSave() {
     setSubmitting(true);
     try {
-      await api.editWatch(tile.watch_id, {
+      const payload = {
         notes: draft.notes.trim() || null,
         would_not_rewatch: draft.wouldNotRewatch,
         watch_format: draft.watchFormat || null,
         is_favorite: draft.isFavorite,
         tags: parseTagsInput(draft.tagsText),
-      });
+      };
+      if (onPatchWatch) {
+        await onPatchWatch(tile.watch_id, tile.entry_id, payload);
+      } else {
+        await api.editWatch(tile.watch_id, payload);
+        await onUpdated();
+      }
       setEditing(false);
-      await onUpdated();
     } catch (err) {
       onError(err instanceof Error ? err.message : "Failed to save watch details");
     } finally {
