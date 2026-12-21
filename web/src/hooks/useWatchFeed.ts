@@ -12,7 +12,10 @@ export function hasAnyWatchFilter(filters: WatchFilters): boolean {
       filters.rating !== undefined ||
       filters.min_rating !== undefined ||
       filters.genre_id !== undefined ||
-      filters.rewatches_only,
+      filters.rewatches_only ||
+      filters.favorites_only ||
+      filters.tag?.trim() ||
+      filters.exclude_would_not_rewatch,
   );
 }
 

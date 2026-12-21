@@ -18,6 +18,11 @@ class LogWatchRequestDTO(BaseModel):
     tmdb_id: int = Field(ge=1)
     rating: int = Field(ge=1, le=5)
     watched_at: datetime | None = None
+    notes: str | None = None
+    would_not_rewatch: bool = False
+    watch_format: str | None = None
+    is_favorite: bool | None = None
+    tags: list[str] | None = None
 
 
 class EditWatchRequestDTO(BaseModel):
@@ -25,6 +30,11 @@ class EditWatchRequestDTO(BaseModel):
 
     rating: int | None = Field(default=None, ge=1, le=5)
     watched_at: datetime | None = None
+    notes: str | None = None
+    would_not_rewatch: bool | None = None
+    watch_format: str | None = None
+    is_favorite: bool | None = None
+    tags: list[str] | None = None
 
 
 class WatchEventDTO(BaseModel):
@@ -34,6 +44,9 @@ class WatchEventDTO(BaseModel):
     watched_at: datetime
     rating: int
     source: str
+    notes: str | None = None
+    would_not_rewatch: bool = False
+    watch_format: str | None = None
 
 
 class LibraryEntryDTO(BaseModel):
@@ -59,6 +72,8 @@ class LibraryEntryDTO(BaseModel):
     watch_count: int
     first_watched_at: datetime
     last_watched_at: datetime
+    is_favorite: bool = False
+    tags: list[str] = Field(default_factory=list)
     watches: list[WatchEventDTO]
 
 
@@ -89,6 +104,11 @@ class WatchTileDTO(BaseModel):
     source: str
     watch_number: int
     total_watches: int
+    notes: str | None = None
+    would_not_rewatch: bool = False
+    watch_format: str | None = None
+    is_favorite: bool = False
+    tags: list[str] = Field(default_factory=list)
 
 
 class WatchFeedPageDTO(BaseModel):
@@ -128,6 +148,8 @@ class MovieDetailResponseDTO(BaseModel):
     watch_count: int
     first_watched_at: datetime
     last_watched_at: datetime
+    is_favorite: bool = False
+    tags: list[str] = Field(default_factory=list)
     watches: list[WatchEventDTO]
 
 
@@ -154,6 +176,11 @@ def serialize_watch_tile(
         source=watch.source,
         watch_number=watch_number,
         total_watches=entry.watch_count,
+        notes=watch.notes,
+        would_not_rewatch=bool(watch.would_not_rewatch),
+        watch_format=watch.watch_format,
+        is_favorite=bool(entry.is_favorite),
+        tags=list(entry.tags or []),
     )
 
 
@@ -183,12 +210,17 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
         watch_count=entry.watch_count,
         first_watched_at=normalize_utc(entry.first_watched_at),
         last_watched_at=normalize_utc(entry.last_watched_at),
+        is_favorite=bool(entry.is_favorite),
+        tags=list(entry.tags or []),
         watches=[
             WatchEventDTO(
                 id=w.id,
                 watched_at=normalize_utc(w.watched_at),
                 rating=w.rating,
                 source=w.source,
+                notes=w.notes,
+                would_not_rewatch=bool(w.would_not_rewatch),
+                watch_format=w.watch_format,
             )
             for w in ordered_watches
         ],
@@ -227,12 +259,17 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
         watch_count=entry.watch_count,
         first_watched_at=normalize_utc(entry.first_watched_at),
         last_watched_at=normalize_utc(entry.last_watched_at),
+        is_favorite=bool(entry.is_favorite),
+        tags=list(entry.tags or []),
         watches=[
             WatchEventDTO(
                 id=w.id,
                 watched_at=normalize_utc(w.watched_at),
                 rating=w.rating,
                 source=w.source,
+                notes=w.notes,
+                would_not_rewatch=bool(w.would_not_rewatch),
+                watch_format=w.watch_format,
             )
             for w in ordered_watches
         ],

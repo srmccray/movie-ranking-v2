@@ -4,6 +4,19 @@ import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
+import {
+  WatchEnrichmentFields,
+  parseTagsInput,
+  type WatchEnrichmentDraft,
+} from "./WatchEnrichmentFields";
+
+const EMPTY_ENRICHMENT: WatchEnrichmentDraft = {
+  notes: "",
+  wouldNotRewatch: false,
+  watchFormat: "",
+  isFavorite: false,
+  tagsText: "",
+};
 
 type SelectedMovie = {
   tmdb_id: number;
@@ -41,6 +54,8 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
   const [selected, setSelected] = useState<SelectedMovie | null>(null);
   const [rating, setRating] = useState<number>(4);
   const [watchDate, setWatchDate] = useState<string>(todayDateInput());
+  const [showDetails, setShowDetails] = useState(false);
+  const [enrichment, setEnrichment] = useState<WatchEnrichmentDraft>(EMPTY_ENRICHMENT);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,14 +65,25 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await api.logWatch({
+      const payload: Parameters<typeof api.logWatch>[0] = {
         tmdb_id: selected.tmdb_id,
         rating,
         watched_at: `${watchDate}T12:00:00Z`,
-      });
+      };
+      if (showDetails) {
+        if (enrichment.notes.trim()) payload.notes = enrichment.notes.trim();
+        if (enrichment.wouldNotRewatch) payload.would_not_rewatch = true;
+        if (enrichment.watchFormat) payload.watch_format = enrichment.watchFormat;
+        if (enrichment.isFavorite) payload.is_favorite = true;
+        const parsedTags = parseTagsInput(enrichment.tagsText);
+        if (parsedTags.length > 0) payload.tags = parsedTags;
+      }
+      await api.logWatch(payload);
       setSelected(null);
       setRating(4);
       setWatchDate(todayDateInput());
+      setShowDetails(false);
+      setEnrichment(EMPTY_ENRICHMENT);
       await onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save watch.");
@@ -111,6 +137,8 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
                   className="btn-link"
                   onClick={() => {
                     setSelected(null);
+                    setShowDetails(false);
+                    setEnrichment(EMPTY_ENRICHMENT);
                     setError(null);
                   }}
                 >
@@ -138,12 +166,26 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
               />
             </label>
 
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={showDetails}
+              disabled={saving}
+              onClick={() => setShowDetails((prev) => !prev)}
+            >
+              {showDetails ? "− Hide details" : "+ Add details"}
+            </button>
+
             <div className="inline-submit-wrap">
               <button type="submit" className="btn btn-primary" disabled={saving}>
                 {saving ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Watch"}
               </button>
             </div>
           </div>
+
+          {showDetails && (
+            <WatchEnrichmentFields draft={enrichment} disabled={saving} onChange={setEnrichment} />
+          )}
         </form>
       )}
     </section>

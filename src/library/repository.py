@@ -12,7 +12,14 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import LibraryEntryAggregate, WatchRecord, WatchSource
+from library.domain import (
+    LibraryEntryAggregate,
+    WatchRecord,
+    WatchSource,
+    normalize_entry_tags,
+    normalize_watch_format,
+    normalize_watch_notes,
+)
 from library.models import LibraryEntryModel, WatchEventModel
 from library.queries import WatchFilterParams, WatchSortMode, query_watch_events
 
@@ -27,6 +34,9 @@ def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
             rating=w.rating,
             source=cast(WatchSource, w.source),
             external_key=w.external_key,
+            notes=w.notes,
+            would_not_rewatch=bool(w.would_not_rewatch),
+            watch_format=normalize_watch_format(w.watch_format),
         )
         for w in model.watches
     )
@@ -35,6 +45,8 @@ def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
         owner_id=OwnerId(model.owner_id),
         movie_id=model.movie_id,
         watches=watches,
+        is_favorite=bool(model.is_favorite),
+        tags=tuple(model.tags or ()),
     )
 
 
@@ -80,6 +92,11 @@ async def add_watch_to_library(
     watched_at: datetime,
     source: WatchSource = "manual",
     external_key: str | None = None,
+    notes: str | None = None,
+    would_not_rewatch: bool = False,
+    watch_format: str | None = None,
+    is_favorite: bool | None = None,
+    tags: list[str] | None = None,
 ) -> LibraryEntryModel:
     """Create a LibraryEntryModel or append a rewatch WatchEventModel."""
     now = datetime.now(UTC)
@@ -90,6 +107,9 @@ async def add_watch_to_library(
         rating=rating,
         source=source,
         external_key=external_key,
+        notes=notes,
+        would_not_rewatch=would_not_rewatch,
+        watch_format=normalize_watch_format(watch_format),
     )
 
     if existing is None:
@@ -98,6 +118,8 @@ async def add_watch_to_library(
             owner_id=owner_id,
             movie_id=movie.id,
             watch=new_watch,
+            is_favorite=bool(is_favorite) if is_favorite is not None else False,
+            tags=list(normalize_entry_tags(tags)),
         )
         entry_model = LibraryEntryModel(
             id=agg.id,
@@ -107,6 +129,8 @@ async def add_watch_to_library(
             watch_count=agg.watch_count,
             first_watched_at=agg.first_watched_at,
             last_watched_at=agg.last_watched_at,
+            is_favorite=agg.is_favorite,
+            tags=list(agg.tags),
             created_at=now,
             updated_at=now,
         )
@@ -118,6 +142,9 @@ async def add_watch_to_library(
             rating=new_watch.rating,
             source=new_watch.source,
             external_key=new_watch.external_key,
+            notes=new_watch.notes,
+            would_not_rewatch=new_watch.would_not_rewatch,
+            watch_format=new_watch.watch_format,
             created_at=now,
             updated_at=now,
         )
@@ -135,6 +162,9 @@ async def add_watch_to_library(
         rating=new_watch.rating,
         source=new_watch.source,
         external_key=new_watch.external_key,
+        notes=new_watch.notes,
+        would_not_rewatch=new_watch.would_not_rewatch,
+        watch_format=new_watch.watch_format,
         created_at=now,
         updated_at=now,
     )
@@ -144,6 +174,10 @@ async def add_watch_to_library(
     existing.watch_count = agg.watch_count
     existing.first_watched_at = agg.first_watched_at
     existing.last_watched_at = agg.last_watched_at
+    if is_favorite is not None:
+        existing.is_favorite = is_favorite
+    if tags is not None:
+        existing.tags = list(normalize_entry_tags(tags))
     existing.updated_at = now
     await session.flush()
     return existing
@@ -215,6 +249,13 @@ async def update_watch_in_library(
     watch_id: str,
     rating: int | None,
     watched_at: datetime | None,
+    notes: str | None = None,
+    notes_provided: bool = False,
+    would_not_rewatch: bool | None = None,
+    watch_format: str | None = None,
+    watch_format_provided: bool = False,
+    is_favorite: bool | None = None,
+    tags: list[str] | None = None,
 ) -> tuple[LibraryEntryModel, MovieModel] | None:
     """Update a single WatchEventModel and recompute summary fields on its parent entry."""
     watch_row = await session.scalar(
@@ -240,7 +281,17 @@ async def update_watch_in_library(
                 w_model.watched_at = agg.watches[
                     [w.id for w in agg.watches].index(watch_id)
                 ].watched_at
+            if notes_provided:
+                w_model.notes = normalize_watch_notes(notes)
+            if would_not_rewatch is not None:
+                w_model.would_not_rewatch = would_not_rewatch
+            if watch_format_provided:
+                w_model.watch_format = normalize_watch_format(watch_format)
             w_model.updated_at = now
+    if is_favorite is not None:
+        entry_model.is_favorite = is_favorite
+    if tags is not None:
+        entry_model.tags = list(normalize_entry_tags(tags))
     entry_model.current_rating = agg.current_rating
     entry_model.first_watched_at = agg.first_watched_at
     entry_model.last_watched_at = agg.last_watched_at

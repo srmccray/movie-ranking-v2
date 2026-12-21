@@ -1,0 +1,145 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "../App";
+
+function mockJsonResponse(data: unknown, status = 200) {
+  return Promise.resolve(
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
+  beforeEach(() => {
+    document.cookie = "csrf_token=csrf_test_123; path=/";
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("preserves 2-tap quick-add and supports progressive-disclosure enrichment + inline favorite", async () => {
+    const user = userEvent.setup();
+    const postPayloads: unknown[] = [];
+    const patchPayloads: unknown[] = [];
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?") && (!init?.method || init.method === "GET")) {
+        return mockJsonResponse({
+          page: 1,
+          page_size: 12,
+          total: 1,
+          items: [
+            {
+              watch_id: "w_1",
+              entry_id: "ent_1",
+              movie_id: "mov_1",
+              tmdb_id: 693134,
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Science Fiction"],
+              runtime_minutes: 166,
+              director: "Denis Villeneuve",
+              rating: 5,
+              watched_at: "2026-12-01T12:00:00Z",
+              source: "manual",
+              watch_number: 1,
+              total_watches: 1,
+              notes: null,
+              would_not_rewatch: false,
+              watch_format: null,
+              is_favorite: false,
+              tags: [],
+            },
+          ],
+        });
+      }
+      if (url.startsWith("/api/v1/movies/search?")) {
+        return mockJsonResponse({
+          results: [
+            {
+              tmdb_id: 329865,
+              title: "Arrival",
+              year: 2016,
+              poster_url: null,
+              genre_ids: [18],
+              genre_names: ["Drama"],
+              watch_count: 0,
+            },
+          ],
+        });
+      }
+      if (url === "/api/v1/library/watches" && init?.method === "POST") {
+        postPayloads.push(JSON.parse(String(init.body)));
+        return mockJsonResponse({
+          id: "ent_2",
+          movie_id: "mov_2",
+          tmdb_id: 329865,
+          title: "Arrival",
+          year: 2016,
+          poster_url: null,
+          genre_names: ["Drama"],
+          current_rating: 5,
+          watch_count: 1,
+          first_watched_at: "2026-12-20T12:00:00Z",
+          last_watched_at: "2026-12-20T12:00:00Z",
+          is_favorite: true,
+          tags: ["comfort-movie"],
+          watches: [],
+        }, 201);
+      }
+      if (url === "/api/v1/library/watches/w_1" && init?.method === "PATCH") {
+        patchPayloads.push(JSON.parse(String(init.body)));
+        return mockJsonResponse({
+          id: "ent_1",
+          movie_id: "mov_1",
+          tmdb_id: 693134,
+          title: "Dune: Part Two",
+          year: 2024,
+          poster_url: null,
+          genre_names: ["Science Fiction"],
+          current_rating: 5,
+          watch_count: 1,
+          first_watched_at: "2026-12-01T12:00:00Z",
+          last_watched_at: "2026-12-01T12:00:00Z",
+          is_favorite: true,
+          tags: [],
+          watches: [],
+        });
+      }
+      return mockJsonResponse({ detail: "Unexpected" }, 404);
+    });
+
+    render(<App />);
+    const favBtn = await screen.findByRole("button", { name: /Favorite Dune: Part Two/i });
+    await user.click(favBtn);
+    await waitFor(() => expect(patchPayloads).toEqual([{ is_favorite: true }]));
+
+    // Quick-add with "+ Add details" expanded
+    await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
+    await user.click(await screen.findByRole("option", { name: /Arrival/i }));
+    await user.click(screen.getByRole("button", { name: /\+ Add details/i }));
+    await user.click(screen.getByRole("button", { name: "IMAX" }));
+    await user.click(screen.getByRole("checkbox", { name: /One & Done/i }));
+    await user.type(screen.getByPlaceholderText(/comfort-movie/i), "comfort-movie");
+    await user.type(screen.getByPlaceholderText(/Optional thoughts/i), "Mind-bending ending.");
+    await user.click(screen.getByRole("button", { name: /Save Watch/i }));
+
+    await waitFor(() => expect(postPayloads).toHaveLength(1));
+    expect(postPayloads[0]).toMatchObject({
+      tmdb_id: 329865,
+      watch_format: "imax",
+      would_not_rewatch: true,
+      tags: ["comfort-movie"],
+      notes: "Mind-bending ending.",
+    });
+  });
+});

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, type WatchTile } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { MovieCardDetails } from "./MovieCardDetails";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 
@@ -61,6 +62,19 @@ export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) 
     }
   }
 
+  async function handleToggleFavorite() {
+    setSaving(true);
+    setError(null);
+    try {
+      await api.editWatch(tile.watch_id, { is_favorite: !tile.is_favorite });
+      await onUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update favorite");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <article className="card movie-card-visual">
       {onInspectMovie ? (
@@ -94,6 +108,16 @@ export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) 
             {tile.watch_number > 1 && (
               <span className="badge">Rewatch #{tile.watch_number}</span>
             )}
+            <button
+              type="button"
+              className={`btn btn-chip fav-btn ${tile.is_favorite ? "btn-active" : ""}`}
+              aria-pressed={Boolean(tile.is_favorite)}
+              aria-label={`Favorite ${tile.title}`}
+              disabled={saving}
+              onClick={() => void handleToggleFavorite()}
+            >
+              {tile.is_favorite ? "♥" : "♡"}
+            </button>
           </div>
           {metaParts.length > 0 && <div className="muted">{metaParts.join(" · ")}</div>}
           {tile.director && <div className="muted">Dir. {tile.director}</div>}
@@ -109,6 +133,8 @@ export function MovieCard({ tile, onUpdated, onDelete, onInspectMovie }: Props) 
           <span className="rating-pill">{tile.rating} / 5</span>
           {saving && !confirmDelete && <LoadingSpinner size="sm" label="Saving..." inline />}
         </div>
+
+        <MovieCardDetails tile={tile} saving={saving} onUpdated={onUpdated} onError={setError} />
 
         {error && (
           <div className="error-banner" role="alert">

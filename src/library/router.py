@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -72,13 +72,23 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             movie_model = await upsert_from_catalog(session, catalog_movie)
 
         watched_at = body.watched_at or datetime.now(UTC)
-        entry = await add_watch_to_library(
-            session,
-            owner_id=owner_id,
-            movie=movie_model,
-            rating=body.rating,
-            watched_at=watched_at,
-        )
+        try:
+            entry = await add_watch_to_library(
+                session,
+                owner_id=owner_id,
+                movie=movie_model,
+                rating=body.rating,
+                watched_at=watched_at,
+                notes=body.notes,
+                would_not_rewatch=body.would_not_rewatch,
+                watch_format=body.watch_format,
+                is_favorite=body.is_favorite,
+                tags=body.tags,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+            ) from exc
         await session.commit()
         pair = await get_entry_by_id(session, owner_id, entry.id)
         assert pair is not None
@@ -112,6 +122,9 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         min_rating: int | None = Query(default=None, ge=1, le=5),
         genre_id: int | None = Query(default=None, ge=1),
         rewatches_only: bool = Query(default=False),
+        favorites_only: bool = Query(default=False),
+        tag: str | None = Query(default=None, max_length=64),
+        exclude_would_not_rewatch: bool = Query(default=False),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> WatchFeedPageDTO:
@@ -127,6 +140,9 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 min_rating=min_rating,
                 genre_id=genre_id,
                 rewatches_only=rewatches_only,
+                favorites_only=favorites_only,
+                tag=tag,
+                exclude_would_not_rewatch=exclude_would_not_rewatch,
             ),
         )
         return WatchFeedPageDTO(
@@ -170,13 +186,25 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryEntryDTO:
-        pair = await update_watch_in_library(
-            session,
-            owner_id=owner_id,
-            watch_id=watch_id,
-            rating=body.rating,
-            watched_at=body.watched_at,
-        )
+        try:
+            pair = await update_watch_in_library(
+                session,
+                owner_id=owner_id,
+                watch_id=watch_id,
+                rating=body.rating,
+                watched_at=body.watched_at,
+                notes=body.notes,
+                notes_provided="notes" in body.model_fields_set,
+                would_not_rewatch=body.would_not_rewatch,
+                watch_format=body.watch_format,
+                watch_format_provided="watch_format" in body.model_fields_set,
+                is_favorite=body.is_favorite,
+                tags=body.tags,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+            ) from exc
         if pair is None:
             raise NotFoundProblem(f"Watch '{watch_id}' not found.")
         await session.commit()

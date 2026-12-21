@@ -1,14 +1,24 @@
-"""Pure domain aggregate for LibraryEntry and WatchEvent (ADR-0025)."""
+"""Pure domain aggregate for LibraryEntry and WatchEvent (ADR-0025, ADR-0026)."""
 
 from __future__ import annotations
 
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, cast
 
 from core.owner import OwnerId
 
 WatchSource = Literal["manual", "prime_import", "v1_migration"]
+WatchFormat = Literal["theater", "imax", "streaming", "home", "airplane"]
+VALID_WATCH_FORMATS: frozenset[str] = frozenset(
+    {"theater", "imax", "streaming", "home", "airplane"}
+)
+MAX_WATCH_NOTES_LEN = 1000
+MAX_ENTRY_TAGS = 12
+MAX_TAG_LEN = 32
+_TAG_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 
 def normalize_utc(value: datetime) -> datetime:
@@ -16,6 +26,53 @@ def normalize_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
+
+
+def normalize_watch_format(raw: str | None) -> WatchFormat | None:
+    """Validate and normalize optional watch format slug."""
+    if raw is None:
+        return None
+    cleaned = raw.strip().lower()
+    if not cleaned:
+        return None
+    if cleaned not in VALID_WATCH_FORMATS:
+        raise ValueError(
+            f"Unsupported watch_format '{raw}'. Must be one of {sorted(VALID_WATCH_FORMATS)}."
+        )
+    return cast(WatchFormat, cleaned)
+
+
+def normalize_watch_notes(raw: str | None) -> str | None:
+    """Trim optional watch notes and enforce maximum length."""
+    if raw is None:
+        return None
+    cleaned = raw.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > MAX_WATCH_NOTES_LEN:
+        raise ValueError(f"Watch notes cannot exceed {MAX_WATCH_NOTES_LEN} characters.")
+    return cleaned
+
+
+def normalize_entry_tags(raw: Sequence[str] | None) -> tuple[str, ...]:
+    """Normalize, validate, and deduplicate LibraryEntry tags preserving order."""
+    if not raw:
+        return ()
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw:
+        slug = re.sub(r"[\s_]+", "-", item.strip().lower())
+        slug = re.sub(r"[^a-z0-9-]+", "", slug).strip("-")
+        if not slug:
+            continue
+        if len(slug) > MAX_TAG_LEN or not _TAG_SLUG_RE.match(slug):
+            raise ValueError(f"Tag '{item}' must be <= {MAX_TAG_LEN} slug characters.")
+        if slug not in seen:
+            seen.add(slug)
+            result.append(slug)
+    if len(result) > MAX_ENTRY_TAGS:
+        raise ValueError(f"A library entry cannot have more than {MAX_ENTRY_TAGS} tags.")
+    return tuple(result)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,12 +99,17 @@ class WatchRecord:
     rating: int
     source: WatchSource = "manual"
     external_key: str | None = None
+    notes: str | None = None
+    would_not_rewatch: bool = False
+    watch_format: WatchFormat | None = None
 
     def __post_init__(self) -> None:
         if not self.id.strip():
             raise ValueError("WatchRecord id must not be empty.")
         Rating(self.rating)
         object.__setattr__(self, "watched_at", normalize_utc(self.watched_at))
+        object.__setattr__(self, "notes", normalize_watch_notes(self.notes))
+        object.__setattr__(self, "watch_format", normalize_watch_format(self.watch_format))
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +120,8 @@ class LibraryEntryAggregate:
     owner_id: OwnerId
     movie_id: str
     watches: tuple[WatchRecord, ...]
+    is_favorite: bool = False
+    tags: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.id.strip():
@@ -68,6 +132,7 @@ class LibraryEntryAggregate:
             raise ValueError("LibraryEntryAggregate must contain at least one WatchRecord.")
         ordered = tuple(sorted(self.watches, key=lambda w: (w.watched_at, w.id), reverse=True))
         object.__setattr__(self, "watches", ordered)
+        object.__setattr__(self, "tags", normalize_entry_tags(self.tags))
 
     @property
     def watch_count(self) -> int:
@@ -97,9 +162,18 @@ class LibraryEntryAggregate:
         owner_id: OwnerId,
         movie_id: str,
         watch: WatchRecord,
+        is_favorite: bool = False,
+        tags: Sequence[str] = (),
     ) -> LibraryEntryAggregate:
         """Create a new LibraryEntryAggregate with its first WatchRecord."""
-        return cls(id=entry_id, owner_id=owner_id, movie_id=movie_id, watches=(watch,))
+        return cls(
+            id=entry_id,
+            owner_id=owner_id,
+            movie_id=movie_id,
+            watches=(watch,),
+            is_favorite=is_favorite,
+            tags=tuple(tags),
+        )
 
     def record_watch(self, watch: WatchRecord) -> LibraryEntryAggregate:
         """Append a rewatch without overwriting prior watch dates or ratings."""
@@ -110,6 +184,8 @@ class LibraryEntryAggregate:
             owner_id=self.owner_id,
             movie_id=self.movie_id,
             watches=(*self.watches, watch),
+            is_favorite=self.is_favorite,
+            tags=self.tags,
         )
 
     def edit_watch(
@@ -132,6 +208,9 @@ class LibraryEntryAggregate:
                         rating=rating if rating is not None else w.rating,
                         source=w.source,
                         external_key=w.external_key,
+                        notes=w.notes,
+                        would_not_rewatch=w.would_not_rewatch,
+                        watch_format=w.watch_format,
                     )
                 )
             else:
@@ -143,6 +222,8 @@ class LibraryEntryAggregate:
             owner_id=self.owner_id,
             movie_id=self.movie_id,
             watches=tuple(updated),
+            is_favorite=self.is_favorite,
+            tags=self.tags,
         )
 
     def remove_watch(self, watch_id: str) -> LibraryEntryAggregate | None:
@@ -157,4 +238,6 @@ class LibraryEntryAggregate:
             owner_id=self.owner_id,
             movie_id=self.movie_id,
             watches=remaining,
+            is_favorite=self.is_favorite,
+            tags=self.tags,
         )
