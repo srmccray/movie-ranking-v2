@@ -100,4 +100,15 @@
 .filter-search-wrap { flex: 1 1 220px; min-width: 180px; }
 .filter-search-input { width: 100%; }
 .rewatch-pick-banner { border-color: var(--star-gold); background: var(--bg-elevated); }
+.enrichment-panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-canvas); }
+.enrichment-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.format-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn-chip { padding: 4px 10px; font-size: 0.82rem; }
+.fav-btn { margin-left: auto; }
+.checkbox-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
+.card-enrichment-block { display: flex; flex-direction: column; gap: 6px; }
+.card-enrichment-editor { display: flex; flex-direction: column; gap: var(--space-2); margin-top: 4px; }
+.watch-note-preview { margin: 0; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.4; }
+.one-done-pill { border-color: #f59e0b; color: #fcd34d; }
+.tag-pill { border-color: #7c3aed; color: #ddd6fe; }
 @media (max-width: 480px) { .movie-list-grid { grid-template-columns: 1fr; } .inline-submit-wrap { margin-left: 0; width: 100%; } }

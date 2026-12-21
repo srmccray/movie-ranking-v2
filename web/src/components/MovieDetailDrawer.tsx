@@ -127,6 +127,7 @@ export function MovieDetailDrawer({
               <div className="drawer-hero-meta">
                 {detail.tagline && <p className="drawer-tagline">“{detail.tagline}”</p>}
                 <div className="header-actions">
+                  {detail.is_favorite && <span className="badge rating-pill">♥ Favorite</span>}
                   {detail.genre_names.map((g) => (
                     <span key={g} className="badge">
                       {g}
@@ -136,6 +137,11 @@ export function MovieDetailDrawer({
                   {detail.original_language && (
                     <span className="badge">{detail.original_language.toUpperCase()}</span>
                   )}
+                  {(detail.tags ?? []).map((tag) => (
+                    <span key={tag} className="badge tag-pill">
+                      #{tag}
+                    </span>
+                  ))}
                 </div>
                 {detail.director && (
                   <p className="muted" style={{ margin: 0 }}>
@@ -205,9 +211,18 @@ export function MovieDetailDrawer({
               <ul className="drawer-watch-list">
                 {detail.watches.map((w, idx) => (
                   <li key={w.id} className="drawer-watch-row">
-                    <span>
-                      Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                    </span>
+                    <div>
+                      <div>
+                        Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
+                        {w.watch_format && <span className="badge" style={{ marginLeft: 8 }}>{w.watch_format}</span>}
+                        {w.would_not_rewatch && (
+                          <span className="badge one-done-pill" style={{ marginLeft: 6 }}>
+                            One &amp; Done
+                          </span>
+                        )}
+                      </div>
+                      {w.notes && <p className="watch-note-preview" style={{ marginTop: 4 }}>{w.notes}</p>}
+                    </div>
                     <span className="rating-pill">{w.rating} ★</span>
                   </li>
                 ))}

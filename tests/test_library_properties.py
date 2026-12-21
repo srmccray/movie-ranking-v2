@@ -9,7 +9,16 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from core.owner import OwnerId
-from library.domain import LibraryEntryAggregate, Rating, WatchRecord, normalize_utc
+from library.domain import (
+    VALID_WATCH_FORMATS,
+    LibraryEntryAggregate,
+    Rating,
+    WatchRecord,
+    normalize_entry_tags,
+    normalize_utc,
+    normalize_watch_format,
+    normalize_watch_notes,
+)
 
 _RATING_STRAT = st.integers(min_value=1, max_value=5)
 _BASE_DT = datetime(2025, 1, 1, tzinfo=UTC)
@@ -51,6 +60,98 @@ def test_aggregate_preserves_watch_count_and_latest_rating(
     assert agg.current_rating == expected_latest.rating
     assert agg.last_watched_at == expected_latest.watched_at
     assert agg.first_watched_at == min(r.watched_at for r in records)
+
+
+@given(fmt=st.sampled_from(sorted(VALID_WATCH_FORMATS)))
+def test_normalize_watch_format_accepts_valid_variants(fmt: str) -> None:
+    assert normalize_watch_format(f"  {fmt.upper()}  ") == fmt
+
+
+@given(
+    bad=st.text(min_size=1, max_size=24).filter(
+        lambda s: s.strip().lower() not in VALID_WATCH_FORMATS
+    )
+)
+def test_normalize_watch_format_rejects_invalid(bad: str) -> None:
+    if bad.strip():
+        with pytest.raises(ValueError, match="Unsupported watch_format"):
+            normalize_watch_format(bad)
+
+
+@given(note=st.text(min_size=0, max_size=1200))
+def test_normalize_watch_notes_bounds(note: str) -> None:
+    stripped = note.strip()
+    if len(stripped) > 1000:
+        with pytest.raises(ValueError, match="cannot exceed 1000"):
+            normalize_watch_notes(note)
+    else:
+        assert normalize_watch_notes(note) == (stripped or None)
+
+
+@given(
+    tags=st.lists(
+        st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789 -_", min_size=1, max_size=20),
+        min_size=0,
+        max_size=10,
+    )
+)
+def test_normalize_entry_tags_idempotent_and_deduplicated(tags: list[str]) -> None:
+    normalized = normalize_entry_tags(tags)
+    assert len(normalized) == len(set(normalized))
+    assert normalize_entry_tags(normalized) == normalized
+
+
+def test_enrichment_edge_cases_and_aggregate_preservation() -> None:
+    assert normalize_watch_format("   ") is None
+    assert normalize_watch_format(None) is None
+    assert normalize_watch_notes("   ") is None
+    assert normalize_watch_notes(None) is None
+    assert normalize_entry_tags(["   ", "___"]) == ()
+    with pytest.raises(ValueError, match="slug characters"):
+        normalize_entry_tags(["x" * 33])
+    with pytest.raises(ValueError, match="more than 12"):
+        normalize_entry_tags([f"tag-{i}" for i in range(13)])
+
+    w1 = WatchRecord(
+        id="w1",
+        watched_at=_BASE_DT,
+        rating=5,
+        notes="  Great sound  ",
+        would_not_rewatch=True,
+        watch_format="imax",
+    )
+    assert w1.notes == "Great sound"
+    assert w1.would_not_rewatch is True
+    assert w1.watch_format == "imax"
+
+    agg = LibraryEntryAggregate.create_initial(
+        entry_id="e1",
+        owner_id=OwnerId("usr_1"),
+        movie_id="m1",
+        watch=w1,
+        is_favorite=True,
+        tags=("Sci-Fi", "IMAX"),
+    )
+    assert agg.is_favorite is True
+    assert agg.tags == ("sci-fi", "imax")
+
+    w2 = WatchRecord(id="w2", watched_at=_BASE_DT + timedelta(days=1), rating=4)
+    agg2 = agg.record_watch(w2)
+    assert agg2.is_favorite is True
+    assert agg2.tags == ("sci-fi", "imax")
+
+    agg3 = agg2.edit_watch("w1", rating=3)
+    edited_w1 = next(w for w in agg3.watches if w.id == "w1")
+    assert edited_w1.notes == "Great sound"
+    assert edited_w1.would_not_rewatch is True
+    assert edited_w1.watch_format == "imax"
+    assert agg3.is_favorite is True
+    assert agg3.tags == ("sci-fi", "imax")
+
+    agg4 = agg3.remove_watch("w2")
+    assert agg4 is not None
+    assert agg4.is_favorite is True
+    assert agg4.tags == ("sci-fi", "imax")
 
 
 @given(

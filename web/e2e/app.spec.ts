@@ -96,6 +96,14 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
+  // 4e. Inline favorite toggle + ♥ Favorites filter (US-0030)
+  await page.getByRole("button", { name: /Favorite Arrival/i }).click();
+  await page.getByRole("button", { name: /♥ Favorites/i }).click();
+  await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Clear filters/i }).click();
+  await expectAccessible(page, "library with favorite toggle");
+
   // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
   await page.getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();

@@ -20,6 +20,9 @@ export type WatchFilters = {
   min_rating?: number;
   genre_id?: number;
   rewatches_only?: boolean;
+  favorites_only?: boolean;
+  tag?: string;
+  exclude_would_not_rewatch?: boolean;
 };
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -95,6 +98,9 @@ export const api = {
     if (filters?.min_rating !== undefined) params.set("min_rating", String(filters.min_rating));
     if (filters?.genre_id !== undefined) params.set("genre_id", String(filters.genre_id));
     if (filters?.rewatches_only) params.set("rewatches_only", "true");
+    if (filters?.favorites_only) params.set("favorites_only", "true");
+    if (filters?.tag?.trim()) params.set("tag", filters.tag.trim());
+    if (filters?.exclude_would_not_rewatch) params.set("exclude_would_not_rewatch", "true");
     return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
   },
   pickRewatch: (minRating = 4) =>
@@ -117,7 +123,16 @@ export const api = {
     movieDetailCache.set(movieId, detail);
     return detail;
   },
-  logWatch: async (payload: { tmdb_id: number; rating: number; watched_at?: string }) => {
+  logWatch: async (payload: {
+    tmdb_id: number;
+    rating: number;
+    watched_at?: string;
+    notes?: string | null;
+    would_not_rewatch?: boolean;
+    watch_format?: string | null;
+    is_favorite?: boolean;
+    tags?: string[];
+  }) => {
     const entry = await apiFetch<LibraryEntry>("/api/v1/library/watches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -126,7 +141,18 @@ export const api = {
     movieDetailCache.delete(entry.movie_id);
     return entry;
   },
-  editWatch: async (watchId: string, payload: { rating?: number; watched_at?: string }) => {
+  editWatch: async (
+    watchId: string,
+    payload: {
+      rating?: number;
+      watched_at?: string;
+      notes?: string | null;
+      would_not_rewatch?: boolean;
+      watch_format?: string | null;
+      is_favorite?: boolean;
+      tags?: string[];
+    },
+  ) => {
     const entry = await apiFetch<LibraryEntry>(`/api/v1/library/watches/${watchId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

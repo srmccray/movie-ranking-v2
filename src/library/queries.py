@@ -12,7 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import normalize_utc
+from library.domain import normalize_entry_tags, normalize_utc
 from library.models import LibraryEntryModel, WatchEventModel
 
 WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
@@ -28,6 +28,9 @@ class WatchFilterParams:
     min_rating: int | None = None
     genre_id: int | None = None
     rewatches_only: bool = False
+    favorites_only: bool = False
+    tag: str | None = None
+    exclude_would_not_rewatch: bool = False
 
 
 async def _resolve_matching_movie_ids(
@@ -93,6 +96,26 @@ async def query_watch_events(
         predicates.append(WatchEventModel.rating >= active.min_rating)
     if active.rewatches_only:
         predicates.append(LibraryEntryModel.watch_count > 1)
+    if active.favorites_only:
+        predicates.append(LibraryEntryModel.is_favorite.is_(True))
+    if active.exclude_would_not_rewatch:
+        predicates.append(WatchEventModel.would_not_rewatch.is_(False))
+
+    tag_slug = normalize_entry_tags([active.tag])[0] if active.tag and active.tag.strip() else None
+    if tag_slug is not None:
+        entry_rows = (
+            await session.execute(
+                select(LibraryEntryModel.id, LibraryEntryModel.tags).where(
+                    LibraryEntryModel.owner_id == owner_id.value
+                )
+            )
+        ).all()
+        matching_entry_ids = [
+            str(eid) for eid, etags in entry_rows if tag_slug in [str(t) for t in (etags or [])]
+        ]
+        if not matching_entry_ids:
+            return [], 0
+        predicates.append(LibraryEntryModel.id.in_(matching_entry_ids))
 
     total = int(
         await session.scalar(
@@ -167,7 +190,12 @@ async def pick_random_rewatch_candidate(
         )
     )
     rows = (await session.execute(stmt)).all()
-    if not rows:
+    eligible = [
+        (entry, movie)
+        for entry, movie in rows
+        if not any(bool(w.would_not_rewatch) for w in entry.watches)
+    ]
+    if not eligible:
         return None
-    picked = _RNG.choice(rows)
+    picked = _RNG.choice(eligible)
     return picked[0], picked[1]

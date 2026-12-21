@@ -35,10 +35,15 @@ export function LibraryFilterBar({
   onPickRewatch,
 }: Props) {
   const [queryText, setQueryText] = useState(filters.q ?? "");
+  const [tagText, setTagText] = useState(filters.tag ?? "");
 
   useEffect(() => {
     setQueryText(filters.q ?? "");
   }, [filters.q]);
+
+  useEffect(() => {
+    setTagText(filters.tag ?? "");
+  }, [filters.tag]);
 
   useEffect(() => {
     const trimmed = queryText.trim();
@@ -49,6 +54,16 @@ export function LibraryFilterBar({
     }, 200);
     return () => window.clearTimeout(timer);
   }, [queryText, filters, onFiltersChange]);
+
+  useEffect(() => {
+    const trimmed = tagText.trim();
+    const current = (filters.tag ?? "").trim();
+    if (trimmed === current) return;
+    const timer = window.setTimeout(() => {
+      onFiltersChange({ ...filters, tag: trimmed || undefined });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [tagText, filters, onFiltersChange]);
 
   const ratingValue =
     filters.min_rating === 4
@@ -128,6 +143,44 @@ export function LibraryFilterBar({
         >
           Rewatches only
         </button>
+
+        <button
+          type="button"
+          className={`btn ${filters.favorites_only ? "btn-active" : ""}`}
+          aria-pressed={Boolean(filters.favorites_only)}
+          onClick={() =>
+            onFiltersChange({
+              ...filters,
+              favorites_only: filters.favorites_only ? undefined : true,
+            })
+          }
+        >
+          ♥ Favorites
+        </button>
+
+        <button
+          type="button"
+          className={`btn ${filters.exclude_would_not_rewatch ? "btn-active" : ""}`}
+          aria-pressed={Boolean(filters.exclude_would_not_rewatch)}
+          onClick={() =>
+            onFiltersChange({
+              ...filters,
+              exclude_would_not_rewatch: filters.exclude_would_not_rewatch ? undefined : true,
+            })
+          }
+        >
+          Hide One &amp; Done
+        </button>
+
+        <input
+          type="text"
+          className="input"
+          aria-label="Filter by tag"
+          placeholder="Tag..."
+          style={{ width: 120 }}
+          value={tagText}
+          onChange={(e) => setTagText(e.target.value)}
+        />
 
         <button
           type="button"

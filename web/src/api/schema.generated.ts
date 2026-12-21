@@ -387,10 +387,20 @@ export interface components {
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
          */
         EditWatchRequestDTO: {
+            /** Is Favorite */
+            is_favorite?: boolean | null;
+            /** Notes */
+            notes?: string | null;
             /** Rating */
             rating?: number | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Watch Format */
+            watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
+            /** Would Not Rewatch */
+            would_not_rewatch?: boolean | null;
         };
         /**
          * GenreResponseDTO
@@ -442,6 +452,11 @@ export interface components {
             /** Imdb Id */
             imdb_id?: string | null;
             /**
+             * Is Favorite
+             * @default false
+             */
+            is_favorite: boolean;
+            /**
              * Last Watched At
              * Format: date-time
              */
@@ -456,6 +471,8 @@ export interface components {
             revenue?: number | null;
             /** Runtime Minutes */
             runtime_minutes?: number | null;
+            /** Tags */
+            tags?: string[];
             /** Title */
             title: string;
             /** Tmdb Id */
@@ -492,12 +509,25 @@ export interface components {
          * @description Request body for POST /api/v1/library/watches.
          */
         LogWatchRequestDTO: {
+            /** Is Favorite */
+            is_favorite?: boolean | null;
+            /** Notes */
+            notes?: string | null;
             /** Rating */
             rating: number;
+            /** Tags */
+            tags?: string[] | null;
             /** Tmdb Id */
             tmdb_id: number;
+            /** Watch Format */
+            watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
+            /**
+             * Would Not Rewatch
+             * @default false
+             */
+            would_not_rewatch: boolean;
         };
         /**
          * MovieDetailResponseDTO
@@ -526,6 +556,11 @@ export interface components {
             /** Imdb Url */
             imdb_url?: string | null;
             /**
+             * Is Favorite
+             * @default false
+             */
+            is_favorite: boolean;
+            /**
              * Last Watched At
              * Format: date-time
              */
@@ -546,6 +581,8 @@ export interface components {
             runtime_minutes?: number | null;
             /** Tagline */
             tagline?: string | null;
+            /** Tags */
+            tags?: string[];
             /** Title */
             title: string;
             /** Tmdb Id */
@@ -765,15 +802,24 @@ export interface components {
         WatchEventDTO: {
             /** Id */
             id: string;
+            /** Notes */
+            notes?: string | null;
             /** Rating */
             rating: number;
             /** Source */
             source: string;
+            /** Watch Format */
+            watch_format?: string | null;
             /**
              * Watched At
              * Format: date-time
              */
             watched_at: string;
+            /**
+             * Would Not Rewatch
+             * @default false
+             */
+            would_not_rewatch: boolean;
         };
         /**
          * WatchFeedPageDTO
@@ -800,8 +846,15 @@ export interface components {
             entry_id: string;
             /** Genre Names */
             genre_names: string[];
+            /**
+             * Is Favorite
+             * @default false
+             */
+            is_favorite: boolean;
             /** Movie Id */
             movie_id: string;
+            /** Notes */
+            notes?: string | null;
             /** Poster Url */
             poster_url: string | null;
             /** Rating */
@@ -810,12 +863,16 @@ export interface components {
             runtime_minutes?: number | null;
             /** Source */
             source: string;
+            /** Tags */
+            tags?: string[];
             /** Title */
             title: string;
             /** Tmdb Id */
             tmdb_id: number;
             /** Total Watches */
             total_watches: number;
+            /** Watch Format */
+            watch_format?: string | null;
             /** Watch Id */
             watch_id: string;
             /** Watch Number */
@@ -825,6 +882,11 @@ export interface components {
              * Format: date-time
              */
             watched_at: string;
+            /**
+             * Would Not Rewatch
+             * @default false
+             */
+            would_not_rewatch: boolean;
             /** Year */
             year: number | null;
         };
@@ -1208,6 +1270,9 @@ export interface operations {
                 min_rating?: number | null;
                 genre_id?: number | null;
                 rewatches_only?: boolean;
+                favorites_only?: boolean;
+                tag?: string | null;
+                exclude_would_not_rewatch?: boolean;
             };
             header?: never;
             path?: never;

@@ -53,6 +53,28 @@
       "EditWatchRequestDTO": {
         "description": "Request body for PATCH /api/v1/library/watches/{watch_id}.",
         "properties": {
+          "is_favorite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Favorite"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "rating": {
             "anyOf": [
               {
@@ -66,6 +88,31 @@
             ],
             "title": "Rating"
           },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "watch_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Format"
+          },
           "watched_at": {
             "anyOf": [
               {
@@ -77,6 +124,17 @@
               }
             ],
             "title": "Watched At"
+          },
+          "would_not_rewatch": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Would Not Rewatch"
           }
         },
         "title": "EditWatchRequestDTO",
@@ -197,6 +255,11 @@
             ],
             "title": "Imdb Id"
           },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
           "last_watched_at": {
             "format": "date-time",
             "title": "Last Watched At",
@@ -249,6 +312,13 @@
               }
             ],
             "title": "Runtime Minutes"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
           },
           "title": {
             "title": "Title",
@@ -362,16 +432,63 @@
       "LogWatchRequestDTO": {
         "description": "Request body for POST /api/v1/library/watches.",
         "properties": {
+          "is_favorite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Favorite"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "rating": {
             "maximum": 5.0,
             "minimum": 1.0,
             "title": "Rating",
             "type": "integer"
           },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
           "tmdb_id": {
             "minimum": 1.0,
             "title": "Tmdb Id",
             "type": "integer"
+          },
+          "watch_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Format"
           },
           "watched_at": {
             "anyOf": [
@@ -384,6 +501,11 @@
               }
             ],
             "title": "Watched At"
+          },
+          "would_not_rewatch": {
+            "default": false,
+            "title": "Would Not Rewatch",
+            "type": "boolean"
           }
         },
         "required": [
@@ -471,6 +593,11 @@
             ],
             "title": "Imdb Url"
           },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
           "last_watched_at": {
             "format": "date-time",
             "title": "Last Watched At",
@@ -556,6 +683,13 @@
               }
             ],
             "title": "Tagline"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
           },
           "title": {
             "title": "Title",
@@ -1181,6 +1315,17 @@
             "title": "Id",
             "type": "string"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "rating": {
             "title": "Rating",
             "type": "integer"
@@ -1189,10 +1334,26 @@
             "title": "Source",
             "type": "string"
           },
+          "watch_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Format"
+          },
           "watched_at": {
             "format": "date-time",
             "title": "Watched At",
             "type": "string"
+          },
+          "would_not_rewatch": {
+            "default": false,
+            "title": "Would Not Rewatch",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1261,9 +1422,25 @@
             "title": "Genre Names",
             "type": "array"
           },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
           "movie_id": {
             "title": "Movie Id",
             "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
           },
           "poster_url": {
             "anyOf": [
@@ -1295,6 +1472,13 @@
             "title": "Source",
             "type": "string"
           },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -1306,6 +1490,17 @@
           "total_watches": {
             "title": "Total Watches",
             "type": "integer"
+          },
+          "watch_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Format"
           },
           "watch_id": {
             "title": "Watch Id",
@@ -1319,6 +1514,11 @@
             "format": "date-time",
             "title": "Watched At",
             "type": "string"
+          },
+          "would_not_rewatch": {
+            "default": false,
+            "title": "Would Not Rewatch",
+            "type": "boolean"
           },
           "year": {
             "anyOf": [
@@ -1953,6 +2153,43 @@
             "schema": {
               "default": false,
               "title": "Rewatches Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "favorites_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Favorites Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exclude_would_not_rewatch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Exclude Would Not Rewatch",
               "type": "boolean"
             }
           }
