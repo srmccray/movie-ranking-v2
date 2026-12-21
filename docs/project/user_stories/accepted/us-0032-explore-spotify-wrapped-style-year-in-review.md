@@ -8,8 +8,8 @@ target_bc: "analytics"
 feature: "FEAT-ANAL-32"
 governing_prd: "PRD-0012"
 scenarios:
-  - "Opening Wrapped navigates through an interactive Year-in-Review story-card deck"
-  - "Activating Download Summary Card exports a local PNG summary card via canvas"
+  - "Opening Wrapped defaults to the latest active year and steps through adaptive story cards"
+  - "Activating Download Summary Card exports a taint-safe local PNG summary card via canvas"
 ---
 
 # US-0032 — Explore Spotify Wrapped-style year in review
@@ -20,21 +20,22 @@ scenarios:
 ## User Story
 
 **As a** Sam,
-**I want** an interactive Spotify Wrapped–style Year in Review deck summarizing my movies, hours, genre aura, top directors/actors, superlatives, and top-rated posters with a downloadable summary card,
-**So that** I can celebrate and share my viewing year at a glance.
+**I want** an interactive Spotify Wrapped–style Year in Review deck summarizing my movies, hours, genre aura, top directors/actors, superlatives, and top-rated posters with a reliable downloadable summary card,
+**So that** I can celebrate and share my viewing year at a glance even when poster CDNs restrict CORS.
 
 ## Acceptance Criteria
 
 ```gherkin
-Scenario: Opening Wrapped navigates through an interactive Year-in-Review story-card deck
-  Given an authenticated user has logged watches in a target year
+Scenario: Opening Wrapped defaults to the latest active year and steps through adaptive story cards
+  Given an authenticated user has logged watches across one or more calendar years
   When the user navigates to Wrapped and steps forward using click, tap, or arrow keys
-  Then GET /api/v1/analytics/wrapped/{year} populates cards for hours watched, genre aura and archetype, top director and cast, era span and superlatives, and 5-star podium
+  Then GET /api/v1/analytics/wrapped defaults to the latest year with watches and populates adaptive story cards
+  And sparse years with only 1 to 3 watches collapse empty superlative slides cleanly without rendering "N/A" cards
 ```
 
 ```gherkin
-Scenario: Activating Download Summary Card exports a local PNG summary card via canvas
+Scenario: Activating Download Summary Card exports a taint-safe local PNG summary card via canvas
   Given the user reaches the Wrapped summary card
-  When the user clicks "Download Summary Card"
-  Then a local PNG summary card is generated via HTML5 canvas without external image-rendering calls
+  When the user clicks "Download Summary Card" even if external poster images reject CORS
+  Then a local PNG summary card is generated via HTML5 canvas with stylized typographic poster fallback and zero SecurityError failures
 ```

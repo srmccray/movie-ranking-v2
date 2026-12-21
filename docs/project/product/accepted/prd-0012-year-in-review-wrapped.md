@@ -19,13 +19,14 @@ component: analytics
 
 ## What good looks like
 
-1. **Zero-Extra-Scraping Backend Aggregator**: `GET /api/v1/analytics/wrapped/{year}` (supporting specific years like `2026`, `2025`, `all` scope, and available-year discovery) computed purely from `watch_events`, `library_entries`, and cached `movies` metadata.
-2. **Spotify Wrapped–Style `9:16` Story-Card Deck**: Segmented top progress bar, tap/swipe/arrow-key (`←`/`→`) navigation, and `prefers-reduced-motion` compliance covering:
+1. **Zero-Extra-Scraping Backend Aggregator**: `GET /api/v1/analytics/wrapped` (defaulting to the latest calendar year with logged watches, supporting `?year=YYYY`, `?scope=all`, and returning `available_years`) computed purely from `watch_events`, `library_entries`, and cached `movies` metadata (`0` live TMDB calls).
+2. **Adaptive Sparse-Year Resilience**: Years with only `1–3` logged watches omit or collapse low-sample superlative slides gracefully rather than rendering empty `"N/A"` cards.
+3. **Spotify Wrapped–Style `9:16` Story-Card Deck**: Segmented top progress bar, tap/swipe/arrow-key (`←`/`→`) navigation, and `prefers-reduced-motion` compliance covering:
    - **Opening Reel**: Total films, rewatches, hours watched, busiest month, and longest streak.
    - **Genre Aura**: Mini spiderweb silhouette + deterministic **Cinephile Archetype** title.
    - **Auteur & Cast Power**: Top directors and most-watched actors (`top_cast`).
    - **Time Traveler & Superlatives**: Oldest vs. newest release year span, Biggest Blockbuster vs. Hidden Gem, and Watch Format split (`theater`, `imax`, `streaming`, etc.).
-   - **Hall of Fame & Share Card**: 5-Star / `♥` Favorites poster podium + 1-tap local HTML5 `<canvas>` PNG summary card download (`ADR-0026`).
+   - **Hall of Fame & Taint-Safe Share Card**: 5-Star / `♥` Favorites poster podium + 1-tap local HTML5 `<canvas>` PNG summary card download (`crossOrigin="anonymous"` poster preloading with automatic stylized typographic/gradient fallback so `toBlob()`/`toDataURL()` never fails with a CORS `SecurityError`, `ADR-0026`).
 
 ## What this does not do
 
@@ -33,9 +34,9 @@ component: analytics
 
 ## Checkable Outcomes
 
-1. `GET /api/v1/analytics/wrapped/{year}` returns accurate deterministic aggregates for seeded years and handles empty years gracefully.
+1. `GET /api/v1/analytics/wrapped` defaults to the latest active year, returns accurate deterministic aggregates, and handles empty or sparse (`1–3` watches) years gracefully.
 2. Story-card deck navigates cleanly via click/tap and keyboard arrows and respects `prefers-reduced-motion`.
-3. Activating `"Download Summary Card"` generates a client-side PNG image via `<canvas>` without network calls.
+3. Activating `"Download Summary Card"` exports a PNG image locally via `<canvas>` without network rendering calls or CORS taint `SecurityError`s.
 
 ## Linked User Stories
 
@@ -43,4 +44,5 @@ component: analytics
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0027`: Spotify Wrapped-style year in review experience](../../backlog/proposed/0027-spotify-wrapped-year-in-review-experience.md)
+- [`TASK-0027`: Wrapped year-in-review backend aggregator & API](../../backlog/refined/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
+- [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/refined/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)

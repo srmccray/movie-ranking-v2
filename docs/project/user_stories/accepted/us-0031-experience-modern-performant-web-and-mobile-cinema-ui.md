@@ -9,7 +9,8 @@ feature: "FEAT-WEB-31"
 governing_prd: "PRD-0011"
 scenarios:
   - "Mobile and desktop viewports render tailored cinema layouts with accessible touch targets"
-  - "Optimistic inline edits update cards immediately without reloading flash or axe violations"
+  - "Toggling between Detailed Feed and Compact Poster Wall switches presentation cleanly"
+  - "In-place optimistic edits update cards without scroll reset, reload flash, or axe violations"
 ---
 
 # US-0031 — Experience modern performant web and mobile cinema UI
@@ -20,7 +21,7 @@ scenarios:
 ## User Story
 
 **As a** Quinn,
-**I want** a cohesive OLED dark cinema UI with thumb-zone mobile navigation, adaptive desktop poster grids, and optimistic inline updates,
+**I want** a cohesive OLED dark cinema UI with thumb-zone mobile navigation, Detailed Feed vs. Compact Poster Wall view modes, and in-place optimistic inline updates,
 **So that** the app feels fast, modern, and effortless on both desktop browsers and mobile phones.
 
 ## Acceptance Criteria
@@ -33,9 +34,17 @@ Scenario: Mobile and desktop viewports render tailored cinema layouts with acces
 ```
 
 ```gherkin
-Scenario: Optimistic inline edits update cards immediately without reloading flash or axe violations
-  Given the watched feed is displayed
+Scenario: Toggling between Detailed Feed and Compact Poster Wall switches presentation cleanly
+  Given an authenticated user is viewing their watched library
+  When the user toggles the view mode between "Detailed Feed" and "Compact Poster Wall"
+  Then Compact Poster Wall renders a dense 2:3 poster grid with rating and favorite badge overlays
+  And activating any poster in either view opens the movie detail drawer
+```
+
+```gherkin
+Scenario: In-place optimistic edits update cards without scroll reset, reload flash, or axe violations
+  Given the watched feed is displayed across multiple loaded scroll pages
   When the user updates a star rating or favorite heart inline
-  Then the UI updates optimistically without flashing an empty or full-grid skeleton state
+  Then the tile updates in place optimistically without resetting scroll or flashing a full-grid skeleton
   And @axe-core/playwright reports 0 serious or critical WCAG 2.1 AA violations
 ```
