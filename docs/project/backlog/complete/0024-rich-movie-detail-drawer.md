@@ -1,7 +1,9 @@
 ---
 id: '0024'
 title: "Rich movie detail drawer and chronological watch sheet"
-status: Refined
+status: Complete
+prs:
+  - "#34"
 created: 2026-12-21
 persona: Quinn
 target_bc: library

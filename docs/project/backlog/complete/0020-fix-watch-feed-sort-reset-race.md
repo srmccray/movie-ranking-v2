@@ -1,7 +1,9 @@
 ---
 id: '0020'
 title: "Fix watch feed sort flash and reset race"
-status: Refined
+status: Complete
+prs:
+  - "#30"
 created: 2026-12-21
 persona: Sam
 target_bc: web

@@ -1,7 +1,9 @@
 ---
 id: '0026'
 title: "Responsive cinema UI, view modes & mobile UX revamp"
-status: Refined
+status: Complete
+prs:
+  - "#36"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

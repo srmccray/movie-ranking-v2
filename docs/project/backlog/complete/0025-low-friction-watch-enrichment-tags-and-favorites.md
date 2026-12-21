@@ -1,7 +1,9 @@
 ---
 id: '0025'
 title: "Low-friction watch enrichment, tags & favorites"
-status: Refined
+status: Complete
+prs:
+  - "#35"
 created: 2026-12-21
 persona: Sam
 target_bc: library

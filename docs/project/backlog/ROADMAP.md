@@ -31,11 +31,14 @@
 - Cut over production to `https://movies.stephenmccray.com` and retire v1 AWS `MovieRankingStack`, `/movie-ranking/prod/*` SSM secrets, Neon `hidden-leaf-23380090`, and archive `srmccray/movie-ranking` (`US-0023`, `TASK-0018`).
 - Mechanically enforce active `Refined` SpecOps tasks on non-`docs/` commits and PRs alongside full relational graph checks (`US-0024`, `TASK-0019`).
 
-## Milestone 8 (In Queue — `TASK-0020`–`TASK-0028`): Feed Sort Stability, Infinite Scroll, Genre Spiderweb Radar, Search/Detail Drawer, Low-Friction Watch Enrichment, Cinema UI Revamp & Year in Review Wrapped (`PRD-0002`, `PRD-0003`, `PRD-0010`, `PRD-0011`, `PRD-0012`)
+## Milestone 8 (Complete — PRs #28–#39): Feed Sort Stability, Infinite Scroll, Genre Spiderweb Radar, Search/Detail Drawer, Low-Friction Watch Enrichment, Cinema UI Revamp & Year in Review Wrapped (`PRD-0002`, `PRD-0003`, `PRD-0010`, `PRD-0011`, `PRD-0012`)
 - Fix the `App.tsx` sort-reset race (`TASK-0020`), replace manual pagination with `IntersectionObserver` infinite scroll (`TASK-0021`), and port/upgrade the 6-axis SVG genre spiderweb radar chart (`TASK-0022`).
 - Add watched-library search, smart filters & Random Rewatch Picker (`TASK-0023`), DB-first `<MovieDetailDrawer />` (`TASK-0024`), and progressive-disclosure `notes`, `would_not_rewatch`, `watch_format`, `is_favorite`, and `tags` (`TASK-0025`).
 - Revamp the React/Vite UI into an OLED cinema dark theme with thumb-zone mobile bottom navigation, Detailed Feed vs. Compact Poster Wall view modes, and in-place optimistic inline edits (`TASK-0026`).
 - Deliver `GET /api/v1/analytics/wrapped` (`TASK-0027`) and the `9:16` Spotify Wrapped–style story deck UI with taint-safe `<canvas>` PNG summary card export (`TASK-0028`).
+
+## Candidate Backlog (Proposed): Streamline Watch Formats (`PRD-0010`, `US-0033`, `TASK-0029`)
+- Narrow tracked `watch_format` choices strictly to `theater | home | airplane` (removing `imax` and `streaming` and normalizing any existing stored rows cleanly).
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.

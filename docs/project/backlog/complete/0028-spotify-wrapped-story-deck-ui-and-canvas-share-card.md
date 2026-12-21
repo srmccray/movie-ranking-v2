@@ -1,7 +1,9 @@
 ---
 id: '0028'
 title: "Spotify Wrapped story deck UI & taint-safe canvas share card"
-status: Refined
+status: Complete
+prs:
+  - "#38"
 created: 2026-12-21
 persona: Sam
 target_bc: web

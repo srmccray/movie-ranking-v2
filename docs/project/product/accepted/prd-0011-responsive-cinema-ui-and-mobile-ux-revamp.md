@@ -42,4 +42,4 @@ component: web
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0026`: Responsive cinema UI, view modes & mobile UX revamp](../../backlog/refined/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`TASK-0026`: Responsive cinema UI, view modes & mobile UX revamp](../../backlog/complete/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)

@@ -15,13 +15,13 @@ component: library
 
 ## What the person cannot do today
 
-- Sam cannot record personal reflections on a viewing, mark high-craft or mediocre films as "One & Done" (`would_not_rewatch`) so they are excluded from rewatch suggestions, note where/how a film was seen (`theater`, `imax`, `streaming`, `home`, `airplane`), or organize films with `♥` favorites and lightweight tags.
+- Sam cannot record personal reflections on a viewing, mark high-craft or mediocre films as "One & Done" (`would_not_rewatch`) so they are excluded from rewatch suggestions, note where/how a film was seen (`theater`, `home`, `airplane`), or organize films with `♥` favorites and lightweight tags.
 
 ## What good looks like
 
 1. **Zero-Friction Quick-Add Preserved**: Default quick-add remains strictly 2 taps (`1–5 ★` + `Save Watch` defaulting to today).
 2. **Progressive-Disclosure Details**: A single `"+ Add details"` toggle on quick-add and inline/drawer edit on watch tiles exposes:
-   - Per-watch (`WatchEvent`, `ADR-0026`): optional `notes` (`String(1000)`), `would_not_rewatch` (`Boolean`, default `false`), and `watch_format` (`theater | imax | streaming | home | airplane`, nullable).
+   - Per-watch (`WatchEvent`, `ADR-0026`): optional `notes` (`String(1000)`), `would_not_rewatch` (`Boolean`, default `false`), and `watch_format` (`theater | home | airplane`, nullable — streamlined to the three core viewing contexts).
    - Per-movie (`LibraryEntry`, `ADR-0026`): `is_favorite` (`Boolean`, default `false` — `♥` toggle) and `tags` (normalized lowercase slug chips, max 12 tags × 32 chars, e.g., `comfort-movie`, `date-night`, `halloween`).
 3. **Smart Filtering & Rewatch Exclusion**: Library filters (`favorites_only`, `tag`, `exclude_would_not_rewatch`) and the Random Rewatch Picker automatically exclude `would_not_rewatch` entries by default.
 
@@ -38,7 +38,9 @@ component: library
 ## Linked User Stories
 
 - [`US-0030`: Enrich watches with notes, format, tags, favorites and rewatchability](../../user_stories/accepted/us-0030-enrich-watches-with-notes-format-tags-favorites-and-rewatchability.md)
+- [`US-0033`: Streamline watch formats to theater, home, and airplane](../../user_stories/accepted/us-0033-streamline-watch-formats-to-theater-home-and-airplane.md)
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/refined/0025-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/complete/0025-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)

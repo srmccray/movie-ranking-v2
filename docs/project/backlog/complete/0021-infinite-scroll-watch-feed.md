@@ -1,7 +1,9 @@
 ---
 id: '0021'
 title: "Infinite scroll past movies feed"
-status: Refined
+status: Complete
+prs:
+  - "#31"
 created: 2026-12-21
 persona: Sam
 target_bc: web
