@@ -35,6 +35,12 @@ test("Lambda uses ARM64 container image, 512 MB, live alias, ECR scan, 14-day lo
   template.hasResourceProperties("AWS::ECR::Repository", {
     ImageScanningConfiguration: { ScanOnPush: true },
   });
+  const repos = template.findResources("AWS::ECR::Repository");
+  const repoPolicy = JSON.stringify(
+    Object.values(repos)[0]?.Properties?.RepositoryPolicyText ?? {},
+  );
+  assert.ok(repoPolicy.includes("lambda.amazonaws.com"));
+  assert.ok(repoPolicy.includes("ecr:BatchGetImage"));
   template.hasResourceProperties("AWS::Logs::LogGroup", {
     RetentionInDays: 14,
   });

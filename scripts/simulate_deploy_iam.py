@@ -32,6 +32,10 @@ REQUIRED_DEPLOY_ACTIONS: tuple[str, ...] = (
     "ecr:GetDownloadUrlForLayer",
     "ecr:GetRepositoryPolicy",
     "ecr:SetRepositoryPolicy",
+    "s3:ListBucket",
+    "s3:GetObject",
+    "s3:PutObject",
+    "s3:DeleteObject",
     "sts:AssumeRole",
 )
 
@@ -112,6 +116,8 @@ def default_action_resources(
     cfn_arn = f"arn:aws:cloudformation:{region}:{account}:stack/{stack_prefix}/example"
     ssm_arn = f"arn:aws:ssm:{region}:{account}:parameter/{ssm_prefix}/DATABASE_URL"
     cdk_role_arn = f"arn:aws:iam::{account}:role/cdk-hnb659fds-deploy-role-{account}-{region}"
+    s3_bucket_arn = "arn:aws:s3:::movierankingv2stack-example"
+    s3_obj_arn = f"{s3_bucket_arn}/index.html"
     return {
         "cloudformation:DescribeStacks": cfn_arn,
         "ssm:GetParameter": ssm_arn,
@@ -134,6 +140,10 @@ def default_action_resources(
         "ecr:GetDownloadUrlForLayer": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
         "ecr:GetRepositoryPolicy": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
         "ecr:SetRepositoryPolicy": f"arn:aws:ecr:{region}:{account}:repository/{repo_name}",
+        "s3:ListBucket": s3_bucket_arn,
+        "s3:GetObject": s3_obj_arn,
+        "s3:PutObject": s3_obj_arn,
+        "s3:DeleteObject": s3_obj_arn,
         "sts:AssumeRole": cdk_role_arn,
     }
 

@@ -121,6 +121,19 @@ export class MovieRankingStack extends cdk.Stack {
       }),
     );
 
+    this.apiRepository.grantPull(this.apiFunction);
+    this.apiRepository.addToResourcePolicy(
+      new iam.PolicyStatement({
+        principals: [new iam.ServicePrincipal("lambda.amazonaws.com")],
+        actions: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
+        conditions: {
+          StringLike: {
+            "aws:sourceArn": `arn:aws:lambda:${this.region}:${this.account}:function:movie-ranking-v2-api*`,
+          },
+        },
+      }),
+    );
+
     const initialVersion = this.apiFunction.currentVersion;
     this.liveAlias = new lambda.Alias(this, "LiveAlias", {
       aliasName: "live",
