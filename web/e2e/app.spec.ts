@@ -76,9 +76,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");
   await expect(sortSelect).toHaveValue("title");
 
-  // 5. Analytics renders GitHub-style ActivityHeatmap
+  // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
   await page.getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();
   await expect(page.getByText(/watch(?:es)? in the last year/i)).toBeVisible();
-  await expectAccessible(page, "analytics with activity heatmap");
+  await expect(page.getByRole("heading", { name: "Genre Breakdown" })).toBeVisible();
+  await page.getByRole("button", { name: "Average Rating" }).click();
+  await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
+  await expectAccessible(page, "analytics with activity heatmap and genre radar");
 });

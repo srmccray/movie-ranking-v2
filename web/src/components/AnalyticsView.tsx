@@ -7,6 +7,7 @@ import {
   type StatsResponse,
 } from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
+import { GenreRadarChart } from "./GenreRadarChart";
 import { LoadingSpinner } from "./LoadingSpinner";
 
 export function AnalyticsView() {
@@ -77,6 +78,8 @@ export function AnalyticsView() {
           <strong style={{ fontSize: "1.6rem" }}>{stats.average_rating.toFixed(2)}</strong>
         </div>
       </div>
+
+      <GenreRadarChart genres={genres.genres} totalWatches={stats.total_watches} />
 
       <div className="card">
         <h2 className="card-title">Rating Distribution</h2>
