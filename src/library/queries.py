@@ -52,7 +52,6 @@ async def _resolve_matching_movie_ids(
         )
         .join(LibraryEntryModel, LibraryEntryModel.movie_id == MovieModel.id)
         .where(LibraryEntryModel.owner_id == owner_id.value)
-        .distinct()
     )
     rows = (await session.execute(stmt)).all()
     matched: set[str] = set()
