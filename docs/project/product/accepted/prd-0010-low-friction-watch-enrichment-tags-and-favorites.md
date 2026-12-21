@@ -1,0 +1,44 @@
+---
+id: '0010'
+title: Low-Friction Watch Enrichment, Tags, and Favorites
+status: Accepted
+created: 2026-12-21
+target_persona: Sam
+component: library
+---
+
+# PRD-0010 — Low-Friction Watch Enrichment, Tags, and Favorites
+
+## Who this is for
+
+- **Sam**: Capture optional per-watch context (`notes`, `would_not_rewatch`, `watch_format`) and per-movie curation (`is_favorite`, `tags`) without slowing down the 2-tap quick-add flow.
+
+## What the person cannot do today
+
+- Sam cannot record personal reflections on a viewing, mark high-craft or mediocre films as "One & Done" (`would_not_rewatch`) so they are excluded from rewatch suggestions, note where/how a film was seen (`theater`, `imax`, `streaming`, `home`, `airplane`), or organize films with `♥` favorites and lightweight tags.
+
+## What good looks like
+
+1. **Zero-Friction Quick-Add Preserved**: Default quick-add remains strictly 2 taps (`1–5 ★` + `Save Watch` defaulting to today).
+2. **Progressive-Disclosure Details**: A single `"+ Add details"` toggle on quick-add and inline/drawer edit on watch tiles exposes:
+   - Per-watch (`WatchEvent`, `ADR-0026`): optional `notes` (`String(1000)`), `would_not_rewatch` (`Boolean`, default `false`), and `watch_format` (`theater | imax | streaming | home | airplane`, nullable).
+   - Per-movie (`LibraryEntry`, `ADR-0026`): `is_favorite` (`Boolean`, default `false` — `♥` toggle) and `tags` (normalized lowercase slug chips, max 12 tags × 32 chars, e.g., `comfort-movie`, `date-night`, `halloween`).
+3. **Smart Filtering & Rewatch Exclusion**: Library filters (`favorites_only`, `tag`, `exclude_would_not_rewatch`) and the Random Rewatch Picker automatically exclude `would_not_rewatch` entries by default.
+
+## What this does not do
+
+- Public reviews, social sharing, or altering the `1–5` numeric rating scale.
+
+## Checkable Outcomes
+
+1. Logging a watch via `POST /api/v1/library/watches` without optional enrichment fields succeeds with the existing payload shape.
+2. `PATCH /api/v1/library/watches/{id}` persists `notes`, `would_not_rewatch`, `watch_format`, `is_favorite`, and `tags` cleanly for the authenticated `sub`.
+3. `GET /api/v1/library/watches` supports `favorites_only`, `tag`, and `exclude_would_not_rewatch` filters, and `GET /api/v1/library/rewatch-pick` excludes films marked `would_not_rewatch`.
+
+## Linked User Stories
+
+- [`US-0030`: Enrich watches with notes, format, tags, favorites and rewatchability](../../user_stories/accepted/us-0030-enrich-watches-with-notes-format-tags-favorites-and-rewatchability.md)
+
+## Implementing Backlog Tasks
+
+- [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/refined/0025-low-friction-watch-enrichment-tags-and-favorites.md)

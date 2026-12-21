@@ -25,3 +25,11 @@
 | `US-0022` | See accessible loading spinners across views and actions | Accepted | Quinn | FEAT-WEB-22 | `PRD-0009` |
 | `US-0023` | Cut over to movies.stephenmccray.com and retire v1 | Accepted | Sam | FEAT-INFR-23 | `PRD-0008` |
 | `US-0024` | Enforce active refined SpecOps task on code PRs | Accepted | Robin | FEAT-CORE-24 | `PRD-0007` |
+| `US-0025` | Persist selected watch feed sort order | Accepted | Sam | FEAT-WEB-25 | `PRD-0002` |
+| `US-0026` | Infinite scroll past movies feed | Accepted | Sam | FEAT-WEB-26 | `PRD-0002` |
+| `US-0027` | View genre spiderweb radar breakdown | Accepted | Sam | FEAT-ANAL-27 | `PRD-0003` |
+| `US-0028` | Search, filter and pick a random rewatch | Accepted | Sam | FEAT-LIBR-28 | `PRD-0002` |
+| `US-0029` | Inspect rich movie detail drawer | Accepted | Quinn | FEAT-WEB-29 | `PRD-0002` |
+| `US-0030` | Enrich watches with notes, format, tags, favorites and rewatchability | Accepted | Sam | FEAT-LIBR-30 | `PRD-0010` |
+| `US-0031` | Experience modern performant web and mobile cinema UI | Accepted | Quinn | FEAT-WEB-31 | `PRD-0011` |
+| `US-0032` | Explore Spotify Wrapped-style year in review | Accepted | Sam | FEAT-ANAL-32 | `PRD-0012` |

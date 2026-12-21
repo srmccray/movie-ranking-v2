@@ -2,6 +2,14 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0020 (Refined)**: [`0020-fix-watch-feed-sort-reset-race`](refined/0020-fix-watch-feed-sort-reset-race.md)
+- **TASK-0021 (Refined)**: [`0021-infinite-scroll-watch-feed`](refined/0021-infinite-scroll-watch-feed.md)
+- **TASK-0022 (Refined)**: [`0022-genre-spiderweb-radar-chart`](refined/0022-genre-spiderweb-radar-chart.md)
+- **TASK-0023 (Refined)**: [`0023-watched-library-search-filters-and-rewatch-picker`](refined/0023-watched-library-search-filters-and-rewatch-picker.md)
+- **TASK-0024 (Refined)**: [`0024-rich-movie-detail-drawer`](refined/0024-rich-movie-detail-drawer.md)
+- **TASK-0025 (Refined)**: [`0025-low-friction-watch-enrichment-tags-and-favorites`](refined/0025-low-friction-watch-enrichment-tags-and-favorites.md)
+- **TASK-0026 (Proposed)**: [`0026-responsive-cinema-ui-and-mobile-ux-revamp`](proposed/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- **TASK-0027 (Proposed)**: [`0027-spotify-wrapped-year-in-review-experience`](proposed/0027-spotify-wrapped-year-in-review-experience.md)
 - **TASK-0019 (Complete)**: [`0019-mechanical-specops-active-task-and-graph-enforcement`](complete/0019-mechanical-specops-active-task-and-graph-enforcement.md)
 - **TASK-0018 (Complete)**: [`0018-production-movies-domain-cutover-and-v1-retirement`](complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - **TASK-0017 (Complete)**: [`0017-accessible-loading-spinners-and-concurrent-v1-migration`](complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
@@ -18,5 +26,3 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0009 (Complete)**: [`0009-low-cost-cdk-lambda-cloudfront-neon-deploy`](complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - **TASK-0012 (Complete)**: [`0012-rich-tmdb-metadata-and-v1-live-migration`](complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
 - **TASK-0013 (Complete)**: [`0013-inline-home-composer-autocomplete-and-poster-cards`](complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
-- **TASK-0002 (Proposed)**: [`0002-identity-sandbox-contract`](proposed/0002-identity-sandbox-contract.md)
-- **TASK-0003 (Proposed)**: [`0003-identity-client-redirects-and-cors`](proposed/0003-identity-client-redirects-and-cors.md)

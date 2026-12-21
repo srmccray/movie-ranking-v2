@@ -45,6 +45,7 @@ component: web
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0003`: identity-service: v2 redirect URIs, ports and CORS (G2, G4)](../../backlog/proposed/0003-identity-client-redirects-and-cors.md)
 - [`TASK-0004`: Cookie BFF auth routes, CSRF enforcement & user.deleted webhook (G1, G8)](../../backlog/complete/0004-bff-session-helper.md)
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
+- [`TASK-0016`: CDK ECR container Lambda, movies-2 domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
+- [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
