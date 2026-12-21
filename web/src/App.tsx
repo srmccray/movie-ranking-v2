@@ -15,8 +15,18 @@ export function App() {
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  const { sort, feedPage, loadingLib, setLoadingLib, loadWatches, changeSort, resetFeed } =
-    useWatchFeed();
+  const {
+    sort,
+    feedPage,
+    loadingLib,
+    loadingMore,
+    setLoadingLib,
+    loadWatches,
+    loadMore,
+    refreshCurrent,
+    changeSort,
+    resetFeed,
+  } = useWatchFeed();
 
   useEffect(() => {
     let active = true;
@@ -117,13 +127,15 @@ export function App() {
       <main>
         {tab === "movies" && (
           <div className="movies-page-stack">
-            <InlineAddMoviePanel onSaved={() => loadWatches(1, sort)} />
+            <InlineAddMoviePanel onSaved={() => refreshCurrent()} />
             <LibraryView
               pageData={feedPage}
               loading={loadingLib}
+              loadingMore={loadingMore}
               sort={sort}
               onSortChange={changeSort}
-              onRefresh={loadWatches}
+              onRefresh={refreshCurrent}
+              onLoadMore={loadMore}
             />
           </div>
         )}
