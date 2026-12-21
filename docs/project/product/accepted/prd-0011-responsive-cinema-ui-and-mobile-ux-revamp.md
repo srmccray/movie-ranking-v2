@@ -15,15 +15,16 @@ component: web
 
 ## What the person cannot do today
 
-- Navigation and watch cards use basic utility styling that lacks thumb-zone mobile ergonomics, adaptive desktop multi-column poster grids, and optimistic inline updates.
+- Navigation and watch cards use basic utility styling that lacks thumb-zone mobile ergonomics, view-mode switching between detailed feed and compact poster wall, and optimistic in-place inline updates.
 
 ## What good looks like
 
-1. **OLED Cinema Dark Design System**: High-contrast dark surfaces (`#0b0d12` / `#131722`), subtle poster-tinted ambient surfaces, crisp tabular numerals for stats/ratings, and unified spacing/typography tokens.
-2. **Adaptive Mobile & Desktop Ergonomics**:
-   - Mobile (`<768px`): thumb-zone bottom navigation bar (`Movies`, `Analytics`, `Wrapped`, `+ Log`) with `>=44px` touch targets and compact horizontal poster rows.
+1. **OLED Cinema Dark Design System**: High-contrast dark surfaces (`#0b0d12` / `#131722`), subtle poster-tinted ambient surfaces, crisp tabular numerals for stats/ratings, and modular stylesheets (`tokens.css`, `app.css`, `cinema.css`).
+2. **Adaptive Mobile & Desktop Ergonomics + View Modes**:
+   - Mobile (`<768px`): thumb-zone bottom navigation bar (`Movies`, `Analytics`, `+ Log` jump-to-composer, extensible when `Wrapped` lands in `PRD-0012`) with `>=44px` touch targets and compact horizontal poster rows.
    - Desktop (`>=1024px`): multi-column poster/feed layout with clean keyboard focus rings.
-3. **Perceived & Runtime Performance**: Optimistic UI updates for inline star/favorite/metadata edits (zero full-list reload flash), fixed `2:3` poster shimmer placeholders (`loading="lazy"`, `decoding="async"`), `prefers-reduced-motion` support, and 0 serious/critical `@axe-core/playwright` violations across viewports (`ADR-0026`).
+   - **Library View Modes**: Toggle between **Detailed Feed** (rich metadata, notes, inline stars) and **Compact Poster Wall** (dense `2:3` poster grid with rating/`♥` badge overlay opening `<MovieDetailDrawer />`).
+3. **Perceived & Runtime Performance**: In-place optimistic tile patching (`onTilePatched` with error rollback) so inline star/favorite/metadata edits preserve infinite-scroll position and loaded pages `1..N` without full-grid reload flash, fixed `2:3` poster shimmer placeholders (`loading="lazy"`, `decoding="async"`), `prefers-reduced-motion` support, and 0 serious/critical `@axe-core/playwright` violations (`ADR-0026`).
 
 ## What this does not do
 
@@ -32,8 +33,8 @@ component: web
 ## Checkable Outcomes
 
 1. Mobile (`390x844`) and desktop (`1440x900`) Playwright suites pass with zero horizontal overflow and `>=44px` interactive targets on mobile navigation.
-2. Inline star and favorite updates render optimistically without flashing an empty or loading grid.
-3. `@axe-core/playwright` reports 0 serious or critical WCAG 2.1 AA violations on all views.
+2. Switching between **Detailed Feed** and **Compact Poster Wall** preserves infinite-scroll state and opens `<MovieDetailDrawer />` from any poster.
+3. In-place optimistic star/favorite updates preserve scroll position without flashing an empty or loading grid, and `@axe-core/playwright` reports 0 serious or critical WCAG 2.1 AA violations.
 
 ## Linked User Stories
 
@@ -41,4 +42,4 @@ component: web
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0026`: Responsive cinema UI and mobile UX revamp](../../backlog/proposed/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`TASK-0026`: Responsive cinema UI, view modes & mobile UX revamp](../../backlog/refined/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
