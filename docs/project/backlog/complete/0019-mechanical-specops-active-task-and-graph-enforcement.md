@@ -1,7 +1,9 @@
 ---
 id: '0019'
 title: "Mechanical SpecOps active-task & relational graph enforcement"
-status: Refined
+status: Complete
+prs:
+  - "#26"
 created: 2026-12-21
 persona: Robin
 target_bc: core

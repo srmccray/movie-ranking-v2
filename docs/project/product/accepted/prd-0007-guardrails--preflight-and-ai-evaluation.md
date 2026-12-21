@@ -45,4 +45,4 @@ component: core
 - [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
 - [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - [`TASK-0014`: Guardrails, SQLite VARCHAR parity & supply-chain pinning](../../backlog/complete/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
-- [`TASK-0019`: Mechanical SpecOps active-task & relational graph enforcement](../../backlog/refined/0019-mechanical-specops-active-task-and-graph-enforcement.md)
+- [`TASK-0019`: Mechanical SpecOps active-task & relational graph enforcement](../../backlog/complete/0019-mechanical-specops-active-task-and-graph-enforcement.md)
