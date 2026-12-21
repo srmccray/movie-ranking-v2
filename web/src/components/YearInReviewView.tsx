@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useState } from "react";
+import { api, type WrappedResponse } from "../api/client";
+import { downloadWrappedSummaryCard } from "../utils/wrappedCanvas";
+import { LoadingSpinner } from "./LoadingSpinner";
+import { WrappedSlideCard } from "./WrappedSlideCard";
+
+export function YearInReviewView() {
+  const [report, setReport] = useState<WrappedResponse | null>(null);
+  const [query, setQuery] = useState<{ year?: number; scope: "year" | "all" }>({
+    scope: "year",
+  });
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    setDownloaded(false);
+    api
+      .getWrapped(query)
+      .then((data) => {
+        if (!active) return;
+        setReport(data);
+        setSlideIdx(0);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to load Year in Review");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [query]);
+
+  const slides = report?.slides_available ?? [];
+  const safeIdx = Math.min(slideIdx, Math.max(0, slides.length - 1));
+
+  const goPrev = useCallback(() => {
+    setSlideIdx((prev) => Math.max(0, prev - 1));
+  }, []);
+
+  const goNext = useCallback(() => {
+    setSlideIdx((prev) => Math.min(Math.max(0, slides.length - 1), prev + 1));
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft") {
+        goPrev();
+      } else if (e.key === "ArrowRight") {
+        goNext();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [slides.length, goPrev, goNext]);
+
+  async function handleDownload() {
+    if (!report) return;
+    setExporting(true);
+    setDownloaded(false);
+    try {
+      await downloadWrappedSummaryCard(report);
+      setDownloaded(true);
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  if (loading && !report) {
+    return (
+      <div className="card loading-state-card" aria-busy="true">
+        <LoadingSpinner size="md" label="Building your Year in Review..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="error-banner" role="alert">
+        {error}
+      </div>
+    );
+  }
+
+  if (!report) return null;
+
+  const periodLabel =
+    report.scope === "all" || report.selected_year === null
+      ? "All-Time Wrapped"
+      : `${report.selected_year} Wrapped`;
+
+  return (
+    <section aria-label="Year in Review Wrapped" className="wrapped-section">
+      <div className="section-header">
+        <h2 className="section-title">Year in Review</h2>
+        <div className="header-actions" role="group" aria-label="Wrapped period">
+          {report.available_years.map((yr) => {
+            const active = report.scope === "year" && report.selected_year === yr;
+            return (
+              <button
+                key={yr}
+                type="button"
+                className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => setQuery({ year: yr, scope: "year" })}
+              >
+                {yr}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className={`btn btn-chip ${report.scope === "all" ? "btn-active" : ""}`}
+            aria-pressed={report.scope === "all"}
+            onClick={() => setQuery({ scope: "all" })}
+          >
+            All-Time
+          </button>
+        </div>
+      </div>
+
+      {report.total_watches === 0 || slides.length === 0 ? (
+        <div className="card">
+          <h3 className="card-title">{periodLabel}</h3>
+          <p className="muted">
+            Log a movie watch to unlock your personalized Year in Review story deck.
+          </p>
+        </div>
+      ) : (
+        <div className="wrapped-deck-shell">
+          <div
+            className="wrapped-story-card"
+            role="region"
+            aria-label="Year in review story deck"
+          >
+            <div className="wrapped-progress" role="group" aria-label="Story progress">
+              {slides.map((sId, idx) => (
+                <button
+                  key={sId}
+                  type="button"
+                  className={`wrapped-progress-seg ${idx <= safeIdx ? "is-filled" : ""}`}
+                  aria-label={`Slide ${idx + 1} of ${slides.length}`}
+                  onClick={() => setSlideIdx(idx)}
+                />
+              ))}
+            </div>
+
+            <WrappedSlideCard
+              slideId={slides[safeIdx]}
+              report={report}
+              periodLabel={periodLabel}
+              isFinalSlide={safeIdx === slides.length - 1}
+              exporting={exporting}
+              downloaded={downloaded}
+              onDownload={handleDownload}
+            />
+
+            <div className="wrapped-deck-nav">
+              <button
+                type="button"
+                className="btn"
+                disabled={safeIdx === 0}
+                onClick={goPrev}
+              >
+                Previous slide
+              </button>
+              <span className="muted">
+                {safeIdx + 1} / {slides.length}
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={safeIdx >= slides.length - 1}
+                onClick={goNext}
+              >
+                Next slide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

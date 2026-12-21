@@ -5,9 +5,10 @@ import { BottomNav } from "./components/BottomNav";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
 import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
+import { YearInReviewView } from "./components/YearInReviewView";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
-type TabKey = "movies" | "analytics";
+type TabKey = "movies" | "analytics" | "wrapped";
 
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -123,14 +124,14 @@ export function App() {
       </header>
 
       <nav className="tab-nav" aria-label="Primary sections">
-        {(["movies", "analytics"] as TabKey[]).map((key) => (
+        {(["movies", "analytics", "wrapped"] as TabKey[]).map((key) => (
           <button
             key={key}
             type="button"
             className={`btn ${tab === key ? "btn-active" : ""}`}
             onClick={() => setTab(key)}
           >
-            {key === "movies" ? "Movies" : "Analytics"}
+            {key === "movies" ? "Movies" : key === "analytics" ? "Analytics" : "Wrapped"}
           </button>
         ))}
       </nav>
@@ -161,13 +162,13 @@ export function App() {
           </div>
         )}
         {tab === "analytics" && <AnalyticsView />}
+        {tab === "wrapped" && <YearInReviewView />}
       </main>
 
       <BottomNav
         tab={tab}
-        onSelectTab={(next) => {
-          if (next !== "wrapped") setTab(next);
-        }}
+        showWrapped
+        onSelectTab={setTab}
         onQuickLog={() => {
           setTab("movies");
           window.setTimeout(() => {

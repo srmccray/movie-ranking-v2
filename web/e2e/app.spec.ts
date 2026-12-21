@@ -133,4 +133,15 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.getByRole("button", { name: "Average Rating" }).click();
   await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page, "analytics with activity heatmap and genre radar");
+
+  // 6. Wrapped Year in Review story deck & taint-safe canvas PNG export (US-0032)
+  await page.getByRole("navigation", { name: /Primary sections/i }).getByRole("button", { name: "Wrapped" }).click();
+  await expect(page.getByRole("region", { name: /Year in review story deck/i })).toBeVisible();
+  const nextSlideBtn = page.getByRole("button", { name: "Next slide" });
+  while (await nextSlideBtn.isEnabled()) {
+    await nextSlideBtn.click();
+  }
+  await page.getByRole("button", { name: /Download Summary Card/i }).click();
+  await expect(page.getByText("Summary card downloaded")).toBeVisible();
+  await expectAccessible(page, "wrapped year in review");
 });
