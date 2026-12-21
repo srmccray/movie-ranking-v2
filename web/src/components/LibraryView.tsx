@@ -1,4 +1,5 @@
 import { api, type WatchFeedPage } from "../api/client";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
 
 export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
@@ -20,10 +21,15 @@ export function LibraryView({
 }: Props) {
   if (loading && !pageData) {
     return (
-      <div className="card-grid" aria-busy="true" aria-label="Loading library">
-        <div className="skeleton" />
-        <div className="skeleton" />
-        <div className="skeleton" />
+      <div className="loading-stack" aria-busy="true" aria-label="Loading library">
+        <div className="card">
+          <LoadingSpinner size="md" label="Loading your watch library..." />
+        </div>
+        <div className="card-grid">
+          <div className="skeleton" />
+          <div className="skeleton" />
+          <div className="skeleton" />
+        </div>
       </div>
     );
   }
@@ -44,9 +50,12 @@ export function LibraryView({
   return (
     <section aria-label="Watched movies">
       <div className="section-header">
-        <h2 className="section-title">
-          Recently Watched <span className="muted">({pageData.total})</span>
-        </h2>
+        <div className="header-actions">
+          <h2 className="section-title">
+            Recently Watched <span className="muted">({pageData.total})</span>
+          </h2>
+          {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
+        </div>
         <label className="sort-control">
           <span className="muted">Sort by</span>
           <select
@@ -63,7 +72,7 @@ export function LibraryView({
         </label>
       </div>
 
-      <div className="movie-list-grid">
+      <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
         {pageData.items.map((tile) => (
           <MovieCard
             key={tile.watch_id}

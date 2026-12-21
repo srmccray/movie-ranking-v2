@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
@@ -139,7 +140,7 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
 
             <div className="inline-submit-wrap">
               <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? "Saving..." : "Save Watch"}
+                {saving ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Watch"}
               </button>
             </div>
           </div>

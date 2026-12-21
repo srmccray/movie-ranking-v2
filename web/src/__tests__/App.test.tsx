@@ -182,4 +182,26 @@ describe("Movie Ranking App", () => {
     expect(await screen.findByText("2 watches in the last year")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: /Rolling year watch activity/i })).toBeInTheDocument();
   });
+
+  it("renders accessible loading spinner while session check is pending", async () => {
+    let resolveAuth!: (res: Response) => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveAuth = resolve;
+        }),
+    );
+    render(<App />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Checking your session...");
+    resolveAuth(
+      new Response(JSON.stringify({ detail: "Missing token" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    expect(
+      await screen.findByRole("link", { name: /sign in with identity service/i }),
+    ).toBeInTheDocument();
+  });
 });

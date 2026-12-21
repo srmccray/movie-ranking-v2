@@ -7,6 +7,7 @@ import {
   type StatsResponse,
 } from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 export function AnalyticsView() {
   const [activity, setActivity] = useState<ActivityResponse | null>(null);
@@ -36,9 +37,14 @@ export function AnalyticsView() {
   if (error) return <div className="error-banner" role="alert">{error}</div>;
   if (!activity || !stats || !genres || !ratings) {
     return (
-      <div className="card-grid" aria-busy="true" aria-label="Loading analytics">
-        <div className="skeleton" />
-        <div className="skeleton" />
+      <div className="loading-stack" aria-busy="true" aria-label="Loading analytics">
+        <div className="card">
+          <LoadingSpinner size="md" label="Loading your viewing analytics..." />
+        </div>
+        <div className="card-grid">
+          <div className="skeleton" />
+          <div className="skeleton" />
+        </div>
       </div>
     );
   }

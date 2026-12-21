@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, type WatchTile } from "../api/client";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 
@@ -82,6 +83,7 @@ export function MovieCard({ tile, onUpdated, onDelete }: Props) {
             label={`Rating for ${tile.title} watched ${isoDate}`}
           />
           <span className="rating-pill">{tile.rating} / 5</span>
+          {saving && !confirmDelete && <LoadingSpinner size="sm" label="Saving..." inline />}
         </div>
 
         {error && (
@@ -154,7 +156,7 @@ export function MovieCard({ tile, onUpdated, onDelete }: Props) {
                     await onDelete(tile.watch_id);
                   }}
                 >
-                  {saving ? "Deleting..." : "Confirm Delete"}
+                  {saving ? <LoadingSpinner size="sm" label="Deleting..." inline /> : "Confirm Delete"}
                 </button>
                 <button
                   type="button"

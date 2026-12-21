@@ -142,3 +142,39 @@ def test_migrate_v1_to_v2_dry_run_and_apply_with_live_enrichment(
         asyncio.run(_run())
     finally:
         asyncio.run(app.state.engine.dispose())
+
+
+def test_migrate_v1_to_v2_direct_asgi_with_v2_database_url(tmp_path: Path) -> None:
+    v1_url = _seed_v1_sqlite(tmp_path / "v1_direct.db", include_manual=False)
+    v2_db = tmp_path / "v2_direct.db"
+    v2_url = f"sqlite+aiosqlite:///{v2_db}"
+
+    from alembic.config import Config
+
+    from alembic import command
+
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", v2_url)
+    command.upgrade(cfg, "head")
+
+    result = asyncio.run(
+        run_migration(
+            v1_database_url=v1_url,
+            bundle_path=None,
+            email=None,
+            user_id=None,
+            tmdb_api_key=None,
+            v2_base_url="http://migration.local",
+            v2_database_url=v2_url,
+            owner_id="usr_direct",
+            token=None,
+            apply=True,
+            skip_unresolved=False,
+            save_bundle=None,
+            summary_only=True,
+        )
+    )
+    assert result["mode"] == "apply"
+    assert "bundle" not in result
+    assert result["import_result"]["watches_created"] == 1
+    assert result["verify_result"]["ranking_count"] == 1

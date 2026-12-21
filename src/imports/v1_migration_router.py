@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime
 
@@ -118,11 +119,17 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
             raise ProblemException("v1 migration manifest counts do not match payload.")
 
         port: MovieMetadataPort = request.app.state.movie_metadata_port
+        sem = asyncio.Semaphore(8)
+
+        async def _fetch_live(tmdb_id: int) -> CatalogMovie | None:
+            async with sem:
+                return await port.get_movie(tmdb_id)
+
+        live_results = await asyncio.gather(*(_fetch_live(m.tmdb_id) for m in bundle.movies))
         movie_models: dict[int, MovieModel] = {}
         enriched_count = 0
-        for m in bundle.movies:
+        for m, live_vo in zip(bundle.movies, live_results, strict=True):
             fallback_vo = _v1_movie_to_catalog(m)
-            live_vo = await port.get_movie(m.tmdb_id)
             if live_vo is not None:
                 catalog_vo = merge_catalog_metadata(fallback_vo, live_vo)
                 enriched_count += 1
