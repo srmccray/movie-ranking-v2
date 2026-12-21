@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { api, type WatchFeedPage } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
@@ -7,18 +8,44 @@ export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
 type Props = {
   pageData: WatchFeedPage | null;
   loading: boolean;
+  loadingMore?: boolean;
   sort: WatchSort;
   onSortChange: (sort: WatchSort) => void;
-  onRefresh: (page?: number, sort?: WatchSort) => Promise<void>;
+  onRefresh: () => Promise<void>;
+  onLoadMore?: () => Promise<void>;
 };
 
 export function LibraryView({
   pageData,
   loading,
+  loadingMore = false,
   sort,
   onSortChange,
   onRefresh,
+  onLoadMore,
 }: Props) {
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
+
+  useEffect(() => {
+    if (!hasMore || !onLoadMore || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const target = sentinelRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void onLoadMore();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, onLoadMore, pageData?.items.length]);
+
   if (loading && !pageData) {
     return (
       <div className="loading-stack" aria-busy="true" aria-label="Loading library">
@@ -45,7 +72,15 @@ export function LibraryView({
     );
   }
 
-  const totalPages = Math.max(1, Math.ceil(pageData.total / pageData.page_size));
+  const showBackToTop = pageData.items.length > 12 || pageData.page > 1;
+
+  function scrollToTop() {
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  }
 
   return (
     <section aria-label="Watched movies">
@@ -77,38 +112,44 @@ export function LibraryView({
           <MovieCard
             key={tile.watch_id}
             tile={tile}
-            onUpdated={() => onRefresh(pageData.page, sort)}
+            onUpdated={onRefresh}
             onDelete={async (watchId) => {
               await api.deleteWatch(watchId);
-              await onRefresh(pageData.page, sort);
+              await onRefresh();
             }}
           />
         ))}
       </div>
 
-      {totalPages > 1 && (
-        <div className="header-actions" style={{ marginTop: 16 }}>
-          <button
-            type="button"
-            className="btn"
-            disabled={pageData.page <= 1}
-            onClick={() => void onRefresh(pageData.page - 1, sort)}
-          >
-            Previous
-          </button>
-          <span className="muted">
-            Page {pageData.page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={pageData.page >= totalPages}
-            onClick={() => void onRefresh(pageData.page + 1, sort)}
-          >
-            Next
-          </button>
+      <div className="feed-scroll-footer">
+        <span className="muted">
+          Showing {pageData.items.length} of {pageData.total}
+        </span>
+
+        <div className="header-actions">
+          {hasMore && onLoadMore && (
+            <button
+              type="button"
+              className="btn"
+              disabled={loadingMore}
+              onClick={() => void onLoadMore()}
+            >
+              {loadingMore ? (
+                <LoadingSpinner size="sm" label="Loading more watches..." inline />
+              ) : (
+                "Load more watches"
+              )}
+            </button>
+          )}
+          {showBackToTop && (
+            <button type="button" className="btn" onClick={scrollToTop}>
+              Back to top
+            </button>
+          )}
         </div>
-      )}
+      </div>
+
+      {hasMore && <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />}
     </section>
   );
 }

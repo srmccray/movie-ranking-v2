@@ -126,4 +126,91 @@ describe("Watch Feed Sort Stability (US-0025)", () => {
       expect(screen.queryByRole("heading", { name: "Stale Alpha Movie" })).not.toBeInTheDocument();
     });
   });
+
+  it("appends pages via infinite scroll and resets cleanly on sort change (US-0026)", async () => {
+    const user = userEvent.setup();
+    let observerCallback: IntersectionObserverCallback = () => {};
+    const OriginalIO = globalThis.IntersectionObserver;
+
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = "300px";
+      readonly thresholds = [0];
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    globalThis.IntersectionObserver = MockIntersectionObserver;
+
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+    try {
+      const page1Items = Array.from({ length: 12 }, (_, idx) =>
+        makeTile(`w_${idx + 1}`, `Movie ${idx + 1}`, 4, "2026-12-01T12:00:00Z"),
+      );
+      const page2Items = [
+        makeTile("w_13", "Movie 13", 3, "2026-11-01T12:00:00Z"),
+        makeTile("w_14", "Movie 14", 3, "2026-10-01T12:00:00Z"),
+      ];
+
+      vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url.endsWith("/api/v1/auth/me")) {
+          return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        }
+        if (url.startsWith("/api/v1/library/watches?")) {
+          const params = new URL(url, "http://localhost").searchParams;
+          const page = Number(params.get("page") ?? "1");
+          const sort = params.get("sort") ?? "recent";
+          if (sort === "rating") {
+            return mockJsonResponse({
+              page: 1,
+              page_size: 12,
+              total: 14,
+              items: [makeTile("w_top", "Sorted Top Page 1", 5, "2026-12-01T12:00:00Z")],
+            });
+          }
+          return mockJsonResponse({
+            page,
+            page_size: 12,
+            total: 14,
+            items: page === 2 ? page2Items : page1Items,
+          });
+        }
+        return mockJsonResponse({ detail: "Unexpected" }, 404);
+      });
+
+      render(<App />);
+      await screen.findByRole("heading", { name: "Movie 1" });
+      expect(screen.getByText("Showing 12 of 14")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Previous$/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Next$/i })).not.toBeInTheDocument();
+
+      // Trigger IntersectionObserver sentinel
+      observerCallback(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+
+      await screen.findByRole("heading", { name: "Movie 14" });
+      expect(screen.getByText("Showing 14 of 14")).toBeInTheDocument();
+
+      const backToTop = screen.getByRole("button", { name: /Back to top/i });
+      await user.click(backToTop);
+      expect(scrollToSpy).toHaveBeenCalled();
+
+      // Changing sort resets back to page 1 of the new sort
+      await user.selectOptions(screen.getByLabelText(/Sort by/i), "rating");
+      await screen.findByRole("heading", { name: "Sorted Top Page 1" });
+      expect(screen.queryByRole("heading", { name: "Movie 14" })).not.toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = OriginalIO;
+    }
+  });
 });
