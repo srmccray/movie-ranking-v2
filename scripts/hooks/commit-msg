@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+uv run python scripts/specops_guard.py --verify-commit-msg "$1"

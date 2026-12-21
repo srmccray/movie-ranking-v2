@@ -62,6 +62,10 @@ jobs:
       - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
         run: uv run python scripts/ci_invariants.py --all
 
+      - name: Enforce active Refined SpecOps-Task on non-docs PRs
+        if: github.event_name == 'pull_request'
+        run: uv run python scripts/specops_guard.py --verify-pr --base-ref origin/main
+
       - name: Run Ruff lint checks
         run: uv run ruff check src tests scripts alembic
 
