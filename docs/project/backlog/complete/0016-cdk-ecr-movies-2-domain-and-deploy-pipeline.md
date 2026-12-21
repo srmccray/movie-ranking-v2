@@ -4,6 +4,8 @@ title: "CDK ECR stack, movies-2.stephenmccray.com domain & deploy pipeline"
 status: Complete
 prs:
   - "#19"
+  - "#21"
+  - "#22"
 created: 2026-12-20
 persona: Sam
 target_bc: infra

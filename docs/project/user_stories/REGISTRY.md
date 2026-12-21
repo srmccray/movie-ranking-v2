@@ -22,3 +22,6 @@
 | `US-0019` | View GitHub-style rolling-year activity heatmap | Accepted | Sam | FEAT-ANAL-19 | `PRD-0003` |
 | `US-0020` | Enforce pre-deploy and supply-chain guardrails | Accepted | Robin | FEAT-CORE-20 | `PRD-0007` |
 | `US-0021` | Launch at movies-2 custom domain with alias rollback | Accepted | Sam | FEAT-INFR-21 | `PRD-0008` |
+| `US-0022` | See accessible loading spinners across views and actions | Accepted | Quinn | FEAT-WEB-22 | `PRD-0009` |
+| `US-0023` | Cut over to movies.stephenmccray.com and retire v1 | Accepted | Sam | FEAT-INFR-23 | `PRD-0008` |
+| `US-0024` | Enforce active refined SpecOps task on code PRs | Accepted | Robin | FEAT-CORE-24 | `PRD-0007` |

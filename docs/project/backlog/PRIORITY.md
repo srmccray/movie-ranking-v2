@@ -2,6 +2,9 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0019 (Refined)**: [`0019-mechanical-specops-active-task-and-graph-enforcement`](refined/0019-mechanical-specops-active-task-and-graph-enforcement.md)
+- **TASK-0018 (Complete)**: [`0018-production-movies-domain-cutover-and-v1-retirement`](complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
+- **TASK-0017 (Complete)**: [`0017-accessible-loading-spinners-and-concurrent-v1-migration`](complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
 - **TASK-0014 (Complete)**: [`0014-guardrails-sqlite-parity-and-supply-chain-pinning`](complete/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
 - **TASK-0015 (Complete)**: [`0015-per-watch-editable-tiles-and-activity-heatmap`](complete/0015-per-watch-editable-tiles-and-activity-heatmap.md)
 - **TASK-0016 (Complete)**: [`0016-cdk-ecr-movies-2-domain-and-deploy-pipeline`](complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
