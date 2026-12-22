@@ -2,6 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0052 (Refined)**: [`0052-harden-analytics-drilldown-and-vocabulary-mutation-tests`](refined/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - **TASK-0047 (Complete)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - **TASK-0048 (Complete)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
 - **TASK-0049 (Complete)**: [`0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons`](complete/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
