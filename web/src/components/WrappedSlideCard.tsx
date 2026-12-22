@@ -1,6 +1,10 @@
 import type { WrappedResponse } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
-import { PosterArtwork } from "./PosterArtwork";
+import {
+  WrappedEraTimeline,
+  WrappedGenreAuraSvg,
+  WrappedPodiumCollage,
+} from "./WrappedStageVisuals";
 
 type Props = {
   slideId: string;
@@ -22,11 +26,11 @@ export function WrappedSlideCard({
   onDownload,
 }: Props) {
   return (
-    <div className="wrapped-slide-body">
+    <div key={slideId} className="wrapped-slide-body wrapped-kinetic-enter">
       {slideId === "opening" && (
         <>
           <span className="wrapped-kicker">{periodLabel}</span>
-          <h3 className="wrapped-hero-stat">{report.total_watches} Films</h3>
+          <h3 className="wrapped-hero-stat wrapped-hero-giant">{report.total_watches} Films</h3>
           <p className="wrapped-lead">
             {report.total_hours.toFixed(1)} hours watched across {report.unique_movies} unique
             movies ({report.total_rewatches} rewatches).
@@ -57,6 +61,7 @@ export function WrappedSlideCard({
           <span className="wrapped-kicker">Your Genre Aura</span>
           <h3 className="wrapped-hero-stat">{report.archetype.title}</h3>
           <p className="wrapped-lead">{report.archetype.tagline}</p>
+          <WrappedGenreAuraSvg genres={report.genres} />
           <ul className="wrapped-rank-list">
             {report.genres.map((g, idx) => (
               <li key={g.genre_id} className="wrapped-rank-row">
@@ -82,9 +87,12 @@ export function WrappedSlideCard({
             <div>
               <h4 className="drawer-section-heading">Top Directors</h4>
               <ul className="wrapped-rank-list">
-                {report.top_directors.map((d) => (
+                {report.top_directors.map((d, idx) => (
                   <li key={d.name} className="wrapped-rank-row">
-                    <span>{d.name}</span>
+                    <span>
+                      {idx === 0 ? "★ " : ""}
+                      {d.name}
+                    </span>
                     <span className="rating-pill">
                       {d.watch_count}x · {d.average_rating.toFixed(1)} ★
                     </span>
@@ -118,42 +126,7 @@ export function WrappedSlideCard({
           ) : (
             <h3 className="wrapped-hero-stat">Deep Cuts</h3>
           )}
-          <div className="wrapped-rank-list">
-            {report.era_span && (
-              <div className="wrapped-rank-row">
-                <span>Span</span>
-                <span>
-                  {report.era_span.oldest_title} → {report.era_span.newest_title}
-                </span>
-              </div>
-            )}
-            {report.biggest_blockbuster && (
-              <div className="wrapped-rank-row">
-                <span>Biggest Blockbuster</span>
-                <span>
-                  {report.biggest_blockbuster.title} ({report.biggest_blockbuster.metric_label})
-                </span>
-              </div>
-            )}
-            {report.hidden_gem && (
-              <div className="wrapped-rank-row">
-                <span>Hidden Gem</span>
-                <span>
-                  {report.hidden_gem.title} ({report.hidden_gem.metric_label})
-                </span>
-              </div>
-            )}
-            {report.format_breakdown.length > 0 && (
-              <div className="wrapped-rank-row">
-                <span>Formats</span>
-                <span>
-                  {report.format_breakdown
-                    .map((f) => `${f.watch_format}: ${f.count}`)
-                    .join(" · ")}
-                </span>
-              </div>
-            )}
-          </div>
+          <WrappedEraTimeline report={report} />
         </>
       )}
 
@@ -161,23 +134,7 @@ export function WrappedSlideCard({
         <>
           <span className="wrapped-kicker">Hall of Fame</span>
           <h3 className="wrapped-hero-stat">Top Rated Podium</h3>
-          <div className="wrapped-podium-list">
-            {report.podium.map((movie, idx) => (
-              <div key={movie.movie_id} className="wrapped-podium-row">
-                <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="sm" />
-                <div className="wrapped-podium-info">
-                  <strong>
-                    #{idx + 1} {movie.title}
-                    {movie.year ? ` (${movie.year})` : ""}
-                  </strong>
-                  <span className="muted">
-                    {movie.rating} ★ {movie.is_favorite ? "· ♥ Favorite" : ""} ·{" "}
-                    {movie.watch_count} watch{movie.watch_count === 1 ? "" : "es"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <WrappedPodiumCollage podium={report.podium} />
         </>
       )}
 
