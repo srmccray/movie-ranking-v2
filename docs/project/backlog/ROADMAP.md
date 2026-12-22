@@ -56,7 +56,7 @@
 - Implement the Wrapped visual direction selected from `TASK-0034` (`TASK-0035`).
 - Deliver time-scoped Bento cinema analytics (`M1`–`M7`), dynamic 2027+ year rollover, and drawer/library cross-links (`TASK-0040`, `TASK-0041`, `TASK-0042`).
 
-## Milestone 11 (Complete — PRs #73–#77): Rating Bell Curve, Companion/Tag Combobox, Borderless Wrapped Stage & Analytics Drill-Down (`PRD-0003`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0048`–`US-0052`, `TASK-0047`–`TASK-0051`)
+## Milestone 11 (Complete — PRs #73–#77, #80): Rating Bell Curve, Companion/Tag Combobox, Borderless Wrapped Stage & Analytics Drill-Down (`PRD-0003`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0048`–`US-0052`, `TASK-0047`–`TASK-0052`)
 - Fix Rating Bell Curve `--accent-hover` IACVT bug, redesign baseline histogram + SVG curve overlay, and guard CSS `var()` tokens (`TASK-0047`).
 - Fix immediate `watched_with`/`tags` save reconciliation and add owner vocabulary endpoint + Pattern A tokenized pill combobox & 1-tap filter pills (`TASK-0048`).
 - Redesign Wrapped as a borderless full-viewport chapter stage with stepped podium elevation, terminal `Replay` navigation, and `.btn:disabled` styling (`TASK-0049`).
