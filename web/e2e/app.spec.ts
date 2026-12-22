@@ -23,9 +23,11 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(searchInput).toBeVisible();
   await expectAccessible(page, "empty home with inline composer");
 
-  // 2. Log initial watch via debounced autocomplete
+  // 2. Log initial watch via debounced autocomplete -> Option A Log-Watch Modal
   await searchInput.fill("Dune");
   await page.getByRole("option", { name: /Dune: Part Two/i }).click();
+  await expect(page.getByRole("dialog", { name: /Dune: Part Two/i })).toBeVisible();
+  await expectAccessible(page, "log watch modal open");
   await page.getByRole("radio", { name: "5 stars" }).click();
   await page.getByLabel(/Watch Date/i).fill("2025-01-10");
   await page.getByRole("button", { name: /Save Watch/i }).click();
