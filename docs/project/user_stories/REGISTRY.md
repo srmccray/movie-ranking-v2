@@ -41,7 +41,7 @@
 | `US-0038` | Explore and deliver expressive Spotify Wrapped-inspired visual storytelling and layout | Accepted | Quinn | FEAT-WEB-38 | `PRD-0012` |
 | `US-0039` | Streamline library search and filters with progressive disclosure and active filter pills | Accepted | Quinn | FEAT-WEB-39 | `PRD-0011` |
 | `US-0040` | Optimize CI/CD path filtering, native ARM64 builds, parallel caching, and canary DB wakeups | Accepted | Robin | FEAT-CORE-40 | `PRD-0007` |
-| `US-0041` | Render a seamless non-repeating cinema canvas background during loading and short-page states | Accepted | Quinn | FEAT-WEB-41 | `PRD-0009` |
+| `US-0041` | Experience a unified viewport-fixed Obsidian Violet and Daylight theme system with System/Dark/Light controls | Accepted | Quinn | FEAT-WEB-41 | `PRD-0009` |
 | `US-0042` | Deduplicate concurrent token refreshes and recover gracefully when a session expires | Accepted | Sam | FEAT-WEB-42 | `PRD-0001` |
 | `US-0043` | Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover | Accepted | Sam | FEAT-ANAL-43 | `PRD-0003` |
 | `US-0044` | Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy | Accepted | Sam | FEAT-WEB-44 | `PRD-0001` |

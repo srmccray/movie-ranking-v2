@@ -2,7 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0038 (Proposed)**: [`0038-fix-repeating-viewport-radial-gradient-background-on-short-states`](proposed/0038-fix-repeating-viewport-radial-gradient-background-on-short-states.md)
+- **TASK-0038 (Proposed)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](proposed/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
 - **TASK-0039 (Proposed)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - **TASK-0043 (Proposed)**: [`0043-google-only-signin-via-oidc-idp-hint-and-client-policy`](proposed/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
 - **TASK-0044 (Proposed)**: [`0044-unselected-initial-rating-and-default-home-format-on-add`](proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
