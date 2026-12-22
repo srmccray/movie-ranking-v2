@@ -3,6 +3,7 @@ import { api, type WrappedResponse } from "../api/client";
 import { downloadWrappedSummaryCard } from "../utils/wrappedCanvas";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { WrappedSlideCard } from "./WrappedSlideCard";
+import { WrappedBackdropWash } from "./WrappedStageVisuals";
 
 export function YearInReviewView() {
   const [report, setReport] = useState<WrappedResponse | null>(null);
@@ -140,9 +141,31 @@ export function YearInReviewView() {
         <div className="wrapped-deck-shell">
           <div
             className="wrapped-story-card"
+            data-slide={slides[safeIdx]}
             role="region"
             aria-label="Year in review story deck"
           >
+            <WrappedBackdropWash slideId={slides[safeIdx]} report={report} />
+
+            {slides.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="wrapped-tap-zone wrapped-tap-prev"
+                  aria-label="Edge tap previous"
+                  disabled={safeIdx === 0}
+                  onClick={goPrev}
+                />
+                <button
+                  type="button"
+                  className="wrapped-tap-zone wrapped-tap-next"
+                  aria-label="Edge tap next"
+                  disabled={safeIdx >= slides.length - 1}
+                  onClick={goNext}
+                />
+              </>
+            )}
+
             <div className="wrapped-progress" role="group" aria-label="Story progress">
               {slides.map((sId, idx) => (
                 <button

@@ -47,10 +47,27 @@ function drawCardToCanvas(
   const w = canvas.width;
   const h = canvas.height;
   const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, "#141a29");
-  grad.addColorStop(0.55, "#0b0d12");
-  grad.addColorStop(1, "#25143f");
+  grad.addColorStop(0, "#171c36");
+  grad.addColorStop(0.5, "#0b0d14");
+  grad.addColorStop(1, "#2a1247");
   ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Layer 1: Taint-safe blurred #1 poster color-wash when CORS allows
+  const heroPoster = allowBitmaps ? posterImages[0] : null;
+  if (heroPoster) {
+    ctx.save();
+    ctx.globalAlpha = 0.26;
+    ctx.filter = "blur(32px) saturate(1.45)";
+    ctx.drawImage(heroPoster, -60, -60, w + 120, h + 120);
+    ctx.restore();
+  }
+
+  // Layer 2: Vignette scrim for crisp contrast
+  const scrim = ctx.createLinearGradient(0, 0, 0, h);
+  scrim.addColorStop(0, "rgba(8, 11, 19, 0.56)");
+  scrim.addColorStop(1, "rgba(8, 11, 19, 0.88)");
+  ctx.fillStyle = scrim;
   ctx.fillRect(0, 0, w, h);
 
   const label =
@@ -87,8 +104,8 @@ function drawCardToCanvas(
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const x = 56 + col * 314;
-    const y = 270 + row * 124;
-    ctx.fillStyle = "#121722";
+    const y = 266 + row * 124;
+    ctx.fillStyle = "rgba(18, 23, 36, 0.86)";
     ctx.fillRect(x, y, 290, 102);
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "20px system-ui, sans-serif";
@@ -100,27 +117,40 @@ function drawCardToCanvas(
 
   ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 26px system-ui, sans-serif";
-  ctx.fillText("Top Podium", 56, 574);
+  ctx.fillText("Top Podium", 56, 562);
 
   const topThree = report.podium.slice(0, 3);
-  topThree.forEach((movie, idx) => {
+  const podiumSlots =
+    topThree.length === 3
+      ? [
+          { movie: topThree[1], rank: 2, img: posterImages[1], x: 56, y: 632 },
+          { movie: topThree[0], rank: 1, img: posterImages[0], x: 266, y: 590 },
+          { movie: topThree[2], rank: 3, img: posterImages[2], x: 476, y: 644 },
+        ]
+      : topThree.map((movie, idx) => ({
+          movie,
+          rank: idx + 1,
+          img: posterImages[idx],
+          x: 56 + idx * 210,
+          y: 604,
+        }));
+
+  podiumSlots.forEach(({ movie, rank, img, x, y }) => {
     const cardW = 188;
     const cardH = 282;
-    const x = 56 + idx * 210;
-    const y = 604;
-    const img = allowBitmaps ? posterImages[idx] : null;
-    if (img) {
-      ctx.drawImage(img, x, y, cardW, cardH);
+    const safeImg = allowBitmaps ? img : null;
+    if (safeImg) {
+      ctx.drawImage(safeImg, x, y, cardW, cardH);
     } else {
       ctx.fillStyle = "#1a2233";
       ctx.fillRect(x, y, cardW, cardH);
       ctx.fillStyle = "#fbbf24";
       ctx.font = "bold 24px system-ui, sans-serif";
-      ctx.fillText(`#${idx + 1} · ${movie.rating}★`, x + 16, y + 44);
+      ctx.fillText(`#${rank} · ${movie.rating}★`, x + 16, y + 44);
     }
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 18px system-ui, sans-serif";
-    ctx.fillText(movie.title.slice(0, 18), x, y + cardH + 30);
+    ctx.fillText(`#${rank} ${movie.title.slice(0, 15)}`, x, y + cardH + 28);
   });
 
   if (report.genres.length > 0) {
@@ -129,13 +159,13 @@ function drawCardToCanvas(
     ctx.fillText(
       `Top Genres: ${report.genres.slice(0, 3).map((g) => g.genre_name).join(" · ")}`,
       56,
-      1020,
+      1038,
     );
   }
   if (report.top_directors.length > 0) {
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "22px system-ui, sans-serif";
-    ctx.fillText(`Top Director: ${report.top_directors[0].name}`, 56, 1068);
+    ctx.fillText(`Top Director: ${report.top_directors[0].name}`, 56, 1084);
   }
 }
 
