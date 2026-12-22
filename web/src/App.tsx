@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
+import { BrandLogo } from "./components/BrandLogo";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
 import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
@@ -78,7 +79,8 @@ export function App() {
   if (!authChecked) {
     return (
       <main className="app-shell" aria-busy="true" aria-label="Loading session">
-        <div className="card">
+        <div className="card loading-state-card">
+          <BrandLogo size="md" />
           <LoadingSpinner size="lg" label="Checking your session..." />
         </div>
       </main>
@@ -88,8 +90,11 @@ export function App() {
   if (!me) {
     return (
       <main className="app-shell">
-        <section className="card" style={{ maxWidth: 460, margin: "64px auto" }}>
-          <h1 className="brand-title">Movie Ranking</h1>
+        <section className="card auth-hero-card">
+          <div className="auth-hero-lockup">
+            <BrandLogo size="lg" alt="Movie Ranking logo" />
+            <h1 className="brand-title">Movie Ranking</h1>
+          </div>
           <p className="muted">
             Fast movie watch logging, rewatch history, and personal viewing analytics.
           </p>

@@ -41,6 +41,7 @@ function drawCardToCanvas(
   ctx: CanvasRenderingContext2D,
   report: WrappedResponse,
   posterImages: ReadonlyArray<HTMLImageElement | null>,
+  logoImg: HTMLImageElement | null,
   allowBitmaps: boolean,
 ): void {
   const w = canvas.width;
@@ -57,9 +58,16 @@ function drawCardToCanvas(
       ? "All-Time Wrapped"
       : `${report.selected_year} Wrapped`;
 
-  ctx.fillStyle = "#fbbf24";
-  ctx.font = "bold 28px system-ui, sans-serif";
-  ctx.fillText("MOVIE RANKING", 56, 84);
+  if (logoImg && allowBitmaps) {
+    ctx.drawImage(logoImg, 56, 52, 42, 42);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 28px system-ui, sans-serif";
+    ctx.fillText("MOVIE RANKING", 112, 83);
+  } else {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 28px system-ui, sans-serif";
+    ctx.fillText("MOVIE RANKING", 56, 84);
+  }
 
   ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 52px system-ui, sans-serif";
@@ -143,14 +151,15 @@ export async function renderWrappedSummaryPng(report: WrappedResponse): Promise<
     return FALLBACK_PNG_DATA_URI;
   }
 
-  const posterImages = await Promise.all(
-    report.podium
+  const [logoImg, ...posterImages] = await Promise.all([
+    tryLoadCorsImage("/logo-mark.png"),
+    ...report.podium
       .slice(0, 3)
       .map((m) => (m.poster_url ? tryLoadCorsImage(m.poster_url) : Promise.resolve(null))),
-  );
+  ]);
 
   try {
-    drawCardToCanvas(canvas, ctx, report, posterImages, true);
+    drawCardToCanvas(canvas, ctx, report, posterImages, logoImg, true);
     return canvas.toDataURL("image/png");
   } catch {
     const safeCanvas = document.createElement("canvas");
@@ -160,7 +169,7 @@ export async function renderWrappedSummaryPng(report: WrappedResponse): Promise<
     if (!safeCtx) {
       return FALLBACK_PNG_DATA_URI;
     }
-    drawCardToCanvas(safeCanvas, safeCtx, report, [], false);
+    drawCardToCanvas(safeCanvas, safeCtx, report, [], null, false);
     return safeCanvas.toDataURL("image/png");
   }
 }

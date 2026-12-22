@@ -12,13 +12,53 @@
 .top-bar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
-.brand-mark {
-  font-size: 1.2rem;
-  line-height: 1;
+.top-bar-brand-btn {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+.brand-logo-img {
+  display: block;
+  object-fit: cover;
+  border-radius: 22%;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.brand-logo-sm {
+  width: 32px;
+  height: 32px;
+}
+
+.brand-logo-md {
+  width: 44px;
+  height: 44px;
+}
+
+.brand-logo-lg {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.28);
+}
+
+.auth-hero-card {
+  max-width: 460px;
+  margin: 64px auto;
+  gap: var(--space-3);
+}
+
+.auth-hero-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .top-nav-tabs {

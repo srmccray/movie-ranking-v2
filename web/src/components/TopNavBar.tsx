@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ThemePreference } from "../hooks/useTheme";
+import { BrandLogo } from "./BrandLogo";
 import { LoadingSpinner } from "./LoadingSpinner";
 
 export type NavTabKey = "movies" | "analytics" | "wrapped";
@@ -58,12 +59,15 @@ export function TopNavBar({
 
   return (
     <header className="top-bar">
-      <div className="top-bar-brand">
-        <span className="brand-mark" aria-hidden="true">
-          🎬
-        </span>
+      <button
+        type="button"
+        className="top-bar-brand top-bar-brand-btn"
+        aria-label="Movie Ranking home"
+        onClick={() => onSelectTab("movies")}
+      >
+        <BrandLogo size="sm" />
         <h1 className="brand-title">Movie Ranking</h1>
-      </div>
+      </button>
 
       <nav className="tab-nav top-nav-tabs" aria-label="Primary sections">
         {(["movies", "analytics", "wrapped"] as NavTabKey[]).map((key) => {
