@@ -16,9 +16,10 @@ import {
 type Props = {
   genres: GenreDatum[];
   totalWatches: number;
+  onSelectGenre?: (genreId: number) => void;
 };
 
-export function GenreRadarChart({ genres, totalWatches }: Props) {
+export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) {
   const [metric, setMetric] = useState<RadarMetric>("count");
   const titleId = useId();
   const descId = useId();
@@ -154,6 +155,44 @@ export function GenreRadarChart({ genres, totalWatches }: Props) {
           ))}
         </tbody>
       </table>
+
+      {genres.length > 0 && (
+        <div className="genre-bars-list" role="group" aria-label="Genres ordered by watch count">
+          {genres.slice(0, 6).map((g) => {
+            const pct = totalWatches > 0 ? Math.round((g.watch_count / totalWatches) * 100) : 0;
+            if (onSelectGenre) {
+              return (
+                <button
+                  key={g.genre_id}
+                  type="button"
+                  className="genre-bar-btn"
+                  aria-label={`Filter library by ${g.genre_name}`}
+                  onClick={() => onSelectGenre(g.genre_id)}
+                >
+                  <span>{g.genre_name}</span>
+                  <div className="bar-track">
+                    <div className="bar-fill" style={{ width: `${Math.max(6, pct)}%` }} />
+                  </div>
+                  <span className="muted">
+                    {g.watch_count} · {g.average_rating.toFixed(1)} ★
+                  </span>
+                </button>
+              );
+            }
+            return (
+              <div key={g.genre_id} className="genre-bar-btn">
+                <span>{g.genre_name}</span>
+                <div className="bar-track">
+                  <div className="bar-fill" style={{ width: `${Math.max(6, pct)}%` }} />
+                </div>
+                <span className="muted">
+                  {g.watch_count} · {g.average_rating.toFixed(1)} ★
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

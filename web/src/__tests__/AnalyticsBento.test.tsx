@@ -1,0 +1,114 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { App } from "../App";
+
+function mockJsonResponse(data: unknown, status = 200) {
+  return Promise.resolve(
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders time-scope pills, 6 KPIs, bell curve, and cross-links genre click to Movies", async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      calls.push(url);
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
+      }
+      if (url.startsWith("/api/v1/analytics/dashboard")) {
+        const parsed = new URL(url, "http://localhost");
+        const scope = parsed.searchParams.get("scope") ?? "all";
+        const year = parsed.searchParams.get("year");
+        return mockJsonResponse({
+          scope,
+          selected_year: year ? Number(year) : null,
+          available_years: [2027, 2026],
+          hero: {
+            total_watches: scope === "year" ? 4 : 12,
+            unique_movies: scope === "year" ? 4 : 10,
+            total_hours: 24.5,
+            average_runtime_minutes: 122,
+            average_rating: 4.25,
+            rating_mode: 4,
+            total_rewatches: 2,
+            rewatch_rate: 16.7,
+            current_streak_days: 2,
+            longest_streak_days: 5,
+            favorites_count: 3,
+            most_rewatched_movie: null,
+          },
+          activity_start_date: "2027-01-01",
+          activity_end_date: "2027-12-31",
+          activity_days: [{ date: "2027-02-14", count: 2 }],
+          monthly_pace: [{ month_key: "2027-02", label: "Feb", watches: 2 }],
+          weekday_cadence: [{ weekday_index: 6, label: "Sun", watches: 2 }],
+          genres: [
+            {
+              genre_id: 878,
+              genre_name: "Science Fiction",
+              watch_count: 5,
+              average_rating: 4.6,
+            },
+          ],
+          rating_distribution: [1, 2, 3, 4, 5].map((r) => ({
+            rating: r,
+            count: r === 4 ? 6 : 1,
+            share_pct: r === 4 ? 60 : 10,
+          })),
+          decades: [],
+          golden_decade: null,
+          critic_calibration: {
+            mean_delta: 0.4,
+            compared_count: 5,
+            underrated_gem: null,
+            hot_take: null,
+          },
+          top_directors: [],
+          top_cast: [],
+          top_rewatched: [],
+          formats: [],
+          runtime_buckets: [],
+          languages: [],
+          top_tags: [],
+        });
+      }
+      return mockJsonResponse({}, 404);
+    });
+
+    render(<App />);
+    const analyticsBtn = await screen.findAllByRole("button", { name: "Analytics" });
+    await user.click(analyticsBtn[0]);
+
+    expect(await screen.findByText("Rating Bell Curve")).toBeInTheDocument();
+    expect(screen.getAllByText("Mode: 4 ★").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("+0.40 ★ vs TMDB")).toBeInTheDocument();
+    expect(screen.queryByText("Top Genres")).not.toBeInTheDocument();
+
+    // Dynamic future year 2027 pill switches dashboard scope
+    await user.click(screen.getByRole("button", { name: "2027" }));
+    expect(await screen.findByText("4")).toBeInTheDocument();
+
+    // Clicking integrated genre bar jumps to Movies tab pre-filtered by genre_id=878
+    await user.click(screen.getByRole("button", { name: /Filter library by Science Fiction/i }));
+    await waitFor(() =>
+      expect(calls.some((u) => u.includes("/api/v1/library/watches?") && u.includes("genre_id=878"))).toBe(
+        true,
+      ),
+    );
+  });
+});

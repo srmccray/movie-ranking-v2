@@ -1,107 +1,147 @@
 import { useEffect, useState } from "react";
-import {
-  api,
-  type ActivityResponse,
-  type GenreResponse,
-  type RatingDistributionResponse,
-  type StatsResponse,
-} from "../api/client";
+import { api, type AnalyticsDashboardResponse } from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
+import { AnalyticsRhythmAndBellCurve } from "./AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "./GenreRadarChart";
 import { LoadingSpinner } from "./LoadingSpinner";
 
-export function AnalyticsView() {
-  const [activity, setActivity] = useState<ActivityResponse | null>(null);
-  const [stats, setStats] = useState<StatsResponse | null>(null);
-  const [genres, setGenres] = useState<GenreResponse | null>(null);
-  const [ratings, setRatings] = useState<RatingDistributionResponse | null>(null);
+type Props = {
+  onSelectGenre?: (genreId: number) => void;
+};
+
+type ScopeQuery = {
+  scope: "all" | "rolling_12m" | "year";
+  year?: number;
+};
+
+export function AnalyticsView({ onSelectGenre }: Props) {
+  const [query, setQuery] = useState<ScopeQuery>({ scope: "all" });
+  const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.getActivity(), api.getStats(), api.getGenres(), api.getRatings()])
-      .then(([a, s, g, r]) => {
+    setLoading(true);
+    setError(null);
+    api
+      .getAnalyticsDashboard(query)
+      .then((data) => {
         if (!active) return;
-        setActivity(a);
-        setStats(s);
-        setGenres(g);
-        setRatings(r);
+        setDashboard(data);
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : "Failed to load analytics");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [query]);
 
   if (error) return <div className="error-banner" role="alert">{error}</div>;
-  if (!activity || !stats || !genres || !ratings) {
+  if (loading && !dashboard) {
     return (
       <div className="card loading-state-card" aria-busy="true" aria-label="Loading analytics">
         <LoadingSpinner size="md" label="Loading your viewing analytics..." />
       </div>
     );
   }
+  if (!dashboard) return null;
 
-  const maxRatingCount = Math.max(1, ...ratings.distribution.map((b) => b.count));
+  const { hero } = dashboard;
 
   return (
-    <section aria-label="Viewing analytics" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <section aria-label="Viewing analytics" className="analytics-bento-stack">
+      <div className="analytics-scope-bar">
+        <div className="header-actions">
+          <h2 className="section-title">Viewing Analytics</h2>
+          {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
+        </div>
+        <div className="header-actions" role="group" aria-label="Analytics time scope">
+          <button
+            type="button"
+            className={`btn btn-chip ${dashboard.scope === "all" ? "btn-active" : ""}`}
+            aria-pressed={dashboard.scope === "all"}
+            onClick={() => setQuery({ scope: "all" })}
+          >
+            All-Time
+          </button>
+          <button
+            type="button"
+            className={`btn btn-chip ${dashboard.scope === "rolling_12m" ? "btn-active" : ""}`}
+            aria-pressed={dashboard.scope === "rolling_12m"}
+            onClick={() => setQuery({ scope: "rolling_12m" })}
+          >
+            Last 12 Months
+          </button>
+          {dashboard.available_years.map((yr) => {
+            const active = dashboard.scope === "year" && dashboard.selected_year === yr;
+            return (
+              <button
+                key={yr}
+                type="button"
+                className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => setQuery({ scope: "year", year: yr })}
+              >
+                {yr}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="analytics-kpi-grid" aria-label="Key viewing metrics">
+        <div className="card analytics-kpi-card">
+          <span className="muted">Watches</span>
+          <strong className="analytics-kpi-value">{hero.total_watches}</strong>
+          <span className="muted">{hero.unique_movies} unique films</span>
+        </div>
+        <div className="card analytics-kpi-card">
+          <span className="muted">Watch Time</span>
+          <strong className="analytics-kpi-value">{hero.total_hours.toFixed(1)}h</strong>
+          <span className="muted">{hero.average_runtime_minutes}m avg runtime</span>
+        </div>
+        <div className="card analytics-kpi-card">
+          <span className="muted">Avg Rating</span>
+          <strong className="analytics-kpi-value">{hero.average_rating.toFixed(2)} ★</strong>
+          <span className="muted">
+            {hero.rating_mode !== null ? `Mode: ${hero.rating_mode} ★` : "No ratings yet"}
+          </span>
+        </div>
+        <div className="card analytics-kpi-card">
+          <span className="muted">Rewatch Rate</span>
+          <strong className="analytics-kpi-value">{hero.rewatch_rate.toFixed(1)}%</strong>
+          <span className="muted">{hero.total_rewatches} rewatches</span>
+        </div>
+        <div className="card analytics-kpi-card">
+          <span className="muted">Best Streak</span>
+          <strong className="analytics-kpi-value">{hero.longest_streak_days}d</strong>
+          <span className="muted">{hero.current_streak_days}d current</span>
+        </div>
+        <div className="card analytics-kpi-card">
+          <span className="muted">Favorites</span>
+          <strong className="analytics-kpi-value">{hero.favorites_count}</strong>
+          <span className="muted">Loved films</span>
+        </div>
+      </div>
+
       <ActivityHeatmap
-        activity={activity.activity}
-        startDate={activity.start_date}
-        endDate={activity.end_date}
+        activity={dashboard.activity_days}
+        startDate={dashboard.activity_start_date}
+        endDate={dashboard.activity_end_date}
       />
 
-      <div className="card-grid">
-        <div className="card">
-          <span className="muted">Unique Movies</span>
-          <strong style={{ fontSize: "1.6rem" }}>{stats.unique_movies}</strong>
-        </div>
-        <div className="card">
-          <span className="muted">Total Watches</span>
-          <strong style={{ fontSize: "1.6rem" }}>{stats.total_watches}</strong>
-        </div>
-        <div className="card">
-          <span className="muted">Rewatches</span>
-          <strong style={{ fontSize: "1.6rem" }}>{stats.total_rewatches}</strong>
-        </div>
-        <div className="card">
-          <span className="muted">Average Rating</span>
-          <strong style={{ fontSize: "1.6rem" }}>{stats.average_rating.toFixed(2)}</strong>
-        </div>
-      </div>
-
-      <GenreRadarChart genres={genres.genres} totalWatches={stats.total_watches} />
-
-      <div className="card">
-        <h2 className="card-title">Rating Distribution</h2>
-        {ratings.distribution.map((b) => (
-          <div key={b.rating} className="bar-row">
-            <span style={{ width: 48 }}>{b.rating} ★</span>
-            <div className="bar-track">
-              <div className="bar-fill" style={{ width: `${(b.count / maxRatingCount) * 100}%` }} />
-            </div>
-            <span style={{ width: 32, textAlign: "right" }}>{b.count}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="card">
-        <h2 className="card-title">Top Genres</h2>
-        {genres.genres.length === 0 ? (
-          <p className="muted">No genre activity recorded yet.</p>
-        ) : (
-          genres.genres.map((g) => (
-            <div key={g.genre_id} className="top-header" style={{ borderBottom: "none", paddingBottom: 4 }}>
-              <span>{g.genre_name}</span>
-              <span className="muted">
-                {g.watch_count} watches · avg {g.average_rating.toFixed(1)}
-              </span>
-            </div>
-          ))
-        )}
+      <div className="analytics-bento-grid">
+        <GenreRadarChart
+          genres={dashboard.genres}
+          totalWatches={hero.total_watches}
+          onSelectGenre={onSelectGenre}
+        />
+        <AnalyticsRhythmAndBellCurve dashboard={dashboard} />
       </div>
     </section>
   );

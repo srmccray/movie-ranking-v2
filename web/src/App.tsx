@@ -191,7 +191,14 @@ export function App() {
             />
           </div>
         )}
-        {tab === "analytics" && <AnalyticsView />}
+        {tab === "analytics" && (
+          <AnalyticsView
+            onSelectGenre={(genreId) => {
+              applyFilters({ ...filters, genre_id: genreId });
+              setTab("movies");
+            }}
+          />
+        )}
         {tab === "wrapped" && <YearInReviewView />}
       </main>
 
