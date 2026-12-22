@@ -46,11 +46,22 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   );
   await expectAccessible(page, "light mode home");
 
-  // Switch back to Dark via System and close popover
+  // Verify Analytics & Wrapped pass WCAG AA in Light mode
+  await page.getByRole("button", { name: "Analytics" }).first().click();
+  await expect(page.getByRole("heading", { name: "Viewing Analytics" })).toBeVisible();
+  await expectAccessible(page, "light mode analytics");
+
+  await page.getByRole("button", { name: "Wrapped" }).first().click();
+  await expect(page.getByRole("heading", { name: "Year in Review" })).toBeVisible();
+  await expectAccessible(page, "light mode wrapped");
+
+  // Switch back to Dark via System and verify Dark mode Analytics + Wrapped
+  await page.getByRole("button", { name: /Account menu/i }).click();
   await page.getByRole("button", { name: "System" }).click();
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
     "dark",
   );
+  await expectAccessible(page, "dark mode wrapped");
 
   // Verify static logo/favicon/manifest assets and brand lockup home click
   for (const asset of ["/logo-mark.png", "/favicon-32x32.png", "/site.webmanifest"]) {
@@ -58,6 +69,7 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
     expect(resp.status(), `${asset} should return 200`).toBe(200);
   }
   await page.getByRole("button", { name: "Analytics" }).first().click();
+  await expectAccessible(page, "dark mode analytics");
   await page.getByRole("button", { name: "Movie Ranking home" }).click();
   await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
 });

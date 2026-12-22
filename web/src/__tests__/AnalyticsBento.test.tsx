@@ -70,21 +70,78 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
             count: r === 4 ? 6 : 1,
             share_pct: r === 4 ? 60 : 10,
           })),
-          decades: [],
-          golden_decade: null,
+          decades: [
+            { decade: 2020, label: "2020s", watches: 5, unique_movies: 4, average_rating: 4.6 },
+          ],
+          golden_decade: {
+            decade: 2020,
+            label: "2020s",
+            watches: 5,
+            unique_movies: 4,
+            average_rating: 4.6,
+          },
           critic_calibration: {
             mean_delta: 0.4,
             compared_count: 5,
-            underrated_gem: null,
+            underrated_gem: {
+              movie_id: "m1",
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              user_rating: 5,
+              tmdb_five_star: 4.1,
+              delta: 0.9,
+            },
             hot_take: null,
           },
-          top_directors: [],
+          top_directors: [
+            {
+              name: "Denis Villeneuve",
+              watches: 4,
+              average_rating: 4.75,
+              anchor_movie_id: "m1",
+              anchor_title: "Dune: Part Two",
+              anchor_poster_url: null,
+            },
+          ],
           top_cast: [],
           top_rewatched: [],
-          formats: [],
-          runtime_buckets: [],
-          languages: [],
-          top_tags: [],
+          formats: [{ watch_format: "home", watches: 5, share_pct: 100, average_rating: 4.6 }],
+          runtime_buckets: [{ label: "150m+", watches: 5, share_pct: 100, average_rating: 4.6 }],
+          languages: [{ language: "en", watches: 5, share_pct: 100 }],
+          top_tags: [{ tag: "sci-fi", watches: 4 }],
+        });
+      }
+      if (url === "/api/v1/library/movies/m1") {
+        return mockJsonResponse({
+          movie_id: "m1",
+          entry_id: "ent_1",
+          tmdb_id: 693134,
+          title: "Dune: Part Two",
+          year: 2024,
+          release_date: "2024-03-01",
+          poster_url: null,
+          backdrop_url: null,
+          tagline: "Long live the fighters.",
+          overview: "Paul Atreides unites with the Fremen.",
+          genre_names: ["Science Fiction"],
+          runtime_minutes: 166,
+          director: "Denis Villeneuve",
+          top_cast: ["Timothee Chalamet"],
+          vote_average: 8.2,
+          vote_count: 5000,
+          budget: 190000000,
+          revenue: 711000000,
+          imdb_id: "tt15239678",
+          imdb_url: "https://www.imdb.com/title/tt15239678/",
+          original_language: "en",
+          current_rating: 5,
+          watch_count: 1,
+          first_watched_at: "2026-12-01T12:00:00Z",
+          last_watched_at: "2026-12-01T12:00:00Z",
+          is_favorite: true,
+          tags: ["sci-fi"],
+          watches: [],
         });
       }
       return mockJsonResponse({}, 404);
@@ -98,6 +155,12 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     expect(screen.getAllByText("Mode: 4 ★").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("+0.40 ★ vs TMDB")).toBeInTheDocument();
     expect(screen.queryByText("Top Genres")).not.toBeInTheDocument();
+
+    // Deep-dive cards & MovieDetailDrawer cross-link
+    expect(screen.getByText(/Golden Decade: 2020s/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Inspect underrated gem Dune: Part Two/i }));
+    expect(await screen.findByRole("dialog", { name: /Dune: Part Two/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Close movie details/i }));
 
     // Dynamic future year 2027 pill switches dashboard scope
     await user.click(screen.getByRole("button", { name: "2027" }));

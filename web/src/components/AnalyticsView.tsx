@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { api, type AnalyticsDashboardResponse } from "../api/client";
+import { api, type AnalyticsDashboardResponse, type MovieDetailResponse } from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
+import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
+import { AnalyticsPeopleCards } from "./AnalyticsPeopleCards";
 import { AnalyticsRhythmAndBellCurve } from "./AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "./GenreRadarChart";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { MovieDetailDrawer } from "./MovieDetailDrawer";
 
 type Props = {
   onSelectGenre?: (genreId: number) => void;
@@ -19,6 +22,27 @@ export function AnalyticsView({ onSelectGenre }: Props) {
   const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detail, setDetail] = useState<MovieDetailResponse | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
+
+  async function inspectMovie(movieId: string, triggerEl: HTMLElement | null) {
+    setReturnFocusEl(triggerEl);
+    setDrawerOpen(true);
+    setDetail(null);
+    setDetailLoading(true);
+    setDetailError(null);
+    try {
+      const data = await api.getMovieDetail(movieId);
+      setDetail(data);
+    } catch (err) {
+      setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
+    } finally {
+      setDetailLoading(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -143,6 +167,18 @@ export function AnalyticsView({ onSelectGenre }: Props) {
         />
         <AnalyticsRhythmAndBellCurve dashboard={dashboard} />
       </div>
+
+      <AnalyticsDeepDiveCards dashboard={dashboard} onInspectMovie={inspectMovie} />
+      <AnalyticsPeopleCards dashboard={dashboard} onInspectMovie={inspectMovie} />
+
+      <MovieDetailDrawer
+        open={drawerOpen}
+        detail={detail}
+        loading={detailLoading}
+        error={detailError}
+        returnFocusTo={returnFocusEl}
+        onClose={() => setDrawerOpen(false)}
+      />
     </section>
   );
 }

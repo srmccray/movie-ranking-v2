@@ -167,3 +167,53 @@
 .genre-bar-btn:hover {
   border-color: var(--accent-primary);
 }
+
+.decade-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.86rem;
+}
+
+.decade-label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.decade-meta {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calibration-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.deep-dive-poster-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.deep-dive-poster-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.deep-dive-poster-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
