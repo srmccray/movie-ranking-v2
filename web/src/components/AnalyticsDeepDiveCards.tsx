@@ -1,12 +1,13 @@
-import type { AnalyticsDashboardResponse } from "../api/client";
+import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
 import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
   onInspectMovie: (movieId: string, triggerEl: HTMLElement | null) => void;
+  onDrilldown: (kind: DrilldownKind, value: string, triggerEl: HTMLElement | null) => void;
 };
 
-export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie }: Props) {
+export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie, onDrilldown }: Props) {
   const maxDecadeWatches = Math.max(1, ...dashboard.decades.map((d) => d.watches));
   const { underrated_gem: gem, hot_take: hot } = dashboard.critic_calibration;
 
@@ -27,7 +28,13 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie }: Props) {
         ) : (
           <div className="weekday-bars">
             {dashboard.decades.map((d) => (
-              <div key={d.decade} className="decade-row">
+              <button
+                key={d.decade}
+                type="button"
+                className="decade-row decade-row-btn"
+                aria-label={`Inspect ${d.label} films`}
+                onClick={(e) => onDrilldown("decade", String(d.decade), e.currentTarget)}
+              >
                 <span className="decade-label">{d.label}</span>
                 <div className="bar-track">
                   <div
@@ -38,7 +45,7 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie }: Props) {
                 <span className="muted decade-meta">
                   {d.watches} · {d.average_rating.toFixed(1)} ★
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -136,9 +143,15 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie }: Props) {
         {dashboard.top_tags.length > 0 && (
           <div className="header-actions">
             {dashboard.top_tags.map((t) => (
-              <span key={t.tag} className="badge tag-pill">
+              <button
+                key={t.tag}
+                type="button"
+                className="badge tag-pill tag-pill-btn"
+                aria-label={`Inspect #${t.tag} films`}
+                onClick={(e) => onDrilldown("tag", t.tag, e.currentTarget)}
+              >
                 #{t.tag} ({t.watches})
-              </span>
+              </button>
             ))}
           </div>
         )}

@@ -73,6 +73,7 @@ def check_ddd_purity(root: Path) -> list[str]:
     for extra in (
         root / "src" / "core" / "owner.py",
         root / "src" / "core" / "pkce.py",
+        root / "src" / "analytics" / "drilldown.py",
         root / "src" / "analytics" / "wrapped.py",
         root / "src" / "analytics" / "wrapped_models.py",
     ):

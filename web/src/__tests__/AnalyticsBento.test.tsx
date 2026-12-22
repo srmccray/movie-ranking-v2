@@ -113,6 +113,31 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
           top_tags: [{ tag: "sci-fi", watches: 4 }],
         });
       }
+      if (url.startsWith("/api/v1/analytics/drilldown?")) {
+        return mockJsonResponse({
+          kind: "genre",
+          value: "878",
+          label: "Science Fiction",
+          scope: "all",
+          selected_year: null,
+          total_watches: 5,
+          unique_movies: 1,
+          average_rating: 4.6,
+          items: [
+            {
+              movie_id: "m1",
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              watches: 2,
+              latest_rating: 5,
+              average_rating: 4.5,
+              last_watched_date: "2026-12-01",
+              is_favorite: true,
+            },
+          ],
+        });
+      }
       if (url === "/api/v1/library/movies/m1") {
         return mockJsonResponse({
           movie_id: "m1",
@@ -173,8 +198,10 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     await user.click(screen.getByRole("button", { name: "2027" }));
     expect(await screen.findByText("4")).toBeInTheDocument();
 
-    // Clicking integrated genre bar jumps to Movies tab pre-filtered by genre_id=878
-    await user.click(screen.getByRole("button", { name: /Filter library by Science Fiction/i }));
+    // Clicking integrated genre bar opens time-scoped drill-down flyout in place; Open in Movies jumps to Movies
+    await user.click(screen.getAllByRole("button", { name: /Inspect Science Fiction films/i })[0]);
+    expect(await screen.findByRole("dialog", { name: /Science Fiction/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Open in Movies/i }));
     await waitFor(() =>
       expect(calls.some((u) => u.includes("/api/v1/library/watches?") && u.includes("genre_id=878"))).toBe(
         true,

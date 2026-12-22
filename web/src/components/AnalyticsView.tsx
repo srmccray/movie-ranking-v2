@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { api, type AnalyticsDashboardResponse, type MovieDetailResponse } from "../api/client";
+import {
+  api,
+  type AnalyticsDashboardResponse,
+  type AnalyticsDrilldownResponse,
+  type DrilldownKind,
+  type MovieDetailResponse,
+} from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
+import { AnalyticsDrilldownDrawer } from "./AnalyticsDrilldownDrawer";
 import { AnalyticsPeopleCards } from "./AnalyticsPeopleCards";
 import { AnalyticsRhythmAndBellCurve } from "./AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "./GenreRadarChart";
@@ -9,7 +16,7 @@ import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 
 type Props = {
-  onSelectGenre?: (genreId: number) => void;
+  onOpenInMovies?: (kind: DrilldownKind, value: string) => void;
 };
 
 type ScopeQuery = {
@@ -17,7 +24,7 @@ type ScopeQuery = {
   year?: number;
 };
 
-export function AnalyticsView({ onSelectGenre }: Props) {
+export function AnalyticsView({ onOpenInMovies }: Props) {
   const [query, setQuery] = useState<ScopeQuery>({ scope: "all" });
   const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,9 +33,14 @@ export function AnalyticsView({ onSelectGenre }: Props) {
   const [detail, setDetail] = useState<MovieDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [drilldownOpen, setDrilldownOpen] = useState(false);
+  const [drilldownData, setDrilldownData] = useState<AnalyticsDrilldownResponse | null>(null);
+  const [drilldownLoading, setDrilldownLoading] = useState(false);
+  const [drilldownError, setDrilldownError] = useState<string | null>(null);
   const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
 
   async function inspectMovie(movieId: string, triggerEl: HTMLElement | null) {
+    setDrilldownOpen(false);
     setReturnFocusEl(triggerEl);
     setDrawerOpen(true);
     setDetail(null);
@@ -41,6 +53,32 @@ export function AnalyticsView({ onSelectGenre }: Props) {
       setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+  async function openDrilldown(
+    kind: DrilldownKind,
+    value: string,
+    triggerEl: HTMLElement | null,
+  ) {
+    setDrawerOpen(false);
+    setReturnFocusEl(triggerEl);
+    setDrilldownOpen(true);
+    setDrilldownData(null);
+    setDrilldownLoading(true);
+    setDrilldownError(null);
+    try {
+      const data = await api.getAnalyticsDrilldown({
+        kind,
+        value,
+        scope: query.scope,
+        year: query.year,
+      });
+      setDrilldownData(data);
+    } catch (err) {
+      setDrilldownError(err instanceof Error ? err.message : "Failed to load breakdown");
+    } finally {
+      setDrilldownLoading(false);
     }
   }
 
@@ -163,13 +201,33 @@ export function AnalyticsView({ onSelectGenre }: Props) {
         <GenreRadarChart
           genres={dashboard.genres}
           totalWatches={hero.total_watches}
-          onSelectGenre={onSelectGenre}
+          onSelectGenre={(genreId, triggerEl) =>
+            void openDrilldown("genre", String(genreId), triggerEl)
+          }
         />
         <AnalyticsRhythmAndBellCurve dashboard={dashboard} />
       </div>
 
-      <AnalyticsDeepDiveCards dashboard={dashboard} onInspectMovie={inspectMovie} />
-      <AnalyticsPeopleCards dashboard={dashboard} onInspectMovie={inspectMovie} />
+      <AnalyticsDeepDiveCards
+        dashboard={dashboard}
+        onInspectMovie={inspectMovie}
+        onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+      />
+      <AnalyticsPeopleCards
+        dashboard={dashboard}
+        onInspectMovie={inspectMovie}
+        onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+      />
+
+      <AnalyticsDrilldownDrawer
+        open={drilldownOpen}
+        drilldown={drilldownData}
+        loading={drilldownLoading}
+        error={drilldownError}
+        returnFocusTo={returnFocusEl}
+        onOpenInMovies={onOpenInMovies}
+        onClose={() => setDrilldownOpen(false)}
+      />
 
       <MovieDetailDrawer
         open={drawerOpen}

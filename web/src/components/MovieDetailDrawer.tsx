@@ -9,6 +9,8 @@ type Props = {
   loading: boolean;
   error: string | null;
   returnFocusTo: HTMLElement | null;
+  backLabel?: string;
+  onBack?: () => void;
   onClose: () => void;
 };
 
@@ -34,6 +36,8 @@ export function MovieDetailDrawer({
   loading,
   error,
   returnFocusTo,
+  backLabel,
+  onBack,
   onClose,
 }: Props) {
   const titleId = useId();
@@ -82,9 +86,16 @@ export function MovieDetailDrawer({
         aria-labelledby={titleId}
       >
         <div className="drawer-header">
-          <h2 id={titleId} className="drawer-title">
-            {detail ? `${detail.title}${detail.year ? ` (${detail.year})` : ""}` : "Movie Details"}
-          </h2>
+          <div className="header-actions">
+            {onBack && (
+              <button type="button" className="btn" onClick={onBack}>
+                ← Back to {backLabel ?? "list"}
+              </button>
+            )}
+            <h2 id={titleId} className="drawer-title">
+              {detail ? `${detail.title}${detail.year ? ` (${detail.year})` : ""}` : "Movie Details"}
+            </h2>
+          </div>
           <button
             ref={closeBtnRef}
             type="button"

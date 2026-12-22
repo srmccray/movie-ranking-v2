@@ -148,7 +148,7 @@ class DashboardResponseDTO(BaseModel):
     top_tags: list[TagCountDTO]
 
 
-async def _load_dashboard_samples(
+async def load_dashboard_samples(
     session: AsyncSession, owner_id: OwnerId
 ) -> list[DashboardWatchSample]:
     stmt = (
@@ -209,7 +209,7 @@ def build_dashboard_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
         session: AsyncSession = Depends(get_db_session),
     ) -> DashboardResponseDTO:
         ref_date = today or datetime.now(UTC).date()
-        samples = await _load_dashboard_samples(session, owner_id)
+        samples = await load_dashboard_samples(session, owner_id)
         report = compute_dashboard_report(
             samples,
             scope=scope,

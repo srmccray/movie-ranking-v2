@@ -193,9 +193,14 @@ export function App() {
         )}
         {tab === "analytics" && (
           <AnalyticsView
-            onSelectGenre={(genreId) => {
-              applyFilters({ ...filters, genre_id: genreId });
-              setTab("movies");
+            onOpenInMovies={(kind, value) => {
+              if (kind === "genre") {
+                applyFilters({ ...filters, genre_id: Number(value) });
+                setTab("movies");
+              } else if (kind === "tag") {
+                applyFilters({ ...filters, tag: value });
+                setTab("movies");
+              }
             }}
           />
         )}

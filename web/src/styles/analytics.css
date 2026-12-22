@@ -83,6 +83,19 @@
   line-height: 1.2;
 }
 
+.genre-radar-label.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.genre-radar-label.is-interactive:hover {
+  background: var(--bg-elevated);
+}
+
 .genre-radar-label-name {
   color: var(--text-primary);
   font-weight: 600;

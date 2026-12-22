@@ -136,3 +136,30 @@ def then_seeded_genres_ratings(seeded_ctx: dict[str, object]) -> None:
     assert genres["Drama"] == 1
     dist = {b["rating"]: b["count"] for b in ratings_resp.json()["distribution"]}
     assert dist[5] == 2 and dist[4] == 1 and dist[3] == 0
+
+
+@when("Sam queries GET /api/v1/analytics/drilldown for genre 878")
+def when_sam_drilldown_genre(seeded_ctx: dict[str, object]) -> None:
+    client = seeded_ctx["client"]
+    headers = seeded_ctx["headers"]
+    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
+    resp = asyncio.get_event_loop().run_until_complete(
+        client.get(
+            "/api/v1/analytics/drilldown",
+            params={"kind": "genre", "value": "878"},
+            headers=headers,
+        )
+    )
+    assert resp.status_code == 200
+    seeded_ctx["drilldown"] = resp.json()
+
+
+@then("the drill-down response lists Dune: Part Two with 2 watches and average rating 4.5")
+def then_drilldown_matches(seeded_ctx: dict[str, object]) -> None:
+    dd = seeded_ctx["drilldown"]
+    assert isinstance(dd, dict)
+    assert dd["label"] == "Science Fiction"
+    assert dd["unique_movies"] == 1
+    assert dd["items"][0]["title"] == "Dune: Part Two"
+    assert dd["items"][0]["watches"] == 2
+    assert dd["items"][0]["average_rating"] == 4.5

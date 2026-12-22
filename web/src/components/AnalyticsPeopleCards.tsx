@@ -1,12 +1,13 @@
-import type { AnalyticsDashboardResponse } from "../api/client";
+import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
 import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
   onInspectMovie: (movieId: string, triggerEl: HTMLElement | null) => void;
+  onDrilldown: (kind: DrilldownKind, value: string, triggerEl: HTMLElement | null) => void;
 };
 
-export function AnalyticsPeopleCards({ dashboard, onInspectMovie }: Props) {
+export function AnalyticsPeopleCards({ dashboard, onInspectMovie, onDrilldown }: Props) {
   return (
     <div className="analytics-bento-grid">
       <div className="card">
@@ -20,8 +21,8 @@ export function AnalyticsPeopleCards({ dashboard, onInspectMovie }: Props) {
                 key={d.name}
                 type="button"
                 className="deep-dive-poster-btn"
-                aria-label={`Inspect ${d.anchor_title} directed by ${d.name}`}
-                onClick={(e) => onInspectMovie(d.anchor_movie_id, e.currentTarget)}
+                aria-label={`Inspect films directed by ${d.name}`}
+                onClick={(e) => onDrilldown("director", d.name, e.currentTarget)}
               >
                 <PosterArtwork posterUrl={d.anchor_poster_url} title={d.anchor_title} size="sm" />
                 <div className="deep-dive-poster-meta">
@@ -47,8 +48,8 @@ export function AnalyticsPeopleCards({ dashboard, onInspectMovie }: Props) {
                 key={actor.name}
                 type="button"
                 className="deep-dive-poster-btn"
-                aria-label={`Inspect ${actor.anchor_title} featuring ${actor.name}`}
-                onClick={(e) => onInspectMovie(actor.anchor_movie_id, e.currentTarget)}
+                aria-label={`Inspect films featuring ${actor.name}`}
+                onClick={(e) => onDrilldown("cast", actor.name, e.currentTarget)}
               >
                 <PosterArtwork
                   posterUrl={actor.anchor_poster_url}

@@ -76,6 +76,7 @@ only_mutate = [
     "src/library/domain.py",
     "src/analytics/domain.py",
     "src/analytics/dashboard.py",
+    "src/analytics/drilldown.py",
     "src/analytics/wrapped.py",
     "src/imports/domain.py",
 ]
@@ -88,6 +89,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_library_properties.py",
     "tests/test_analytics_properties.py",
     "tests/test_analytics_dashboard_properties.py",
+    "tests/test_analytics_drilldown_properties.py",
     "tests/test_wrapped_properties.py",
     "tests/test_imports_properties.py",
 ]
