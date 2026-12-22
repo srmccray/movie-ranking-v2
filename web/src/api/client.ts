@@ -28,6 +28,44 @@ export type WatchFilters = {
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const movieDetailCache = new Map<string, MovieDetailResponse>();
+type SessionExpiredListener = () => void;
+const sessionExpiredListeners = new Set<SessionExpiredListener>();
+let refreshInFlight: Promise<boolean> | null = null;
+
+export function onSessionExpired(listener: SessionExpiredListener): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+function notifySessionExpired(): void {
+  movieDetailCache.clear();
+  for (const listener of sessionExpiredListeners) {
+    listener();
+  }
+}
+
+async function refreshSessionOnce(): Promise<boolean> {
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+  refreshInFlight = (async () => {
+    try {
+      const refreshResp = await fetch("/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { "X-CSRF-Token": readCsrfCookie() },
+        credentials: "same-origin",
+      });
+      return refreshResp.ok;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+}
 
 export function readCsrfCookie(): string {
   const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
@@ -48,14 +86,22 @@ async function apiFetch<T>(
     }
   }
   const resp = await fetch(path, { ...init, headers, credentials: "same-origin" });
-  if (resp.status === 401 && allowRefresh && !path.startsWith("/api/v1/auth/")) {
-    const refreshResp = await fetch("/api/v1/auth/refresh", {
-      method: "POST",
-      headers: { "X-CSRF-Token": readCsrfCookie() },
-      credentials: "same-origin",
-    });
-    if (refreshResp.ok) {
-      return apiFetch<T>(path, init, false);
+  const isAuthControlPath =
+    path === "/api/v1/auth/refresh" ||
+    path === "/api/v1/auth/logout" ||
+    path.startsWith("/api/v1/auth/login") ||
+    path.startsWith("/api/v1/auth/callback");
+  const isMeBoot = path === "/api/v1/auth/me";
+  const hasCsrf = Boolean(readCsrfCookie());
+  if (resp.status === 401 && allowRefresh && !isAuthControlPath) {
+    if (!isMeBoot || hasCsrf) {
+      const refreshed = await refreshSessionOnce();
+      if (refreshed) {
+        return apiFetch<T>(path, init, false);
+      }
+      if (!isMeBoot) {
+        notifySessionExpired();
+      }
     }
   }
   if (!resp.ok) {
@@ -75,7 +121,7 @@ async function apiFetch<T>(
 }
 
 export const api = {
-  getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, false),
+  getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, true),
   logout: async () => {
     movieDetailCache.clear();
     return apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false);

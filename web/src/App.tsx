@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type MeResponse } from "./api/client";
+import { api, onSessionExpired, type MeResponse } from "./api/client";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
@@ -18,6 +18,7 @@ export function App() {
   const [tab, setTab] = useState<TabKey>("movies");
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const { preference: themePreference, setTheme } = useTheme();
 
   const {
@@ -44,11 +45,21 @@ export function App() {
   } = useWatchFeed();
 
   useEffect(() => {
+    return onSessionExpired(() => {
+      setMe(null);
+      resetFeed();
+      setSessionNotice("Your session expired. Please sign in again.");
+      setAuthChecked(true);
+    });
+  }, [resetFeed]);
+
+  useEffect(() => {
     let active = true;
     api
       .getMe()
       .then((profile) => {
         if (!active) return;
+        setSessionNotice(null);
         setLoadingLib(true);
         setMe(profile);
         setAuthChecked(true);
@@ -82,6 +93,11 @@ export function App() {
           <p className="muted">
             Fast movie watch logging, rewatch history, and personal viewing analytics.
           </p>
+          {sessionNotice && (
+            <div className="badge" role="status">
+              {sessionNotice}
+            </div>
+          )}
           <a
             className="btn btn-primary"
             href="/api/v1/auth/login?return_to=/"
