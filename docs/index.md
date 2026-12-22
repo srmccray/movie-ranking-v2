@@ -17,6 +17,7 @@ Welcome to **Movie Ranking v2**, structured using the [Diataxis](https://diataxi
 ## Explanation (Understanding-Oriented)
 - [Project Management as Code (PMaC)](explanation/project-management-as-code.md)
 - [Identity Integration Gap Analysis](explanation/identity-integration-gap-analysis.md)
+- [Wrapped Visual Design & Storytelling Options](explanation/wrapped-visual-design-options.md)
 
 ## Project Specifications (`docs/project/`)
 - [Personas](project/user_stories/PERSONAS.md) · [PRD Registry](project/product/REGISTRY.md) · [User Stories Registry](project/user_stories/REGISTRY.md)
