@@ -20,7 +20,9 @@ class LogWatchRequestDTO(BaseModel):
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = None
+    watch_format: str | None = Field(
+        default=None, description="Optional watch format: theater, home, or airplane."
+    )
     is_favorite: bool | None = None
     tags: list[str] | None = None
 
@@ -32,7 +34,9 @@ class EditWatchRequestDTO(BaseModel):
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool | None = None
-    watch_format: str | None = None
+    watch_format: str | None = Field(
+        default=None, description="Optional watch format: theater, home, or airplane."
+    )
     is_favorite: bool | None = None
     tags: list[str] | None = None
 
@@ -46,7 +50,9 @@ class WatchEventDTO(BaseModel):
     source: str
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = None
+    watch_format: str | None = Field(
+        default=None, description="Optional watch format: theater, home, or airplane."
+    )
 
 
 class LibraryEntryDTO(BaseModel):
@@ -106,7 +112,9 @@ class WatchTileDTO(BaseModel):
     total_watches: int
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = None
+    watch_format: str | None = Field(
+        default=None, description="Optional watch format: theater, home, or airplane."
+    )
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
 

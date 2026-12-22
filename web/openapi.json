@@ -129,6 +129,7 @@
                 "type": "null"
               }
             ],
+            "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
           },
           "watched_at": {
@@ -552,6 +553,7 @@
                 "type": "null"
               }
             ],
+            "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
           },
           "watched_at": {
@@ -1557,6 +1559,7 @@
                 "type": "null"
               }
             ],
+            "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
           },
           "watched_at": {
@@ -1714,6 +1717,7 @@
                 "type": "null"
               }
             ],
+            "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
           },
           "watch_id": {

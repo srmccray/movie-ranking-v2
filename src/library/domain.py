@@ -11,10 +11,8 @@ from typing import Literal, cast
 from core.owner import OwnerId
 
 WatchSource = Literal["manual", "prime_import", "v1_migration"]
-WatchFormat = Literal["theater", "imax", "streaming", "home", "airplane"]
-VALID_WATCH_FORMATS: frozenset[str] = frozenset(
-    {"theater", "imax", "streaming", "home", "airplane"}
-)
+WatchFormat = Literal["theater", "home", "airplane"]
+VALID_WATCH_FORMATS: frozenset[str] = frozenset({"theater", "home", "airplane"})
 MAX_WATCH_NOTES_LEN = 1000
 MAX_ENTRY_TAGS = 12
 MAX_TAG_LEN = 32

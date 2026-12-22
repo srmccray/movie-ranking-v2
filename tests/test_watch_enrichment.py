@@ -41,9 +41,9 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         patched = await client.patch(
             f"/api/v1/library/watches/{watch_1_id}",
             json={
-                "notes": "Incredible IMAX sound design, but exhausting.",
+                "notes": "Incredible theater sound design, but exhausting.",
                 "would_not_rewatch": True,
-                "watch_format": "imax",
+                "watch_format": "home",
                 "is_favorite": True,
                 "tags": ["Sci-Fi", "date night"],
             },
@@ -54,7 +54,7 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert p_body["is_favorite"] is True
         assert p_body["tags"] == ["sci-fi", "date-night"]
         assert p_body["watches"][0]["would_not_rewatch"] is True
-        assert p_body["watches"][0]["watch_format"] == "imax"
+        assert p_body["watches"][0]["watch_format"] == "home"
 
         # 3. Rewatch Picker excludes entries with would_not_rewatch=True
         no_pick = await client.get("/api/v1/library/rewatch-pick", headers=sam_headers)
@@ -91,12 +91,13 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert by_tag.json()["total"] == 1
         assert by_tag.json()["items"][0]["title"] == "Arrival"
 
-        # 6. Invalid watch_format rejected with 422
-        bad = await client.post(
-            "/api/v1/library/watches",
-            json={"tmdb_id": 329865, "rating": 4, "watch_format": "invalid_fmt"},
-            headers=sam_headers,
-        )
-        assert bad.status_code == 422
+        # 6. Invalid and removed watch_format values rejected with 422
+        for rejected_fmt in ("invalid_fmt", "imax", "streaming"):
+            bad = await client.post(
+                "/api/v1/library/watches",
+                json={"tmdb_id": 329865, "rating": 4, "watch_format": rejected_fmt},
+                headers=sam_headers,
+            )
+            assert bad.status_code == 422
 
     await app.state.engine.dispose()

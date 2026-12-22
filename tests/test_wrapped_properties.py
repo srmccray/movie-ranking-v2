@@ -27,7 +27,7 @@ _SAMPLE_STRAT = st.builds(
     top_cast=st.sampled_from([("Amy Adams", "Zendaya"), ("Ryan Gosling",)]),
     budget=st.sampled_from([47_000_000, 190_000_000, None]),
     vote_count=st.sampled_from([500, 5800, 17500, None]),
-    watch_format=st.sampled_from(["theater", "imax", "streaming", None]),
+    watch_format=st.sampled_from(["theater", "home", "airplane", None]),
     is_favorite=st.booleans(),
 )
 
@@ -163,7 +163,7 @@ def test_wrapped_exact_fields_and_edge_cases() -> None:
             top_cast=("Actor A",),
             budget=200_000_000,
             vote_count=20_000,
-            watch_format="imax",
+            watch_format="home",
             is_favorite=False,
         ),
         WrappedWatchSample(
@@ -233,7 +233,7 @@ def test_wrapped_exact_fields_and_edge_cases() -> None:
     assert rep.hidden_gem.metric_label == "5 ★ · 120 TMDB votes"
     assert [(f.watch_format, f.count) for f in rep.format_breakdown] == [
         ("theater", 2),
-        ("imax", 1),
+        ("home", 1),
     ]
     assert [p.title for p in rep.podium] == ["Indie Gem", "Mid Film", "Mega Blockbuster"]
     assert rep.slides_available == ("opening", "genres", "credits", "eras", "podium")

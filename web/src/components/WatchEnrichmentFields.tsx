@@ -1,7 +1,5 @@
 export const WATCH_FORMATS: ReadonlyArray<{ value: string; label: string }> = [
   { value: "theater", label: "Theater" },
-  { value: "imax", label: "IMAX" },
-  { value: "streaming", label: "Streaming" },
   { value: "home", label: "Home" },
   { value: "airplane", label: "Airplane" },
 ];
