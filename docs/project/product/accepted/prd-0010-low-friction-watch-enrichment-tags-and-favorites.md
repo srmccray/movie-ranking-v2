@@ -49,4 +49,4 @@ component: library
 - [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/complete/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
 - [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/complete/0044-unselected-initial-rating-and-default-home-format-on-add.md)
 - [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/complete/0045-per-watch-watched-with-companion-pills-and-filtering.md)
-- [`TASK-0048`: Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills](../../backlog/refined/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
+- [`TASK-0048`: Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills](../../backlog/complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)

@@ -2,11 +2,11 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0047 (Refined)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](refined/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
-- **TASK-0048 (Refined)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](refined/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
-- **TASK-0049 (Refined)**: [`0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons`](refined/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
-- **TASK-0050 (Refined)**: [`0050-balanced-even-divisor-analytics-kpi-grid`](refined/0050-balanced-even-divisor-analytics-kpi-grid.md)
-- **TASK-0051 (Refined)**: [`0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation`](refined/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)
+- **TASK-0047 (Complete)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
+- **TASK-0048 (Complete)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
+- **TASK-0049 (Complete)**: [`0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons`](complete/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
+- **TASK-0050 (Complete)**: [`0050-balanced-even-divisor-analytics-kpi-grid`](complete/0050-balanced-even-divisor-analytics-kpi-grid.md)
+- **TASK-0051 (Complete)**: [`0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation`](complete/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)
 - **TASK-0038 (Complete)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](complete/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
 - **TASK-0039 (Complete)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - **TASK-0046 (Complete)**: [`0046-brand-logo-system-favicons-pwa-manifest-and-share-crest`](complete/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)

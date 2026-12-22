@@ -1,7 +1,9 @@
 ---
 id: '0048'
 title: "Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills"
-status: Refined
+status: Complete
+prs:
+  - "#74"
 created: 2026-12-21
 persona: Sam
 target_bc: library

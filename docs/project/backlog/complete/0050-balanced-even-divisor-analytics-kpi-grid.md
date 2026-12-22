@@ -1,7 +1,9 @@
 ---
 id: '0050'
 title: "Fix Analytics 6-KPI strip 5+1 orphan wrap with explicit 6x1 -> 3x2 -> 2x3 even-divisor responsive breakpoints"
-status: Refined
+status: Complete
+prs:
+  - "#76"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

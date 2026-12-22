@@ -1,7 +1,9 @@
 ---
 id: '0047'
 title: "Fix Rating Bell Curve invisible non-mode bars (--accent-hover bug), redesign baseline histogram + SVG curve overlay, and guard CSS var() tokens"
-status: Refined
+status: Complete
+prs:
+  - "#73"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

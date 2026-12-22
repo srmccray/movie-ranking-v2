@@ -1,7 +1,9 @@
 ---
 id: '0051'
 title: "Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop"
-status: Refined
+status: Complete
+prs:
+  - "#77"
 created: 2026-12-21
 persona: Sam
 target_bc: analytics
