@@ -40,10 +40,12 @@ component: web
 
 - [`US-0031`: Experience modern performant web and mobile cinema UI](../../user_stories/accepted/us-0031-experience-modern-performant-web-and-mobile-cinema-ui.md)
 - [`US-0034`: Modernize top navigation bar and compact account header](../../user_stories/accepted/us-0034-modernize-top-navigation-and-account-header.md)
-- [`US-0035`: Polish movie logging composer layout, control baseline alignment, and feed action hierarchy](../../user_stories/accepted/us-0035-align-log-movie-composer-and-control-ergonomics.md)
+- [`US-0035`: Polish movie logging modal, control baseline alignment, and feed action hierarchy](../../user_stories/accepted/us-0035-align-log-movie-composer-and-control-ergonomics.md)
+- [`US-0039`: Streamline library search and filters with progressive disclosure and active filter pills](../../user_stories/accepted/us-0039-streamline-library-search-and-progressive-filter-ux.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0026`: Responsive cinema UI, view modes & mobile UX revamp](../../backlog/complete/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
 - [`TASK-0030`: Modern unified top navigation bar & compact account menu](../../backlog/proposed/0030-modern-unified-top-navigation-and-account-menu.md)
-- [`TASK-0031`: UI usability, baseline alignment & Log-a-Movie composer ergonomics pass](../../backlog/proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
+- [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
+- [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/proposed/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
