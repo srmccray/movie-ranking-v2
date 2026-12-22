@@ -3,6 +3,7 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0047 (Proposed)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](proposed/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
+- **TASK-0048 (Proposed)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](proposed/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
 - **TASK-0038 (Complete)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](complete/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
 - **TASK-0039 (Complete)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - **TASK-0046 (Complete)**: [`0046-brand-logo-system-favicons-pwa-manifest-and-share-crest`](complete/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)

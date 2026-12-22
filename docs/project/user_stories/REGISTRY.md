@@ -49,3 +49,4 @@
 | `US-0046` | Track who I watched a movie with via lightweight companion pills in add, edit, and feed views | Accepted | Sam | FEAT-LIBR-46 | `PRD-0010` |
 | `US-0047` | Incorporate custom clapperboard-podium brand logo across navigation, sign-in, favicons/PWA, Wrapped share cards, and README | Accepted | Quinn | FEAT-WEB-47 | `PRD-0011` |
 | `US-0048` | Render an accurate 1-5 star rating bell curve with visible non-mode buckets, baseline histogram bars, and smooth curve silhouette | Accepted | Quinn | FEAT-ANAL-48 | `PRD-0003` |
+| `US-0049` | Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox | Accepted | Sam | FEAT-LIBR-49 | `PRD-0010` |
