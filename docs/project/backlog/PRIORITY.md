@@ -5,6 +5,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0038 (Proposed)**: [`0038-fix-repeating-viewport-radial-gradient-background-on-short-states`](proposed/0038-fix-repeating-viewport-radial-gradient-background-on-short-states.md)
 - **TASK-0039 (Proposed)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - **TASK-0043 (Proposed)**: [`0043-google-only-signin-via-oidc-idp-hint-and-client-policy`](proposed/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
+- **TASK-0044 (Proposed)**: [`0044-unselected-initial-rating-and-default-home-format-on-add`](proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
 - **TASK-0040 (Proposed)**: [`0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover`](proposed/0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover.md)
 - **TASK-0041 (Proposed)**: [`0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve`](proposed/0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve.md)

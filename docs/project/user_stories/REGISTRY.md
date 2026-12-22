@@ -45,3 +45,4 @@
 | `US-0042` | Deduplicate concurrent token refreshes and recover gracefully when a session expires | Accepted | Sam | FEAT-WEB-42 | `PRD-0001` |
 | `US-0043` | Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover | Accepted | Sam | FEAT-ANAL-43 | `PRD-0003` |
 | `US-0044` | Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy | Accepted | Sam | FEAT-WEB-44 | `PRD-0001` |
+| `US-0045` | Start new movie logs with no stars preselected and Home as the default watch format | Accepted | Sam | FEAT-WEB-45 | `PRD-0010` |
