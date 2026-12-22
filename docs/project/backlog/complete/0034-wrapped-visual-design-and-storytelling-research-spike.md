@@ -1,7 +1,9 @@
 ---
 id: '0034'
 title: "Wrapped visual design & storytelling research spike (options exploration)"
-status: Refined
+status: Complete
+prs:
+  - "#53"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

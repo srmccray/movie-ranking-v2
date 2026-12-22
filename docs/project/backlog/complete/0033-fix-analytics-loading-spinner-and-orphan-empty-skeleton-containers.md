@@ -1,7 +1,9 @@
 ---
 id: '0033'
 title: "Fix Analytics loading state duplicate spinner & empty skeleton containers"
-status: Refined
+status: Complete
+prs:
+  - "#49"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

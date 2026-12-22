@@ -1,7 +1,9 @@
 ---
 id: '0029'
 title: "Streamline tracked watch formats to theater, home, and airplane"
-status: Refined
+status: Complete
+prs:
+  - "#48"
 created: 2026-12-21
 persona: Sam
 target_bc: library

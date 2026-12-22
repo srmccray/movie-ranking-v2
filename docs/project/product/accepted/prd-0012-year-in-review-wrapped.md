@@ -47,5 +47,5 @@ component: analytics
 
 - [`TASK-0027`: Wrapped year-in-review backend aggregator & API](../../backlog/complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
 - [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
-- [`TASK-0034`: Wrapped visual design & storytelling research spike (options exploration)](../../backlog/refined/0034-wrapped-visual-design-and-storytelling-research-spike.md)
+- [`TASK-0034`: Wrapped visual design & storytelling research spike (options exploration)](../../backlog/complete/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - [`TASK-0035`: Wrapped kinetic story-stage visual & share-card overhaul](../../backlog/proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
