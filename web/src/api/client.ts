@@ -15,6 +15,7 @@ export type ActivityDay = components["schemas"]["ActivityDayDTO"];
 export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
+export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
 export type WatchFilters = {
   q?: string;
   rating?: number;
@@ -220,6 +221,16 @@ export const api = {
   getActivity: () => apiFetch<ActivityResponse>("/api/v1/analytics/activity"),
   getGenres: () => apiFetch<GenreResponse>("/api/v1/analytics/genres"),
   getRatings: () => apiFetch<RatingDistributionResponse>("/api/v1/analytics/ratings"),
+  getAnalyticsDashboard: (params?: {
+    scope?: "all" | "rolling_12m" | "year";
+    year?: number;
+  }) => {
+    const query = new URLSearchParams();
+    if (params?.scope) query.set("scope", params.scope);
+    if (params?.year !== undefined) query.set("year", String(params.year));
+    const qs = query.toString();
+    return apiFetch<AnalyticsDashboardResponse>(`/api/v1/analytics/dashboard${qs ? `?${qs}` : ""}`);
+  },
   getWrapped: (params?: { year?: number; scope?: "year" | "all" }) => {
     const query = new URLSearchParams();
     if (params?.year !== undefined) query.set("year", String(params.year));

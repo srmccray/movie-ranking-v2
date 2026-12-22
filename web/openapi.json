@@ -50,6 +50,160 @@
         "title": "ActivityResponseDTO",
         "type": "object"
       },
+      "AnchoredMovieDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "poster_url",
+          "watches",
+          "average_rating"
+        ],
+        "title": "AnchoredMovieDTO",
+        "type": "object"
+      },
+      "AnchoredPersonDTO": {
+        "properties": {
+          "anchor_movie_id": {
+            "title": "Anchor Movie Id",
+            "type": "string"
+          },
+          "anchor_poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Poster Url"
+          },
+          "anchor_title": {
+            "title": "Anchor Title",
+            "type": "string"
+          },
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "watches",
+          "average_rating",
+          "anchor_movie_id",
+          "anchor_title",
+          "anchor_poster_url"
+        ],
+        "title": "AnchoredPersonDTO",
+        "type": "object"
+      },
+      "CalibrationHighlightDTO": {
+        "properties": {
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tmdb_five_star": {
+            "title": "Tmdb Five Star",
+            "type": "number"
+          },
+          "user_rating": {
+            "title": "User Rating",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "poster_url",
+          "user_rating",
+          "tmdb_five_star",
+          "delta"
+        ],
+        "title": "CalibrationHighlightDTO",
+        "type": "object"
+      },
       "CinephileArchetypeDTO": {
         "properties": {
           "tagline": {
@@ -66,6 +220,260 @@
           "tagline"
         ],
         "title": "CinephileArchetypeDTO",
+        "type": "object"
+      },
+      "CriticCalibrationDTO": {
+        "properties": {
+          "compared_count": {
+            "title": "Compared Count",
+            "type": "integer"
+          },
+          "hot_take": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mean_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Delta"
+          },
+          "underrated_gem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mean_delta",
+          "compared_count",
+          "underrated_gem",
+          "hot_take"
+        ],
+        "title": "CriticCalibrationDTO",
+        "type": "object"
+      },
+      "DashboardResponseDTO": {
+        "description": "Consolidated M1-M7 Bento analytics payload.",
+        "properties": {
+          "activity_days": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityDayDTO"
+            },
+            "title": "Activity Days",
+            "type": "array"
+          },
+          "activity_end_date": {
+            "format": "date",
+            "title": "Activity End Date",
+            "type": "string"
+          },
+          "activity_start_date": {
+            "format": "date",
+            "title": "Activity Start Date",
+            "type": "string"
+          },
+          "available_years": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Available Years",
+            "type": "array"
+          },
+          "critic_calibration": {
+            "$ref": "#/components/schemas/CriticCalibrationDTO"
+          },
+          "decades": {
+            "items": {
+              "$ref": "#/components/schemas/DecadeStatDTO"
+            },
+            "title": "Decades",
+            "type": "array"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/FormatBreakdownDTO"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "genres": {
+            "items": {
+              "$ref": "#/components/schemas/GenreStatDTO"
+            },
+            "title": "Genres",
+            "type": "array"
+          },
+          "golden_decade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecadeStatDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hero": {
+            "$ref": "#/components/schemas/HeroSummaryDTO"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguagePointDTO"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "monthly_pace": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyPaceDTO"
+            },
+            "title": "Monthly Pace",
+            "type": "array"
+          },
+          "rating_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/RatingDistPointDTO"
+            },
+            "title": "Rating Distribution",
+            "type": "array"
+          },
+          "runtime_buckets": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeBucketDTO"
+            },
+            "title": "Runtime Buckets",
+            "type": "array"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "rolling_12m",
+              "year"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "selected_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Year"
+          },
+          "top_cast": {
+            "items": {
+              "$ref": "#/components/schemas/AnchoredPersonDTO"
+            },
+            "title": "Top Cast",
+            "type": "array"
+          },
+          "top_directors": {
+            "items": {
+              "$ref": "#/components/schemas/AnchoredPersonDTO"
+            },
+            "title": "Top Directors",
+            "type": "array"
+          },
+          "top_rewatched": {
+            "items": {
+              "$ref": "#/components/schemas/AnchoredMovieDTO"
+            },
+            "title": "Top Rewatched",
+            "type": "array"
+          },
+          "top_tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagCountDTO"
+            },
+            "title": "Top Tags",
+            "type": "array"
+          },
+          "weekday_cadence": {
+            "items": {
+              "$ref": "#/components/schemas/WeekdayPointDTO"
+            },
+            "title": "Weekday Cadence",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope",
+          "selected_year",
+          "available_years",
+          "hero",
+          "activity_start_date",
+          "activity_end_date",
+          "activity_days",
+          "monthly_pace",
+          "weekday_cadence",
+          "genres",
+          "rating_distribution",
+          "decades",
+          "golden_decade",
+          "critic_calibration",
+          "top_directors",
+          "top_cast",
+          "top_rewatched",
+          "formats",
+          "runtime_buckets",
+          "languages",
+          "top_tags"
+        ],
+        "title": "DashboardResponseDTO",
+        "type": "object"
+      },
+      "DecadeStatDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "decade": {
+            "title": "Decade",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unique_movies": {
+            "title": "Unique Movies",
+            "type": "integer"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decade",
+          "label",
+          "watches",
+          "unique_movies",
+          "average_rating"
+        ],
+        "title": "DecadeStatDTO",
         "type": "object"
       },
       "EditWatchRequestDTO": {
@@ -201,6 +609,34 @@
         "title": "EraSpanDTO",
         "type": "object"
       },
+      "FormatBreakdownDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watch_format": {
+            "title": "Watch Format",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "watch_format",
+          "watches",
+          "share_pct",
+          "average_rating"
+        ],
+        "title": "FormatBreakdownDTO",
+        "type": "object"
+      },
       "FormatCountDTO": {
         "properties": {
           "count": {
@@ -276,6 +712,110 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HeroSummaryDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "average_runtime_minutes": {
+            "title": "Average Runtime Minutes",
+            "type": "integer"
+          },
+          "current_streak_days": {
+            "title": "Current Streak Days",
+            "type": "integer"
+          },
+          "favorites_count": {
+            "title": "Favorites Count",
+            "type": "integer"
+          },
+          "longest_streak_days": {
+            "title": "Longest Streak Days",
+            "type": "integer"
+          },
+          "most_rewatched_movie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchoredMovieDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating_mode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Mode"
+          },
+          "rewatch_rate": {
+            "title": "Rewatch Rate",
+            "type": "number"
+          },
+          "total_hours": {
+            "title": "Total Hours",
+            "type": "number"
+          },
+          "total_rewatches": {
+            "title": "Total Rewatches",
+            "type": "integer"
+          },
+          "total_watches": {
+            "title": "Total Watches",
+            "type": "integer"
+          },
+          "unique_movies": {
+            "title": "Unique Movies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_watches",
+          "unique_movies",
+          "total_hours",
+          "average_runtime_minutes",
+          "average_rating",
+          "rating_mode",
+          "total_rewatches",
+          "rewatch_rate",
+          "current_streak_days",
+          "longest_streak_days",
+          "favorites_count",
+          "most_rewatched_movie"
+        ],
+        "title": "HeroSummaryDTO",
+        "type": "object"
+      },
+      "LanguagePointDTO": {
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "watches",
+          "share_pct"
+        ],
+        "title": "LanguagePointDTO",
         "type": "object"
       },
       "LibraryEntryDTO": {
@@ -607,6 +1147,29 @@
           "rating"
         ],
         "title": "LogWatchRequestDTO",
+        "type": "object"
+      },
+      "MonthlyPaceDTO": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "month_key": {
+            "title": "Month Key",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month_key",
+          "label",
+          "watches"
+        ],
+        "title": "MonthlyPaceDTO",
         "type": "object"
       },
       "MovieDetailResponseDTO": {
@@ -1201,6 +1764,29 @@
         "title": "RatingBucketDTO",
         "type": "object"
       },
+      "RatingDistPointDTO": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rating",
+          "count",
+          "share_pct"
+        ],
+        "title": "RatingDistPointDTO",
+        "type": "object"
+      },
       "RatingDistributionResponseDTO": {
         "description": "Rating distribution payload across ratings 1..5.",
         "properties": {
@@ -1216,6 +1802,34 @@
           "distribution"
         ],
         "title": "RatingDistributionResponseDTO",
+        "type": "object"
+      },
+      "RuntimeBucketDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "watches",
+          "share_pct",
+          "average_rating"
+        ],
+        "title": "RuntimeBucketDTO",
         "type": "object"
       },
       "StatsResponseDTO": {
@@ -1255,6 +1869,24 @@
           "longest_streak_days"
         ],
         "title": "StatsResponseDTO",
+        "type": "object"
+      },
+      "TagCountDTO": {
+        "properties": {
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tag",
+          "watches"
+        ],
+        "title": "TagCountDTO",
         "type": "object"
       },
       "V1ManifestDTO": {
@@ -1810,6 +2442,29 @@
         "title": "WatchTileDTO",
         "type": "object"
       },
+      "WeekdayPointDTO": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          },
+          "weekday_index": {
+            "title": "Weekday Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekday_index",
+          "label",
+          "watches"
+        ],
+        "title": "WeekdayPointDTO",
+        "type": "object"
+      },
       "WrappedResponseDTO": {
         "description": "Year-in-Review Wrapped payload.",
         "properties": {
@@ -2032,6 +2687,89 @@
           }
         },
         "summary": "Get Activity",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/dashboard": {
+      "get": {
+        "operationId": "get_dashboard_api_v1_analytics_dashboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "rolling_12m",
+                "year"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "today",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Today"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dashboard",
         "tags": [
           "analytics"
         ]

@@ -1,0 +1,222 @@
+"""Pure M1-M7 analytics dashboard aggregator with dynamic calendar year rollover."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Sequence
+from datetime import date, timedelta
+
+from analytics.dashboard_models import (
+    DashboardReport,
+    DashboardScope,
+    DashboardWatchSample,
+    HeroSummary,
+    MonthlyPacePoint,
+    RatingDistributionPoint,
+    WeekdayPoint,
+)
+from analytics.dashboard_sections import (
+    compute_calibration,
+    compute_decades,
+    compute_formats_and_buckets,
+    compute_people_leaders,
+    compute_rewatched_movies,
+)
+from analytics.domain import (
+    WatchAnalyticsSample,
+    compute_activity_days,
+    compute_genre_breakdown,
+    compute_rating_distribution,
+    longest_streak,
+    rolling_year_bounds,
+)
+
+_MONTH_ABBR = (
+    "",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+)
+_WEEKDAY_LABELS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _current_streak(dates: set[date], reference_date: date) -> int:
+    if not dates:
+        return 0
+    cursor = reference_date if reference_date in dates else reference_date - timedelta(days=1)
+    if cursor not in dates:
+        return 0
+    streak = 0
+    while cursor in dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
+
+
+def _filter_scope(
+    samples: Sequence[DashboardWatchSample],
+    *,
+    scope: DashboardScope,
+    requested_year: int | None,
+    reference_date: date,
+) -> tuple[list[DashboardWatchSample], int | None, date, date]:
+    if scope == "year":
+        selected_year = requested_year if requested_year is not None else reference_date.year
+        start_d = date(selected_year, 1, 1)
+        end_d = date(selected_year, 12, 31)
+        scoped = [s for s in samples if s.watched_date.year == selected_year]
+        return scoped, selected_year, start_d, end_d
+
+    start_d, end_d = rolling_year_bounds(reference_date)
+    if scope == "rolling_12m":
+        scoped = [s for s in samples if start_d <= s.watched_date <= end_d]
+        return scoped, None, start_d, end_d
+    return list(samples), None, start_d, end_d
+
+
+def _compute_monthly_pace(
+    scoped: Sequence[DashboardWatchSample],
+    *,
+    scope: DashboardScope,
+    selected_year: int | None,
+    reference_date: date,
+) -> tuple[MonthlyPacePoint, ...]:
+    counts: Counter[tuple[int, int]] = Counter(
+        (s.watched_date.year, s.watched_date.month) for s in scoped
+    )
+    months: list[tuple[int, int]] = []
+    if scope == "year" and selected_year is not None:
+        months = [(selected_year, m) for m in range(1, 13)]
+    else:
+        y, m = reference_date.year, reference_date.month
+        for offset in range(11, -1, -1):
+            total_m = (y * 12 + (m - 1)) - offset
+            months.append((total_m // 12, (total_m % 12) + 1))
+
+    return tuple(
+        MonthlyPacePoint(
+            month_key=f"{yr:04d}-{mo:02d}",
+            label=_MONTH_ABBR[mo],
+            watches=counts.get((yr, mo), 0),
+        )
+        for yr, mo in months
+    )
+
+
+def compute_dashboard_report(
+    samples: Sequence[DashboardWatchSample],
+    *,
+    scope: DashboardScope,
+    requested_year: int | None,
+    reference_date: date,
+    genre_names_map: dict[int, str],
+) -> DashboardReport:
+    """Compute all M1-M7 analytics sections in one deterministic pure pass."""
+    available_years = tuple(
+        sorted({reference_date.year, *(s.watched_date.year for s in samples)}, reverse=True)
+    )
+    scoped, selected_year, act_start, act_end = _filter_scope(
+        samples, scope=scope, requested_year=requested_year, reference_date=reference_date
+    )
+
+    total_watches = len(scoped)
+    unique_movies = len({s.movie_id for s in scoped})
+    total_rewatches = max(0, total_watches - unique_movies)
+    rewatch_rate = round((total_rewatches / total_watches) * 100, 1) if total_watches else 0.0
+    total_minutes = sum(s.runtime_minutes or 0 for s in scoped)
+    total_hours = round(total_minutes / 60.0, 1)
+    rt_vals = [s.runtime_minutes for s in scoped if s.runtime_minutes]
+    avg_runtime = round(sum(rt_vals) / len(rt_vals)) if rt_vals else 0
+    avg_rating = round(sum(s.rating for s in scoped) / total_watches, 2) if total_watches else 0.0
+
+    rating_counts = Counter(s.rating for s in scoped)
+    rating_mode = (
+        max(rating_counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if rating_counts else None
+    )
+    dates_set = {s.watched_date for s in scoped}
+    fav_movies = len({s.movie_id for s in scoped if s.is_favorite})
+    rewatched_list = compute_rewatched_movies(scoped)
+
+    hero = HeroSummary(
+        total_watches=total_watches,
+        unique_movies=unique_movies,
+        total_hours=total_hours,
+        average_runtime_minutes=avg_runtime,
+        average_rating=avg_rating,
+        rating_mode=rating_mode,
+        total_rewatches=total_rewatches,
+        rewatch_rate=rewatch_rate,
+        current_streak_days=_current_streak(dates_set, reference_date),
+        longest_streak_days=longest_streak(dates_set),
+        favorites_count=fav_movies,
+        most_rewatched_movie=rewatched_list[0] if rewatched_list else None,
+    )
+
+    base_samples = [
+        WatchAnalyticsSample(
+            movie_id=s.movie_id,
+            watched_at=s.watched_at,
+            rating=s.rating,
+            genre_ids=s.genre_ids,
+            runtime_minutes=s.runtime_minutes,
+        )
+        for s in scoped
+    ]
+    activity_days = tuple(
+        compute_activity_days(base_samples, start_date=act_start, end_date=act_end)
+    )
+    genres = tuple(compute_genre_breakdown(base_samples, genre_names_map))
+    raw_dist = compute_rating_distribution(base_samples)
+    rating_distribution = tuple(
+        RatingDistributionPoint(
+            rating=r,
+            count=c,
+            share_pct=round((c / total_watches) * 100, 1) if total_watches else 0.0,
+        )
+        for r, c in raw_dist
+    )
+
+    weekday_counts = Counter(s.watched_date.weekday() for s in scoped)
+    weekday_cadence = tuple(
+        WeekdayPoint(
+            weekday_index=idx, label=_WEEKDAY_LABELS[idx], watches=weekday_counts.get(idx, 0)
+        )
+        for idx in range(7)
+    )
+    decades, golden_decade = compute_decades(scoped)
+    formats, runtime_buckets, languages, top_tags = compute_formats_and_buckets(scoped)
+
+    return DashboardReport(
+        scope=scope,
+        selected_year=selected_year,
+        available_years=available_years,
+        hero=hero,
+        activity_start_date=act_start,
+        activity_end_date=act_end,
+        activity_days=activity_days,
+        monthly_pace=_compute_monthly_pace(
+            scoped, scope=scope, selected_year=selected_year, reference_date=reference_date
+        ),
+        weekday_cadence=weekday_cadence,
+        genres=genres,
+        rating_distribution=rating_distribution,
+        decades=decades,
+        golden_decade=golden_decade,
+        critic_calibration=compute_calibration(scoped),
+        top_directors=compute_people_leaders(scoped, is_cast=False),
+        top_cast=compute_people_leaders(scoped, is_cast=True),
+        top_rewatched=rewatched_list,
+        formats=formats,
+        runtime_buckets=runtime_buckets,
+        languages=languages,
+        top_tags=top_tags,
+    )
