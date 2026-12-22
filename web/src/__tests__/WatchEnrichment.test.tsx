@@ -123,13 +123,17 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     await user.click(favBtn);
     await waitFor(() => expect(patchPayloads).toEqual([{ is_favorite: true }]));
 
-    // Quick-add with "+ Add details" expanded (only Theater, Home, Airplane formats)
+    // Quick-add with "+ Add details" expanded (unselected rating + Home pre-selected by default)
     await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
     await user.click(await screen.findByRole("option", { name: /Arrival/i }));
+    expect(screen.getByRole("button", { name: /Save Watch/i })).toBeDisabled();
+    await user.click(
+      screen.getByRole("radiogroup", { name: "Your rating" }).querySelectorAll('[role="radio"]')[3],
+    );
     await user.click(screen.getByRole("button", { name: /\+ Add details/i }));
     expect(screen.queryByRole("button", { name: "IMAX" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Streaming" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("checkbox", { name: /One & Done/i }));
     await user.type(screen.getByPlaceholderText(/comfort-movie/i), "comfort-movie");
     await user.type(screen.getByPlaceholderText(/Optional thoughts/i), "Mind-bending ending.");
@@ -138,6 +142,7 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     await waitFor(() => expect(postPayloads).toHaveLength(1));
     expect(postPayloads[0]).toMatchObject({
       tmdb_id: 329865,
+      rating: 4,
       watch_format: "home",
       would_not_rewatch: true,
       tags: ["comfort-movie"],

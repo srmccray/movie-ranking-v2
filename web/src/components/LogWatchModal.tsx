@@ -156,7 +156,11 @@ export function LogWatchModal({
             <button type="button" className="btn" disabled={saving} onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={saving || rating < 1}
+            >
               {saving ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Watch"}
             </button>
           </div>
