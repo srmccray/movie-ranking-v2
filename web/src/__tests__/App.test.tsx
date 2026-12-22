@@ -204,4 +204,51 @@ describe("Movie Ranking App", () => {
       await screen.findByRole("link", { name: /sign in with identity service/i }),
     ).toBeInTheDocument();
   });
+
+  it("renders cohesive loading states for Library and Analytics without orphan skeleton boxes (US-0037)", async () => {
+    let resolveWatches!: (res: Response) => void;
+    let resolveActivity!: (res: Response) => void;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return new Promise<Response>((resolve) => {
+          resolveWatches = resolve;
+        });
+      }
+      if (url.endsWith("/api/v1/analytics/activity")) {
+        return new Promise<Response>((resolve) => {
+          resolveActivity = resolve;
+        });
+      }
+      return mockJsonResponse({}, 200);
+    });
+
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+
+    expect(await screen.findByText("Loading your watch library...")).toBeInTheDocument();
+    expect(container.querySelectorAll(".skeleton")).toHaveLength(0);
+
+    resolveWatches(
+      new Response(JSON.stringify({ page: 1, page_size: 12, total: 0, items: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    await user.click(screen.getAllByRole("button", { name: /Analytics/i })[0]);
+    expect(await screen.findByText("Loading your viewing analytics...")).toBeInTheDocument();
+    expect(container.querySelectorAll(".skeleton")).toHaveLength(0);
+
+    resolveActivity(
+      new Response(
+        JSON.stringify({ start_date: "2026-01-01", end_date: "2026-12-21", activity: [] }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+  });
 });

@@ -109,15 +109,8 @@ export function LibraryView({
 
   if (loading && !pageData) {
     return (
-      <div className="loading-stack" aria-busy="true" aria-label="Loading library">
-        <div className="card">
-          <LoadingSpinner size="md" label="Loading your watch library..." />
-        </div>
-        <div className="card-grid">
-          <div className="skeleton" />
-          <div className="skeleton" />
-          <div className="skeleton" />
-        </div>
+      <div className="card loading-state-card" aria-busy="true" aria-label="Loading library">
+        <LoadingSpinner size="md" label="Loading your watch library..." />
       </div>
     );
   }
