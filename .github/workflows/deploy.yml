@@ -3,8 +3,25 @@ name: Deploy Movie Ranking v2 (AWS Serverless)
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'infra/**'
+      - 'alembic/**'
+      - 'alembic.ini'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'lambda_handler.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'scripts/lambda_smoke.py'
+      - 'scripts/smoke_check.py'
+      - '.github/workflows/deploy.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 concurrency:
@@ -19,46 +36,6 @@ permissions:
   contents: read
 
 jobs:
-  test-and-verify:
-    name: Deploy Preflight Verification
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "22"
-      - name: Verify lockfile and run Python suite
-        run: |
-          uv lock --check
-          uv sync --locked
-          uv run pytest --ignore=tests/e2e
-      - name: Verify CDK tests and offline synth
-        run: |
-          cd infra
-          npm ci --ignore-scripts
-          npm test
-          npx cdk synth --quiet
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
-        with:
-          platforms: arm64
-      - name: Build ARM64 Lambda container image and smoke-invoke
-        run: |
-          docker build --platform linux/arm64 --provenance=false -t movie-ranking-v2-lambda:ci .
-          docker run --rm --entrypoint /var/lang/bin/python3 \
-            -e PYTHONPATH=/var/task \
-            -v "$(pwd)/scripts/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
-            movie-ranking-v2-lambda:ci \
-            /tmp/lambda_smoke.py
-
   aws-preflight:
     name: AWS Preflight (cdk diff & IAM Simulation)
     if: github.event_name == 'pull_request'
@@ -89,9 +66,16 @@ jobs:
           role-to-assume: ${{ secrets.AWS_PREFLIGHT_ROLE_ARN }}
           aws-region: us-east-1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "infra/package-lock.json"
+      - name: Verify CDK tests and offline synth
+        run: |
+          cd infra
+          npm ci --ignore-scripts
+          npm test
+          npx cdk synth --quiet
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
         with:
@@ -109,7 +93,7 @@ jobs:
           DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
         run: |
           uv sync --locked
-          cd infra && npm ci --ignore-scripts && npx cdk diff MovieRankingV2Stack --no-color > /tmp/cdk-diff.txt 2>&1 || true
+          cd infra && npx cdk diff MovieRankingV2Stack --no-color > /tmp/cdk-diff.txt 2>&1 || true
           cd ..
           cat /tmp/cdk-diff.txt
           uv run python scripts/simulate_deploy_iam.py --check-diff-file /tmp/cdk-diff.txt
@@ -119,9 +103,8 @@ jobs:
 
   deploy:
     name: Deploy SPA & Container Lambda
-    needs: [test-and-verify]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -177,14 +160,14 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
-        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_cdk == 'true' || steps.scope.outputs.run_runtime == 'true')
-        with:
-          platforms: arm64
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.check_aws.outputs.configured == 'true'
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_cdk == 'true' || steps.scope.outputs.run_web == 'true')
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            web/package-lock.json
+            infra/package-lock.json
       - name: Deploy CDK infrastructure
         if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_cdk == 'true' && vars.ENABLE_CDK_DEPLOY == 'true'
         env:
@@ -241,7 +224,7 @@ jobs:
             --cache-control "public,max-age=31536000,immutable" --delete
           aws s3 cp web/dist/index.html "s3://${{ steps.stack.outputs.bucket }}/index.html" \
             --cache-control "public,max-age=300"
-      - name: Build and push ARM64 Lambda container image to ECR
+      - name: Build, smoke-test, and push ARM64 Lambda container image to ECR
         id: ecr_push
         if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_runtime == 'true'
         env:
@@ -253,6 +236,11 @@ jobs:
           docker build --platform linux/arm64 --provenance=false \
             -t "${ECR_URI}:${IMAGE_TAG}" \
             -t "${ECR_URI}:latest" .
+          docker run --rm --entrypoint /var/lang/bin/python3 \
+            -e PYTHONPATH=/var/task/src:/var/task \
+            -v "$(pwd)/scripts/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
+            "${ECR_URI}:${IMAGE_TAG}" \
+            /tmp/lambda_smoke.py
           docker push "${ECR_URI}:${IMAGE_TAG}"
           docker push "${ECR_URI}:latest"
           echo "image_uri=${ECR_URI}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"

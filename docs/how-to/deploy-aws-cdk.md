@@ -31,3 +31,6 @@ npx --prefix infra cdk deploy MovieRankingOidcRoleStack --require-approval never
 
 ## 4. Trigger CI/CD Rollout
 Set repository secrets (`AWS_DEPLOY_ROLE_ARN`, `AWS_PREFLIGHT_ROLE_ARN`) and variables (`HOSTED_ZONE_ID`, `DOMAIN_NAME`, `ENABLE_CDK_DEPLOY=true`, `ENABLE_SMOKE_CHECK=true`), then push to `main` or dispatch `.github/workflows/deploy.yml`.
+
+- **Path-gated deploys**: `deploy.yml` triggers only on deployable runtime/web/infra/migration changes (skipping `docs/`-only PRs and merges), while `ci.yml` runs a fast SpecOps invariant gate on docs PRs and parallel cached jobs (including native `ubuntu-24.04-arm` container builds) on code PRs.
+- **Neon scale-to-zero canary**: `.github/workflows/canary.yml` probes `/healthz` (`--no-check-db`) hourly to verify CloudFront/API/Lambda health without waking Neon Postgres, and runs `?check_db=true` once daily at 14:00 UTC (or on manual dispatch).

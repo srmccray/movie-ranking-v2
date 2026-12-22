@@ -6,15 +6,102 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
-  preflight-and-invariants:
-    name: SpecOps Invariant & Health Check
+  specops-gate:
+    name: SpecOps Fast Invariants & Change Detection
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    outputs:
+      backend: ${{ steps.changes.outputs.backend }}
+      web: ${{ steps.changes.outputs.web }}
+      infra: ${{ steps.changes.outputs.infra }}
+      container: ${{ steps.changes.outputs.container }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+
+      - name: Verify dependency lockfile integrity
+        run: uv lock --check
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
+        run: uv run python scripts/ci_invariants.py --all
+
+      - name: Enforce active Refined SpecOps-Task on non-docs PRs
+        if: github.event_name == 'pull_request'
+        run: uv run python scripts/specops_guard.py --verify-pr --base-ref origin/main
+
+      - name: Detect changed components
+        id: changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        with:
+          filters: |
+            backend:
+              - 'src/**'
+              - 'tests/**'
+              - 'alembic/**'
+              - 'alembic.ini'
+              - 'scripts/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'web/**'
+              - 'src/**'
+              - 'alembic/**'
+              - 'scripts/export_openapi.py'
+              - 'scripts/e2e_harness.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/ci.yml'
+            infra:
+              - 'infra/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'lambda_handler.py'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/deploy.yml'
+            container:
+              - 'src/**'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'lambda_handler.py'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - 'scripts/lambda_smoke.py'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/deploy.yml'
+
+  backend-postgres:
+    name: Backend Lint, Types, Audit & Postgres 16 Suite
+    needs: [specops-gate]
+    if: needs.specops-gate.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       postgres:
@@ -34,8 +121,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -48,23 +133,8 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "22"
-
       - name: Install dependencies
         run: uv sync --locked
-
-      - name: Verify dependency lockfile integrity
-        run: uv lock --check
-
-      - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
-        run: uv run python scripts/ci_invariants.py --all
-
-      - name: Enforce active Refined SpecOps-Task on non-docs PRs
-        if: github.event_name == 'pull_request'
-        run: uv run python scripts/specops_guard.py --verify-pr --base-ref origin/main
 
       - name: Run Ruff lint checks
         run: uv run ruff check src tests scripts alembic
@@ -91,8 +161,39 @@ jobs:
           TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/movie_ranking_test
         run: uv run pytest
 
+  frontend-e2e:
+    name: Web Build, Vitest & Playwright Axe E2E
+    needs: [specops-gate]
+    if: needs.specops-gate.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "web/package-lock.json"
+
+      - name: Install Python dependencies
+        run: uv sync --locked
+
       - name: Run Web frontend checks
-        if: hashFiles('web/package.json') != ''
         run: |
           uv run python scripts/export_openapi.py --check
           npm --prefix web ci --ignore-scripts
@@ -103,14 +204,43 @@ jobs:
           npm --prefix web run test
           npm --prefix web run build
 
-      - name: Run Playwright E2E BDD & WCAG AA accessibility checks
-        if: hashFiles('web/playwright.config.ts') != ''
+      - name: Cache Playwright Chromium browser
+        id: playwright-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+
+      - name: Install Playwright Chromium dependencies
         run: |
-          npx --prefix web playwright install --with-deps chromium
-          npm --prefix web run test:e2e
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            npx --prefix web playwright install-deps chromium
+          else
+            npx --prefix web playwright install --with-deps chromium
+          fi
+
+      - name: Run Playwright E2E BDD & WCAG AA accessibility checks
+        run: npm --prefix web run test:e2e
+
+  infra-cdk:
+    name: AWS CDK Audit, Tests & Synth
+    needs: [specops-gate]
+    if: needs.specops-gate.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "infra/package-lock.json"
 
       - name: Run Infra CDK checks and offline synth
-        if: hashFiles('infra/package.json') != ''
         run: |
           cd infra
           npm ci --ignore-scripts
@@ -118,10 +248,16 @@ jobs:
           npm run test
           npx cdk synth --quiet
 
-      - name: Set up QEMU for ARM64 container build
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
-        with:
-          platforms: arm64
+  container-arm64:
+    name: Native ARM64 Lambda Container & Trivy Scan
+    needs: [specops-gate]
+    if: needs.specops-gate.outputs.container == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Build ARM64 Lambda container image and smoke-invoke
         env:
@@ -143,3 +279,28 @@ jobs:
             --ignore-unfixed \
             --exit-code 1 \
             movie-ranking-v2-lambda:ci
+
+  preflight-and-invariants:
+    name: SpecOps Invariant & Health Check
+    needs: [specops-gate, backend-postgres, frontend-e2e, infra-cdk, container-arm64]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify all triggered CI jobs passed
+        run: |
+          if [ "${{ needs.specops-gate.result }}" != "success" ]; then
+            echo "specops-gate failed (${{ needs.specops-gate.result }})"
+            exit 1
+          fi
+          for res in \
+            "${{ needs.backend-postgres.result }}" \
+            "${{ needs.frontend-e2e.result }}" \
+            "${{ needs.infra-cdk.result }}" \
+            "${{ needs.container-arm64.result }}"; do
+            if [ "$res" != "success" ] && [ "$res" != "skipped" ]; then
+              echo "Dependent CI job failed ($res)"
+              exit 1
+            fi
+          done
