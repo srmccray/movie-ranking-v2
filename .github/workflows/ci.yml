@@ -164,7 +164,7 @@ jobs:
   frontend-e2e:
     name: Web Build, Vitest & Playwright Axe E2E
     needs: [specops-gate]
-    if: needs.specops-gate.outputs.web == 'true' && hashFiles('web/package.json') != ''
+    if: needs.specops-gate.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -225,7 +225,7 @@ jobs:
   infra-cdk:
     name: AWS CDK Audit, Tests & Synth
     needs: [specops-gate]
-    if: needs.specops-gate.outputs.infra == 'true' && hashFiles('infra/package.json') != ''
+    if: needs.specops-gate.outputs.infra == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
