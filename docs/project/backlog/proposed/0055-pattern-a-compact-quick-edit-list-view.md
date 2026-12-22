@@ -8,6 +8,7 @@ target_bc: web
 dependencies:
   - TASK-0026
   - TASK-0048
+  - TASK-0058
 governing_adrs:
   - ADR-0017
   - ADR-0026
@@ -31,7 +32,7 @@ Add **Pattern A: Compact Quick-Edit List** as a third library view mode alongsid
      - `28×42` micro-poster + clickable Title `(Year)` + `Rewatch #N` badge (opening `MovieDetailDrawer`).
      - 1-click `1–5 ★` `StarRating` + `♥` Favorite toggle.
      - Auto-saving inline `<input type="date">` (`onChange` / `onBlur` commits immediately via `patchWatchOptimistically` without a separate `Save Date` button).
-     - 1-click inline `watch_format` `<select>` (`Home` | `Theater` | `Airplane` | `—`) committing immediately via `patchWatchOptimistically`.
+     - 1-click inline `watch_format` control (`Home` | `Theater` | `Airplane` | `—`) using the shared `TASK-0058` House / Perforated Cinema Ticket / Airplane format icon vocabulary (`<WatchFormatBadge />` / compact icon trigger) committing immediately via `patchWatchOptimistically`.
      - Compact `#tag` / `👤 companion` pill summary + `+ / ✎` expand toggle opening an inline `<WatchEnrichmentFields />` editor (`TokenPillInput` quick-tap chips, `One & Done`, `Notes`) + 2-tap inline `Delete`.
    - Adapt cleanly on `< 768px` mobile viewports as a 2-line stacked row with `>= 44px` interactive targets and zero horizontal overflow (`scrollWidth <= clientWidth`).
 
