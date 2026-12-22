@@ -43,6 +43,7 @@ component: analytics
 - [`US-0051`: Render the 6-tile Analytics Hero KPI strip in balanced 6x1, 3x2, and 2x3 divisor rows without orphan card wrapping](../../user_stories/accepted/us-0051-balanced-even-divisor-analytics-kpi-grid.md)
 - [`US-0052`: Inspect matching watched films in place via a time-scoped slide-over flyout when clicking genres, directors, cast, release decades, or top tags in Analytics](../../user_stories/accepted/us-0052-analytics-drilldown-flyout-for-genres-people-decades-and-tags.md)
 - [`US-0053`: Distinguish the Rating Bell Curve overlay with softened translucent bars, a Cinema Gold dual-stroke halo curve, peak vertex dots, and exact bar-top alignment](../../user_stories/accepted/us-0053-high-contrast-gold-halo-rating-bell-curve-and-exact-peak-alignment.md)
+- [`US-0054`: Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../user_stories/accepted/us-0054-comprehensive-analytics-flyouts-for-activity-rhythm-ratings-formats-runtime-and-languages.md)
 
 ## Implementing Backlog Tasks
 
@@ -58,3 +59,4 @@ component: analytics
 - [`TASK-0051`: Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop](../../backlog/complete/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)
 - [`TASK-0052`: Harden analytics drill-down and library vocabulary property tests to exceed 80% mutmut threshold](../../backlog/complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - [`TASK-0053`: Improve Rating Bell Curve line distinction with Option A translucent glass bars, Cinema Gold (--star-gold) dual-stroke halo curve, circular peak dots, and exact 1:1 bar-top alignment](../../backlog/proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
+- [`TASK-0054`: Expand Analytics drill-down flyout to Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../backlog/proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)

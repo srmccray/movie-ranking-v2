@@ -54,3 +54,4 @@
 | `US-0051` | Render the 6-tile Analytics Hero KPI strip in balanced 6x1, 3x2, and 2x3 divisor rows without orphan card wrapping | Accepted | Quinn | FEAT-ANAL-51 | `PRD-0003` |
 | `US-0052` | Inspect matching watched films in place via a time-scoped slide-over flyout when clicking genres, directors, cast, release decades, or top tags in Analytics | Accepted | Sam | FEAT-ANAL-52 | `PRD-0003` |
 | `US-0053` | Distinguish the Rating Bell Curve overlay with softened translucent bars, a Cinema Gold dual-stroke halo curve, peak vertex dots, and exact bar-top alignment | Accepted | Quinn | FEAT-ANAL-53 | `PRD-0003` |
+| `US-0054` | Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages | Accepted | Sam | FEAT-ANAL-54 | `PRD-0003` |
