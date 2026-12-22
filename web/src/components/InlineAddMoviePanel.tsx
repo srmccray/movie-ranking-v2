@@ -4,10 +4,10 @@ import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import { parseTagsInput, type WatchEnrichmentDraft } from "./WatchEnrichmentFields";
 
-const EMPTY_ENRICHMENT: WatchEnrichmentDraft = {
+const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   notes: "",
   wouldNotRewatch: false,
-  watchFormat: "",
+  watchFormat: "home",
   isFavorite: false,
   tagsText: "",
 };
@@ -37,17 +37,20 @@ function toSelected(movie: MovieSearchResult): SelectedWatchMovie {
 
 export function InlineAddMoviePanel({ onSaved }: Props) {
   const [selected, setSelected] = useState<SelectedWatchMovie | null>(null);
-  const [rating, setRating] = useState<number>(4);
+  const [rating, setRating] = useState<number>(0);
   const [watchDate, setWatchDate] = useState<string>(todayDateInput());
   const [showDetails, setShowDetails] = useState(false);
-  const [enrichment, setEnrichment] = useState<WatchEnrichmentDraft>(EMPTY_ENRICHMENT);
+  const [enrichment, setEnrichment] = useState<WatchEnrichmentDraft>(
+    DEFAULT_NEW_WATCH_ENRICHMENT,
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const closeAndReset = useCallback(() => {
     setSelected(null);
+    setRating(0);
     setShowDetails(false);
-    setEnrichment(EMPTY_ENRICHMENT);
+    setEnrichment(DEFAULT_NEW_WATCH_ENRICHMENT);
     setError(null);
     window.setTimeout(() => {
       document.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus();
@@ -56,7 +59,7 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selected) return;
+    if (!selected || rating < 1 || rating > 5) return;
     setSaving(true);
     setError(null);
     try {
@@ -65,20 +68,22 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
         rating,
         watched_at: `${watchDate}T12:00:00Z`,
       };
+      if (enrichment.watchFormat) {
+        payload.watch_format = enrichment.watchFormat;
+      }
       if (showDetails) {
         if (enrichment.notes.trim()) payload.notes = enrichment.notes.trim();
         if (enrichment.wouldNotRewatch) payload.would_not_rewatch = true;
-        if (enrichment.watchFormat) payload.watch_format = enrichment.watchFormat;
         if (enrichment.isFavorite) payload.is_favorite = true;
         const parsedTags = parseTagsInput(enrichment.tagsText);
         if (parsedTags.length > 0) payload.tags = parsedTags;
       }
       await api.logWatch(payload);
       setSelected(null);
-      setRating(4);
+      setRating(0);
       setWatchDate(todayDateInput());
       setShowDetails(false);
-      setEnrichment(EMPTY_ENRICHMENT);
+      setEnrichment(DEFAULT_NEW_WATCH_ENRICHMENT);
       await onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save watch.");
@@ -98,10 +103,10 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
         <MovieAutocomplete
           onSelect={(movie) => {
             setSelected(toSelected(movie));
-            setRating(movie.current_rating ?? 4);
+            setRating(0);
             setWatchDate(todayDateInput());
             setShowDetails(false);
-            setEnrichment(EMPTY_ENRICHMENT);
+            setEnrichment(DEFAULT_NEW_WATCH_ENRICHMENT);
             setError(null);
           }}
         />

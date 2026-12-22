@@ -165,15 +165,28 @@ describe("Movie Ranking App", () => {
       ),
     );
 
-    // Debounced autocomplete + save
+    // Debounced autocomplete + save (unselected rating gates save, watch_format defaults to home)
     await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
     const option = await screen.findByRole("option", { name: /Arrival/i });
     await user.click(option);
-    await user.click(screen.getByRole("button", { name: /Save Watch/i }));
+    const saveBtn = screen.getByRole("button", { name: /Save Watch/i });
+    expect(saveBtn).toBeDisabled();
+    const modalRadios = screen
+      .getByRole("radiogroup", { name: "Your rating" })
+      .querySelectorAll<HTMLElement>('[role="radio"]');
+    expect(Array.from(modalRadios).every((el) => el.getAttribute("aria-checked") === "false")).toBe(
+      true,
+    );
+    await user.click(modalRadios[3]);
+    expect(saveBtn).toBeEnabled();
+    await user.click(saveBtn);
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/v1/library/watches",
-        expect.objectContaining({ method: "POST" }),
+        expect.objectContaining({
+          method: "POST",
+          body: expect.stringContaining('"watch_format":"home"'),
+        }),
       ),
     );
 
