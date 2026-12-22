@@ -43,6 +43,7 @@ component: web
 - [`US-0001`: Sign in through identity-service](../../user_stories/accepted/us-0001-sign-in-through-identity-service.md)
 - [`US-0002`: Account deletion purges my data](../../user_stories/accepted/us-0002-account-deletion-purges-my-data.md)
 - [`US-0042`: Deduplicate concurrent token refreshes and recover gracefully when a session expires](../../user_stories/accepted/us-0042-single-flight-token-refresh-and-graceful-session-expiry.md)
+- [`US-0044`: Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy](../../user_stories/accepted/us-0044-sign-in-exclusively-with-google-via-oidc-idp-hint.md)
 
 ## Implementing Backlog Tasks
 
@@ -51,3 +52,4 @@ component: web
 - [`TASK-0016`: CDK ECR container Lambda, movies-2 domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
+- [`TASK-0043`: Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy](../../backlog/proposed/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)

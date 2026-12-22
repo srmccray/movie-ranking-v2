@@ -46,9 +46,10 @@
 - Run a Wrapped visual design & storytelling research spike (`TASK-0034`).
 - Refresh `README.md` and the full Diataxis `docs/` tree to match all shipped endpoints and architecture (`TASK-0032`).
 
-## Candidate Backlog (Proposed): Viewport Canvas, Auth Refresh, Analytics Bento & Wrapped Story-Stage (`PRD-0001`, `PRD-0003`, `PRD-0009`, `PRD-0011`, `PRD-0012`, `US-0038`, `US-0041`, `US-0042`, `US-0043`, `TASK-0038`–`TASK-0042`, `TASK-0035`)
+## Candidate Backlog (Proposed): Viewport Canvas, Auth Refresh, Google-Only Sign-In, Analytics Bento & Wrapped (`PRD-0001`, `PRD-0003`, `PRD-0009`, `PRD-0011`, `PRD-0012`, `US-0038`, `US-0041`–`US-0044`, `TASK-0038`–`TASK-0043`, `TASK-0035`)
 - Fix repeating radial-gradient background banding on loading and short-height states (`TASK-0038`).
 - Add single-flight token refresh mutex and graceful session-expiry recovery (`TASK-0039`).
+- Scope Movie Ranking sign-in to Google via OIDC `idp_hint=google` and per-client `identity-service` policy (`TASK-0043`).
 - Implement the Wrapped visual direction selected from `TASK-0034` (`TASK-0035`).
 - Deliver time-scoped Bento cinema analytics (`M1`–`M7`), dynamic 2027+ year rollover, and drawer/library cross-links (`TASK-0040`, `TASK-0041`, `TASK-0042`).
 
