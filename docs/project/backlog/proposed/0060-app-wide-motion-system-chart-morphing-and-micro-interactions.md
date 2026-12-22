@@ -43,7 +43,7 @@ Build a unified, zero-dependency `60fps` motion system across the entire web app
    - Implement a zero-dependency `requestAnimationFrame` interpolation hook (`useAnimatedNumbers`, snapping immediately under `prefers-reduced-motion: reduce`) to morph `GenreRadarChart` `<polygon points>` + `<circle cx cy>` vertices between **Watch Count ↔ Average Rating**, and morph **Rating Bell Curve** paths + Hero KPI `tabular-nums` values across time scopes.
    - Add smooth `260ms` transitions on `.bar-fill`, `.bell-fill`, `.pace-fill`, and `.wrapped-format-fill`, plus `scale(1.25)` hover/focus elevation on `ActivityHeatmap` cells.
 6. **Tactile Micro-Interactions (`StarRating.tsx`, `WatchEnrichmentFields.tsx`, `motion.css`)**:
-   - Add `:active` press (`scale(0.97)`, `120ms`) on enabled buttons, hover lift + selection pop (`scale(1.22)`) on `StarRating` and `♥ Favorite`, and crisp pop-in (`scale(0.92) -> 1`) on added filter/tag/companion pills.
+   - Own spatial `transform` motion (distinct from `TASK-0065` `interactions.css`, which owns color/surface/border hover & active tokens): add `:active` press (`scale(0.97)`, `120ms`) on enabled buttons, hover lift + selection pop (`scale(1.22)`) on `StarRating` and `♥ Favorite`, and crisp pop-in (`scale(0.92) -> 1`) on added filter/tag/companion pills.
 7. **Verification Scope**:
    - Add Vitest unit specs for `useAnimatedNumbers` (interpolation convergence + reduced-motion snap), inline accordion `aria-expanded` / visibility, and `GenreRadarChart` metric morphing, plus Playwright E2E + `@axe-core/playwright` verification across page switches, flyout push/pop, inline details expand, radar toggle, and reduced-motion emulation.
 

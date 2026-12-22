@@ -32,7 +32,7 @@ Add a two-axis (`Color Mode` × `Backdrop`) ambient background theming system co
      - `velvet_cinema`: Classic movie-palace crimson curtain & warm projector-gold spotlight preset.
      - `minimal`: Clean Obsidian Violet / Editorial Daylight baseline aura.
 3. **Account Popover Selector (`web/src/components/TopNavBar.tsx`)**:
-   - Add an accessible `Backdrop` selector (`role="group"`, `aria-label="Background atmosphere"`, `aria-pressed` buttons) inside `.account-popover` beneath `Theme` (`System | Dark | Light`).
+   - Add an accessible `Backdrop` selector (`role="group"`, `aria-label="Background atmosphere"`, `aria-pressed` buttons in a compact 2-column chip grid with color-swatch indicators, widening `.account-popover` to `min-width: 268px; max-width: calc(100vw - 24px)` for zero `390px` mobile overflow) inside `.account-popover` beneath `Theme` (`System | Dark | Light`).
 4. **Verification Scope**:
    - Add Vitest unit & component tests (`BackdropTheme.test.tsx`) covering `"genre_aura"` default, genre-to-mood resolution & empty-library fallback, unfiltered snapshot retention across filtered searches + sign-out cleanup, and Account Popover switching/persistence across all 5 backdrops.
    - Add Playwright E2E + `@axe-core/playwright` verification across Dark and Light modes verifying `0` serious/critical WCAG 2.1 AA contrast violations and `0` vertical gradient tiling.

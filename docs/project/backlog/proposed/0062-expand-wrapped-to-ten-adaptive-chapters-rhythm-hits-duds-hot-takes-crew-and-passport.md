@@ -36,6 +36,7 @@ Expand Wrapped from 5 to an adaptive 10-chapter story deck powered strictly by c
 2. **10-Chapter Stage Visuals & Distinct Color Atmospheres (`WrappedSlideCard.tsx`, `WrappedExtraChapters.tsx`, `WrappedStageVisuals.tsx`, `web/src/styles/wrapped_chapters.css`, `web/src/main.tsx`)**:
    - Keep `WrappedSlideCard.tsx` and `wrapped.css` `<400` lines by rendering the 5 new non-interactive poster-backed chapters in `web/src/components/WrappedExtraChapters.tsx` and their per-slide `data-slide="rhythm|hits|duds|hot_takes|crew"` radial gradient atmospheres & card grids in `web/src/styles/wrapped_chapters.css` (using only defined CSS custom properties).
    - Extend `resolveSlidePoster` in `WrappedStageVisuals.tsx` so each new chapter projects a matching blurred TMDB poster wash.
+   - Refresh `web/src/utils/wrappedCanvas.ts` (`720×1280` taint-safe PNG Summary Card export) to highlight expanded 10-chapter stats (`5 ★` Hit Rate / count, `#1 Movie Buddy` when present, Critic Persona / World Passport accents, and cleaner stepped podium framing while preserving automatic CORS taint-safe typographic fallback), and update `docs/reference/api-endpoints.md` for the expanded `/api/v1/analytics/wrapped` schema.
 3. **Verification, Property Testing & Mutation Scope**:
    - Add Hypothesis `@given(...)` property tests (`tests/test_wrapped_chapters_properties.py`) verifying `slides_available` subsequence ordering, `DudsChapter` strict `1 ★` priority -> `2 ★`/`would_not_rewatch` fallback -> `None` omission, `solo_pct + crew_pct == 100%` conservation, and `HotTakesChapter` delta signs; register `src/analytics/wrapped_chapters.py` in `pyproject.toml` `[tool.mutmut]` (`>=80%` kill score).
    - Update/add FastAPI `GET /api/v1/analytics/wrapped` integration tests, Vitest `WrappedView.test.tsx`, and Playwright E2E + `@axe-core/playwright` assertions across the expanded multi-chapter deck.
@@ -45,5 +46,5 @@ Expand Wrapped from 5 to an adaptive 10-chapter story deck powered strictly by c
 - **Mutation Scope**: `src/analytics/wrapped_chapters.py` (`>=80%` kill score under `mutmut`).
 
 ## Definition of Done
-1. Wrapped adaptively renders up to 10 ordered chapters (`opening`, `rhythm`, `genres`, `hits`, `duds`, `hot_takes`, `credits`, `crew`, `eras` + World Passport, `podium`) with zero empty `"N/A"` chapters and zero live TMDB calls.
+1. Wrapped adaptively renders up to 10 ordered chapters (`opening`, `rhythm`, `genres`, `hits`, `duds`, `hot_takes`, `credits`, `crew`, `eras` + World Passport, `podium`) with zero empty `"N/A"` chapters, zero live TMDB calls, and an updated 10-chapter PNG Summary Card export.
 2. All files stay `<400` lines and pass `pytest`, Hypothesis properties, `mutmut` (`>=80%`), Vitest, Playwright E2E, `@axe-core/playwright`, and SpecOps invariants cleanly.

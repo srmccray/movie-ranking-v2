@@ -8,6 +8,7 @@ target_bc: library
 dependencies:
   - TASK-0048
   - TASK-0055
+  - TASK-0058
 governing_adrs:
   - ADR-0007
   - ADR-0017
@@ -25,7 +26,7 @@ governing_stories:
 ## Summary
 Enable multi-select batch backfilling and editing in **Compact List** via a transactional backend bulk endpoint and sticky Bulk Action Bar (`<400` lines/file, `0` new npm dependencies):
 
-1. **Pure Domain Merge & Transactional Bulk Endpoint (`src/library/domain.py`, `src/library/bulk_router.py`, `src/library/schemas.py`, `web/openapi.json`, `web/src/api/client.ts`)**:
+1. **Pure Domain Merge & Transactional Bulk Endpoint (`src/library/domain.py`, `src/library/bulk_router.py`, `src/library/bulk_schemas.py`, `web/openapi.json`, `web/src/api/client.ts`, `docs/reference/api-endpoints.md`)**:
    - Add pure helpers in `src/library/domain.py` (`merge_entry_tags`, `merge_watched_with`) combining existing normalized values with additive `add_tags` / `add_watched_with` while enforcing `MAX_ENTRY_TAGS` / `MAX_WATCHED_WITH` limits (`>=80%` `mutmut` kill score).
    - Add `PATCH /api/v1/library/watches/bulk` accepting `watch_ids: list[str]` (`1..100`, strictly owner-scoped) plus optional `watch_format` (`theater | home | airplane | null` when `"watch_format" in model_fields_set`), `add_tags`, `add_watched_with`, `is_favorite`, and `would_not_rewatch`.
    - Deduplicate shared `LibraryEntryModel` updates when multiple selected watches belong to the same movie (rewatches), commit atomically, and return updated `LibraryEntryDTO` records.
@@ -34,7 +35,7 @@ Enable multi-select batch backfilling and editing in **Compact List** via a tran
    - Add leading selection checkboxes on `CompactWatchRow` + header `Select all loaded` checkbox + `Shift+Click` range selection.
    - Render a high-contrast sticky `<BulkWatchActionBar />` when `selectedIds.size > 0`:
      - Shows `"{N} selected"` count
-     - Batch **Set Format** (`Home` / `Theater` / `Airplane`), **+ Tag** (quick-tap existing tag or type new), **+ Watched With** (quick-tap existing companion or type new), **Mark ♥ Favorite**, and **Clear selection**
+     - Batch **Set Format** (`Home` / `Theater` / `Airplane` using `<WatchFormatIcon />` + label from `TASK-0058`), **+ Tag** (quick-tap existing tag or type new), **+ Watched With** (quick-tap existing companion or type new), **Mark ♥ Favorite**, and **Clear selection**
      - Reconciles all updated watch tiles in place without losing infinite-scroll position.
 
 ## Generative Property Invariants & Mutation Testing Scope

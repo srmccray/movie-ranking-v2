@@ -4,10 +4,11 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0053 (Proposed)**: [`0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment`](proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
 - **TASK-0065 (Proposed)**: [`0065-consistent-button-and-control-hover-states-and-two-step-delete-progression`](proposed/0065-consistent-button-and-control-hover-states-and-two-step-delete-progression.md)
-- **TASK-0054 (Proposed)**: [`0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages`](proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
-- **TASK-0063 (Proposed)**: [`0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards`](proposed/0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards.md)
 - **TASK-0057 (Proposed)**: [`0057-alphabetical-sorting-for-displayed-companions-and-tags`](proposed/0057-alphabetical-sorting-for-displayed-companions-and-tags.md)
 - **TASK-0058 (Proposed)**: [`0058-watch-format-svg-icon-badges-and-picker-chart-icons`](proposed/0058-watch-format-svg-icon-badges-and-picker-chart-icons.md)
+- **TASK-0066 (Proposed)**: [`0066-library-watch-format-filter-svg-filter-chips-and-flyout-cross-link`](proposed/0066-library-watch-format-filter-svg-filter-chips-and-flyout-cross-link.md)
+- **TASK-0054 (Proposed)**: [`0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages`](proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
+- **TASK-0063 (Proposed)**: [`0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards`](proposed/0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards.md)
 - **TASK-0059 (Proposed)**: [`0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras`](proposed/0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras.md)
 - **TASK-0062 (Proposed)**: [`0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport`](proposed/0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport.md)
 - **TASK-0055 (Proposed)**: [`0055-pattern-a-compact-quick-edit-list-view`](proposed/0055-pattern-a-compact-quick-edit-list-view.md)

@@ -45,6 +45,7 @@ component: library
 - [`US-0056`: Select multiple watches in Compact List to batch-apply viewing format, tags, companions, or favorite status via a sticky Bulk Action Bar](../../user_stories/accepted/us-0056-multi-select-bulk-watch-editing-in-compact-list.md)
 - [`US-0057`: Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views](../../user_stories/accepted/us-0057-alphabetical-companion-and-tag-pill-display-on-watch-cards.md)
 - [`US-0058`: Represent watch formats with accessible House, Cinema Ticket, and Airplane SVG icon badges on cards/detail views and icon+text labels in pickers and charts](../../user_stories/accepted/us-0058-watch-format-svg-icon-badges-and-labeled-picker-icons.md)
+- [`US-0066`: Filter the watched library by Theater, Home, or Airplane watch format using SVG icon chips and jump from Analytics Venue Format flyouts into filtered Movies](../../user_stories/accepted/us-0066-filter-watched-library-by-watch-format-with-svg-icons-and-flyout-cross-link.md)
 
 ## Implementing Backlog Tasks
 
@@ -56,3 +57,4 @@ component: library
 - [`TASK-0056`: Add transactional PATCH /api/v1/library/watches/bulk endpoint, Compact List row checkboxes, and sticky Bulk Action Bar](../../backlog/proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
 - [`TASK-0057`: Sort displayed tags and Watched with companion pills alphabetically on Detailed Feed cards (and consistently across Compact List & MovieDetailDrawer)](../../backlog/proposed/0057-alphabetical-sorting-for-displayed-companions-and-tags.md)
 - [`TASK-0058`: Replace raw watch format text badges with accessible House/Ticket/Airplane SVG icon badges and pair icons with labels in pickers, Analytics, and Wrapped](../../backlog/proposed/0058-watch-format-svg-icon-badges-and-picker-chart-icons.md)
+- [`TASK-0066`: Add watch_format filtering to GET /api/v1/library/watches, SVG format filter chips in LibraryFilterModal, active filter pills, and flyout cross-linking](../../backlog/proposed/0066-library-watch-format-filter-svg-filter-chips-and-flyout-cross-link.md)

@@ -24,7 +24,7 @@ Eliminate missing `:hover` and `:active` states across all buttons and interacti
 
 1. **Semantic Hover & Active Token Matrix (`web/src/styles/tokens.css`, `web/src/styles/interactions.css`, `web/src/styles/modals.css`, `web/src/main.tsx`)**:
    - Define Dark (`Obsidian Violet`) and Light (`Editorial Daylight`) hover/active tokens in `tokens.css` (`--btn-hover-bg`, `--btn-hover-border`, `--btn-active-hover-bg`, `--danger-ghost-hover-bg`, `--danger-ghost-hover-border`, `--danger-ghost-hover-text`, `--danger-hover-bg`, `--danger-hover-border`, `--accent-link-hover`, `--input-hover-border`) so `check_css_custom_properties` validates every token.
-   - Keep `cinema.css` and `wrapped.css` `<400` lines by placing unified `@media (hover: hover) and (pointer: fine)` `:hover` rules and universal `:active` press rules in a dedicated `<400`-line `web/src/styles/interactions.css`:
+   - Keep `cinema.css` and `wrapped.css` `<400` lines by placing unified `@media (hover: hover) and (pointer: fine)` `:hover` rules and universal `:active` pressed color/surface rules in a dedicated `<400`-line `web/src/styles/interactions.css` (`TASK-0065` owns color/surface/border hover & active state tokens, while `TASK-0060` `motion.css` owns spatial `transform` motion):
      - `.btn:not(:disabled)` & `.btn-chip:not(:disabled)` (`Cancel`, `Close`, `Reset`, `Filters`, format/filter/view/theme chips)
      - `.btn-active:not(:disabled)` (selected chips/toggles)
      - `.btn-primary:not(:disabled)` (smooth hover transition + active press)

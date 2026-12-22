@@ -23,8 +23,8 @@ governing_stories:
 ## Summary
 Upgrade Wrapped Slides 1–4 from text-heavy stat boxes to poster-driven visual chapters using cached database metadata (`<400` lines/file across Python, TSX, and CSS; `0` live TMDB API calls; `0` new npm/Python packages):
 
-1. **Pure Domain Poster Selection & Wrapped Payload Enrichment (`src/analytics/wrapped_posters.py`, `src/analytics/wrapped_models.py`, `src/analytics/wrapped.py`, `src/analytics/wrapped_router.py`, `web/src/api/client.ts`)**:
-   - Extract deterministic poster-curation helpers into a dedicated `<400`-line domain module `src/analytics/wrapped_posters.py`:
+1. **Pure Domain Poster Selection & Wrapped Payload Enrichment (`src/analytics/wrapped_posters.py`, `src/analytics/wrapped_models.py`, `src/analytics/wrapped.py`, `src/analytics/wrapped_dtos.py`, `src/analytics/wrapped_router.py`, `web/src/api/client.ts`)**:
+   - Extract Pydantic Wrapped DTOs + mapper into `src/analytics/wrapped_dtos.py` so `wrapped_router.py` stays well under `<400` lines ahead of `TASK-0062`, extract deterministic poster-curation helpers into `<400`-line `src/analytics/wrapped_posters.py`, and update `docs/reference/api-endpoints.md`:
      - `WatchBookend` (`first_watch` & `latest_watch`: `movie_id`, `title`, `year`, `poster_url`, `watched_date` ISO `YYYY-MM-DD`, `rating`) + `opening_posters` (up to 8 distinct movies ranked by favorite/rating/recency).
      - `top_genre_posters` (up to 3 distinct top-rated movies in the `#1` genre) + `representative_title` & `representative_poster_url` per ranked genre item using greedy cross-row movie deduplication (falling back cleanly only when every film in a genre was already claimed).
      - `sample_movies` (up to 3 distinct top-rated watched movies `{ movie_id, title, poster_url }`) on `PersonStat` / `PersonStatDTO` for `top_directors` (1–3 fanned posters) and `top_cast` (highest-rated watched film poster thumbnail).

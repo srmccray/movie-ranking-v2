@@ -8,6 +8,8 @@ target_bc: analytics
 dependencies:
   - TASK-0051
   - TASK-0053
+  - TASK-0058
+  - TASK-0066
 governing_adrs:
   - ADR-0007
   - ADR-0017
@@ -33,12 +35,12 @@ Extend the unified slide-over flyout (`AnalyticsDrilldownDrawer` + `GET /api/v1/
      - `format` (`theater | home | airplane`): `(s.watch_format or "").lower() == value.lower()` within active time scope (`label`: `"Theater Watches"`, `"Home Watches"`, `"Airplane Watches"`).
      - `runtime` (`<90m | 90-119m | 120-149m | 150m+`): reuses `_RUNTIME_BUCKETS` from `analytics.dashboard_sections` (`label`: `"Runtime: 120-149m"`).
      - `language` (ISO code, e.g. `en`, `ko`): `(s.original_language or "").strip().lower() == value.strip().lower()` within active time scope (`label`: `"Language: EN"`).
-   - Export updated OpenAPI (`web/openapi.json`, `schema.generated.ts`), update `DrilldownKind` in `web/src/api/client.ts`, and support `"Open in Movies →"` inside `AnalyticsDrilldownDrawer` when `kind === "rating"` in addition to `genre` and `tag`.
+   - Export updated OpenAPI (`web/openapi.json`, `schema.generated.ts`), update `DrilldownKind` in `web/src/api/client.ts`, document the new `kind` values in `docs/reference/api-endpoints.md`, and support `"Open in Movies →"` inside `AnalyticsDrilldownDrawer` when `kind === "rating"` or `kind === "format"` (via `TASK-0066`) in addition to `genre` and `tag`.
 
 2. **Interactive Frontend Triggers (`ActivityHeatmap.tsx`, `AnalyticsRhythmAndBellCurve.tsx`, `AnalyticsDeepDiveCards.tsx`, `AnalyticsView.tsx`)**:
    - **Activity Heatmap**: Preserve hover/focus tooltip & live footer (`"{count} watches on ..."`), and make populated squares (`day.count > 0`) clickable to open `onDrilldown("day", day.dateStr, e.currentTarget)` (zero-watch squares stay non-clickable `cursor: default`).
    - **Rating Bell Curve & Viewing Rhythm**: Make populated `1★`–`5★` bell-curve columns (`kind: "rating"`), populated `12-Month Viewing Pace` month columns (`kind: "month"`), and populated `Weekday Cadence` bars (`kind: "weekday"`) interactive buttons with clear focus/hover affordances.
-   - **Venue Formats, Runtime & World Cinema**: Make populated `Venue Formats` rows (`kind: "format"`), populated `Runtime` bucket rows (`kind: "runtime"`), and `World Cinema` language badges (`kind: "language"`) interactive buttons alongside existing `Top Tags` (`kind: "tag"`) pills.
+   - **Venue Formats, Runtime & World Cinema**: Make populated `Venue Formats` rows (`kind: "format"`, preserving `<WatchFormatIcon />` from `TASK-0058`), populated `Runtime` bucket rows (`kind: "runtime"`), and `World Cinema` language badges (`kind: "language"`) interactive buttons alongside existing `Top Tags` (`kind: "tag"`) pills.
 
 3. **Verification Scope**:
    - Hypothesis `@given` + deterministic property tests (`>=80%` `mutmut` kill score on `drilldown.py` and `drilldown_matchers.py`), FastAPI frontdoor & BDD tests, Vitest specs covering all 7 new flyout triggers + in-drawer `MovieDetailDrawer` push/pop, and Playwright E2E + `@axe-core/playwright` checks.
