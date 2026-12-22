@@ -71,6 +71,26 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   }
   await page.getByRole("button", { name: "Analytics" }).first().click();
   await expect(page.locator(".bell-curve-svg")).toBeVisible();
+  for (const [vw, vh, expectedRows] of [
+    [1024, 800, 1],
+    [720, 800, 2],
+    [390, 844, 3],
+  ] as const) {
+    await page.setViewportSize({ width: vw, height: vh });
+    const kpiGeometry = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll<HTMLElement>(".analytics-kpi-card"));
+      const rows = new Set(cards.map((c) => Math.round(c.getBoundingClientRect().y)));
+      return {
+        count: cards.length,
+        rowCount: rows.size,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      };
+    });
+    expect(kpiGeometry.count).toBe(6);
+    expect(kpiGeometry.rowCount).toBe(expectedRows);
+    expect(kpiGeometry.overflow).toBe(false);
+  }
+  await page.setViewportSize({ width: 1024, height: 800 });
   await expectAccessible(page, "dark mode analytics");
   await page.getByRole("button", { name: "Movie Ranking home" }).click();
   await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
