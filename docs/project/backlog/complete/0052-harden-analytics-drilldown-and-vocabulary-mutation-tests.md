@@ -1,7 +1,9 @@
 ---
 id: '0052'
 title: "Harden analytics drill-down and library vocabulary property tests to exceed 80% mutmut threshold"
-status: Refined
+status: Complete
+prs:
+  - "#80"
 created: 2026-12-22
 persona: Morgan
 target_bc: analytics
