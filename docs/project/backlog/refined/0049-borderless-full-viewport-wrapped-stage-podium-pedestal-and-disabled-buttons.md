@@ -1,7 +1,7 @@
 ---
 id: '0049'
 title: "Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web
@@ -34,8 +34,9 @@ Upgrade Wrapped from a cramped `440px` bordered card into **Option 1: Borderless
 4. **Global `.btn:disabled` Styling (`web/src/styles/app.css`)**:
    - Add `.btn:disabled` (`opacity: 0.42; cursor: not-allowed; pointer-events: none;`) so disabled buttons visibly dim everywhere in the app.
 
-## Mutation & Property Scope
-Frontend Vitest specs (`WrappedView.test.tsx`), Playwright E2E (`app.spec.ts`, `milestone10.spec.ts`), and `@axe-core/playwright` contrast & responsive viewport checks.
+## Generative Property Invariants & Mutation Testing Scope
+- **UI & Accessibility Invariants**: Borderless `100vw` stage bleeds without horizontal scroll overflow (`scrollWidth <= clientWidth`), `#1` podium slot stays strictly higher than `#2`/`#3` regardless of title wrapping or `prefers-reduced-motion`, slide `1` hides `Previous slide`, final slide replaces `Next slide` with `↺ Replay`, and `.btn:disabled` dims visibly.
+- **INVEST & Modularity**: Scoped to `YearInReviewView.tsx`, `WrappedSlideCard.tsx`, `WrappedStageVisuals.tsx`, `wrapped.css`, `tokens.css`, `app.css`, and test specs (`<400` lines per file, `0` new npm deps).
 
 ## Definition of Done
 1. Wrapped renders borderless edge-to-edge across desktop and mobile viewports with `#1` podium visibly highest, slide `1` hiding `Previous`, final slide showing `↺ Replay` instead of `Next slide`, and `.btn:disabled` visibly dimmed.

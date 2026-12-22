@@ -50,4 +50,4 @@ component: analytics
 - [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
 - [`TASK-0034`: Wrapped visual design & storytelling research spike (options exploration)](../../backlog/complete/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - [`TASK-0035`: Wrapped kinetic story-stage visual & share-card overhaul](../../backlog/complete/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
-- [`TASK-0049`: Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled](../../backlog/proposed/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
+- [`TASK-0049`: Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled](../../backlog/refined/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)

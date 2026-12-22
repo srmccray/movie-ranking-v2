@@ -1,7 +1,7 @@
 ---
 id: '0048'
 title: "Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Sam
 target_bc: library
@@ -37,8 +37,10 @@ Fix immediate UI state synchronization when saving `watched_with` and `tags` inl
 4. **1-Tap Vocabulary Filter Pills (`web/src/components/LibraryFilterModal.tsx`)**:
    - Surface clickable existing `tags` and `watched_with` pills inside `LibraryFilterModal` alongside text input filtering so filtering is 1-tap.
 
-## Mutation & Property Scope
-Backend API & vocabulary aggregation tests (`tests/test_watch_enrichment.py`), Vitest specs (immediate inline `watched_with` & `tags` rendering without refresh, Pattern A chip/combobox selection, `LibraryFilterModal` vocabulary pills), Playwright E2E, and `@axe-core/playwright` checks.
+## Generative Property Invariants & Mutation Testing Scope
+- **Domain Property Invariants**: `aggregate_vocabulary` deduplicates tags and companions deterministically, preserves first-seen companion casing, and sorts by descending frequency then lexicographical value (`tests/test_library_properties.py`).
+- **Mutation Testing**: `src/library/domain.py` maintains `>=80%` mutant kill score under `mutmut`.
+- **INVEST & Modularity**: Extracts reusable `<TokenPillInput />` (`<240` lines) and keeps all backend/frontend files `<400` lines with zero new npm dependencies.
 
 ## Definition of Done
 1. Editing `watched_with` or `tags` inline on a watch card renders normalized pills on the tile immediately upon save without a page reload.
