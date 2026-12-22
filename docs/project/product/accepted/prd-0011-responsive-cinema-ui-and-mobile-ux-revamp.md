@@ -42,6 +42,7 @@ component: web
 - [`US-0034`: Modernize top navigation bar and compact account header](../../user_stories/accepted/us-0034-modernize-top-navigation-and-account-header.md)
 - [`US-0035`: Polish movie logging modal, control baseline alignment, and feed action hierarchy](../../user_stories/accepted/us-0035-align-log-movie-composer-and-control-ergonomics.md)
 - [`US-0039`: Streamline library search and filters with progressive disclosure and active filter pills](../../user_stories/accepted/us-0039-streamline-library-search-and-progressive-filter-ux.md)
+- [`US-0047`: Incorporate custom clapperboard-podium brand logo across navigation, sign-in, favicons/PWA, Wrapped share cards, and README](../../user_stories/accepted/us-0047-incorporate-custom-brand-logo-favicons-pwa-and-share-crest.md)
 
 ## Implementing Backlog Tasks
 
@@ -49,3 +50,4 @@ component: web
 - [`TASK-0030`: Modern unified top navigation bar & compact account menu](../../backlog/complete/0030-modern-unified-top-navigation-and-account-menu.md)
 - [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/complete/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
 - [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/complete/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
+- [`TASK-0046`: Incorporate custom brand logo across top nav, sign-in hero, favicons/PWA, Wrapped share crest, OIDC client, and README](../../backlog/proposed/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)

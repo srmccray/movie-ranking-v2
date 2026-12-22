@@ -39,8 +39,12 @@ component: library
 
 - [`US-0030`: Enrich watches with notes, format, tags, favorites and rewatchability](../../user_stories/accepted/us-0030-enrich-watches-with-notes-format-tags-favorites-and-rewatchability.md)
 - [`US-0033`: Streamline watch formats to theater, home, and airplane](../../user_stories/accepted/us-0033-streamline-watch-formats-to-theater-home-and-airplane.md)
+- [`US-0045`: Start new movie logs with no stars preselected and Home as the default watch format](../../user_stories/accepted/us-0045-unselected-star-default-and-home-watch-format-on-add.md)
+- [`US-0046`: Track who I watched a movie with via lightweight companion pills in add, edit, and feed views](../../user_stories/accepted/us-0046-track-watched-with-companion-pills-on-watches.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/complete/0025-low-friction-watch-enrichment-tags-and-favorites.md)
 - [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/complete/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
+- [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
+- [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/proposed/0045-per-watch-watched-with-companion-pills-and-filtering.md)

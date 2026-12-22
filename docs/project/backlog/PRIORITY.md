@@ -2,8 +2,16 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0038 (Proposed)**: [`0038-fix-repeating-viewport-radial-gradient-background-on-short-states`](proposed/0038-fix-repeating-viewport-radial-gradient-background-on-short-states.md)
+- **TASK-0038 (Proposed)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](proposed/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
+- **TASK-0039 (Proposed)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
+- **TASK-0046 (Proposed)**: [`0046-brand-logo-system-favicons-pwa-manifest-and-share-crest`](proposed/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)
+- **TASK-0043 (Proposed)**: [`0043-google-only-signin-via-oidc-idp-hint-and-client-policy`](proposed/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
+- **TASK-0044 (Proposed)**: [`0044-unselected-initial-rating-and-default-home-format-on-add`](proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
+- **TASK-0045 (Proposed)**: [`0045-per-watch-watched-with-companion-pills-and-filtering`](proposed/0045-per-watch-watched-with-companion-pills-and-filtering.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
+- **TASK-0040 (Proposed)**: [`0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover`](proposed/0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover.md)
+- **TASK-0041 (Proposed)**: [`0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve`](proposed/0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve.md)
+- **TASK-0042 (Proposed)**: [`0042-analytics-cinema-deep-dives-decades-auteurs-calibration-and-cross-links`](proposed/0042-analytics-cinema-deep-dives-decades-auteurs-calibration-and-cross-links.md)
 - **TASK-0032 (Complete)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](complete/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
 - **TASK-0034 (Complete)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](complete/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - **TASK-0036 (Complete)**: [`0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet`](complete/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)

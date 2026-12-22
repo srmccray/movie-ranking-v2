@@ -38,6 +38,7 @@ component: analytics
 - [`US-0005`: Explore my viewing analytics](../../user_stories/accepted/us-0005-explore-my-viewing-analytics.md)
 - [`US-0019`: View GitHub-style rolling-year activity heatmap](../../user_stories/accepted/us-0019-view-github-style-rolling-year-activity-heatmap.md)
 - [`US-0027`: View genre spiderweb radar breakdown](../../user_stories/accepted/us-0027-view-genre-spiderweb-radar-breakdown.md)
+- [`US-0043`: Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover](../../user_stories/accepted/us-0043-explore-rich-time-scoped-bento-cinema-analytics.md)
 
 ## Implementing Backlog Tasks
 
@@ -45,3 +46,6 @@ component: analytics
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0015`: Per-watch inline-editable feed tiles & activity heatmap](../../backlog/complete/0015-per-watch-editable-tiles-and-activity-heatmap.md)
 - [`TASK-0022`: Zero-dependency polar SVG genre spiderweb radar chart](../../backlog/complete/0022-genre-spiderweb-radar-chart.md)
+- [`TASK-0040`: Time-scoped analytics dashboard backend aggregator and dynamic year rollover](../../backlog/proposed/0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover.md)
+- [`TASK-0041`: Analytics Bento layout, time-scope bar, viewing rhythm, integrated radar & rating bell curve](../../backlog/proposed/0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve.md)
+- [`TASK-0042`: Analytics cinema deep-dive cards (decades, hot takes, poster auteurs, formats) & drawer cross-links](../../backlog/proposed/0042-analytics-cinema-deep-dives-decades-auteurs-calibration-and-cross-links.md)
