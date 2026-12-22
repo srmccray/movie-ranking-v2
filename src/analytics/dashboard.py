@@ -62,7 +62,7 @@ def _current_streak(dates: set[date], reference_date: date) -> int:
     return streak
 
 
-def _filter_scope(
+def filter_scope(
     samples: Sequence[DashboardWatchSample],
     *,
     scope: DashboardScope,
@@ -81,6 +81,9 @@ def _filter_scope(
         scoped = [s for s in samples if start_d <= s.watched_date <= end_d]
         return scoped, None, start_d, end_d
     return list(samples), None, start_d, end_d
+
+
+_filter_scope = filter_scope
 
 
 def _compute_monthly_pace(

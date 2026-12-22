@@ -168,6 +168,18 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page, "analytics with activity heatmap and genre radar");
 
+  // 5b. Analytics drill-down flyout & in-place MovieDetailDrawer push/pop (US-0052)
+  await page.getByRole("button", { name: /Inspect films directed by Denis Villeneuve/i }).click();
+  await expect(page.getByRole("dialog", { name: /Denis Villeneuve/i })).toBeVisible();
+  await expectAccessible(page, "analytics drilldown flyout open");
+  await page.getByRole("button", { name: /Inspect Dune: Part Two/i }).click();
+  await expect(page.getByRole("button", { name: /← Back to Denis Villeneuve/i })).toBeVisible();
+  await expect(page.locator(".drawer-backdrop")).toHaveCount(1);
+  await page.getByRole("button", { name: /← Back to Denis Villeneuve/i }).click();
+  await expect(page.getByRole("dialog", { name: /Denis Villeneuve/i })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   // 6. Wrapped Year in Review borderless stage, terminal Replay, & taint-safe canvas PNG export (US-0032, US-0050)
   await page.getByRole("navigation", { name: /Primary sections/i }).getByRole("button", { name: "Wrapped" }).click();
   await expect(page.getByRole("region", { name: /Year in review story deck/i })).toBeVisible();

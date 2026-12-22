@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/drilldown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Analytics Drilldown */
+        get: operations["get_analytics_drilldown_api_v1_analytics_drilldown_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/genres": {
         parameters: {
             query?: never;
@@ -562,6 +579,63 @@ export interface components {
             unique_movies: number;
             /** Watches */
             watches: number;
+        };
+        /**
+         * DrilldownMovieItemDTO
+         * @description Single watched film row in an analytics drill-down flyout.
+         */
+        DrilldownMovieItemDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Is Favorite */
+            is_favorite: boolean;
+            /**
+             * Last Watched Date
+             * Format: date
+             */
+            last_watched_date: string;
+            /** Latest Rating */
+            latest_rating: number;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Title */
+            title: string;
+            /** Watches */
+            watches: number;
+            /** Year */
+            year: number | null;
+        };
+        /**
+         * DrilldownResponseDTO
+         * @description Time-scoped analytics drill-down payload.
+         */
+        DrilldownResponseDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Items */
+            items: components["schemas"]["DrilldownMovieItemDTO"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "genre" | "director" | "cast" | "decade" | "tag";
+            /** Label */
+            label: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "rolling_12m" | "year";
+            /** Selected Year */
+            selected_year: number | null;
+            /** Total Watches */
+            total_watches: number;
+            /** Unique Movies */
+            unique_movies: number;
+            /** Value */
+            value: string;
         };
         /**
          * EditWatchRequestDTO
@@ -1374,6 +1448,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_analytics_drilldown_api_v1_analytics_drilldown_get: {
+        parameters: {
+            query: {
+                kind: "genre" | "director" | "cast" | "decade" | "tag";
+                value: string;
+                scope?: "all" | "rolling_12m" | "year";
+                year?: number | null;
+                today?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrilldownResponseDTO"];
                 };
             };
             /** @description Validation Error */

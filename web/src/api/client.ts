@@ -16,6 +16,8 @@ export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
 export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
+export type DrilldownKind = "genre" | "director" | "cast" | "decade" | "tag";
+export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
 export type WatchFilters = {
@@ -32,6 +34,7 @@ export type WatchFilters = {
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const movieDetailCache = new Map<string, MovieDetailResponse>();
+const drilldownCache = new Map<string, AnalyticsDrilldownResponse>();
 let vocabularyCache: LibraryVocabulary | null = null;
 type SessionExpiredListener = () => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
@@ -46,6 +49,7 @@ export function onSessionExpired(listener: SessionExpiredListener): () => void {
 
 function notifySessionExpired(): void {
   movieDetailCache.clear();
+  drilldownCache.clear();
   vocabularyCache = null;
   for (const listener of sessionExpiredListeners) {
     listener();
@@ -130,6 +134,7 @@ export const api = {
   getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, true),
   logout: async () => {
     movieDetailCache.clear();
+    drilldownCache.clear();
     vocabularyCache = null;
     return apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false);
   },
@@ -195,6 +200,7 @@ export const api = {
       body: JSON.stringify(payload),
     });
     movieDetailCache.delete(entry.movie_id);
+    drilldownCache.clear();
     vocabularyCache = null;
     return entry;
   },
@@ -217,12 +223,14 @@ export const api = {
       body: JSON.stringify(payload),
     });
     movieDetailCache.delete(entry.movie_id);
+    drilldownCache.clear();
     vocabularyCache = null;
     return entry;
   },
   deleteWatch: async (watchId: string) => {
     await apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" });
     movieDetailCache.clear();
+    drilldownCache.clear();
     vocabularyCache = null;
   },
   clearVocabularyCache: () => {
@@ -249,6 +257,25 @@ export const api = {
     if (params?.year !== undefined) query.set("year", String(params.year));
     const qs = query.toString();
     return apiFetch<AnalyticsDashboardResponse>(`/api/v1/analytics/dashboard${qs ? `?${qs}` : ""}`);
+  },
+  getAnalyticsDrilldown: async (params: {
+    kind: DrilldownKind;
+    value: string;
+    scope?: "all" | "rolling_12m" | "year";
+    year?: number;
+  }): Promise<AnalyticsDrilldownResponse> => {
+    const query = new URLSearchParams({
+      kind: params.kind,
+      value: params.value,
+      scope: params.scope ?? "all",
+    });
+    if (params.year !== undefined) query.set("year", String(params.year));
+    const key = query.toString();
+    const cached = drilldownCache.get(key);
+    if (cached) return cached;
+    const data = await apiFetch<AnalyticsDrilldownResponse>(`/api/v1/analytics/drilldown?${key}`);
+    drilldownCache.set(key, data);
+    return data;
   },
   getWrapped: (params?: { year?: number; scope?: "year" | "all" }) => {
     const query = new URLSearchParams();

@@ -284,3 +284,34 @@
   gap: 4px;
   min-width: 0;
 }
+
+.decade-row-btn {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.decade-row-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.tag-pill-btn {
+  cursor: pointer;
+  font: inherit;
+  background: var(--bg-elevated);
+}
+
+.tag-pill-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.drilldown-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}

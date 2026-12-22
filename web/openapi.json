@@ -476,6 +476,151 @@
         "title": "DecadeStatDTO",
         "type": "object"
       },
+      "DrilldownMovieItemDTO": {
+        "description": "Single watched film row in an analytics drill-down flyout.",
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "is_favorite": {
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "last_watched_date": {
+            "format": "date",
+            "title": "Last Watched Date",
+            "type": "string"
+          },
+          "latest_rating": {
+            "title": "Latest Rating",
+            "type": "integer"
+          },
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "poster_url",
+          "watches",
+          "latest_rating",
+          "average_rating",
+          "last_watched_date",
+          "is_favorite"
+        ],
+        "title": "DrilldownMovieItemDTO",
+        "type": "object"
+      },
+      "DrilldownResponseDTO": {
+        "description": "Time-scoped analytics drill-down payload.",
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrilldownMovieItemDTO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "genre",
+              "director",
+              "cast",
+              "decade",
+              "tag"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "all",
+              "rolling_12m",
+              "year"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "selected_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Year"
+          },
+          "total_watches": {
+            "title": "Total Watches",
+            "type": "integer"
+          },
+          "unique_movies": {
+            "title": "Unique Movies",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "label",
+          "scope",
+          "selected_year",
+          "total_watches",
+          "unique_movies",
+          "average_rating",
+          "items"
+        ],
+        "title": "DrilldownResponseDTO",
+        "type": "object"
+      },
       "EditWatchRequestDTO": {
         "description": "Request body for PATCH /api/v1/library/watches/{watch_id}.",
         "properties": {
@@ -2814,6 +2959,116 @@
           }
         },
         "summary": "Get Dashboard",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/drilldown": {
+      "get": {
+        "operationId": "get_analytics_drilldown_api_v1_analytics_drilldown_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "genre",
+                "director",
+                "cast",
+                "decade",
+                "tag"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "value",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Value",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "rolling_12m",
+                "year"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "today",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Today"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrilldownResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Analytics Drilldown",
         "tags": [
           "analytics"
         ]

@@ -16,7 +16,7 @@ import {
 type Props = {
   genres: GenreDatum[];
   totalWatches: number;
-  onSelectGenre?: (genreId: number) => void;
+  onSelectGenre?: (genreId: number, triggerEl: HTMLElement | null) => void;
 };
 
 export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) {
@@ -100,8 +100,17 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
             const val = getMetricValue(axis, metric);
             const r = (Math.max(0, Math.min(val, maxVal)) / maxVal) * RADAR_RADIUS;
             const { x, y } = polarToCartesian(idx * angleStep, r);
+            const clickable = Boolean(onSelectGenre && axis.watch_count > 0);
             return (
-              <circle key={axis.genre_id} cx={x} cy={y} r={4} className="genre-radar-point">
+              <circle
+                key={axis.genre_id}
+                cx={x}
+                cy={y}
+                r={clickable ? 5 : 4}
+                className="genre-radar-point"
+                style={clickable ? { cursor: "pointer" } : undefined}
+                onClick={clickable ? () => onSelectGenre?.(axis.genre_id, null) : undefined}
+              >
                 <title>
                   {axis.genre_name}:{" "}
                   {metric === "count" ? `${axis.watch_count} watches` : `${axis.average_rating.toFixed(1)} ★`}
@@ -111,20 +120,36 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
           })}
         </svg>
 
-        <div className="genre-radar-labels" aria-hidden="true">
+        <div className="genre-radar-labels">
           {axes.map((axis, idx) => {
             const { x, y } = polarToCartesian(idx * angleStep, RADAR_RADIUS + 34);
             const val = getMetricValue(axis, metric);
             const formatted =
               val > 0 ? (metric === "count" ? String(val) : `${val.toFixed(1)}★`) : "0";
+            const style = {
+              left: `${(x / RADAR_SIZE) * 100}%`,
+              top: `${(y / RADAR_SIZE) * 100}%`,
+            };
+            if (onSelectGenre && axis.watch_count > 0) {
+              return (
+                <button
+                  key={axis.genre_id}
+                  type="button"
+                  className="genre-radar-label is-interactive"
+                  style={style}
+                  aria-label={`Inspect ${axis.genre_name} films`}
+                  onClick={(e) => onSelectGenre(axis.genre_id, e.currentTarget)}
+                >
+                  <span className="genre-radar-label-name">{axis.genre_name}</span>
+                  <span className="genre-radar-label-value">{formatted}</span>
+                </button>
+              );
+            }
             return (
               <div
                 key={axis.genre_id}
                 className={`genre-radar-label ${axis.watch_count === 0 ? "is-empty" : ""}`}
-                style={{
-                  left: `${(x / RADAR_SIZE) * 100}%`,
-                  top: `${(y / RADAR_SIZE) * 100}%`,
-                }}
+                style={style}
               >
                 <span className="genre-radar-label-name">{axis.genre_name}</span>
                 {axis.watch_count > 0 && (
@@ -166,8 +191,8 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
                   key={g.genre_id}
                   type="button"
                   className="genre-bar-btn"
-                  aria-label={`Filter library by ${g.genre_name}`}
-                  onClick={() => onSelectGenre(g.genre_id)}
+                  aria-label={`Inspect ${g.genre_name} films`}
+                  onClick={(e) => onSelectGenre(g.genre_id, e.currentTarget)}
                 >
                   <span>{g.genre_name}</span>
                   <div className="bar-track">
