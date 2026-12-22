@@ -65,3 +65,4 @@
 | `US-0062` | Explore an expanded 10-slide adaptive Wrapped narrative with Viewing Rhythm & Marathon Day, 5-Star Hits, 1-Star Duds (with smart fallback), Critic vs Crowd Hot Takes, Movie Crew & Vibe Tags, and World Cinema Passport | Accepted | Sam | FEAT-ANAL-62 | `PRD-0012` |
 | `US-0063` | Eliminate Analytics Bento vertical whitespace gaps via balanced 2-column stacks and explore Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards | Accepted | Sam | FEAT-ANAL-63 | `PRD-0003` |
 | `US-0064` | Customize the app's ambient background from the Account menu across Genre Aura (default), Latest Watch Glow, Poster Wall Mosaic, Velvet Cinema, and Obsidian Minimal | Accepted | Quinn | FEAT-WEB-64 | `PRD-0009` |
+| `US-0065` | Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation | Accepted | Quinn | FEAT-WEB-65 | `PRD-0011` |

@@ -3,6 +3,7 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0053 (Proposed)**: [`0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment`](proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
+- **TASK-0065 (Proposed)**: [`0065-consistent-button-and-control-hover-states-and-two-step-delete-progression`](proposed/0065-consistent-button-and-control-hover-states-and-two-step-delete-progression.md)
 - **TASK-0054 (Proposed)**: [`0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages`](proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
 - **TASK-0063 (Proposed)**: [`0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards`](proposed/0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards.md)
 - **TASK-0057 (Proposed)**: [`0057-alphabetical-sorting-for-displayed-companions-and-tags`](proposed/0057-alphabetical-sorting-for-displayed-companions-and-tags.md)
