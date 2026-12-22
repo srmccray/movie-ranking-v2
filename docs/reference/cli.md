@@ -25,8 +25,9 @@ Local developer experience CLI (`--port` defaults to `8100`, non-conflicting wit
 - `uv run python scripts/register_oidc_client.py [--admin-key-ssm /identity-service/prod/ADMIN_API_KEY] [--dry-run|--apply]`: Idempotently registers `https://movies.stephenmccray.com/api/v1/auth/callback` on `movie-ranking-web` in `identity-service` (`--replace-redirect-uris` prunes retired callbacks).
 - `uv run python scripts/simulate_deploy_iam.py [--role-arn "$AWS_DEPLOY_ROLE_ARN"] [--check-diff-file /tmp/cdk-diff.txt]`: Checks PR `cdk diff` output for destructive replacements and simulates required IAM actions.
 
-## `scripts/smoke_check.py` & `scripts/verify_branch_protection.py`
-- `uv run python scripts/smoke_check.py --base-url https://movies.stephenmccray.com [--retries 5]`: Probes `/healthz`, `/healthz?check_db=true`, and `/` SPA HTML.
+## `scripts/smoke_check.py`, `scripts/build_docs.py` & `scripts/verify_branch_protection.py`
+- `uv run python scripts/smoke_check.py --base-url https://movies.stephenmccray.com [--no-check-db] [--retries 5]`: Probes `/healthz?check_db=true` (or `/healthz` with `--no-check-db` to keep Neon scaled to zero) and `/` SPA HTML.
+- `uv run python scripts/build_docs.py --out site [--base-url /movie-ranking-v2/]`: Renders the static Diataxis documentation site and OpenAPI reference.
 - `uv run python scripts/verify_branch_protection.py [--check|--apply]`: Audits or enforces GitHub `main` branch protection rules.
 
 ## `scripts/ci_invariants.py` & `scripts/specops_guard.py`
