@@ -51,6 +51,7 @@
 - Add single-flight token refresh mutex and graceful session-expiry recovery (`TASK-0039`).
 - Scope Movie Ranking sign-in to Google via OIDC `idp_hint=google` and per-client `identity-service` policy (`TASK-0043`).
 - Default new watch logs to unselected star rating and `Home` viewing format (`TASK-0044`).
+- Track per-watch `"Watched with"` companion pills in add/edit UI, feed tiles, and library filters (`TASK-0045`).
 - Implement the Wrapped visual direction selected from `TASK-0034` (`TASK-0035`).
 - Deliver time-scoped Bento cinema analytics (`M1`–`M7`), dynamic 2027+ year rollover, and drawer/library cross-links (`TASK-0040`, `TASK-0041`, `TASK-0042`).
 
