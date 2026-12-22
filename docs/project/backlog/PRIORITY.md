@@ -6,6 +6,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0033 (Proposed)**: [`0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers`](proposed/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
 - **TASK-0030 (Proposed)**: [`0030-modern-unified-top-navigation-and-account-menu`](proposed/0030-modern-unified-top-navigation-and-account-menu.md)
 - **TASK-0031 (Proposed)**: [`0031-ui-usability-control-alignment-and-log-watch-composer-polish`](proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
+- **TASK-0036 (Proposed)**: [`0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet`](proposed/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
 - **TASK-0034 (Proposed)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](proposed/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
 - **TASK-0032 (Proposed)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](proposed/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
