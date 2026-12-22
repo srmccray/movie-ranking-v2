@@ -61,3 +61,4 @@
 | `US-0058` | Represent watch formats with accessible House, Cinema Ticket, and Airplane SVG icon badges on cards/detail views and icon+text labels in pickers and charts | Accepted | Quinn | FEAT-WEB-58 | `PRD-0010` |
 | `US-0059` | Enrich Wrapped Slides 1–4 with non-interactive movie poster bookends, period mosaics, deduplicated genre thumbnails, fanned filmography stacks, and superlative spotlight cards | Accepted | Quinn | FEAT-ANAL-59 | `PRD-0012` |
 | `US-0060` | Experience cohesive 60fps app-wide motion across navigation, flyouts/modals, inline edit accordions, search menus, morphing analytics charts, and tactile micro-interactions | Accepted | Quinn | FEAT-WEB-60 | `PRD-0011` |
+| `US-0061` | Experience Wrapped with 4-beat chapter choreography, count-up hero numbers, sequential podium reveals, and an accessible adaptive auto-advance story timer | Accepted | Quinn | FEAT-WEB-61 | `PRD-0012` |
