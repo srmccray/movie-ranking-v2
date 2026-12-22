@@ -25,6 +25,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `POST /api/v1/library/watches` | Required | Log watch/rewatch (`tmdb_id`, `rating 1..5`, optional `watched_at`, `notes`, `would_not_rewatch`, `watch_format` [`theater \| home \| airplane`], `watched_with`, `is_favorite`, `tags`) |
 | `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `watched_with`, `exclude_would_not_rewatch`) |
 | `GET /api/v1/library/rewatch-pick` | Required | Picks a random eligible rewatch (`4+ ★` by default, excluding `would_not_rewatch` entries) |
+| `GET /api/v1/library/vocabulary` | Required | Owner-scoped `{tags, watched_with}` frequencies ordered by usage count descending |
 | `GET /api/v1/library/movies/{movie_id}` | Required | Rich movie detail drawer payload served strictly from Postgres (`0` outbound TMDB calls) |
 | `GET /api/v1/library?page=1&page_size=20&sort=recent` | Required | Paginated owner library (`recent`, `rating`, `title`) |
 | `GET /api/v1/library/{entry_id}` | Required | Entry detail with newest-first `watches` |
@@ -40,6 +41,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `GET /api/v1/analytics/genres` | Required | Genre watch counts & average ratings |
 | `GET /api/v1/analytics/ratings` | Required | `1..5` rating distribution |
 | `GET /api/v1/analytics/dashboard?scope=all\|rolling_12m\|year&year=YYYY` | Required | Single-query M1–M7 Bento analytics payload (dynamic `available_years`, KPIs, rhythm, bell curve, decades, critic calibration, poster-anchored auteurs/cast, formats, runtime, language, tags) from Postgres |
+| `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched film breakdown for a clicked genre, director, cast member, release decade, or tag (`0` TMDB calls) |
 | `GET /api/v1/analytics/wrapped?year=YYYY&scope=year\|all` | Required | Deterministic Year in Review report (`available_years`, archetype, top directors/cast, era span, format split, podium) from Postgres (`0` TMDB calls) |
 | `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle and re-pull fresh TMDB stats |
 | `GET /api/v1/imports/v1-migration/verify` | Required | Compute persisted `movie_count`, `ranking_count`, and SHA-256 checksum |

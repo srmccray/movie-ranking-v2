@@ -1,7 +1,9 @@
 ---
 id: '0049'
 title: "Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled"
-status: Refined
+status: Complete
+prs:
+  - "#75"
 created: 2026-12-21
 persona: Quinn
 target_bc: web
