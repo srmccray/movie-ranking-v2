@@ -74,6 +74,21 @@ All three concepts use **native CSS, inline SVG, DOM, and HTML5 `<canvas>` (`0` 
 
 ---
 
-## 3. Recommendation for `TASK-0035`
+## 3. Selected Direction for `TASK-0035`: Neon Cinema Aura + Blurred TMDB Poster Color-Wash Hybrid
 
-- **Recommended Pick**: **Option 1 ("Neon Cinema Aura")**, optionally borrowing the blurred `#1` poster ambient glow subtly behind Slide 5's staggered 3-poster podium. It directly solves the flat dark-box problem while keeping `wrappedCanvas.ts` 100% taint-safe and WCAG 2.1 AA compliant.
+**Decision**: Combine **Option 1 ("Neon Cinema Aura")** with **Option 3's blurred TMDB poster color-wash backdrop** as a zero-dependency (`ADR-0026`) three-layer stage architecture:
+
+1. **Layer 0 — Per-Slide Neon Cinema Aura Base Mesh**:
+   - Each slide keeps its distinct multi-stop radial mesh palette (`opening`: electric indigo/violet, `genres`: emerald/cyan, `credits`: amber/crimson, `eras`: cobalt/gold, `podium`: royal obsidian/gold) so advancing chapters shifts chromatic mood immediately and guarantees a vibrant fallback whenever `poster_url` is `null`.
+2. **Layer 1 — Dynamic Blurred TMDB Poster Color-Wash (`<img aria-hidden="true" />`)**:
+   - Reuses cached TMDB `poster_url` values already returned in `WrappedResponse` with zero extra API or database calls:
+     - `opening` & `podium`: `podium[0]?.poster_url`
+     - `genres`: `podium[1]?.poster_url ?? podium[0]?.poster_url`
+     - `credits`: `podium[2]?.poster_url ?? podium[0]?.poster_url`
+     - `eras`: `biggest_blockbuster?.poster_url ?? hidden_gem?.poster_url ?? podium[0]?.poster_url`
+   - Styled with `inset: -14%`, `filter: blur(42px) saturate(1.55) brightness(0.75)`, controlled opacity (`0.36`, boosted to `0.46` on `podium`), `onError` hide fallback, and cross-fade transitions disabled automatically under `prefers-reduced-motion: reduce`.
+   - Because decorative DOM `<img>` rendering performs no pixel readback, TMDB CDN images render cleanly with zero CORS issues.
+3. **Layer 2 — WCAG 2.1 AA Contrast Vignette Scrim & Frosted Cards**:
+   - A directional dark vignette scrim (`rgba(8, 11, 19, 0.50)` -> `rgba(8, 11, 19, 0.90)`) plus frosted stat surfaces (`rgba(11, 15, 26, 0.72)` with `backdrop-filter: blur(12px)`) guarantees `>= 4.5:1` body text contrast and `>= 3:1` display contrast regardless of poster brightness.
+4. **Taint-Safe Hybrid `<canvas>` PNG Share Card (`web/src/utils/wrappedCanvas.ts`)**:
+   - Renders the Neon Cinema Aura radial gradients, vector mini Genre Aura polygon, and staggered 3-poster podium; when `posterImages[0]` loads cleanly with `crossOrigin="anonymous"`, composites a blurred `#1` poster color-wash (`ctx.filter = "blur(44px) saturate(1.5)"`, `globalAlpha = 0.34`) beneath the contrast scrim, falling back automatically to the pure Neon Cinema Aura radial mesh if CORS blocks bitmap readback.
