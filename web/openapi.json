@@ -144,6 +144,20 @@
             ],
             "title": "Watched At"
           },
+          "watched_with": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched With"
+          },
           "would_not_rewatch": {
             "anyOf": [
               {
@@ -567,6 +581,20 @@
               }
             ],
             "title": "Watched At"
+          },
+          "watched_with": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched With"
           },
           "would_not_rewatch": {
             "default": false,
@@ -1567,6 +1595,13 @@
             "title": "Watched At",
             "type": "string"
           },
+          "watched_with": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watched With",
+            "type": "array"
+          },
           "would_not_rewatch": {
             "default": false,
             "title": "Would Not Rewatch",
@@ -1732,6 +1767,13 @@
             "format": "date-time",
             "title": "Watched At",
             "type": "string"
+          },
+          "watched_with": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watched With",
+            "type": "array"
           },
           "would_not_rewatch": {
             "default": false,
@@ -2633,6 +2675,23 @@
                 }
               ],
               "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watched_with",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watched With"
             }
           },
           {

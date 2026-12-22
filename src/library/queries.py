@@ -12,7 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import normalize_entry_tags, normalize_utc
+from library.domain import normalize_entry_tags, normalize_utc, normalize_watched_with
 from library.models import LibraryEntryModel, WatchEventModel
 
 WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
@@ -30,6 +30,7 @@ class WatchFilterParams:
     rewatches_only: bool = False
     favorites_only: bool = False
     tag: str | None = None
+    watched_with: str | None = None
     exclude_would_not_rewatch: bool = False
 
 
@@ -116,6 +117,28 @@ async def query_watch_events(
         if not matching_entry_ids:
             return [], 0
         predicates.append(LibraryEntryModel.id.in_(matching_entry_ids))
+
+    companion_norm = (
+        normalize_watched_with([active.watched_with])[0].lower()
+        if active.watched_with and active.watched_with.strip()
+        else None
+    )
+    if companion_norm is not None:
+        companion_rows = (
+            await session.execute(
+                select(WatchEventModel.id, WatchEventModel.watched_with).where(
+                    WatchEventModel.owner_id == owner_id.value
+                )
+            )
+        ).all()
+        matching_watch_ids = [
+            str(wid)
+            for wid, ww in companion_rows
+            if any(str(c).lower() == companion_norm for c in (ww or []))
+        ]
+        if not matching_watch_ids:
+            return [], 0
+        predicates.append(WatchEventModel.id.in_(matching_watch_ids))
 
     total = int(
         await session.scalar(

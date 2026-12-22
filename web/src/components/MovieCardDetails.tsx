@@ -4,6 +4,7 @@ import { LoadingSpinner } from "./LoadingSpinner";
 import {
   WatchEnrichmentFields,
   parseTagsInput,
+  parseWatchedWithInput,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 
@@ -28,6 +29,7 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
     watchFormat: tile.watch_format ?? "",
     isFavorite: Boolean(tile.is_favorite),
     tagsText: (tile.tags ?? []).join(", "),
+    watchedWithText: (tile.watched_with ?? []).join(", "),
   }));
 
   async function handleSave() {
@@ -39,6 +41,7 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
         watch_format: draft.watchFormat || null,
         is_favorite: draft.isFavorite,
         tags: parseTagsInput(draft.tagsText),
+        watched_with: parseWatchedWithInput(draft.watchedWithText),
       };
       if (onPatchWatch) {
         await onPatchWatch(tile.watch_id, tile.entry_id, payload);
@@ -64,6 +67,11 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
             #{t}
           </span>
         ))}
+        {(tile.watched_with ?? []).map((person) => (
+          <span key={person} className="badge companion-pill">
+            👤 {person}
+          </span>
+        ))}
         <button
           type="button"
           className="btn-link"
@@ -75,11 +83,16 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
               watchFormat: tile.watch_format ?? "",
               isFavorite: Boolean(tile.is_favorite),
               tagsText: (tile.tags ?? []).join(", "),
+              watchedWithText: (tile.watched_with ?? []).join(", "),
             });
             setEditing((prev) => !prev);
           }}
         >
-          {editing ? "Close details" : tile.notes || tile.tags?.length ? "Edit details" : "+ Details"}
+          {editing
+            ? "Close details"
+            : tile.notes || tile.tags?.length || tile.watched_with?.length
+              ? "Edit details"
+              : "+ Details"}
         </button>
       </div>
 

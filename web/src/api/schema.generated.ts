@@ -426,6 +426,8 @@ export interface components {
             watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
+            /** Watched With */
+            watched_with?: string[] | null;
             /** Would Not Rewatch */
             would_not_rewatch?: boolean | null;
         };
@@ -571,6 +573,8 @@ export interface components {
             watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
+            /** Watched With */
+            watched_with?: string[] | null;
             /**
              * Would Not Rewatch
              * @default false
@@ -914,6 +918,8 @@ export interface components {
              * Format: date-time
              */
             watched_at: string;
+            /** Watched With */
+            watched_with?: string[];
             /**
              * Would Not Rewatch
              * @default false
@@ -984,6 +990,8 @@ export interface components {
              * Format: date-time
              */
             watched_at: string;
+            /** Watched With */
+            watched_with?: string[];
             /**
              * Would Not Rewatch
              * @default false
@@ -1452,6 +1460,7 @@ export interface operations {
                 rewatches_only?: boolean;
                 favorites_only?: boolean;
                 tag?: string | null;
+                watched_with?: string | null;
                 exclude_would_not_rewatch?: boolean;
             };
             header?: never;

@@ -18,6 +18,7 @@ from library.domain import (
     normalize_utc,
     normalize_watch_format,
     normalize_watch_notes,
+    normalize_watched_with,
 )
 
 _RATING_STRAT = st.integers(min_value=1, max_value=5)
@@ -111,6 +112,25 @@ def test_enrichment_edge_cases_and_aggregate_preservation() -> None:
         normalize_entry_tags(["x" * 33])
     with pytest.raises(ValueError, match="more than 12"):
         normalize_entry_tags([f"tag-{i}" for i in range(13)])
+    assert normalize_watched_with(None) == ()
+    assert normalize_watched_with(["   ", ""]) == ()
+    assert normalize_watched_with(["  Alice   Smith  ", "alice smith", "Bob"]) == (
+        "Alice Smith",
+        "Bob",
+    )
+    assert normalize_watched_with(["a" * 32]) == ("a" * 32,)
+    with pytest.raises(ValueError, match="cannot exceed 32"):
+        normalize_watched_with(["x" * 33])
+    assert len(normalize_watched_with([f"Friend {i}" for i in range(12)])) == 12
+    with pytest.raises(ValueError, match="more than 12"):
+        normalize_watched_with([f"Friend {i}" for i in range(13)])
+
+    w_comp = WatchRecord(id="w_c", watched_at=_BASE_DT, rating=4, watched_with=("Alice",))
+    agg_comp = LibraryEntryAggregate.create_initial(
+        entry_id="e_c", owner_id=OwnerId("usr_sam"), movie_id="m_c", watch=w_comp
+    )
+    assert agg_comp.edit_watch("w_c", rating=5).watches[0].watched_with == ("Alice",)
+    assert agg_comp.edit_watch("w_c", watched_with=["Bob"]).watches[0].watched_with == ("Bob",)
 
     w1 = WatchRecord(
         id="w1",

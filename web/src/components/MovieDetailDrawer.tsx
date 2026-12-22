@@ -220,6 +220,15 @@ export function MovieDetailDrawer({
                             One &amp; Done
                           </span>
                         )}
+                        {(w.watched_with ?? []).map((person) => (
+                          <span
+                            key={person}
+                            className="badge companion-pill"
+                            style={{ marginLeft: 6 }}
+                          >
+                            👤 {person}
+                          </span>
+                        ))}
                       </div>
                       {w.notes && <p className="watch-note-preview" style={{ marginTop: 4 }}>{w.notes}</p>}
                     </div>

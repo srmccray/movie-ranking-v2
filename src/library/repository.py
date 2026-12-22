@@ -19,6 +19,7 @@ from library.domain import (
     normalize_entry_tags,
     normalize_watch_format,
     normalize_watch_notes,
+    normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
 from library.queries import WatchFilterParams, WatchSortMode, query_watch_events
@@ -37,6 +38,7 @@ def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
             notes=w.notes,
             would_not_rewatch=bool(w.would_not_rewatch),
             watch_format=normalize_watch_format(w.watch_format),
+            watched_with=normalize_watched_with(w.watched_with),
         )
         for w in model.watches
     )
@@ -95,6 +97,7 @@ async def add_watch_to_library(
     notes: str | None = None,
     would_not_rewatch: bool = False,
     watch_format: str | None = None,
+    watched_with: list[str] | None = None,
     is_favorite: bool | None = None,
     tags: list[str] | None = None,
 ) -> LibraryEntryModel:
@@ -110,6 +113,7 @@ async def add_watch_to_library(
         notes=notes,
         would_not_rewatch=would_not_rewatch,
         watch_format=normalize_watch_format(watch_format),
+        watched_with=normalize_watched_with(watched_with),
     )
 
     if existing is None:
@@ -145,6 +149,7 @@ async def add_watch_to_library(
             notes=new_watch.notes,
             would_not_rewatch=new_watch.would_not_rewatch,
             watch_format=new_watch.watch_format,
+            watched_with=list(new_watch.watched_with),
             created_at=now,
             updated_at=now,
         )
@@ -165,6 +170,7 @@ async def add_watch_to_library(
         notes=new_watch.notes,
         would_not_rewatch=new_watch.would_not_rewatch,
         watch_format=new_watch.watch_format,
+        watched_with=list(new_watch.watched_with),
         created_at=now,
         updated_at=now,
     )
@@ -254,6 +260,7 @@ async def update_watch_in_library(
     would_not_rewatch: bool | None = None,
     watch_format: str | None = None,
     watch_format_provided: bool = False,
+    watched_with: list[str] | None = None,
     is_favorite: bool | None = None,
     tags: list[str] | None = None,
 ) -> tuple[LibraryEntryModel, MovieModel] | None:
@@ -287,6 +294,8 @@ async def update_watch_in_library(
                 w_model.would_not_rewatch = would_not_rewatch
             if watch_format_provided:
                 w_model.watch_format = normalize_watch_format(watch_format)
+            if watched_with is not None:
+                w_model.watched_with = list(normalize_watched_with(watched_with))
             w_model.updated_at = now
     if is_favorite is not None:
         entry_model.is_favorite = is_favorite

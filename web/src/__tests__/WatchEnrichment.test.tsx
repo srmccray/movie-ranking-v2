@@ -136,6 +136,7 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("checkbox", { name: /One & Done/i }));
     await user.type(screen.getByPlaceholderText(/comfort-movie/i), "comfort-movie");
+    await user.type(screen.getByLabelText(/Watched with/i), "Alice, Bob");
     await user.type(screen.getByPlaceholderText(/Optional thoughts/i), "Mind-bending ending.");
     await user.click(screen.getByRole("button", { name: /Save Watch/i }));
 
@@ -146,6 +147,7 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
       watch_format: "home",
       would_not_rewatch: true,
       tags: ["comfort-movie"],
+      watched_with: ["Alice", "Bob"],
       notes: "Mind-bending ending.",
     });
   });

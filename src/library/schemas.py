@@ -23,6 +23,7 @@ class LogWatchRequestDTO(BaseModel):
     watch_format: str | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
 
@@ -37,6 +38,7 @@ class EditWatchRequestDTO(BaseModel):
     watch_format: str | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
 
@@ -53,6 +55,7 @@ class WatchEventDTO(BaseModel):
     watch_format: str | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watched_with: list[str] = Field(default_factory=list)
 
 
 class LibraryEntryDTO(BaseModel):
@@ -115,6 +118,7 @@ class WatchTileDTO(BaseModel):
     watch_format: str | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watched_with: list[str] = Field(default_factory=list)
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
 
@@ -187,6 +191,7 @@ def serialize_watch_tile(
         notes=watch.notes,
         would_not_rewatch=bool(watch.would_not_rewatch),
         watch_format=watch.watch_format,
+        watched_with=list(watch.watched_with or []),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
     )
@@ -229,6 +234,7 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
                 notes=w.notes,
                 would_not_rewatch=bool(w.would_not_rewatch),
                 watch_format=w.watch_format,
+                watched_with=list(w.watched_with or []),
             )
             for w in ordered_watches
         ],
@@ -278,6 +284,7 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
                 notes=w.notes,
                 would_not_rewatch=bool(w.would_not_rewatch),
                 watch_format=w.watch_format,
+                watched_with=list(w.watched_with or []),
             )
             for w in ordered_watches
         ],

@@ -36,11 +36,13 @@ type Props = {
 export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
   const [draft, setDraft] = useState<WatchFilters>(filters);
   const [tagDraft, setTagDraft] = useState(filters.tag ?? "");
+  const [watchedWithDraft, setWatchedWithDraft] = useState(filters.watched_with ?? "");
 
   useEffect(() => {
     if (!open) return;
     setDraft(filters);
     setTagDraft(filters.tag ?? "");
+    setWatchedWithDraft(filters.watched_with ?? "");
   }, [open, filters]);
 
   useEffect(() => {
@@ -62,7 +64,11 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
         : "all";
 
   function applyDraft() {
-    onApply({ ...draft, tag: tagDraft.trim() || undefined });
+    onApply({
+      ...draft,
+      tag: tagDraft.trim() || undefined,
+      watched_with: watchedWithDraft.trim() || undefined,
+    });
     onClose();
   }
 
@@ -190,6 +196,18 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
             placeholder="e.g. comfort-movie"
             value={tagDraft}
             onChange={(e) => setTagDraft(e.target.value)}
+          />
+        </label>
+
+        <label className="field-row">
+          <span className="muted">Watched with</span>
+          <input
+            type="text"
+            className="input"
+            aria-label="Filter by companion"
+            placeholder="e.g. Alice"
+            value={watchedWithDraft}
+            onChange={(e) => setWatchedWithDraft(e.target.value)}
           />
         </label>
 
