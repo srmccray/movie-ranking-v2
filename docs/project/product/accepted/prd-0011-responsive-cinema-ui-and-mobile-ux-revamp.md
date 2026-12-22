@@ -46,6 +46,6 @@ component: web
 ## Implementing Backlog Tasks
 
 - [`TASK-0026`: Responsive cinema UI, view modes & mobile UX revamp](../../backlog/complete/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)
-- [`TASK-0030`: Modern unified top navigation bar & compact account menu](../../backlog/proposed/0030-modern-unified-top-navigation-and-account-menu.md)
-- [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
-- [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/proposed/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
+- [`TASK-0030`: Modern unified top navigation bar & compact account menu](../../backlog/refined/0030-modern-unified-top-navigation-and-account-menu.md)
+- [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/refined/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
+- [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/refined/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)

@@ -1,7 +1,7 @@
 ---
 id: '0036'
 title: "Progressive-disclosure library search, quick chips & advanced filter sheet"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web
