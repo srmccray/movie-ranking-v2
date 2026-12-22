@@ -35,6 +35,9 @@ _SECRET_PATTERNS = (
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"ghp_[A-Za-z0-9]{36}"),
 )
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+_CSS_DEF_RE = re.compile(r"(--[A-Za-z0-9_-]+)\s*:")
+_CSS_VAR_RE = re.compile(r"var\(\s*(--[A-Za-z0-9_-]+)")
 
 
 def check_file_limits(root: Path, *, max_lines: int = 499, warn_lines: int = 400) -> list[str]:
@@ -212,6 +215,29 @@ def check_links_and_secrets(root: Path) -> list[str]:
     return errors
 
 
+def check_css_custom_properties(root: Path) -> list[str]:
+    """Fail if any var(--token) in web/src/styles/*.css is undefined across stylesheets."""
+    styles_dir = root / "web" / "src" / "styles"
+    if not styles_dir.is_dir():
+        return []
+    css_files = sorted(styles_dir.glob("*.css"))
+    stripped: dict[Path, str] = {}
+    defined: set[str] = set()
+    for css_file in css_files:
+        clean = _CSS_COMMENT_RE.sub("", css_file.read_text(encoding="utf-8"))
+        stripped[css_file] = clean
+        defined.update(_CSS_DEF_RE.findall(clean))
+    errors: list[str] = []
+    for css_file, clean in stripped.items():
+        for match in _CSS_VAR_RE.finditer(clean):
+            token = match.group(1)
+            if token not in defined:
+                errors.append(
+                    f"Undefined CSS custom property '{token}' in {css_file.relative_to(root)}"
+                )
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run SpecOps repository invariants.")
     parser.add_argument("--all", action="store_true", help="Run all invariant checks.")
@@ -223,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
         *check_bounded_context_dag(root),
         *check_ids_registries_and_priority(root),
         *check_links_and_secrets(root),
+        *check_css_custom_properties(root),
         *check_specops_graph(root),
         *find_supply_chain_violations(root),
     ]

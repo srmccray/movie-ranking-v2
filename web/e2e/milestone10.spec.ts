@@ -46,9 +46,10 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   );
   await expectAccessible(page, "light mode home");
 
-  // Verify Analytics & Wrapped pass WCAG AA in Light mode
+  // Verify Analytics & Wrapped pass WCAG AA in Light mode (with bell curve SVG stage visible)
   await page.getByRole("button", { name: "Analytics" }).first().click();
   await expect(page.getByRole("heading", { name: "Viewing Analytics" })).toBeVisible();
+  await expect(page.locator(".bell-curve-svg")).toBeVisible();
   await expectAccessible(page, "light mode analytics");
 
   await page.getByRole("button", { name: "Wrapped" }).first().click();
@@ -69,6 +70,7 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
     expect(resp.status(), `${asset} should return 200`).toBe(200);
   }
   await page.getByRole("button", { name: "Analytics" }).first().click();
+  await expect(page.locator(".bell-curve-svg")).toBeVisible();
   await expectAccessible(page, "dark mode analytics");
   await page.getByRole("button", { name: "Movie Ranking home" }).click();
   await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();

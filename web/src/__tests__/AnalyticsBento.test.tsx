@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { buildBellCurveGeometry } from "../components/AnalyticsRhythmAndBellCurve";
 
 function mockJsonResponse(data: unknown, status = 200) {
   return Promise.resolve(
@@ -152,6 +153,12 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     await user.click(analyticsBtn[0]);
 
     expect(await screen.findByText("Rating Bell Curve")).toBeInTheDocument();
+    expect(document.querySelector(".bell-curve-line")?.getAttribute("d")).toContain("M 50,");
+    const bellFills = Array.from(document.querySelectorAll<HTMLElement>(".bell-fill"));
+    expect(bellFills).toHaveLength(5);
+    for (const fill of bellFills) {
+      expect(parseFloat(fill.style.height)).toBeGreaterThan(0);
+    }
     expect(screen.getAllByText("Mode: 4 ★").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("+0.40 ★ vs TMDB")).toBeInTheDocument();
     expect(screen.queryByText("Top Genres")).not.toBeInTheDocument();
@@ -173,5 +180,22 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
         true,
       ),
     );
+  });
+
+  it("computes baseline-anchored bell curve geometry across sparse and full buckets", () => {
+    const geo = buildBellCurveGeometry([
+      { rating: 1, count: 0 },
+      { rating: 2, count: 3 },
+      { rating: 3, count: 10 },
+      { rating: 4, count: 5 },
+      { rating: 5, count: 1 },
+    ]);
+    expect(geo.maxCount).toBe(10);
+    expect(geo.points[0].heightPct).toBe(0);
+    expect(geo.points[0].y).toBe(100);
+    expect(geo.points[2].heightPct).toBe(100);
+    expect(geo.points[4].heightPct).toBe(12);
+    expect(geo.linePath).toContain("C 100,100");
+    expect(geo.areaPath).toMatch(/Z$/);
   });
 });
