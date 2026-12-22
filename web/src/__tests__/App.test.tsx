@@ -109,31 +109,58 @@ describe("Movie Ranking App", () => {
       if (url.includes("/api/v1/library/watches/w_2") && init?.method === "PATCH") {
         return mockJsonResponse({ id: "ent_1" }, 200);
       }
-      if (url.endsWith("/api/v1/analytics/activity")) {
+      if (url.startsWith("/api/v1/analytics/dashboard")) {
         return mockJsonResponse({
-          start_date: "2026-12-01",
-          end_date: "2026-12-20",
-          activity: [{ date: "2026-12-19", count: 2 }],
-        });
-      }
-      if (url.endsWith("/api/v1/analytics/stats")) {
-        return mockJsonResponse({
-          unique_movies: 1,
-          total_watches: 2,
-          total_rewatches: 1,
-          average_rating: 4.5,
-          total_runtime_minutes: 332,
-          longest_streak_days: 1,
-        });
-      }
-      if (url.endsWith("/api/v1/analytics/genres")) {
-        return mockJsonResponse({
-          genres: [{ genre_id: 878, genre_name: "Science Fiction", watch_count: 2, average_rating: 4.5 }],
-        });
-      }
-      if (url.endsWith("/api/v1/analytics/ratings")) {
-        return mockJsonResponse({
-          distribution: [1, 2, 3, 4, 5].map((r) => ({ rating: r, count: r >= 4 ? 1 : 0 })),
+          scope: "all",
+          selected_year: null,
+          available_years: [2026],
+          hero: {
+            total_watches: 2,
+            unique_movies: 1,
+            total_hours: 5.5,
+            average_runtime_minutes: 166,
+            average_rating: 4.5,
+            rating_mode: 5,
+            total_rewatches: 1,
+            rewatch_rate: 50.0,
+            current_streak_days: 1,
+            longest_streak_days: 1,
+            favorites_count: 1,
+            most_rewatched_movie: null,
+          },
+          activity_start_date: "2026-12-01",
+          activity_end_date: "2026-12-20",
+          activity_days: [{ date: "2026-12-19", count: 2 }],
+          monthly_pace: [{ month_key: "2026-12", label: "Dec", watches: 2 }],
+          weekday_cadence: [{ weekday_index: 5, label: "Sat", watches: 2 }],
+          genres: [
+            {
+              genre_id: 878,
+              genre_name: "Science Fiction",
+              watch_count: 2,
+              average_rating: 4.5,
+            },
+          ],
+          rating_distribution: [1, 2, 3, 4, 5].map((r) => ({
+            rating: r,
+            count: r >= 4 ? 1 : 0,
+            share_pct: r >= 4 ? 50.0 : 0,
+          })),
+          decades: [],
+          golden_decade: null,
+          critic_calibration: {
+            mean_delta: 0.25,
+            compared_count: 1,
+            underrated_gem: null,
+            hot_take: null,
+          },
+          top_directors: [],
+          top_cast: [],
+          top_rewatched: [],
+          formats: [],
+          runtime_buckets: [],
+          languages: [],
+          top_tags: [],
         });
       }
       return mockJsonResponse({}, 404);
@@ -235,7 +262,7 @@ describe("Movie Ranking App", () => {
           resolveWatches = resolve;
         });
       }
-      if (url.endsWith("/api/v1/analytics/activity")) {
+      if (url.startsWith("/api/v1/analytics/dashboard")) {
         return new Promise<Response>((resolve) => {
           resolveActivity = resolve;
         });
@@ -262,7 +289,47 @@ describe("Movie Ranking App", () => {
 
     resolveActivity(
       new Response(
-        JSON.stringify({ start_date: "2026-01-01", end_date: "2026-12-21", activity: [] }),
+        JSON.stringify({
+          scope: "all",
+          selected_year: null,
+          available_years: [2026],
+          hero: {
+            total_watches: 0,
+            unique_movies: 0,
+            total_hours: 0,
+            average_runtime_minutes: 0,
+            average_rating: 0,
+            rating_mode: null,
+            total_rewatches: 0,
+            rewatch_rate: 0,
+            current_streak_days: 0,
+            longest_streak_days: 0,
+            favorites_count: 0,
+            most_rewatched_movie: null,
+          },
+          activity_start_date: "2026-01-01",
+          activity_end_date: "2026-12-21",
+          activity_days: [],
+          monthly_pace: [],
+          weekday_cadence: [],
+          genres: [],
+          rating_distribution: [],
+          decades: [],
+          golden_decade: null,
+          critic_calibration: {
+            mean_delta: null,
+            compared_count: 0,
+            underrated_gem: null,
+            hot_take: null,
+          },
+          top_directors: [],
+          top_cast: [],
+          top_rewatched: [],
+          formats: [],
+          runtime_buckets: [],
+          languages: [],
+          top_tags: [],
+        }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       ),
     );
