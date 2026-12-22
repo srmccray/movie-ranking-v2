@@ -185,12 +185,15 @@ describe("Movie Ranking App", () => {
 
   it("renders accessible loading spinner while session check is pending", async () => {
     let resolveAuth!: (res: Response) => void;
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveAuth = resolve;
-        }),
-    );
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/auth/refresh") {
+        return mockJsonResponse({ detail: "No refresh" }, 401);
+      }
+      return new Promise<Response>((resolve) => {
+        resolveAuth = resolve;
+      });
+    });
     render(<App />);
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Checking your session...");
