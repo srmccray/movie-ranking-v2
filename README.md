@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/movie-ranking-logo-master.jpg" alt="Movie Ranking logo" width="96" />
+</p>
+
 # Movie Ranking v2
 
 Personal movie watch log, rewatch history, viewing analytics, and Spotify Wrapped–style Year in Review, live at **[movies.stephenmccray.com](https://movies.stephenmccray.com)** and governed end-to-end by **SpecOps** Project Management as Code (PMaC). Integrates with [`identity-service`](https://github.com/srmccray/identity-service) via a Stateless Cookie Backend-for-Frontend (BFF) and `identity-client`.

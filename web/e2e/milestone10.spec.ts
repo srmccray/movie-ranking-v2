@@ -51,4 +51,13 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
     "dark",
   );
+
+  // Verify static logo/favicon/manifest assets and brand lockup home click
+  for (const asset of ["/logo-mark.png", "/favicon-32x32.png", "/site.webmanifest"]) {
+    const resp = await page.request.get(asset);
+    expect(resp.status(), `${asset} should return 200`).toBe(200);
+  }
+  await page.getByRole("button", { name: "Analytics" }).first().click();
+  await page.getByRole("button", { name: "Movie Ranking home" }).click();
+  await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
 });
