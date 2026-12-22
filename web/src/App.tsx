@@ -5,6 +5,7 @@ import { BottomNav } from "./components/BottomNav";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
 import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
+import { TopNavBar } from "./components/TopNavBar";
 import { YearInReviewView } from "./components/YearInReviewView";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
@@ -97,44 +98,22 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <header className="top-header">
-        <div>
-          <h1 className="brand-title">Movie Ranking</h1>
-          <div className="muted">{me.email ?? me.owner_id}</div>
-        </div>
-        <div className="header-actions">
-          <button
-            type="button"
-            className="btn"
-            disabled={signingOut}
-            onClick={async () => {
-              setSigningOut(true);
-              try {
-                await api.logout();
-                setMe(null);
-                resetFeed();
-              } finally {
-                setSigningOut(false);
-              }
-            }}
-          >
-            {signingOut ? <LoadingSpinner size="sm" label="Signing out..." inline /> : "Sign Out"}
-          </button>
-        </div>
-      </header>
-
-      <nav className="tab-nav" aria-label="Primary sections">
-        {(["movies", "analytics", "wrapped"] as TabKey[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={`btn ${tab === key ? "btn-active" : ""}`}
-            onClick={() => setTab(key)}
-          >
-            {key === "movies" ? "Movies" : key === "analytics" ? "Analytics" : "Wrapped"}
-          </button>
-        ))}
-      </nav>
+      <TopNavBar
+        tab={tab}
+        identityLabel={me.email ?? me.owner_id}
+        signingOut={signingOut}
+        onSelectTab={setTab}
+        onSignOut={async () => {
+          setSigningOut(true);
+          try {
+            await api.logout();
+            setMe(null);
+            resetFeed();
+          } finally {
+            setSigningOut(false);
+          }
+        }}
+      />
 
       <main>
         {tab === "movies" && (
