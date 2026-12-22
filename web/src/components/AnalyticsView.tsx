@@ -38,14 +38,8 @@ export function AnalyticsView() {
   if (error) return <div className="error-banner" role="alert">{error}</div>;
   if (!activity || !stats || !genres || !ratings) {
     return (
-      <div className="loading-stack" aria-busy="true" aria-label="Loading analytics">
-        <div className="card">
-          <LoadingSpinner size="md" label="Loading your viewing analytics..." />
-        </div>
-        <div className="card-grid">
-          <div className="skeleton" />
-          <div className="skeleton" />
-        </div>
+      <div className="card loading-state-card" aria-busy="true" aria-label="Loading analytics">
+        <LoadingSpinner size="md" label="Loading your viewing analytics..." />
       </div>
     );
   }
