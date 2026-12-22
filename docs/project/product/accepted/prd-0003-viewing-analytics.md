@@ -55,3 +55,4 @@ component: analytics
 - [`TASK-0047`: Fix Rating Bell Curve invisible non-mode bars (--accent-hover bug), redesign baseline histogram + SVG curve overlay, and guard CSS var() tokens](../../backlog/complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - [`TASK-0050`: Fix Analytics 6-KPI strip 5+1 orphan wrap with explicit 6x1 -> 3x2 -> 2x3 even-divisor responsive breakpoints](../../backlog/complete/0050-balanced-even-divisor-analytics-kpi-grid.md)
 - [`TASK-0051`: Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop](../../backlog/complete/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)
+- [`TASK-0052`: Harden analytics drill-down and library vocabulary property tests to exceed 80% mutmut threshold](../../backlog/refined/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
