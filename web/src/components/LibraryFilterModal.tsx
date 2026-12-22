@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { WatchFilters } from "../api/client";
+import { api, type LibraryVocabulary, type WatchFilters } from "../api/client";
 
 export const GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
   { id: 28, name: "Action" },
@@ -37,12 +37,25 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
   const [draft, setDraft] = useState<WatchFilters>(filters);
   const [tagDraft, setTagDraft] = useState(filters.tag ?? "");
   const [watchedWithDraft, setWatchedWithDraft] = useState(filters.watched_with ?? "");
+  const [vocab, setVocab] = useState<LibraryVocabulary>({ tags: [], watched_with: [] });
 
   useEffect(() => {
     if (!open) return;
     setDraft(filters);
     setTagDraft(filters.tag ?? "");
     setWatchedWithDraft(filters.watched_with ?? "");
+    let active = true;
+    api
+      .getVocabulary()
+      .then((data) => {
+        if (active) setVocab(data);
+      })
+      .catch(() => {
+        // Non-blocking fallback to freeform input
+      });
+    return () => {
+      active = false;
+    };
   }, [open, filters]);
 
   useEffect(() => {
@@ -187,29 +200,69 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
           </div>
         </div>
 
-        <label className="field-row">
-          <span className="muted">Tag</span>
-          <input
-            type="text"
-            className="input"
-            aria-label="Filter by tag"
-            placeholder="e.g. comfort-movie"
-            value={tagDraft}
-            onChange={(e) => setTagDraft(e.target.value)}
-          />
-        </label>
+        <div className="filter-modal-section">
+          <label className="field-row" style={{ marginBottom: 0 }}>
+            <span className="muted">Tag</span>
+            <input
+              type="text"
+              className="input"
+              aria-label="Filter by tag"
+              placeholder="e.g. comfort-movie"
+              value={tagDraft}
+              onChange={(e) => setTagDraft(e.target.value)}
+            />
+          </label>
+          {vocab.tags.length > 0 && (
+            <div className="filter-pill-grid" role="group" aria-label="Quick filter by tag">
+              {vocab.tags.slice(0, 12).map((t) => {
+                const active = tagDraft.trim().toLowerCase() === t.value.toLowerCase();
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setTagDraft(active ? "" : t.value)}
+                  >
+                    #{t.value} ({t.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-        <label className="field-row">
-          <span className="muted">Watched with</span>
-          <input
-            type="text"
-            className="input"
-            aria-label="Filter by companion"
-            placeholder="e.g. Alice"
-            value={watchedWithDraft}
-            onChange={(e) => setWatchedWithDraft(e.target.value)}
-          />
-        </label>
+        <div className="filter-modal-section">
+          <label className="field-row" style={{ marginBottom: 0 }}>
+            <span className="muted">Watched with</span>
+            <input
+              type="text"
+              className="input"
+              aria-label="Filter by companion"
+              placeholder="e.g. Alice"
+              value={watchedWithDraft}
+              onChange={(e) => setWatchedWithDraft(e.target.value)}
+            />
+          </label>
+          {vocab.watched_with.length > 0 && (
+            <div className="filter-pill-grid" role="group" aria-label="Quick filter by companion">
+              {vocab.watched_with.slice(0, 12).map((c) => {
+                const active = watchedWithDraft.trim().toLowerCase() === c.value.toLowerCase();
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setWatchedWithDraft(active ? "" : c.value)}
+                  >
+                    👤 {c.value} ({c.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <div className="log-watch-footer">
           <button type="button" className="btn" onClick={resetDraft}>

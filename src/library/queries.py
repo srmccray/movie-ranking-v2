@@ -12,7 +12,12 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import normalize_entry_tags, normalize_utc, normalize_watched_with
+from library.domain import (
+    aggregate_vocabulary,
+    normalize_entry_tags,
+    normalize_utc,
+    normalize_watched_with,
+)
 from library.models import LibraryEntryModel, WatchEventModel
 
 WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
@@ -222,3 +227,27 @@ async def pick_random_rewatch_candidate(
         return None
     picked = _RNG.choice(eligible)
     return picked[0], picked[1]
+
+
+async def query_owner_vocabulary(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+) -> tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]:
+    """Return owner-scoped tag and watched_with companion frequencies."""
+    tag_rows = (
+        await session.scalars(
+            select(LibraryEntryModel.tags).where(LibraryEntryModel.owner_id == owner_id.value)
+        )
+    ).all()
+    companion_rows = (
+        await session.scalars(
+            select(WatchEventModel.watched_with).where(
+                WatchEventModel.owner_id == owner_id.value
+            )
+        )
+    ).all()
+    return aggregate_vocabulary(
+        [list(r or ()) for r in tag_rows],
+        [list(r or ()) for r in companion_rows],
+    )

@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { api, type LibraryVocabulary } from "../api/client";
+import { TokenPillInput } from "./TokenPillInput";
+
 export const WATCH_FORMATS: ReadonlyArray<{ value: string; label: string }> = [
   { value: "theater", label: "Theater" },
   { value: "home", label: "Home" },
@@ -42,6 +46,23 @@ export function parseWatchedWithInput(watchedWithText: string): string[] {
 }
 
 export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Props) {
+  const [vocab, setVocab] = useState<LibraryVocabulary>({ tags: [], watched_with: [] });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getVocabulary()
+      .then((data) => {
+        if (active) setVocab(data);
+      })
+      .catch(() => {
+        // Non-blocking: freeform entry still works if vocabulary fetch fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="enrichment-panel">
       <div className="enrichment-row">
@@ -89,53 +110,35 @@ export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Pro
         </label>
       </div>
 
-      <label className="field-row" style={{ marginBottom: 0 }}>
-        <span className="muted">Watched with (comma-separated)</span>
-        <input
-          type="text"
-          className="input"
-          aria-label="Watched with"
-          placeholder="Alice, Bob"
-          value={draft.watchedWithText}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...draft, watchedWithText: e.target.value })}
-        />
-      </label>
+      <TokenPillInput
+        label="Watched with (comma-separated)"
+        inputAriaLabel="Watched with"
+        placeholder="Alice, Bob"
+        valueText={draft.watchedWithText}
+        disabled={disabled}
+        suggestions={vocab.watched_with}
+        parseTokens={parseWatchedWithInput}
+        tokenPrefix="👤 "
+        selectedListAriaLabel="Selected companions"
+        removeLabelPrefix="Remove companion"
+        quickLabel="Quick-add companions"
+        onChange={(nextText) => onChange({ ...draft, watchedWithText: nextText })}
+      />
 
-      {parseWatchedWithInput(draft.watchedWithText).length > 0 && (
-        <div className="format-chips" role="list" aria-label="Selected companions">
-          {parseWatchedWithInput(draft.watchedWithText).map((person) => (
-            <button
-              key={person}
-              type="button"
-              role="listitem"
-              className="btn btn-chip btn-active"
-              aria-label={`Remove companion ${person}`}
-              disabled={disabled}
-              onClick={() => {
-                const next = parseWatchedWithInput(draft.watchedWithText).filter(
-                  (p) => p.toLowerCase() !== person.toLowerCase(),
-                );
-                onChange({ ...draft, watchedWithText: next.join(", ") });
-              }}
-            >
-              👤 {person} ✕
-            </button>
-          ))}
-        </div>
-      )}
-
-      <label className="field-row" style={{ marginBottom: 0 }}>
-        <span className="muted">Tags (comma-separated)</span>
-        <input
-          type="text"
-          className="input"
-          placeholder="comfort-movie, date-night"
-          value={draft.tagsText}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...draft, tagsText: e.target.value })}
-        />
-      </label>
+      <TokenPillInput
+        label="Tags (comma-separated)"
+        inputAriaLabel="Tags"
+        placeholder="comfort-movie, date-night"
+        valueText={draft.tagsText}
+        disabled={disabled}
+        suggestions={vocab.tags}
+        parseTokens={parseTagsInput}
+        tokenPrefix="#"
+        selectedListAriaLabel="Selected tags"
+        removeLabelPrefix="Remove tag"
+        quickLabel="Quick-add tags"
+        onChange={(nextText) => onChange({ ...draft, tagsText: nextText })}
+      />
 
       <label className="field-row" style={{ marginBottom: 0 }}>
         <span className="muted">Watch notes</span>

@@ -103,7 +103,20 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // 4e. Inline favorite toggle + ♥ Favorites filter (US-0030)
+  // 4e. Inline companion/tag save renders immediately without reload + 1-tap filter pill + ♥ Favorites (US-0030, US-0049)
+  await page.getByRole("button", { name: /\+ Details/i }).first().click();
+  await page.getByLabel("Watched with").fill("Alice");
+  await page.getByLabel("Tags").fill("Date Night");
+  await page.getByRole("button", { name: /Save Details/i }).click();
+  await expect(page.getByText("👤 Alice").first()).toBeVisible();
+  await expect(page.getByText("#date-night").first()).toBeVisible();
+
+  await page.getByRole("button", { name: /^Filters$/i }).click();
+  await page.getByRole("button", { name: /👤 Alice \(1\)/i }).click();
+  await page.getByRole("button", { name: /Show Results/i }).click();
+  await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
+  await page.getByRole("button", { name: /Clear filters/i }).click();
+
   await page.getByRole("button", { name: /Favorite Arrival/i }).click();
   await page.getByRole("button", { name: /♥ Favorites/i }).click();
   await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();

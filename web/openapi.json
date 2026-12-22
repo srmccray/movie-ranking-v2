@@ -1048,6 +1048,31 @@
         "title": "LibraryPageDTO",
         "type": "object"
       },
+      "LibraryVocabularyDTO": {
+        "description": "Owner-scoped reusable tags and watched_with companions ordered by frequency.",
+        "properties": {
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItemDTO"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "watched_with": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItemDTO"
+            },
+            "title": "Watched With",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tags",
+          "watched_with"
+        ],
+        "title": "LibraryVocabularyDTO",
+        "type": "object"
+      },
       "LogWatchRequestDTO": {
         "description": "Request body for POST /api/v1/library/watches.",
         "properties": {
@@ -2184,6 +2209,25 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VocabularyItemDTO": {
+        "description": "Single owner-scoped tag or companion vocabulary entry with usage count.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "VocabularyItemDTO",
+        "type": "object"
+      },
       "WatchEventDTO": {
         "description": "Serialized watch/rewatch event.",
         "properties": {
@@ -3259,6 +3303,27 @@
           }
         },
         "summary": "Get Rewatch Pick",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/vocabulary": {
+      "get": {
+        "operationId": "get_library_vocabulary_api_v1_library_vocabulary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryVocabularyDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Library Vocabulary",
         "tags": [
           "library"
         ]

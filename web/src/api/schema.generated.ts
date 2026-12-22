@@ -276,6 +276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/vocabulary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Library Vocabulary */
+        get: operations["get_library_vocabulary_api_v1_library_vocabulary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/watches": {
         parameters: {
             query?: never;
@@ -738,6 +755,16 @@ export interface components {
             total: number;
         };
         /**
+         * LibraryVocabularyDTO
+         * @description Owner-scoped reusable tags and watched_with companions ordered by frequency.
+         */
+        LibraryVocabularyDTO: {
+            /** Tags */
+            tags: components["schemas"]["VocabularyItemDTO"][];
+            /** Watched With */
+            watched_with: components["schemas"]["VocabularyItemDTO"][];
+        };
+        /**
          * LogWatchRequestDTO
          * @description Request body for POST /api/v1/library/watches.
          */
@@ -1116,6 +1143,16 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * VocabularyItemDTO
+         * @description Single owner-scoped tag or companion vocabulary entry with usage count.
+         */
+        VocabularyItemDTO: {
+            /** Count */
+            count: number;
+            /** Value */
+            value: string;
         };
         /**
          * WatchEventDTO
@@ -1707,6 +1744,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_library_vocabulary_api_v1_library_vocabulary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryVocabularyDTO"];
                 };
             };
         };

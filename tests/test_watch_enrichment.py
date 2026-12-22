@@ -111,7 +111,21 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert by_companion.json()["items"][0]["title"] == "Dune: Part Two"
         assert by_companion.json()["items"][0]["watched_with"] == ["Alice", "Bob"]
 
-        # 6. Invalid and removed watch_format values rejected with 422
+        # 6. Owner vocabulary returns tags & companions ordered by frequency descending
+        vocab = await client.get("/api/v1/library/vocabulary", headers=sam_headers)
+        assert vocab.status_code == 200
+        v_body = vocab.json()
+        assert v_body["tags"] == [
+            {"value": "comfort-movie", "count": 1},
+            {"value": "date-night", "count": 1},
+            {"value": "sci-fi", "count": 1},
+        ]
+        assert v_body["watched_with"] == [
+            {"value": "Alice", "count": 1},
+            {"value": "Bob", "count": 1},
+        ]
+
+        # 7. Invalid and removed watch_format values rejected with 422
         for rejected_fmt in ("invalid_fmt", "imax", "streaming"):
             bad = await client.post(
                 "/api/v1/library/watches",

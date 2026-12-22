@@ -168,17 +168,25 @@ def given_two_owners(lib_ctx: dict[str, object]) -> dict[str, object]:
     assert isinstance(client, httpx.AsyncClient)
     assert isinstance(sam_h, dict) and isinstance(bob_h, dict)
     loop = asyncio.get_event_loop()
-    for tmdb_id, rating in [(693134, 5), (329865, 4), (496243, 5)]:
+    for tmdb_id, rating, extra in [
+        (693134, 5, {"tags": ["sci-fi"], "watched_with": ["Alice"]}),
+        (329865, 4, {"tags": ["sci-fi"], "watched_with": ["Alice", "Bob"]}),
+        (496243, 5, {"tags": ["thriller"]}),
+    ]:
         r = loop.run_until_complete(
             client.post(
                 "/api/v1/library/watches",
-                json={"tmdb_id": tmdb_id, "rating": rating},
+                json={"tmdb_id": tmdb_id, "rating": rating, **extra},
                 headers=sam_h,
             )
         )
         assert r.status_code == 201
     rb = loop.run_until_complete(
-        client.post("/api/v1/library/watches", json={"tmdb_id": 238, "rating": 5}, headers=bob_h)
+        client.post(
+            "/api/v1/library/watches",
+            json={"tmdb_id": 238, "rating": 5, "tags": ["bob-only"], "watched_with": ["Eve"]},
+            headers=bob_h,
+        )
     )
     assert rb.status_code == 201
     return lib_ctx
@@ -207,6 +215,26 @@ def then_pages_isolated(iso_ctx: dict[str, object]) -> None:
     assert p2["total"] == 3 and len(p2["items"]) == 1
     ids = {i["tmdb_id"] for i in p1["items"] + p2["items"]}
     assert 238 not in ids
+
+
+@when("Sam queries GET /api/v1/library/vocabulary")
+def when_sam_vocab(iso_ctx: dict[str, object]) -> None:
+    client = iso_ctx["client"]
+    sam_h = iso_ctx["sam_headers"]
+    assert isinstance(client, httpx.AsyncClient) and isinstance(sam_h, dict)
+    iso_ctx["vocab"] = (
+        asyncio.get_event_loop()
+        .run_until_complete(client.get("/api/v1/library/vocabulary", headers=sam_h))
+        .json()
+    )
+
+
+@then("Sam sees only Sam's tags and companions ordered by frequency")
+def then_sam_vocab(iso_ctx: dict[str, object]) -> None:
+    vocab = iso_ctx["vocab"]
+    assert isinstance(vocab, dict)
+    assert vocab["tags"] == [{"value": "sci-fi", "count": 2}, {"value": "thriller", "count": 1}]
+    assert vocab["watched_with"] == [{"value": "Alice", "count": 2}, {"value": "Bob", "count": 1}]
 
 
 @when("identity-service delivers a signed user.deleted webhook for Sam")
