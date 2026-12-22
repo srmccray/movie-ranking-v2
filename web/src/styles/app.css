@@ -58,7 +58,7 @@
 .muted { color: var(--text-secondary); font-size: 0.88rem; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: 0.8rem; color: var(--text-secondary); }
 .rating-pill { color: var(--star-gold); font-weight: 700; }
-.field-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: var(--space-3); }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
 .input { background: var(--bg-canvas); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 0.95rem; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); display: flex; align-items: center; justify-content: center; padding: var(--space-4); z-index: 50; }
 .modal-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: var(--space-5); }

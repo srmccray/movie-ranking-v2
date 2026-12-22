@@ -1,14 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
-import { LoadingSpinner } from "./LoadingSpinner";
+import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
-import { PosterArtwork } from "./PosterArtwork";
-import { StarRating } from "./StarRating";
-import {
-  WatchEnrichmentFields,
-  parseTagsInput,
-  type WatchEnrichmentDraft,
-} from "./WatchEnrichmentFields";
+import { parseTagsInput, type WatchEnrichmentDraft } from "./WatchEnrichmentFields";
 
 const EMPTY_ENRICHMENT: WatchEnrichmentDraft = {
   notes: "",
@@ -16,15 +10,6 @@ const EMPTY_ENRICHMENT: WatchEnrichmentDraft = {
   watchFormat: "",
   isFavorite: false,
   tagsText: "",
-};
-
-type SelectedMovie = {
-  tmdb_id: number;
-  title: string;
-  year: number | null;
-  poster_url: string | null;
-  current_rating: number | null;
-  watch_count: number;
 };
 
 type Props = {
@@ -39,7 +24,7 @@ function todayDateInput(): string {
   return `${y}-${m}-${d}`;
 }
 
-function toSelected(movie: MovieSearchResult): SelectedMovie {
+function toSelected(movie: MovieSearchResult): SelectedWatchMovie {
   return {
     tmdb_id: movie.tmdb_id,
     title: movie.title,
@@ -51,13 +36,23 @@ function toSelected(movie: MovieSearchResult): SelectedMovie {
 }
 
 export function InlineAddMoviePanel({ onSaved }: Props) {
-  const [selected, setSelected] = useState<SelectedMovie | null>(null);
+  const [selected, setSelected] = useState<SelectedWatchMovie | null>(null);
   const [rating, setRating] = useState<number>(4);
   const [watchDate, setWatchDate] = useState<string>(todayDateInput());
   const [showDetails, setShowDetails] = useState(false);
   const [enrichment, setEnrichment] = useState<WatchEnrichmentDraft>(EMPTY_ENRICHMENT);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const closeAndReset = useCallback(() => {
+    setSelected(null);
+    setShowDetails(false);
+    setEnrichment(EMPTY_ENRICHMENT);
+    setError(null);
+    window.setTimeout(() => {
+      document.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus();
+    }, 0);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,101 +88,43 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
   };
 
   return (
-    <section className="card inline-composer" aria-label="Add a watched movie">
-      <div className="inline-composer-header">
-        <h2 className="card-title">Log a Movie</h2>
-        <span className="muted">
-          {selected ? "Rate and save your watch" : "Search by title to log a watch or rewatch"}
-        </span>
-      </div>
-
-      {error && (
-        <div className="error-banner" role="alert">
-          {error}
+    <>
+      <section className="card inline-composer-bar" aria-label="Add a watched movie">
+        <div className="inline-composer-header">
+          <h2 className="card-title">Log a Movie</h2>
+          <span className="muted">Search by title to log a watch or rewatch</span>
         </div>
-      )}
 
-      {!selected ? (
         <MovieAutocomplete
           onSelect={(movie) => {
             setSelected(toSelected(movie));
             setRating(movie.current_rating ?? 4);
             setWatchDate(todayDateInput());
+            setShowDetails(false);
+            setEnrichment(EMPTY_ENRICHMENT);
             setError(null);
           }}
         />
-      ) : (
-        <form onSubmit={handleSubmit} className="inline-selected-form">
-          <div className="inline-selected-movie">
-            <PosterArtwork posterUrl={selected.poster_url} title={selected.title} size="md" />
-            <div className="inline-selected-info">
-              <div className="inline-selected-title">
-                <strong>{selected.title}</strong>
-                {selected.year ? <span className="muted"> ({selected.year})</span> : null}
-              </div>
-              {selected.watch_count > 0 && (
-                <span className="badge">
-                  Previously watched {selected.watch_count}{" "}
-                  {selected.watch_count === 1 ? "time" : "times"}
-                </span>
-              )}
-              <div>
-                <button
-                  type="button"
-                  className="btn-link"
-                  onClick={() => {
-                    setSelected(null);
-                    setShowDetails(false);
-                    setEnrichment(EMPTY_ENRICHMENT);
-                    setError(null);
-                  }}
-                >
-                  Choose different movie
-                </button>
-              </div>
-            </div>
-          </div>
+      </section>
 
-          <div className="inline-controls-row">
-            <div className="field-row">
-              <span className="muted">Your Rating</span>
-              <StarRating value={rating} onChange={setRating} size="lg" label="Your rating" />
-            </div>
-
-            <label className="field-row">
-              <span className="muted">Watch Date</span>
-              <input
-                type="date"
-                className="input"
-                value={watchDate}
-                max={todayDateInput()}
-                onChange={(e) => setWatchDate(e.target.value)}
-                required
-              />
-            </label>
-
-            <button
-              type="button"
-              className="btn"
-              aria-expanded={showDetails}
-              disabled={saving}
-              onClick={() => setShowDetails((prev) => !prev)}
-            >
-              {showDetails ? "− Hide details" : "+ Add details"}
-            </button>
-
-            <div className="inline-submit-wrap">
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Watch"}
-              </button>
-            </div>
-          </div>
-
-          {showDetails && (
-            <WatchEnrichmentFields draft={enrichment} disabled={saving} onChange={setEnrichment} />
-          )}
-        </form>
+      {selected && (
+        <LogWatchModal
+          movie={selected}
+          rating={rating}
+          watchDate={watchDate}
+          maxDate={todayDateInput()}
+          showDetails={showDetails}
+          enrichment={enrichment}
+          saving={saving}
+          error={error}
+          onRatingChange={setRating}
+          onWatchDateChange={setWatchDate}
+          onToggleDetails={() => setShowDetails((prev) => !prev)}
+          onEnrichmentChange={setEnrichment}
+          onSubmit={handleSubmit}
+          onClose={closeAndReset}
+        />
       )}
-    </section>
+    </>
   );
 }

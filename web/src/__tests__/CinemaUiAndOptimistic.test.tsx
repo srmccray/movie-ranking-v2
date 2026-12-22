@@ -109,5 +109,49 @@ describe("Responsive Cinema UI, View Modes & Optimistic Updates (US-0031)", () =
       "aria-pressed",
       "true",
     );
+
+    // Idle Delete button uses quiet muted ghost-danger style (US-0035)
+    expect(screen.getByRole("button", { name: /^Delete$/i })).toHaveClass("btn-ghost-danger");
+  });
+
+  it("opens Log-Watch Modal on movie select and closes cleanly on Escape (US-0035)", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
+      }
+      if (url.startsWith("/api/v1/movies/search?")) {
+        return mockJsonResponse({
+          results: [
+            {
+              tmdb_id: 329865,
+              title: "Arrival",
+              year: 2016,
+              poster_url: null,
+              genre_ids: [18],
+              genre_names: ["Drama"],
+              watch_count: 0,
+            },
+          ],
+        });
+      }
+      return mockJsonResponse({}, 404);
+    });
+
+    render(<App />);
+    const combo = await screen.findByRole("combobox", { name: /Search movies to add/i });
+    await user.type(combo, "Arrival");
+    await user.click(await screen.findByRole("option", { name: /Arrival/i }));
+
+    const modal = await screen.findByRole("dialog", { name: /Arrival/i });
+    expect(modal).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Save Watch/i })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
