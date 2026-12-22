@@ -1,7 +1,7 @@
 ---
 id: '0042'
 title: "Analytics cinema deep-dive cards (decades, hot takes, poster auteurs, formats) & drawer cross-links"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web

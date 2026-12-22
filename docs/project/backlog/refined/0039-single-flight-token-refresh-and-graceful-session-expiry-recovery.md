@@ -1,7 +1,7 @@
 ---
 id: '0039'
 title: "Single-flight token refresh mutex and graceful session-expiry recovery"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Sam
 target_bc: web

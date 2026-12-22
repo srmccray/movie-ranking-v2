@@ -1,7 +1,7 @@
 ---
 id: '0046'
 title: "Incorporate custom brand logo across top nav, sign-in hero, favicons/PWA, Wrapped share crest, OIDC client, and README"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web
