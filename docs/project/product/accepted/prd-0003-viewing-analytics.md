@@ -39,6 +39,7 @@ component: analytics
 - [`US-0019`: View GitHub-style rolling-year activity heatmap](../../user_stories/accepted/us-0019-view-github-style-rolling-year-activity-heatmap.md)
 - [`US-0027`: View genre spiderweb radar breakdown](../../user_stories/accepted/us-0027-view-genre-spiderweb-radar-breakdown.md)
 - [`US-0043`: Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover](../../user_stories/accepted/us-0043-explore-rich-time-scoped-bento-cinema-analytics.md)
+- [`US-0048`: Render an accurate 1-5 star rating bell curve with visible non-mode buckets, baseline histogram bars, and smooth curve silhouette](../../user_stories/accepted/us-0048-accurate-rating-bell-curve-histogram-and-curve-overlay.md)
 
 ## Implementing Backlog Tasks
 
@@ -49,3 +50,4 @@ component: analytics
 - [`TASK-0040`: Time-scoped analytics dashboard backend aggregator and dynamic year rollover](../../backlog/complete/0040-time-scoped-analytics-dashboard-aggregator-and-dynamic-year-rollover.md)
 - [`TASK-0041`: Analytics Bento layout, time-scope bar, viewing rhythm, integrated radar & rating bell curve](../../backlog/complete/0041-analytics-bento-hero-time-filter-viewing-rhythm-and-bell-curve.md)
 - [`TASK-0042`: Analytics cinema deep-dive cards (decades, hot takes, poster auteurs, formats) & drawer cross-links](../../backlog/complete/0042-analytics-cinema-deep-dives-decades-auteurs-calibration-and-cross-links.md)
+- [`TASK-0047`: Fix Rating Bell Curve invisible non-mode bars (--accent-hover bug), redesign baseline histogram + SVG curve overlay, and guard CSS var() tokens](../../backlog/proposed/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
