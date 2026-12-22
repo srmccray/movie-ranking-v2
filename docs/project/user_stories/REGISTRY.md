@@ -43,3 +43,4 @@
 | `US-0040` | Optimize CI/CD path filtering, native ARM64 builds, parallel caching, and canary DB wakeups | Accepted | Robin | FEAT-CORE-40 | `PRD-0007` |
 | `US-0041` | Render a seamless non-repeating cinema canvas background during loading and short-page states | Accepted | Quinn | FEAT-WEB-41 | `PRD-0009` |
 | `US-0042` | Deduplicate concurrent token refreshes and recover gracefully when a session expires | Accepted | Sam | FEAT-WEB-42 | `PRD-0001` |
+| `US-0043` | Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover | Accepted | Sam | FEAT-ANAL-43 | `PRD-0003` |
