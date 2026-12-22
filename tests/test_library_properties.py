@@ -231,3 +231,29 @@ def test_library_domain_boundaries_and_error_paths() -> None:
         agg.remove_watch("missing")
     moved = agg.edit_watch("w1", watched_at=datetime(2026, 2, 1, tzinfo=UTC))
     assert moved.watches[0].rating == 3 and moved.last_watched_at.month == 2
+
+
+@given(
+    tag_rows=st.lists(
+        st.lists(st.sampled_from(["sci-fi", "Date Night", "classic", "comfort"]), max_size=4),
+        max_size=6,
+    ),
+    comp_rows=st.lists(
+        st.lists(st.sampled_from(["Alice", "alice", "Bob", "Carol"]), max_size=4),
+        max_size=6,
+    ),
+)
+def test_aggregate_vocabulary_invariants(
+    tag_rows: list[list[str]],
+    comp_rows: list[list[str]],
+) -> None:
+    from library.domain import aggregate_vocabulary
+
+    tags, comps = aggregate_vocabulary(tag_rows, comp_rows)
+    assert all(cnt >= 1 for _, cnt in tags)
+    assert all(cnt >= 1 for _, cnt in comps)
+    assert [t for t, _ in tags] == [t for t, _ in sorted(tags, key=lambda kv: (-kv[1], kv[0]))]
+    assert len({c.lower() for c, _ in comps}) == len(comps)
+    assert [c for c, _ in comps] == [
+        c for c, _ in sorted(comps, key=lambda kv: (-kv[1], kv[0].lower(), kv[0]))
+    ]

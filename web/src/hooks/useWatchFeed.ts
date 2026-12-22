@@ -149,6 +149,10 @@ export function useWatchFeed() {
               sameWatch && payload.watch_format !== undefined
                 ? payload.watch_format
                 : tile.watch_format,
+            watched_with:
+              sameWatch && payload.watched_with !== undefined
+                ? payload.watched_with
+                : tile.watched_with,
             is_favorite:
               sameEntry && payload.is_favorite !== undefined
                 ? payload.is_favorite
@@ -159,7 +163,43 @@ export function useWatchFeed() {
         updateFeed({ ...prev, items: nextItems });
       }
       try {
-        await api.editWatch(watchId, payload);
+        const updated = await api.editWatch(watchId, payload);
+        const latest = feedRef.current;
+        if (latest) {
+          const reconciledItems = latest.items.map((tile) => {
+            const sameEntry = tile.entry_id === updated.id || tile.entry_id === entryId;
+            if (!sameEntry) return tile;
+            const sameWatch = tile.watch_id === watchId;
+            const matchedWatch = sameWatch
+              ? (updated.watches ?? []).find((w) => w.id === watchId)
+              : undefined;
+            return {
+              ...tile,
+              is_favorite:
+                payload.is_favorite !== undefined || updated.is_favorite !== undefined
+                  ? Boolean(updated.is_favorite)
+                  : tile.is_favorite,
+              tags:
+                payload.tags !== undefined
+                  ? (updated.tags ?? [])
+                  : updated.tags?.length
+                    ? updated.tags
+                    : tile.tags,
+              total_watches: updated.watch_count ?? tile.total_watches,
+              ...(matchedWatch
+                ? {
+                    rating: matchedWatch.rating,
+                    watched_at: matchedWatch.watched_at,
+                    notes: matchedWatch.notes ?? null,
+                    would_not_rewatch: Boolean(matchedWatch.would_not_rewatch),
+                    watch_format: matchedWatch.watch_format ?? null,
+                    watched_with: matchedWatch.watched_with ?? [],
+                  }
+                : {}),
+            };
+          });
+          updateFeed({ ...latest, items: reconciledItems });
+        }
       } catch (err) {
         if (prev) {
           updateFeed(prev);

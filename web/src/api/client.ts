@@ -16,6 +16,8 @@ export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
 export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
+export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
+export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
 export type WatchFilters = {
   q?: string;
   rating?: number;
@@ -30,6 +32,7 @@ export type WatchFilters = {
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const movieDetailCache = new Map<string, MovieDetailResponse>();
+let vocabularyCache: LibraryVocabulary | null = null;
 type SessionExpiredListener = () => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
 let refreshInFlight: Promise<boolean> | null = null;
@@ -43,6 +46,7 @@ export function onSessionExpired(listener: SessionExpiredListener): () => void {
 
 function notifySessionExpired(): void {
   movieDetailCache.clear();
+  vocabularyCache = null;
   for (const listener of sessionExpiredListeners) {
     listener();
   }
@@ -126,6 +130,7 @@ export const api = {
   getMe: () => apiFetch<MeResponse>("/api/v1/auth/me", {}, true),
   logout: async () => {
     movieDetailCache.clear();
+    vocabularyCache = null;
     return apiFetch<void>("/api/v1/auth/logout", { method: "POST" }, false);
   },
   searchMovies: (q: string, signal?: AbortSignal) =>
@@ -190,6 +195,7 @@ export const api = {
       body: JSON.stringify(payload),
     });
     movieDetailCache.delete(entry.movie_id);
+    vocabularyCache = null;
     return entry;
   },
   editWatch: async (
@@ -211,11 +217,24 @@ export const api = {
       body: JSON.stringify(payload),
     });
     movieDetailCache.delete(entry.movie_id);
+    vocabularyCache = null;
     return entry;
   },
   deleteWatch: async (watchId: string) => {
     await apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" });
     movieDetailCache.clear();
+    vocabularyCache = null;
+  },
+  clearVocabularyCache: () => {
+    vocabularyCache = null;
+  },
+  getVocabulary: async (forceRefresh = false): Promise<LibraryVocabulary> => {
+    if (!forceRefresh && vocabularyCache) {
+      return vocabularyCache;
+    }
+    const vocab = await apiFetch<LibraryVocabulary>("/api/v1/library/vocabulary");
+    vocabularyCache = vocab;
+    return vocab;
   },
   getStats: () => apiFetch<StatsResponse>("/api/v1/analytics/stats"),
   getActivity: () => apiFetch<ActivityResponse>("/api/v1/analytics/activity"),

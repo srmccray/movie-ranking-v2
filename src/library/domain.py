@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -270,3 +271,32 @@ class LibraryEntryAggregate:
             is_favorite=self.is_favorite,
             tags=self.tags,
         )
+
+
+def aggregate_vocabulary(
+    entry_tags_rows: Sequence[Sequence[str]],
+    watch_companions_rows: Sequence[Sequence[str]],
+) -> tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]:
+    """Aggregate owner tag and companion frequencies deterministically."""
+    tag_counts: Counter[str] = Counter()
+    for raw_tags in entry_tags_rows:
+        for slug in normalize_entry_tags(raw_tags):
+            tag_counts[slug] += 1
+
+    comp_counts: Counter[str] = Counter()
+    comp_display: dict[str, str] = {}
+    for raw_comps in watch_companions_rows:
+        for name in normalize_watched_with(raw_comps):
+            key = name.lower()
+            comp_display.setdefault(key, name)
+            comp_counts[key] += 1
+
+    sorted_tags = tuple(sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0])))
+    sorted_comps = tuple(
+        (comp_display[k], cnt)
+        for k, cnt in sorted(
+            comp_counts.items(),
+            key=lambda kv: (-kv[1], kv[0], comp_display[kv[0]]),
+        )
+    )
+    return sorted_tags, sorted_comps

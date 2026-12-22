@@ -15,7 +15,11 @@ from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
 from library.detail_router import build_movie_detail_router
-from library.queries import WatchFilterParams, pick_random_rewatch_candidate
+from library.queries import (
+    WatchFilterParams,
+    pick_random_rewatch_candidate,
+    query_owner_vocabulary,
+)
 from library.repository import (
     SortMode,
     WatchSortMode,
@@ -30,7 +34,9 @@ from library.schemas import (
     EditWatchRequestDTO,
     LibraryEntryDTO,
     LibraryPageDTO,
+    LibraryVocabularyDTO,
     LogWatchRequestDTO,
+    VocabularyItemDTO,
     WatchFeedPageDTO,
     serialize_entry,
     serialize_watch_tile,
@@ -170,6 +176,17 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         if picked is None:
             raise NotFoundProblem("No qualifying high-rated movies found for a rewatch pick.")
         return serialize_entry(picked[0], picked[1])
+
+    @router.get("/vocabulary", response_model=LibraryVocabularyDTO)
+    async def get_library_vocabulary(
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> LibraryVocabularyDTO:
+        tags, watched_with = await query_owner_vocabulary(session, owner_id=owner_id)
+        return LibraryVocabularyDTO(
+            tags=[VocabularyItemDTO(value=v, count=c) for v, c in tags],
+            watched_with=[VocabularyItemDTO(value=v, count=c) for v, c in watched_with],
+        )
 
     @router.get("/{entry_id}", response_model=LibraryEntryDTO)
     async def get_library_entry(

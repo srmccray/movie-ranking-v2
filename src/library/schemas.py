@@ -95,6 +95,20 @@ class LibraryPageDTO(BaseModel):
     items: list[LibraryEntryDTO]
 
 
+class VocabularyItemDTO(BaseModel):
+    """Single owner-scoped tag or companion vocabulary entry with usage count."""
+
+    value: str
+    count: int
+
+
+class LibraryVocabularyDTO(BaseModel):
+    """Owner-scoped reusable tags and watched_with companions ordered by frequency."""
+
+    tags: list[VocabularyItemDTO]
+    watched_with: list[VocabularyItemDTO]
+
+
 class WatchTileDTO(BaseModel):
     """Serialized per-watch feed tile for home feed rendering and inline editing."""
 
