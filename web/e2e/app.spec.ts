@@ -18,7 +18,7 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expectAccessible(page, "signed-out landing");
 
   // 1. Cookie BFF login -> home page with inline search
-  await page.getByRole("link", { name: /sign in with identity service/i }).click();
+  await page.getByRole("link", { name: /continue with google/i }).click();
   const searchInput = page.getByRole("combobox", { name: /Search movies to add/i });
   await expect(searchInput).toBeVisible();
   await expectAccessible(page, "empty home with inline composer");

@@ -106,6 +106,7 @@ def then_login_redirect(auth_ctx: dict[str, object]) -> None:
     assert parsed.path == "/oauth/authorize"
     assert qs["client_id"] == ["movie-ranking-web"]
     assert qs["code_challenge_method"] == ["S256"]
+    assert qs["idp_hint"] == ["google"]
     assert "mr_oidc_state" in resp.cookies
 
 

@@ -126,17 +126,18 @@ def build_auth_bff_router(
             return_to=sanitize_return_to(return_to),
             now_ts=int(time.time()),
         )
-        params = urlencode(
-            {
-                "response_type": "code",
-                "client_id": settings.identity_client_id,
-                "redirect_uri": _callback_uri(settings),
-                "scope": "openid profile email offline_access",
-                "state": state,
-                "code_challenge": code_challenge,
-                "code_challenge_method": "S256",
-            }
-        )
+        query_params: dict[str, str] = {
+            "response_type": "code",
+            "client_id": settings.identity_client_id,
+            "redirect_uri": _callback_uri(settings),
+            "scope": "openid profile email offline_access",
+            "state": state,
+            "code_challenge": code_challenge,
+            "code_challenge_method": "S256",
+        }
+        if settings.identity_idp_hint:
+            query_params["idp_hint"] = settings.identity_idp_hint
+        params = urlencode(query_params)
         target = f"{settings.identity_issuer.rstrip('/')}/oauth/authorize?{params}"
         resp = RedirectResponse(url=target, status_code=status.HTTP_302_FOUND)
         resp.set_cookie(

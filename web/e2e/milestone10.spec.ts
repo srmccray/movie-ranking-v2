@@ -35,7 +35,7 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   expect(bgCheck.beforeRepeat).toContain("no-repeat");
 
   // Sign in and toggle Light mode inside Account menu
-  await page.getByRole("link", { name: /sign in/i }).click();
+  await page.getByRole("link", { name: /continue with google/i }).click();
   await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
   await expectAccessible(page, "dark mode home");
 

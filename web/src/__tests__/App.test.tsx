@@ -26,7 +26,7 @@ describe("Movie Ranking App", () => {
       mockJsonResponse({ detail: "Missing token" }, 401),
     );
     render(<App />);
-    const link = await screen.findByRole("link", { name: /sign in with identity service/i });
+    const link = await screen.findByRole("link", { name: /continue with google/i });
     expect(link).toHaveAttribute("href", "/api/v1/auth/login?return_to=/");
   });
 
@@ -204,7 +204,7 @@ describe("Movie Ranking App", () => {
       }),
     );
     expect(
-      await screen.findByRole("link", { name: /sign in with identity service/i }),
+      await screen.findByRole("link", { name: /continue with google/i }),
     ).toBeInTheDocument();
   });
 
