@@ -38,6 +38,7 @@ component: web
 - [`US-0011`: Use the app accessibly on mobile](../../user_stories/accepted/us-0011-use-the-app-accessibly-on-mobile.md)
 - [`US-0016`: View movie posters and rich metadata cards](../../user_stories/accepted/us-0016-view-movie-posters-and-rich-cards.md)
 - [`US-0022`: See accessible loading spinners across views and actions](../../user_stories/accepted/us-0022-see-accessible-loading-spinners-across-views.md)
+- [`US-0037`: Render a cohesive analytics loading state without empty skeleton boxes underneath](../../user_stories/accepted/us-0037-eliminate-empty-skeleton-boxes-below-analytics-loading-spinner.md)
 
 ## Implementing Backlog Tasks
 
@@ -45,3 +46,4 @@ component: web
 - [`TASK-0011`: Playwright E2E BDD & WCAG AA accessibility suite](../../backlog/complete/0011-playwright-e2e-bdd-and-wcag-axe-suite.md)
 - [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
 - [`TASK-0017`: Accessible loading spinners, concurrent TMDB enrichment & live v1 migration](../../backlog/complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
+- [`TASK-0033`: Fix Analytics loading state duplicate spinner & empty skeleton containers](../../backlog/proposed/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
