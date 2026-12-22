@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dashboard */
+        get: operations["get_dashboard_api_v1_analytics_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/genres": {
         parameters: {
             query?: never;
@@ -399,12 +416,135 @@ export interface components {
              */
             start_date: string;
         };
+        /** AnchoredMovieDTO */
+        AnchoredMovieDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Title */
+            title: string;
+            /** Watches */
+            watches: number;
+            /** Year */
+            year: number | null;
+        };
+        /** AnchoredPersonDTO */
+        AnchoredPersonDTO: {
+            /** Anchor Movie Id */
+            anchor_movie_id: string;
+            /** Anchor Poster Url */
+            anchor_poster_url: string | null;
+            /** Anchor Title */
+            anchor_title: string;
+            /** Average Rating */
+            average_rating: number;
+            /** Name */
+            name: string;
+            /** Watches */
+            watches: number;
+        };
+        /** CalibrationHighlightDTO */
+        CalibrationHighlightDTO: {
+            /** Delta */
+            delta: number;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Title */
+            title: string;
+            /** Tmdb Five Star */
+            tmdb_five_star: number;
+            /** User Rating */
+            user_rating: number;
+            /** Year */
+            year: number | null;
+        };
         /** CinephileArchetypeDTO */
         CinephileArchetypeDTO: {
             /** Tagline */
             tagline: string;
             /** Title */
             title: string;
+        };
+        /** CriticCalibrationDTO */
+        CriticCalibrationDTO: {
+            /** Compared Count */
+            compared_count: number;
+            hot_take: components["schemas"]["CalibrationHighlightDTO"] | null;
+            /** Mean Delta */
+            mean_delta: number | null;
+            underrated_gem: components["schemas"]["CalibrationHighlightDTO"] | null;
+        };
+        /**
+         * DashboardResponseDTO
+         * @description Consolidated M1-M7 Bento analytics payload.
+         */
+        DashboardResponseDTO: {
+            /** Activity Days */
+            activity_days: components["schemas"]["ActivityDayDTO"][];
+            /**
+             * Activity End Date
+             * Format: date
+             */
+            activity_end_date: string;
+            /**
+             * Activity Start Date
+             * Format: date
+             */
+            activity_start_date: string;
+            /** Available Years */
+            available_years: number[];
+            critic_calibration: components["schemas"]["CriticCalibrationDTO"];
+            /** Decades */
+            decades: components["schemas"]["DecadeStatDTO"][];
+            /** Formats */
+            formats: components["schemas"]["FormatBreakdownDTO"][];
+            /** Genres */
+            genres: components["schemas"]["GenreStatDTO"][];
+            golden_decade: components["schemas"]["DecadeStatDTO"] | null;
+            hero: components["schemas"]["HeroSummaryDTO"];
+            /** Languages */
+            languages: components["schemas"]["LanguagePointDTO"][];
+            /** Monthly Pace */
+            monthly_pace: components["schemas"]["MonthlyPaceDTO"][];
+            /** Rating Distribution */
+            rating_distribution: components["schemas"]["RatingDistPointDTO"][];
+            /** Runtime Buckets */
+            runtime_buckets: components["schemas"]["RuntimeBucketDTO"][];
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "all" | "rolling_12m" | "year";
+            /** Selected Year */
+            selected_year: number | null;
+            /** Top Cast */
+            top_cast: components["schemas"]["AnchoredPersonDTO"][];
+            /** Top Directors */
+            top_directors: components["schemas"]["AnchoredPersonDTO"][];
+            /** Top Rewatched */
+            top_rewatched: components["schemas"]["AnchoredMovieDTO"][];
+            /** Top Tags */
+            top_tags: components["schemas"]["TagCountDTO"][];
+            /** Weekday Cadence */
+            weekday_cadence: components["schemas"]["WeekdayPointDTO"][];
+        };
+        /** DecadeStatDTO */
+        DecadeStatDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Decade */
+            decade: number;
+            /** Label */
+            label: string;
+            /** Unique Movies */
+            unique_movies: number;
+            /** Watches */
+            watches: number;
         };
         /**
          * EditWatchRequestDTO
@@ -442,6 +582,17 @@ export interface components {
             /** Oldest Year */
             oldest_year: number;
         };
+        /** FormatBreakdownDTO */
+        FormatBreakdownDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Share Pct */
+            share_pct: number;
+            /** Watch Format */
+            watch_format: string;
+            /** Watches */
+            watches: number;
+        };
         /** FormatCountDTO */
         FormatCountDTO: {
             /** Count */
@@ -475,6 +626,41 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeroSummaryDTO */
+        HeroSummaryDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Average Runtime Minutes */
+            average_runtime_minutes: number;
+            /** Current Streak Days */
+            current_streak_days: number;
+            /** Favorites Count */
+            favorites_count: number;
+            /** Longest Streak Days */
+            longest_streak_days: number;
+            most_rewatched_movie: components["schemas"]["AnchoredMovieDTO"] | null;
+            /** Rating Mode */
+            rating_mode: number | null;
+            /** Rewatch Rate */
+            rewatch_rate: number;
+            /** Total Hours */
+            total_hours: number;
+            /** Total Rewatches */
+            total_rewatches: number;
+            /** Total Watches */
+            total_watches: number;
+            /** Unique Movies */
+            unique_movies: number;
+        };
+        /** LanguagePointDTO */
+        LanguagePointDTO: {
+            /** Language */
+            language: string;
+            /** Share Pct */
+            share_pct: number;
+            /** Watches */
+            watches: number;
         };
         /**
          * LibraryEntryDTO
@@ -580,6 +766,15 @@ export interface components {
              * @default false
              */
             would_not_rewatch: boolean;
+        };
+        /** MonthlyPaceDTO */
+        MonthlyPaceDTO: {
+            /** Label */
+            label: string;
+            /** Month Key */
+            month_key: string;
+            /** Watches */
+            watches: number;
         };
         /**
          * MovieDetailResponseDTO
@@ -759,6 +954,15 @@ export interface components {
             /** Rating */
             rating: number;
         };
+        /** RatingDistPointDTO */
+        RatingDistPointDTO: {
+            /** Count */
+            count: number;
+            /** Rating */
+            rating: number;
+            /** Share Pct */
+            share_pct: number;
+        };
         /**
          * RatingDistributionResponseDTO
          * @description Rating distribution payload across ratings 1..5.
@@ -766,6 +970,17 @@ export interface components {
         RatingDistributionResponseDTO: {
             /** Distribution */
             distribution: components["schemas"]["RatingBucketDTO"][];
+        };
+        /** RuntimeBucketDTO */
+        RuntimeBucketDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Label */
+            label: string;
+            /** Share Pct */
+            share_pct: number;
+            /** Watches */
+            watches: number;
         };
         /**
          * StatsResponseDTO
@@ -784,6 +999,13 @@ export interface components {
             total_watches: number;
             /** Unique Movies */
             unique_movies: number;
+        };
+        /** TagCountDTO */
+        TagCountDTO: {
+            /** Tag */
+            tag: string;
+            /** Watches */
+            watches: number;
         };
         /**
          * V1ManifestDTO
@@ -1000,6 +1222,15 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /** WeekdayPointDTO */
+        WeekdayPointDTO: {
+            /** Label */
+            label: string;
+            /** Watches */
+            watches: number;
+            /** Weekday Index */
+            weekday_index: number;
+        };
         /**
          * WrappedResponseDTO
          * @description Year-in-Review Wrapped payload.
@@ -1073,6 +1304,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_v1_analytics_dashboard_get: {
+        parameters: {
+            query?: {
+                scope?: "all" | "rolling_12m" | "year";
+                year?: number | null;
+                today?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponseDTO"];
                 };
             };
             /** @description Validation Error */

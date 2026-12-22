@@ -5,6 +5,7 @@ from __future__ import annotations
 import calendar
 from collections import Counter
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from analytics.domain import (
     GenreStat,
@@ -175,9 +176,10 @@ def compute_wrapped_report(
     requested_year: int | None,
     scope: WrappedScope,
     genre_names_map: dict[int, str],
-    default_year: int = 2026,
+    default_year: int | None = None,
 ) -> WrappedReport:
     """Compute a deterministic Year-in-Review report for a year or all-time."""
+    fallback_year = default_year if default_year is not None else datetime.now(UTC).year
     available_years = tuple(sorted({s.watched_date.year for s in samples}, reverse=True))
     selected_year: int | None
     if scope == "all":
@@ -187,7 +189,7 @@ def compute_wrapped_report(
         selected_year = (
             requested_year
             if requested_year is not None
-            else (available_years[0] if available_years else default_year)
+            else (available_years[0] if available_years else fallback_year)
         )
         scoped = [s for s in samples if s.watched_date.year == selected_year]
 
