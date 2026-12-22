@@ -16,6 +16,8 @@ VALID_WATCH_FORMATS: frozenset[str] = frozenset({"theater", "home", "airplane"})
 MAX_WATCH_NOTES_LEN = 1000
 MAX_ENTRY_TAGS = 12
 MAX_TAG_LEN = 32
+MAX_WATCHED_WITH = 12
+MAX_COMPANION_LEN = 32
 _TAG_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 
@@ -73,6 +75,29 @@ def normalize_entry_tags(raw: Sequence[str] | None) -> tuple[str, ...]:
     return tuple(result)
 
 
+def normalize_watched_with(raw: Sequence[str] | None) -> tuple[str, ...]:
+    """Trim, validate, and case-insensitively deduplicate per-watch companions."""
+    if not raw:
+        return ()
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw:
+        cleaned = " ".join(item.strip().split())
+        if not cleaned:
+            continue
+        if len(cleaned) > MAX_COMPANION_LEN:
+            raise ValueError(
+                f"Companion '{item}' cannot exceed {MAX_COMPANION_LEN} characters."
+            )
+        key = cleaned.lower()
+        if key not in seen:
+            seen.add(key)
+            result.append(cleaned)
+    if len(result) > MAX_WATCHED_WITH:
+        raise ValueError(f"A watch event cannot have more than {MAX_WATCHED_WITH} companions.")
+    return tuple(result)
+
+
 @dataclass(frozen=True, slots=True)
 class Rating:
     """Validated 1..5 integer rating value object."""
@@ -100,6 +125,7 @@ class WatchRecord:
     notes: str | None = None
     would_not_rewatch: bool = False
     watch_format: WatchFormat | None = None
+    watched_with: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.id.strip():
@@ -108,6 +134,7 @@ class WatchRecord:
         object.__setattr__(self, "watched_at", normalize_utc(self.watched_at))
         object.__setattr__(self, "notes", normalize_watch_notes(self.notes))
         object.__setattr__(self, "watch_format", normalize_watch_format(self.watch_format))
+        object.__setattr__(self, "watched_with", normalize_watched_with(self.watched_with))
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,8 +219,9 @@ class LibraryEntryAggregate:
         *,
         watched_at: datetime | None = None,
         rating: int | None = None,
+        watched_with: Sequence[str] | None = None,
     ) -> LibraryEntryAggregate:
-        """Edit an existing watch's date or rating without changing watch_count."""
+        """Edit an existing watch's date, rating, or companions without changing watch_count."""
         found = False
         updated: list[WatchRecord] = []
         for w in self.watches:
@@ -209,6 +237,9 @@ class LibraryEntryAggregate:
                         notes=w.notes,
                         would_not_rewatch=w.would_not_rewatch,
                         watch_format=w.watch_format,
+                        watched_with=normalize_watched_with(watched_with)
+                        if watched_with is not None
+                        else w.watched_with,
                     )
                 )
             else:

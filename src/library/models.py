@@ -66,6 +66,7 @@ class WatchEventModel(Base):
     notes: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     would_not_rewatch: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     watch_format: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    watched_with: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )

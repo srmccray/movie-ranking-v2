@@ -45,6 +45,7 @@ export function LibraryFilterBar({
     Boolean(filters.rewatches_only),
     Boolean(filters.exclude_would_not_rewatch),
     Boolean(filters.tag),
+    Boolean(filters.watched_with),
   ].filter(Boolean).length;
 
   const activePills: ActivePill[] = [];
@@ -114,6 +115,14 @@ export function LibraryFilterBar({
       label: `#${filters.tag}`,
       removeLabel: `Remove #${filters.tag} tag filter`,
       onRemove: () => onFiltersChange({ ...filters, tag: undefined }),
+    });
+  }
+  if (filters.watched_with) {
+    activePills.push({
+      key: "watched_with",
+      label: `With: ${filters.watched_with}`,
+      removeLabel: `Remove ${filters.watched_with} companion filter`,
+      onRemove: () => onFiltersChange({ ...filters, watched_with: undefined }),
     });
   }
 

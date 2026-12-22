@@ -23,6 +23,7 @@ export type WatchFilters = {
   rewatches_only?: boolean;
   favorites_only?: boolean;
   tag?: string;
+  watched_with?: string;
   exclude_would_not_rewatch?: boolean;
 };
 
@@ -147,6 +148,7 @@ export const api = {
     if (filters?.rewatches_only) params.set("rewatches_only", "true");
     if (filters?.favorites_only) params.set("favorites_only", "true");
     if (filters?.tag?.trim()) params.set("tag", filters.tag.trim());
+    if (filters?.watched_with?.trim()) params.set("watched_with", filters.watched_with.trim());
     if (filters?.exclude_would_not_rewatch) params.set("exclude_would_not_rewatch", "true");
     return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
   },
@@ -177,6 +179,7 @@ export const api = {
     notes?: string | null;
     would_not_rewatch?: boolean;
     watch_format?: string | null;
+    watched_with?: string[];
     is_favorite?: boolean;
     tags?: string[];
   }) => {
@@ -196,6 +199,7 @@ export const api = {
       notes?: string | null;
       would_not_rewatch?: boolean;
       watch_format?: string | null;
+      watched_with?: string[];
       is_favorite?: boolean;
       tags?: string[];
     },

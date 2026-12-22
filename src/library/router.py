@@ -82,6 +82,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 notes=body.notes,
                 would_not_rewatch=body.would_not_rewatch,
                 watch_format=body.watch_format,
+                watched_with=body.watched_with,
                 is_favorite=body.is_favorite,
                 tags=body.tags,
             )
@@ -124,6 +125,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         rewatches_only: bool = Query(default=False),
         favorites_only: bool = Query(default=False),
         tag: str | None = Query(default=None, max_length=64),
+        watched_with: str | None = Query(default=None, max_length=64),
         exclude_would_not_rewatch: bool = Query(default=False),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
@@ -142,6 +144,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 rewatches_only=rewatches_only,
                 favorites_only=favorites_only,
                 tag=tag,
+                watched_with=watched_with,
                 exclude_would_not_rewatch=exclude_would_not_rewatch,
             ),
         )
@@ -198,6 +201,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 would_not_rewatch=body.would_not_rewatch,
                 watch_format=body.watch_format,
                 watch_format_provided="watch_format" in body.model_fields_set,
+                watched_with=body.watched_with,
                 is_favorite=body.is_favorite,
                 tags=body.tags,
             )

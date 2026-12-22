@@ -2,7 +2,11 @@ import { useCallback, useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
 import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
-import { parseTagsInput, type WatchEnrichmentDraft } from "./WatchEnrichmentFields";
+import {
+  parseTagsInput,
+  parseWatchedWithInput,
+  type WatchEnrichmentDraft,
+} from "./WatchEnrichmentFields";
 
 const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   notes: "",
@@ -10,6 +14,7 @@ const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   watchFormat: "home",
   isFavorite: false,
   tagsText: "",
+  watchedWithText: "",
 };
 
 type Props = {
@@ -77,6 +82,8 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
         if (enrichment.isFavorite) payload.is_favorite = true;
         const parsedTags = parseTagsInput(enrichment.tagsText);
         if (parsedTags.length > 0) payload.tags = parsedTags;
+        const parsedWatchedWith = parseWatchedWithInput(enrichment.watchedWithText);
+        if (parsedWatchedWith.length > 0) payload.watched_with = parsedWatchedWith;
       }
       await api.logWatch(payload);
       setSelected(null);

@@ -4,10 +4,20 @@ from __future__ import annotations
 
 import httpx
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from identity_client.testing import LocalIssuer
 
 from composition.app import create_app
 from core.config import Settings
+from core.owner import OwnerId
+from library.domain import (
+    MAX_COMPANION_LEN,
+    MAX_WATCHED_WITH,
+    LibraryEntryAggregate,
+    WatchRecord,
+    normalize_watched_with,
+)
 
 
 @pytest.mark.asyncio
@@ -44,6 +54,7 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
                 "notes": "Incredible theater sound design, but exhausting.",
                 "would_not_rewatch": True,
                 "watch_format": "home",
+                "watched_with": ["Alice", "alice", " Bob "],
                 "is_favorite": True,
                 "tags": ["Sci-Fi", "date night"],
             },
@@ -55,6 +66,7 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert p_body["tags"] == ["sci-fi", "date-night"]
         assert p_body["watches"][0]["would_not_rewatch"] is True
         assert p_body["watches"][0]["watch_format"] == "home"
+        assert p_body["watches"][0]["watched_with"] == ["Alice", "Bob"]
 
         # 3. Rewatch Picker excludes entries with would_not_rewatch=True
         no_pick = await client.get("/api/v1/library/rewatch-pick", headers=sam_headers)
@@ -91,6 +103,14 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert by_tag.json()["total"] == 1
         assert by_tag.json()["items"][0]["title"] == "Arrival"
 
+        by_companion = await client.get(
+            "/api/v1/library/watches", params={"watched_with": "bob"}, headers=sam_headers
+        )
+        assert by_companion.status_code == 200
+        assert by_companion.json()["total"] == 1
+        assert by_companion.json()["items"][0]["title"] == "Dune: Part Two"
+        assert by_companion.json()["items"][0]["watched_with"] == ["Alice", "Bob"]
+
         # 6. Invalid and removed watch_format values rejected with 422
         for rejected_fmt in ("invalid_fmt", "imax", "streaming"):
             bad = await client.post(
@@ -101,3 +121,48 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
             assert bad.status_code == 422
 
     await app.state.engine.dispose()
+
+
+@given(
+    st.lists(
+        st.text(min_size=0, max_size=MAX_COMPANION_LEN).filter(
+            lambda s: len(" ".join(s.strip().split())) <= MAX_COMPANION_LEN
+        ),
+        max_size=MAX_WATCHED_WITH,
+    )
+)
+def test_normalize_watched_with_invariants(raw: list[str]) -> None:
+    normalized = normalize_watched_with(raw)
+    assert len(normalized) <= MAX_WATCHED_WITH
+    assert all(0 < len(item) <= MAX_COMPANION_LEN for item in normalized)
+    lowered = [item.lower() for item in normalized]
+    assert len(lowered) == len(set(lowered))
+    assert normalize_watched_with(normalized) == normalized
+
+
+def test_normalize_watched_with_rejects_oversized_or_too_many() -> None:
+    with pytest.raises(ValueError, match="exceed"):
+        normalize_watched_with(["x" * (MAX_COMPANION_LEN + 1)])
+    with pytest.raises(ValueError, match="more than"):
+        normalize_watched_with([f"Friend {i}" for i in range(MAX_WATCHED_WITH + 1)])
+
+
+def test_edit_watch_preserves_and_updates_watched_with() -> None:
+    from datetime import UTC, datetime
+
+    w = WatchRecord(
+        id="w_1",
+        watched_at=datetime(2026, 12, 1, tzinfo=UTC),
+        rating=4,
+        watched_with=("Alice",),
+    )
+    agg = LibraryEntryAggregate.create_initial(
+        entry_id="ent_1",
+        owner_id=OwnerId("usr_sam"),
+        movie_id="mov_1",
+        watch=w,
+    )
+    preserved = agg.edit_watch("w_1", rating=5)
+    assert preserved.watches[0].watched_with == ("Alice",)
+    updated = preserved.edit_watch("w_1", watched_with=["Alice", "Bob"])
+    assert updated.watches[0].watched_with == ("Alice", "Bob")
