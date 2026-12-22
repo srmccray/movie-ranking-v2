@@ -251,4 +251,42 @@ describe("Movie Ranking App", () => {
       ),
     );
   });
+
+  it("renders unified top nav bar with compact account menu and Sign Out popover (US-0034)", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
+      }
+      if (url.endsWith("/api/v1/auth/logout") && init?.method === "POST") {
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      return mockJsonResponse({}, 404);
+    });
+
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Movie Ranking" });
+
+    // Full raw email is tucked inside the account popover until opened
+    expect(screen.queryByText("sam@example.com")).not.toBeInTheDocument();
+    const accountTrigger = screen.getByRole("button", { name: /Account menu/i });
+    await user.click(accountTrigger);
+
+    expect(screen.getByText("sam@example.com")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByText("sam@example.com")).not.toBeInTheDocument();
+
+    await user.click(accountTrigger);
+    await user.click(screen.getByRole("button", { name: /Sign Out/i }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/auth/logout",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+  });
 });

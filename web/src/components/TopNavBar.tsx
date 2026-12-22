@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState } from "react";
+import { LoadingSpinner } from "./LoadingSpinner";
+
+export type NavTabKey = "movies" | "analytics" | "wrapped";
+
+type Props = {
+  tab: NavTabKey;
+  identityLabel: string;
+  signingOut: boolean;
+  onSelectTab: (tab: NavTabKey) => void;
+  onSignOut: () => Promise<void>;
+};
+
+function shortHandle(identity: string): string {
+  const atIdx = identity.indexOf("@");
+  const base = atIdx > 0 ? identity.slice(0, atIdx) : identity;
+  return base.length > 16 ? `${base.slice(0, 14)}…` : base;
+}
+
+export function TopNavBar({ tab, identityLabel, signingOut, onSelectTab, onSignOut }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    function onPointerDown(e: MouseEvent) {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [menuOpen]);
+
+  const initial = (identityLabel.trim()[0] ?? "M").toUpperCase();
+
+  return (
+    <header className="top-bar">
+      <div className="top-bar-brand">
+        <span className="brand-mark" aria-hidden="true">
+          🎬
+        </span>
+        <h1 className="brand-title">Movie Ranking</h1>
+      </div>
+
+      <nav className="tab-nav top-nav-tabs" aria-label="Primary sections">
+        {(["movies", "analytics", "wrapped"] as NavTabKey[]).map((key) => {
+          const active = tab === key;
+          const label = key === "movies" ? "Movies" : key === "analytics" ? "Analytics" : "Wrapped";
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`top-nav-pill ${active ? "is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => onSelectTab(key)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="account-menu-wrap" ref={menuWrapRef}>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="account-pill"
+          aria-expanded={menuOpen}
+          aria-haspopup="true"
+          aria-label="Account menu"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span className="account-avatar" aria-hidden="true">
+            {initial}
+          </span>
+          <span className="account-handle">{shortHandle(identityLabel)}</span>
+        </button>
+
+        {menuOpen && (
+          <div className="account-popover" role="region" aria-label="Account details">
+            <div className="account-popover-email">{identityLabel}</div>
+            <button
+              type="button"
+              className="btn btn-danger account-signout-btn"
+              disabled={signingOut}
+              onClick={() => void onSignOut()}
+            >
+              {signingOut ? <LoadingSpinner size="sm" label="Signing out..." inline /> : "Sign Out"}
+            </button>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
