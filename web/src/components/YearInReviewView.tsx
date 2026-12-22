@@ -166,48 +166,54 @@ export function YearInReviewView() {
               </>
             )}
 
-            <div className="wrapped-progress" role="group" aria-label="Story progress">
-              {slides.map((sId, idx) => (
-                <button
-                  key={sId}
-                  type="button"
-                  className={`wrapped-progress-seg ${idx <= safeIdx ? "is-filled" : ""}`}
-                  aria-label={`Slide ${idx + 1} of ${slides.length}`}
-                  onClick={() => setSlideIdx(idx)}
-                />
-              ))}
-            </div>
+            <div className="wrapped-stage-inner">
+              <div className="wrapped-progress" role="group" aria-label="Story progress">
+                {slides.map((sId, idx) => (
+                  <button
+                    key={sId}
+                    type="button"
+                    className={`wrapped-progress-seg ${idx <= safeIdx ? "is-filled" : ""}`}
+                    aria-label={`Slide ${idx + 1} of ${slides.length}`}
+                    onClick={() => setSlideIdx(idx)}
+                  />
+                ))}
+              </div>
 
-            <WrappedSlideCard
-              slideId={slides[safeIdx]}
-              report={report}
-              periodLabel={periodLabel}
-              isFinalSlide={safeIdx === slides.length - 1}
-              exporting={exporting}
-              downloaded={downloaded}
-              onDownload={handleDownload}
-            />
+              <WrappedSlideCard
+                slideId={slides[safeIdx]}
+                report={report}
+                periodLabel={periodLabel}
+                isFinalSlide={safeIdx === slides.length - 1}
+                exporting={exporting}
+                downloaded={downloaded}
+                onDownload={handleDownload}
+              />
 
-            <div className="wrapped-deck-nav">
-              <button
-                type="button"
-                className="btn"
-                disabled={safeIdx === 0}
-                onClick={goPrev}
-              >
-                Previous slide
-              </button>
-              <span className="muted">
-                {safeIdx + 1} / {slides.length}
-              </span>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={safeIdx >= slides.length - 1}
-                onClick={goNext}
-              >
-                Next slide
-              </button>
+              <div className="wrapped-deck-nav">
+                {safeIdx > 0 ? (
+                  <button type="button" className="btn" onClick={goPrev}>
+                    Previous slide
+                  </button>
+                ) : (
+                  <span className="wrapped-nav-spacer" aria-hidden="true" />
+                )}
+                <span className="muted">
+                  {safeIdx + 1} / {slides.length}
+                </span>
+                {safeIdx < slides.length - 1 ? (
+                  <button type="button" className="btn btn-primary" onClick={goNext}>
+                    Next slide
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setSlideIdx(0)}
+                  >
+                    ↺ Replay
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
