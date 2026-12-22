@@ -109,9 +109,35 @@ export function App() {
             onClick={() => setSigningIn(true)}
           >
             {signingIn ? (
-              <LoadingSpinner size="sm" label="Redirecting to Identity Service..." inline />
+              <LoadingSpinner size="sm" label="Redirecting to Google..." inline />
             ) : (
-              "Sign in with Identity Service"
+              <>
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path
+                    fill="#EA4335"
+                    d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M12 22c2.7 0 4.96-.9 6.61-2.42l-3.3-2.56c-.9.6-2.05.96-3.31.96-2.55 0-4.71-1.72-5.48-4.04H3.11v2.64C4.75 19.83 8.11 22 12 22z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M6.52 13.94A5.96 5.96 0 0 1 6.2 12c0-.67.12-1.32.32-1.94V7.42H3.11A9.97 9.97 0 0 0 2 12c0 1.61.39 3.13 1.11 4.58l3.41-2.64z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2 8.11 2 4.75 4.17 3.11 7.42l3.41 2.64C7.29 7.74 9.45 6.02 12 6.02z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </>
             )}
           </a>
         </section>
