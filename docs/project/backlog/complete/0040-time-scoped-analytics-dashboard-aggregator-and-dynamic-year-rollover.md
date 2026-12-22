@@ -1,7 +1,9 @@
 ---
 id: '0040'
 title: "Time-scoped analytics dashboard backend aggregator and dynamic year rollover"
-status: Refined
+status: Complete
+prs:
+  - "#67"
 created: 2026-12-21
 persona: Sam
 target_bc: analytics

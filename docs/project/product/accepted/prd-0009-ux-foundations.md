@@ -48,4 +48,4 @@ component: web
 - [`TASK-0013`: Inline home composer, debounced autocomplete & visual poster cards](../../backlog/complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
 - [`TASK-0017`: Accessible loading spinners, concurrent TMDB enrichment & live v1 migration](../../backlog/complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
 - [`TASK-0033`: Fix Analytics loading state duplicate spinner & empty skeleton containers](../../backlog/complete/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
-- [`TASK-0038`: Unified Obsidian Violet & Daylight semantic theme system, viewport-fixed aura, and System/Dark/Light account toggle](../../backlog/refined/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
+- [`TASK-0038`: Unified Obsidian Violet & Daylight semantic theme system, viewport-fixed aura, and System/Dark/Light account toggle](../../backlog/complete/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)

@@ -1,7 +1,9 @@
 ---
 id: '0038'
 title: "Unified Obsidian Violet & Daylight semantic theme system, viewport-fixed aura, and System/Dark/Light account toggle"
-status: Refined
+status: Complete
+prs:
+  - "#60"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

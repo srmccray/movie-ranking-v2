@@ -1,7 +1,9 @@
 ---
 id: '0035'
 title: "Wrapped kinetic story-stage visual & share-card overhaul"
-status: Refined
+status: Complete
+prs:
+  - "#66"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

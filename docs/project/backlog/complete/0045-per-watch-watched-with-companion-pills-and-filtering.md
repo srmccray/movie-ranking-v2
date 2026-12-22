@@ -1,7 +1,9 @@
 ---
 id: '0045'
 title: "Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters"
-status: Refined
+status: Complete
+prs:
+  - "#65"
 created: 2026-12-21
 persona: Sam
 target_bc: library

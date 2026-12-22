@@ -51,5 +51,5 @@ component: web
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0016`: CDK ECR container Lambda, movies-2 domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
-- [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/refined/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
-- [`TASK-0043`: Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy](../../backlog/refined/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
+- [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
+- [`TASK-0043`: Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy](../../backlog/complete/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
