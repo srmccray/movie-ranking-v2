@@ -34,7 +34,7 @@ Scenario: Design research spike evaluates visual directions and presents concret
 
 ```gherkin
 Scenario: Wrapped slides render distinct per-slide visual identity, expressive data graphics, and matching share card aesthetics
-  Given a visual direction has been selected and implemented in YearInReviewView and WrappedSlideCard
+  Given the Neon Cinema Aura + Blurred TMDB Poster Color-Wash Hybrid direction has been selected and implemented across YearInReviewView, WrappedSlideCard, and WrappedStageVisuals
   When an authenticated user steps through the Wrapped story deck and exports the PNG summary card
-  Then each slide displays distinct visual styling, expressive graphics (such as Genre Aura radar and poster podium collage), prefers-reduced-motion compliance, and a matching share card with 0 serious or critical Axe violations
+  Then each slide displays its per-chapter Neon Cinema Aura mesh layered with a slide-matched blurred cached TMDB poster color-wash and WCAG AA vignette scrim, expressive graphics (Genre Aura polar radar, era timeline/format meters, and staggered 3-poster podium), prefers-reduced-motion compliance, and a matching taint-safe share card with 0 serious or critical Axe violations
 ```
