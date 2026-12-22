@@ -188,13 +188,18 @@ export function WrappedPodiumCollage({ podium }: { podium: WrappedResponse["podi
   return (
     <div className="wrapped-podium-stage">
       {staggered.map(({ movie, rank, cls }) => (
-        <div key={movie.movie_id} className={`wrapped-podium-slot ${cls}`}>
-          <span className="badge wrapped-rank-badge">#{rank}</span>
-          <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
-          <strong className="wrapped-podium-title">{movie.title}</strong>
-          <span className="muted">
-            {movie.rating} ★ {movie.is_favorite ? "· ♥" : ""}
-          </span>
+        <div key={movie.movie_id} className={`wrapped-podium-col ${cls}`}>
+          <div className={`wrapped-podium-slot ${cls}`}>
+            <span className="badge wrapped-rank-badge">#{rank}</span>
+            <div className="wrapped-podium-poster">
+              <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
+            </div>
+            <strong className="wrapped-podium-title">{movie.title}</strong>
+            <span className="muted">
+              {movie.rating} ★ {movie.is_favorite ? "· ♥" : ""}
+            </span>
+          </div>
+          <div className={`wrapped-pedestal ${cls}`} aria-hidden="true" />
         </div>
       ))}
     </div>

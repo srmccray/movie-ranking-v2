@@ -27,6 +27,10 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await searchInput.fill("Dune");
   await page.getByRole("option", { name: /Dune: Part Two/i }).click();
   await expect(page.getByRole("dialog", { name: /Dune: Part Two/i })).toBeVisible();
+  const saveDisabledOpacity = await page
+    .getByRole("button", { name: /Save Watch/i })
+    .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
+  expect(saveDisabledOpacity).toBeLessThan(0.6);
   await expectAccessible(page, "log watch modal open");
   await page.getByRole("radio", { name: "5 stars" }).click();
   await page.getByLabel(/Watch Date/i).fill("2025-01-10");
@@ -164,13 +168,33 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page, "analytics with activity heatmap and genre radar");
 
-  // 6. Wrapped Year in Review story deck & taint-safe canvas PNG export (US-0032)
+  // 6. Wrapped Year in Review borderless stage, terminal Replay, & taint-safe canvas PNG export (US-0032, US-0050)
   await page.getByRole("navigation", { name: /Primary sections/i }).getByRole("button", { name: "Wrapped" }).click();
   await expect(page.getByRole("region", { name: /Year in review story deck/i })).toBeVisible();
+  await page.getByRole("button", { name: "All-Time" }).click();
+  await expect(page.getByText(/2 Films/i)).toBeVisible();
+  const stageCheck = await page.evaluate(() => {
+    const card = document.querySelector(".wrapped-story-card");
+    return {
+      width: card?.getBoundingClientRect().width ?? 0,
+      viewportWidth: document.documentElement.clientWidth,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+  expect(stageCheck.width).toBeGreaterThanOrEqual(stageCheck.viewportWidth - 2);
+  expect(stageCheck.overflow).toBe(false);
+  await expect(page.getByRole("button", { name: "Previous slide" })).toHaveCount(0);
   const nextSlideBtn = page.getByRole("button", { name: "Next slide" });
-  while (await nextSlideBtn.isEnabled()) {
+  while (await nextSlideBtn.isVisible()) {
     await nextSlideBtn.click();
   }
+  await expect(nextSlideBtn).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Replay/i })).toBeVisible();
+  const firstBox = await page.locator(".wrapped-podium-slot.is-first").boundingBox();
+  const secondBox = await page.locator(".wrapped-podium-slot:not(.is-first)").first().boundingBox();
+  expect(firstBox).not.toBeNull();
+  expect(secondBox).not.toBeNull();
+  expect(firstBox!.y).toBeLessThan(secondBox!.y);
   await page.getByRole("button", { name: /Download Summary Card/i }).click();
   await expect(page.getByText("Summary card downloaded")).toBeVisible();
   await expectAccessible(page, "wrapped year in review");

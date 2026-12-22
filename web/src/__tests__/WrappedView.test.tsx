@@ -82,14 +82,20 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
     await user.click(wrappedBtn[0]);
 
     expect(await screen.findByText("3 Films")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Previous slide" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next slide" }));
     expect(screen.getByText("Science Fiction Connoisseur")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Top Rated Podium")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next slide" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Replay/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Download Summary Card/i })).toBeInTheDocument();
 
-    await user.keyboard("{ArrowLeft}");
+    await user.click(screen.getByRole("button", { name: /Replay/i }));
+    expect(screen.getByText("3 Films")).toBeInTheDocument();
+
+    await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Science Fiction Connoisseur")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "All-Time" }));

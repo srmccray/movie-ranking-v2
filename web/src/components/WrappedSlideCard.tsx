@@ -28,13 +28,15 @@ export function WrappedSlideCard({
   return (
     <div key={slideId} className="wrapped-slide-body wrapped-kinetic-enter">
       {slideId === "opening" && (
-        <>
-          <span className="wrapped-kicker">{periodLabel}</span>
-          <h3 className="wrapped-hero-stat wrapped-hero-giant">{report.total_watches} Films</h3>
-          <p className="wrapped-lead">
-            {report.total_hours.toFixed(1)} hours watched across {report.unique_movies} unique
-            movies ({report.total_rewatches} rewatches).
-          </p>
+        <div className="wrapped-chapter-split">
+          <div className="wrapped-chapter-col">
+            <span className="wrapped-kicker">{periodLabel}</span>
+            <h3 className="wrapped-hero-stat wrapped-hero-giant">{report.total_watches} Films</h3>
+            <p className="wrapped-lead">
+              {report.total_hours.toFixed(1)} hours watched across {report.unique_movies} unique
+              movies ({report.total_rewatches} rewatches).
+            </p>
+          </div>
           <div className="wrapped-stat-grid">
             <div className="wrapped-stat-box">
               <span className="muted">Average Rating</span>
@@ -53,15 +55,17 @@ export function WrappedSlideCard({
               </div>
             )}
           </div>
-        </>
+        </div>
       )}
 
       {slideId === "genres" && (
-        <>
-          <span className="wrapped-kicker">Your Genre Aura</span>
-          <h3 className="wrapped-hero-stat">{report.archetype.title}</h3>
-          <p className="wrapped-lead">{report.archetype.tagline}</p>
-          <WrappedGenreAuraSvg genres={report.genres} />
+        <div className="wrapped-chapter-split">
+          <div className="wrapped-chapter-col">
+            <span className="wrapped-kicker">Your Genre Aura</span>
+            <h3 className="wrapped-hero-stat">{report.archetype.title}</h3>
+            <p className="wrapped-lead">{report.archetype.tagline}</p>
+            <WrappedGenreAuraSvg genres={report.genres} />
+          </div>
           <ul className="wrapped-rank-list">
             {report.genres.map((g, idx) => (
               <li key={g.genre_id} className="wrapped-rank-row">
@@ -74,17 +78,31 @@ export function WrappedSlideCard({
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       {slideId === "credits" && (
-        <>
-          <span className="wrapped-kicker">Auteurs &amp; Stars</span>
-          <h3 className="wrapped-hero-stat">
-            {report.top_directors[0]?.name ?? report.top_cast[0]?.name ?? "Cinema Voices"}
-          </h3>
+        <div className="wrapped-chapter-split">
+          <div className="wrapped-chapter-col">
+            <span className="wrapped-kicker">Auteurs &amp; Stars</span>
+            <h3 className="wrapped-hero-stat">
+              {report.top_directors[0]?.name ?? report.top_cast[0]?.name ?? "Cinema Voices"}
+            </h3>
+            {report.top_cast.length > 0 && (
+              <div>
+                <h4 className="drawer-section-heading">Most Watched Cast</h4>
+                <div className="header-actions">
+                  {report.top_cast.map((actor) => (
+                    <span key={actor.name} className="badge">
+                      {actor.name} ({actor.watch_count})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
           {report.top_directors.length > 0 && (
-            <div>
+            <div className="wrapped-chapter-col">
               <h4 className="drawer-section-heading">Top Directors</h4>
               <ul className="wrapped-rank-list">
                 {report.top_directors.map((d, idx) => (
@@ -101,33 +119,23 @@ export function WrappedSlideCard({
               </ul>
             </div>
           )}
-          {report.top_cast.length > 0 && (
-            <div>
-              <h4 className="drawer-section-heading">Most Watched Cast</h4>
-              <div className="header-actions">
-                {report.top_cast.map((actor) => (
-                  <span key={actor.name} className="badge">
-                    {actor.name} ({actor.watch_count})
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </>
+        </div>
       )}
 
       {slideId === "eras" && (
-        <>
-          <span className="wrapped-kicker">Time Traveler &amp; Formats</span>
-          {report.era_span ? (
-            <h3 className="wrapped-hero-stat">
-              {report.era_span.oldest_year} – {report.era_span.newest_year}
-            </h3>
-          ) : (
-            <h3 className="wrapped-hero-stat">Deep Cuts</h3>
-          )}
+        <div className="wrapped-chapter-split">
+          <div className="wrapped-chapter-col">
+            <span className="wrapped-kicker">Time Traveler &amp; Formats</span>
+            {report.era_span ? (
+              <h3 className="wrapped-hero-stat">
+                {report.era_span.oldest_year} – {report.era_span.newest_year}
+              </h3>
+            ) : (
+              <h3 className="wrapped-hero-stat">Deep Cuts</h3>
+            )}
+          </div>
           <WrappedEraTimeline report={report} />
-        </>
+        </div>
       )}
 
       {slideId === "podium" && (
