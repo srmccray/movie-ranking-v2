@@ -20,9 +20,9 @@ governing_stories:
 # TASK-0036: Progressive-disclosure library search, quick chips & advanced filter sheet
 
 ## Summary
-Redesign `LibraryFilterBar.tsx` from a crowded 9-control strip into a calm progressive-disclosure search and filter pattern:
+Redesign `LibraryFilterBar.tsx` from a crowded 9-control strip into a calm progressive-disclosure search and filter experience with the locked **Pattern A** UX:
 - **Primary Row at Rest**: `[ Search titles, directors, cast... ]` + `1–2` instant single-tap quick chips (`♥ Favorites`, `4+ ★`) + `[ Filters (N) ]` trigger showing the active filter count badge.
-- **Advanced Filters Surface (Pattern A vs. Pattern B Confirmed at Refinement)**: House secondary facets (`Exact/Min Rating`, `Genre`, `Rewatches only`, `Hide One & Done`, `#Tag`) behind progressive disclosure—either **Pattern A (Recommended)**: Focused Filter Modal on desktop / Bottom Sheet on mobile with tappable pill groups and `Reset` / `Show Results` footer (consistent with `TASK-0031`'s Log-Watch Modal), or **Pattern B**: Collapsible inline filter tray expanding beneath the search bar.
+- **Locked Pattern A — Focused Filter Modal (Desktop) / Bottom Sheet (Mobile)**: Clicking `Filters` opens an accessible `role="dialog"` modal on desktop (`>=768px`) / partial-height bottom sheet on mobile (`<768px`) with `Escape`/backdrop close, housing secondary facets (`Exact/Min Rating`, `Genre`, `Rewatches only`, `Hide One & Done`, `#Tag`) as tappable pill groups (replacing native `<select>` boxes) plus sticky `Reset` and `Show Results` footer actions—matching `TASK-0031`'s Log-Watch Modal.
 - **Removable Active Filter Pills**: Render tokenized pills (`Genre: Sci-Fi ×`, `Hide One & Done ×`, `#comfort-movie ×`, `Clear all`) directly beneath the search row whenever `>=1` filter is active.
 - **Action Separation**: Relocate `Pick a Rewatch` out of the filter input row into the section header action group beside View Mode / Sort controls.
 
@@ -31,5 +31,5 @@ Frontend Vitest (`web/src/__tests__/LibrarySearchAndDrawer.test.tsx`) plus Playw
 
 ## Definition of Done
 1. Default toolbar at rest shows only search, `1–2` quick chips, and the `Filters` button (with `Pick a Rewatch` cleanly separated into the section header).
-2. All existing backend filters (`q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `exclude_would_not_rewatch`, `tag`) work seamlessly through quick chips + advanced filter surface.
+2. Clicking `Filters` opens the Pattern A Filter Modal / Mobile Bottom Sheet supporting all existing backend filters (`q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `exclude_would_not_rewatch`, `tag`).
 3. Active filters display as individually removable pills with `Clear all`, passing Vitest, Playwright mobile/desktop, and `@axe-core/playwright` with 0 serious or critical violations.

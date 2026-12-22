@@ -37,7 +37,8 @@
 - Revamp the React/Vite UI into an OLED cinema dark theme with thumb-zone mobile bottom navigation, Detailed Feed vs. Compact Poster Wall view modes, and in-place optimistic inline edits (`TASK-0026`).
 - Deliver `GET /api/v1/analytics/wrapped` (`TASK-0027`) and the `9:16` Spotify Wrapped–style story deck UI with taint-safe `<canvas>` PNG summary card export (`TASK-0028`).
 
-## Candidate Backlog (Proposed): Watch Format Streamlining, UI Polish, Wrapped Overhaul & Docs (`PRD-0006`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0033`–`US-0039`, `TASK-0029`–`TASK-0036`)
+## Candidate Backlog (Proposed): CI/CD Speed & Cost, Watch Formats, UI Polish, Wrapped Overhaul & Docs (`PRD-0006`, `PRD-0007`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0033`–`US-0040`, `TASK-0029`–`TASK-0037`)
+- Gate `deploy.yml` with trigger-level `paths:`, add a branch-protection-safe `docs/` fast path + parallel caching + native `ubuntu-24.04-arm` builds in `ci.yml`, and preserve Neon scale-to-zero in `canary.yml` (`TASK-0037`).
 - Narrow tracked `watch_format` choices strictly to `theater | home | airplane` (`TASK-0029`).
 - Fix the Analytics loading state rendering empty skeleton boxes underneath the spinner (`TASK-0033`).
 - Modernize the desktop/mobile top navigation bar & compact account menu (`TASK-0030`).
