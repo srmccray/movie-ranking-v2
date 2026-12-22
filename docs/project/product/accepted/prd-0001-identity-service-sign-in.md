@@ -42,6 +42,7 @@ component: web
 
 - [`US-0001`: Sign in through identity-service](../../user_stories/accepted/us-0001-sign-in-through-identity-service.md)
 - [`US-0002`: Account deletion purges my data](../../user_stories/accepted/us-0002-account-deletion-purges-my-data.md)
+- [`US-0042`: Deduplicate concurrent token refreshes and recover gracefully when a session expires](../../user_stories/accepted/us-0042-single-flight-token-refresh-and-graceful-session-expiry.md)
 
 ## Implementing Backlog Tasks
 
@@ -49,3 +50,4 @@ component: web
 - [`TASK-0010`: React + TypeScript + Vite web frontend & OpenAPI codegen](../../backlog/complete/0010-react-vite-web-frontend-and-openapi-types.md)
 - [`TASK-0016`: CDK ECR container Lambda, movies-2 domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
+- [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
