@@ -42,6 +42,7 @@ component: analytics
 
 - [`US-0032`: Explore Spotify Wrapped-style year in review](../../user_stories/accepted/us-0032-explore-spotify-wrapped-style-year-in-review.md)
 - [`US-0038`: Explore and deliver expressive Spotify Wrapped-inspired visual storytelling and layout](../../user_stories/accepted/us-0038-deliver-expressive-spotify-wrapped-visual-storytelling.md)
+- [`US-0050`: Experience Wrapped as a borderless full-viewport chapter stage with true stepped podium elevation, terminal Replay navigation, and clear disabled button styling](../../user_stories/accepted/us-0050-borderless-full-viewport-wrapped-chapter-stage-and-terminal-nav.md)
 
 ## Implementing Backlog Tasks
 
@@ -49,3 +50,4 @@ component: analytics
 - [`TASK-0028`: Spotify Wrapped story deck UI & taint-safe canvas share card](../../backlog/complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
 - [`TASK-0034`: Wrapped visual design & storytelling research spike (options exploration)](../../backlog/complete/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - [`TASK-0035`: Wrapped kinetic story-stage visual & share-card overhaul](../../backlog/complete/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
+- [`TASK-0049`: Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled](../../backlog/proposed/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)

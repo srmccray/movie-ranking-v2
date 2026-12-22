@@ -41,6 +41,7 @@ component: library
 - [`US-0033`: Streamline watch formats to theater, home, and airplane](../../user_stories/accepted/us-0033-streamline-watch-formats-to-theater-home-and-airplane.md)
 - [`US-0045`: Start new movie logs with no stars preselected and Home as the default watch format](../../user_stories/accepted/us-0045-unselected-star-default-and-home-watch-format-on-add.md)
 - [`US-0046`: Track who I watched a movie with via lightweight companion pills in add, edit, and feed views](../../user_stories/accepted/us-0046-track-watched-with-companion-pills-on-watches.md)
+- [`US-0049`: Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox](../../user_stories/accepted/us-0049-immediate-companion-tag-save-and-reusable-pill-combobox.md)
 
 ## Implementing Backlog Tasks
 
@@ -48,3 +49,4 @@ component: library
 - [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/complete/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
 - [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/complete/0044-unselected-initial-rating-and-default-home-format-on-add.md)
 - [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/complete/0045-per-watch-watched-with-companion-pills-and-filtering.md)
+- [`TASK-0048`: Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills](../../backlog/proposed/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
