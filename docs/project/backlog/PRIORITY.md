@@ -2,6 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0038 (Proposed)**: [`0038-fix-repeating-viewport-radial-gradient-background-on-short-states`](proposed/0038-fix-repeating-viewport-radial-gradient-background-on-short-states.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
 - **TASK-0032 (Complete)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](complete/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
 - **TASK-0034 (Complete)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](complete/0034-wrapped-visual-design-and-storytelling-research-spike.md)

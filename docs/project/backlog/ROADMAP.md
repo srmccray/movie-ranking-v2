@@ -46,7 +46,8 @@
 - Run a Wrapped visual design & storytelling research spike (`TASK-0034`).
 - Refresh `README.md` and the full Diataxis `docs/` tree to match all shipped endpoints and architecture (`TASK-0032`).
 
-## Candidate Backlog (Proposed): Wrapped Story-Stage Visual Overhaul (`PRD-0012`, `US-0038`, `TASK-0035`)
+## Candidate Backlog (Proposed): Viewport Canvas Polish & Wrapped Story-Stage Visual Overhaul (`PRD-0009`, `PRD-0012`, `US-0038`, `US-0041`, `TASK-0038`, `TASK-0035`)
+- Fix repeating radial-gradient background banding on loading and short-height states (`TASK-0038`).
 - Implement the Wrapped visual direction selected from `TASK-0034` (`TASK-0035`).
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
