@@ -4,6 +4,8 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0053 (Proposed)**: [`0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment`](proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
 - **TASK-0054 (Proposed)**: [`0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages`](proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
+- **TASK-0055 (Proposed)**: [`0055-pattern-a-compact-quick-edit-list-view`](proposed/0055-pattern-a-compact-quick-edit-list-view.md)
+- **TASK-0056 (Proposed)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
 - **TASK-0052 (Complete)**: [`0052-harden-analytics-drilldown-and-vocabulary-mutation-tests`](complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - **TASK-0047 (Complete)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - **TASK-0048 (Complete)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)

@@ -42,6 +42,7 @@ component: library
 - [`US-0045`: Start new movie logs with no stars preselected and Home as the default watch format](../../user_stories/accepted/us-0045-unselected-star-default-and-home-watch-format-on-add.md)
 - [`US-0046`: Track who I watched a movie with via lightweight companion pills in add, edit, and feed views](../../user_stories/accepted/us-0046-track-watched-with-companion-pills-on-watches.md)
 - [`US-0049`: Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox](../../user_stories/accepted/us-0049-immediate-companion-tag-save-and-reusable-pill-combobox.md)
+- [`US-0056`: Select multiple watches in Compact List to batch-apply viewing format, tags, companions, or favorite status via a sticky Bulk Action Bar](../../user_stories/accepted/us-0056-multi-select-bulk-watch-editing-in-compact-list.md)
 
 ## Implementing Backlog Tasks
 
@@ -50,3 +51,4 @@ component: library
 - [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/complete/0044-unselected-initial-rating-and-default-home-format-on-add.md)
 - [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/complete/0045-per-watch-watched-with-companion-pills-and-filtering.md)
 - [`TASK-0048`: Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills](../../backlog/complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
+- [`TASK-0056`: Add transactional PATCH /api/v1/library/watches/bulk endpoint, Compact List row checkboxes, and sticky Bulk Action Bar](../../backlog/proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
