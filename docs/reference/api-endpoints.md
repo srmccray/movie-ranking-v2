@@ -10,7 +10,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 ## System & Auth BFF (`/api/v1/auth/*`)
 | Method & Path | Auth | Description |
 |---|---|---|
-| `GET /healthz?check_db=true` | Public | Liveness & optional DB readiness probe |
+| `GET /healthz?check_db=true` | Public | Liveness & optional Neon DB readiness probe |
 | `GET /api/v1/auth/login?return_to=/` | Public | Sets signed PKCE state cookie & redirects to `identity-service` |
 | `GET /api/v1/auth/callback` | Public | Exchanges code + PKCE verifier; sets `HttpOnly` session cookies & `csrf_token` |
 | `POST /api/v1/auth/refresh` | Refresh Cookie + CSRF | Rotates `mr_access_token`, `mr_refresh_token`, and `csrf_token` |
@@ -22,19 +22,23 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/movies/search?q=...&page=1` | Required | Search TMDB / fake catalog enriched with caller's library summary |
-| `POST /api/v1/library/watches` | Required | Log initial watch or append rewatch (`watched_at`, `rating 1..5`) |
+| `POST /api/v1/library/watches` | Required | Log watch/rewatch (`tmdb_id`, `rating 1..5`, optional `watched_at`, `notes`, `would_not_rewatch`, `watch_format` [`theater \| home \| airplane`], `is_favorite`, `tags`) |
+| `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `exclude_would_not_rewatch`) |
+| `GET /api/v1/library/rewatch-pick` | Required | Picks a random eligible rewatch (`4+ ★` by default, excluding `would_not_rewatch` entries) |
+| `GET /api/v1/library/movies/{movie_id}` | Required | Rich movie detail drawer payload served strictly from Postgres (`0` outbound TMDB calls) |
 | `GET /api/v1/library?page=1&page_size=20&sort=recent` | Required | Paginated owner library (`recent`, `rating`, `title`) |
 | `GET /api/v1/library/{entry_id}` | Required | Entry detail with newest-first `watches` |
-| `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating` or `watched_at` without adding rewatch |
+| `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating`, `watched_at`, `notes`, `would_not_rewatch`, `watch_format`, `is_favorite`, or `tags` |
 | `DELETE /api/v1/library/watches/{watch_id}` | Required | Remove watch (and parent entry if sole watch) |
 | `DELETE /api/v1/library/{entry_id}` | Required | Remove entry and all watches |
 
-## Viewing Analytics & v1 Migration
+## Viewing Analytics, Wrapped & v1 Migration
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/analytics/stats` | Required | Unique movies, total watches, rewatches, avg rating, runtime, streak |
 | `GET /api/v1/analytics/activity` | Required | Rolling-year daily `watched_at` counts |
 | `GET /api/v1/analytics/genres` | Required | Genre watch counts & average ratings |
 | `GET /api/v1/analytics/ratings` | Required | `1..5` rating distribution |
+| `GET /api/v1/analytics/wrapped?year=YYYY&scope=year\|all` | Required | Deterministic Year in Review report (`available_years`, archetype, top directors/cast, era span, format split, podium) from Postgres (`0` TMDB calls) |
 | `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle and re-pull fresh TMDB stats |
 | `GET /api/v1/imports/v1-migration/verify` | Required | Compute persisted `movie_count`, `ranking_count`, and SHA-256 checksum |

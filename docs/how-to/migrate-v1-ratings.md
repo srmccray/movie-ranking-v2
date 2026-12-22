@@ -5,6 +5,8 @@ diataxis_type: how-to
 
 # How to Migrate v1 Neon Ratings
 
+> **Production Cutover Complete (`Milestone 7`)**: All 54 single-user v1 rankings were migrated to `https://movies.stephenmccray.com`, and the legacy v1 AWS stack, Neon database, and `srmccray/movie-ranking` repository have been retired. Retain this guide for repeatable bundle/schema verification and `POST /api/v1/imports/v1-migration` usage.
+
 Move your existing single-user v1 rankings from the v1 Neon database into Movie Ranking v2 idempotently under your new `identity-service` user (`PRD-0005`, `ADR-0023`).
 
 ## 1. Sign In as Your New v2 User

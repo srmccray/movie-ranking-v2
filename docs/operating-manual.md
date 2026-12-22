@@ -39,6 +39,9 @@ These rules are non-negotiable. Autonomous agents and human contributors must fo
 9. **Security & Supply-Chain Hard Invariants**:
    - Autonomous agents are strictly forbidden from hardcoding credentials, modifying unapproved lockfiles, or executing non-allowlisted shell commands.
    - Enforced by `uv run spec-ops health --security` and preflight secret scanners. Governed by ADR-0010, ADR-0011, and ADR-0012.
+10. **Strict SpecOps Lifecycle Gate**:
+   - Every non-`docs/` implementation branch, commit, and PR must be backed by a `status: Refined` task in `docs/project/backlog/refined/` cited via `SpecOps-Task: TASK-XXXX`.
+   - Reusing `Complete` or `Proposed` task IDs or omitting the trailer is strictly forbidden and mechanically blocked by `scripts/hooks/commit-msg` and CI (`scripts/specops_guard.py`).
 
 ---
 
@@ -50,6 +53,11 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 3. **Allowlisted Command Execution**: Autonomous agents are strictly forbidden from executing non-allowlisted shell commands outside approved development toolchains.
 
 <!-- BEGIN CUSTOM INVARIANTS -->
+4. **Small-PR & Isolated Infra Cutover Discipline**:
+   - Keep pull requests narrowly scoped to a single milestone slice or vertical slice so diffs stay easy to review and roll back.
+   - Isolate breaking AWS infrastructure cutovers into standalone infra PRs separate from application feature changes.
+5. **Locked Versions & Immutable Digests**:
+   - Keep all Python (`uv.lock`), Node (`package-lock.json` + `.npmrc` `ignore-scripts=true` + exact versions), GitHub Actions (40-char commit SHAs), and Docker images (`@sha256:` digests + `--require-hashes` wheels) strictly pinned; keep automated dependency-bump bot PRs disabled (`open-pull-requests-limit: 0`).
 <!-- END CUSTOM INVARIANTS -->
 
 ---

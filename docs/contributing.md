@@ -9,4 +9,4 @@ We adhere strictly to the **Diataxis documentation framework**:
 
 ## Invariants
 - Keep all documentation synchronized with running code.
-- Run `uv run spec-ops docs build` to verify that all pages compile cleanly.
+- Run `uv run python scripts/build_docs.py --out site` and `uv run python scripts/ci_invariants.py --all` to verify that all pages and relative links compile cleanly.
