@@ -57,3 +57,4 @@
 | `US-0054` | Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages | Accepted | Sam | FEAT-ANAL-54 | `PRD-0003` |
 | `US-0055` | Switch to a Pattern A Compact List view for rapid single-click star, favorite, date, format, companion, and tag editing | Accepted | Sam | FEAT-WEB-55 | `PRD-0011` |
 | `US-0056` | Select multiple watches in Compact List to batch-apply viewing format, tags, companions, or favorite status via a sticky Bulk Action Bar | Accepted | Sam | FEAT-LIBR-56 | `PRD-0010` |
+| `US-0057` | Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views | Accepted | Sam | FEAT-WEB-57 | `PRD-0010` |

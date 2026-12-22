@@ -43,6 +43,7 @@ component: library
 - [`US-0046`: Track who I watched a movie with via lightweight companion pills in add, edit, and feed views](../../user_stories/accepted/us-0046-track-watched-with-companion-pills-on-watches.md)
 - [`US-0049`: Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox](../../user_stories/accepted/us-0049-immediate-companion-tag-save-and-reusable-pill-combobox.md)
 - [`US-0056`: Select multiple watches in Compact List to batch-apply viewing format, tags, companions, or favorite status via a sticky Bulk Action Bar](../../user_stories/accepted/us-0056-multi-select-bulk-watch-editing-in-compact-list.md)
+- [`US-0057`: Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views](../../user_stories/accepted/us-0057-alphabetical-companion-and-tag-pill-display-on-watch-cards.md)
 
 ## Implementing Backlog Tasks
 
@@ -52,3 +53,4 @@ component: library
 - [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/complete/0045-per-watch-watched-with-companion-pills-and-filtering.md)
 - [`TASK-0048`: Fix watched_with/tags immediate save reconciliation and add Pattern A tokenized pill combobox, quick-tap chips, and filter pills](../../backlog/complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
 - [`TASK-0056`: Add transactional PATCH /api/v1/library/watches/bulk endpoint, Compact List row checkboxes, and sticky Bulk Action Bar](../../backlog/proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
+- [`TASK-0057`: Sort displayed tags and Watched with companion pills alphabetically on Detailed Feed cards (and consistently across Compact List & MovieDetailDrawer)](../../backlog/proposed/0057-alphabetical-sorting-for-displayed-companions-and-tags.md)
