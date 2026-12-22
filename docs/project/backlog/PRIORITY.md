@@ -2,7 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0037 (Proposed)**: [`0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary`](proposed/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
+- **TASK-0037 (Refined)**: [`0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary`](refined/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
 - **TASK-0029 (Proposed)**: [`0029-streamline-watch-formats-to-theater-home-and-airplane`](proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
 - **TASK-0033 (Proposed)**: [`0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers`](proposed/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
 - **TASK-0030 (Proposed)**: [`0030-modern-unified-top-navigation-and-account-menu`](proposed/0030-modern-unified-top-navigation-and-account-menu.md)
