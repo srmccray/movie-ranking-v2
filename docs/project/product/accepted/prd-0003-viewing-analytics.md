@@ -41,6 +41,7 @@ component: analytics
 - [`US-0043`: Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover](../../user_stories/accepted/us-0043-explore-rich-time-scoped-bento-cinema-analytics.md)
 - [`US-0048`: Render an accurate 1-5 star rating bell curve with visible non-mode buckets, baseline histogram bars, and smooth curve silhouette](../../user_stories/accepted/us-0048-accurate-rating-bell-curve-histogram-and-curve-overlay.md)
 - [`US-0051`: Render the 6-tile Analytics Hero KPI strip in balanced 6x1, 3x2, and 2x3 divisor rows without orphan card wrapping](../../user_stories/accepted/us-0051-balanced-even-divisor-analytics-kpi-grid.md)
+- [`US-0052`: Inspect matching watched films in place via a time-scoped slide-over flyout when clicking genres, directors, cast, release decades, or top tags in Analytics](../../user_stories/accepted/us-0052-analytics-drilldown-flyout-for-genres-people-decades-and-tags.md)
 
 ## Implementing Backlog Tasks
 
@@ -53,3 +54,4 @@ component: analytics
 - [`TASK-0042`: Analytics cinema deep-dive cards (decades, hot takes, poster auteurs, formats) & drawer cross-links](../../backlog/complete/0042-analytics-cinema-deep-dives-decades-auteurs-calibration-and-cross-links.md)
 - [`TASK-0047`: Fix Rating Bell Curve invisible non-mode bars (--accent-hover bug), redesign baseline histogram + SVG curve overlay, and guard CSS var() tokens](../../backlog/proposed/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - [`TASK-0050`: Fix Analytics 6-KPI strip 5+1 orphan wrap with explicit 6x1 -> 3x2 -> 2x3 even-divisor responsive breakpoints](../../backlog/proposed/0050-balanced-even-divisor-analytics-kpi-grid.md)
+- [`TASK-0051`: Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop](../../backlog/proposed/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)

@@ -6,6 +6,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0048 (Proposed)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](proposed/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
 - **TASK-0049 (Proposed)**: [`0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons`](proposed/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
 - **TASK-0050 (Proposed)**: [`0050-balanced-even-divisor-analytics-kpi-grid`](proposed/0050-balanced-even-divisor-analytics-kpi-grid.md)
+- **TASK-0051 (Proposed)**: [`0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation`](proposed/0051-time-scoped-analytics-drilldown-flyout-and-in-drawer-movie-navigation.md)
 - **TASK-0038 (Complete)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](complete/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
 - **TASK-0039 (Complete)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - **TASK-0046 (Complete)**: [`0046-brand-logo-system-favicons-pwa-manifest-and-share-crest`](complete/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)
