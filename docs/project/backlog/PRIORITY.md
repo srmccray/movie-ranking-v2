@@ -2,14 +2,14 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0029 (Proposed)**: [`0029-streamline-watch-formats-to-theater-home-and-airplane`](proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
-- **TASK-0033 (Proposed)**: [`0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers`](proposed/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
-- **TASK-0030 (Proposed)**: [`0030-modern-unified-top-navigation-and-account-menu`](proposed/0030-modern-unified-top-navigation-and-account-menu.md)
-- **TASK-0031 (Proposed)**: [`0031-ui-usability-control-alignment-and-log-watch-composer-polish`](proposed/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
-- **TASK-0036 (Proposed)**: [`0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet`](proposed/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
-- **TASK-0034 (Proposed)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](proposed/0034-wrapped-visual-design-and-storytelling-research-spike.md)
+- **TASK-0029 (Refined)**: [`0029-streamline-watch-formats-to-theater-home-and-airplane`](refined/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
+- **TASK-0033 (Refined)**: [`0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers`](refined/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
+- **TASK-0030 (Refined)**: [`0030-modern-unified-top-navigation-and-account-menu`](refined/0030-modern-unified-top-navigation-and-account-menu.md)
+- **TASK-0031 (Refined)**: [`0031-ui-usability-control-alignment-and-log-watch-composer-polish`](refined/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
+- **TASK-0036 (Refined)**: [`0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet`](refined/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
+- **TASK-0034 (Refined)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](refined/0034-wrapped-visual-design-and-storytelling-research-spike.md)
+- **TASK-0032 (Refined)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](refined/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
-- **TASK-0032 (Proposed)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](proposed/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
 - **TASK-0037 (Complete)**: [`0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary`](complete/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
 - **TASK-0028 (Complete)**: [`0028-spotify-wrapped-story-deck-ui-and-canvas-share-card`](complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
 - **TASK-0027 (Complete)**: [`0027-wrapped-year-in-review-backend-aggregator-and-api`](complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)

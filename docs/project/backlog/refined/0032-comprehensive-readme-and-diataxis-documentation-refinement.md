@@ -1,7 +1,7 @@
 ---
 id: '0032'
 title: "Comprehensive README and Diataxis documentation refinement"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Dev
 target_bc: core

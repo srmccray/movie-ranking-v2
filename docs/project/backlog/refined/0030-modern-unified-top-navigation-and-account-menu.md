@@ -1,7 +1,7 @@
 ---
 id: '0030'
 title: "Modern unified top navigation bar & compact account menu"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web

@@ -43,4 +43,4 @@ component: library
 ## Implementing Backlog Tasks
 
 - [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/complete/0025-low-friction-watch-enrichment-tags-and-favorites.md)
-- [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
+- [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/refined/0029-streamline-watch-formats-to-theater-home-and-airplane.md)

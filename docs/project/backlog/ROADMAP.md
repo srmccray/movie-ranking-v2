@@ -37,14 +37,17 @@
 - Revamp the React/Vite UI into an OLED cinema dark theme with thumb-zone mobile bottom navigation, Detailed Feed vs. Compact Poster Wall view modes, and in-place optimistic inline edits (`TASK-0026`).
 - Deliver `GET /api/v1/analytics/wrapped` (`TASK-0027`) and the `9:16` Spotify Wrapped–style story deck UI with taint-safe `<canvas>` PNG summary card export (`TASK-0028`).
 
-## Candidate Backlog (Proposed): Watch Formats, UI Polish, Wrapped Overhaul & Docs (`PRD-0006`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0033`–`US-0039`, `TASK-0029`–`TASK-0036`)
+## Milestone 9 (In Queue — `TASK-0029`–`TASK-0034`, `TASK-0036`): Watch Formats, UI Polish, Wrapped Design Spike & Docs (`PRD-0006`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0033`–`US-0039`)
 - Narrow tracked `watch_format` choices strictly to `theater | home | airplane` (`TASK-0029`).
 - Fix the Analytics loading state rendering empty skeleton boxes underneath the spinner (`TASK-0033`).
 - Modernize the desktop/mobile top navigation bar & compact account menu (`TASK-0030`).
 - Polish control baseline alignment, Option A `Log-Watch Modal` ergonomics, and card action hierarchy (`TASK-0031`).
-- Declutter library search & filters with quick chips, progressive disclosure, and active filter pills (`TASK-0036`).
-- Run a Wrapped visual design & storytelling research spike (`TASK-0034`), then overhaul the Wrapped story stage & `<canvas>` share card (`TASK-0035`).
+- Declutter library search & filters with quick chips, Pattern A Filter Modal, and active filter pills (`TASK-0036`).
+- Run a Wrapped visual design & storytelling research spike (`TASK-0034`).
 - Refresh `README.md` and the full Diataxis `docs/` tree to match all shipped endpoints and architecture (`TASK-0032`).
+
+## Candidate Backlog (Proposed): Wrapped Story-Stage Visual Overhaul (`PRD-0012`, `US-0038`, `TASK-0035`)
+- Implement the Wrapped visual direction selected from `TASK-0034` (`TASK-0035`).
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
