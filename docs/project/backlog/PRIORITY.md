@@ -2,6 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0053 (Proposed)**: [`0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment`](proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
 - **TASK-0052 (Complete)**: [`0052-harden-analytics-drilldown-and-vocabulary-mutation-tests`](complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - **TASK-0047 (Complete)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - **TASK-0048 (Complete)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
