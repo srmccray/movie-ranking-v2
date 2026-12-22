@@ -45,6 +45,7 @@ component: analytics
 - [`US-0050`: Experience Wrapped as a borderless full-viewport chapter stage with true stepped podium elevation, terminal Replay navigation, and clear disabled button styling](../../user_stories/accepted/us-0050-borderless-full-viewport-wrapped-chapter-stage-and-terminal-nav.md)
 - [`US-0059`: Enrich Wrapped Slides 1–4 with non-interactive movie poster bookends, period mosaics, deduplicated genre thumbnails, fanned filmography stacks, and superlative spotlight cards](../../user_stories/accepted/us-0059-poster-rich-wrapped-chapter-storytelling-across-opening-genres-credits-and-eras.md)
 - [`US-0061`: Experience Wrapped with 4-beat chapter choreography, count-up hero numbers, sequential podium reveals, and an accessible adaptive auto-advance story timer](../../user_stories/accepted/us-0061-wrapped-4-beat-chapter-choreography-and-adaptive-auto-advance-story-timer.md)
+- [`US-0062`: Explore an expanded 10-slide adaptive Wrapped narrative with Viewing Rhythm & Marathon Day, 5-Star Hits, 1-Star Duds (with smart fallback), Critic vs Crowd Hot Takes, Movie Crew & Vibe Tags, and World Cinema Passport](../../user_stories/accepted/us-0062-ten-slide-adaptive-wrapped-story-arc-with-rhythm-hits-duds-hot-takes-crew-and-passport.md)
 
 ## Implementing Backlog Tasks
 
@@ -55,3 +56,4 @@ component: analytics
 - [`TASK-0049`: Redesign Wrapped as a borderless full-viewport chapter stage, replace final-slide Next with Replay, fix podium pedestal height, and style .btn:disabled](../../backlog/complete/0049-borderless-full-viewport-wrapped-stage-podium-pedestal-and-disabled-buttons.md)
 - [`TASK-0059`: Add poster storytelling across Wrapped Slides 1–4 (First/Latest bookends & mosaic, genre poster fan & row thumbnails, director/cast filmography posters, and Era/Superlative poster cards)](../../backlog/proposed/0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras.md)
 - [`TASK-0061`: Add Wrapped 4-beat chapter choreography (backdrop drift, hero count-up, fanning posters, #3->#2->#1 podium rise) and WCAG 2.2.2 adaptive auto-advance story timer](../../backlog/proposed/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
+- [`TASK-0062`: Expand Wrapped to a 10-slide adaptive story deck adding Viewing Rhythm, 5-Star Hits, 1-Star Duds (with 2-star/One-and-Done fallback), Critic Hot Takes, Movie Crew & Tags, and World Passport](../../backlog/proposed/0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport.md)

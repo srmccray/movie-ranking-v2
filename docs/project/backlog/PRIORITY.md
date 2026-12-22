@@ -7,6 +7,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0057 (Proposed)**: [`0057-alphabetical-sorting-for-displayed-companions-and-tags`](proposed/0057-alphabetical-sorting-for-displayed-companions-and-tags.md)
 - **TASK-0058 (Proposed)**: [`0058-watch-format-svg-icon-badges-and-picker-chart-icons`](proposed/0058-watch-format-svg-icon-badges-and-picker-chart-icons.md)
 - **TASK-0059 (Proposed)**: [`0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras`](proposed/0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras.md)
+- **TASK-0062 (Proposed)**: [`0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport`](proposed/0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport.md)
 - **TASK-0055 (Proposed)**: [`0055-pattern-a-compact-quick-edit-list-view`](proposed/0055-pattern-a-compact-quick-edit-list-view.md)
 - **TASK-0056 (Proposed)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
 - **TASK-0060 (Proposed)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](proposed/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
