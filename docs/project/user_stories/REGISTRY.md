@@ -60,3 +60,4 @@
 | `US-0057` | Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views | Accepted | Sam | FEAT-WEB-57 | `PRD-0010` |
 | `US-0058` | Represent watch formats with accessible House, Cinema Ticket, and Airplane SVG icon badges on cards/detail views and icon+text labels in pickers and charts | Accepted | Quinn | FEAT-WEB-58 | `PRD-0010` |
 | `US-0059` | Enrich Wrapped Slides 1–4 with non-interactive movie poster bookends, period mosaics, deduplicated genre thumbnails, fanned filmography stacks, and superlative spotlight cards | Accepted | Quinn | FEAT-ANAL-59 | `PRD-0012` |
+| `US-0060` | Experience cohesive 60fps app-wide motion across navigation, flyouts/modals, inline edit accordions, search menus, morphing analytics charts, and tactile micro-interactions | Accepted | Quinn | FEAT-WEB-60 | `PRD-0011` |

@@ -9,6 +9,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0059 (Proposed)**: [`0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras`](proposed/0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras.md)
 - **TASK-0055 (Proposed)**: [`0055-pattern-a-compact-quick-edit-list-view`](proposed/0055-pattern-a-compact-quick-edit-list-view.md)
 - **TASK-0056 (Proposed)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
+- **TASK-0060 (Proposed)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](proposed/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - **TASK-0052 (Complete)**: [`0052-harden-analytics-drilldown-and-vocabulary-mutation-tests`](complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - **TASK-0047 (Complete)**: [`0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization`](complete/0047-fix-rating-bell-curve-css-token-bug-and-curve-visualization.md)
 - **TASK-0048 (Complete)**: [`0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker`](complete/0048-immediate-companion-tag-reconciliation-and-vocabulary-pill-picker.md)
