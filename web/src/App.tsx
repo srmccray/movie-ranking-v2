@@ -7,6 +7,7 @@ import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { TopNavBar } from "./components/TopNavBar";
 import { YearInReviewView } from "./components/YearInReviewView";
+import { useTheme } from "./hooks/useTheme";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
 type TabKey = "movies" | "analytics" | "wrapped";
@@ -17,6 +18,7 @@ export function App() {
   const [tab, setTab] = useState<TabKey>("movies");
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const { preference: themePreference, setTheme } = useTheme();
 
   const {
     sort,
@@ -102,6 +104,8 @@ export function App() {
         tab={tab}
         identityLabel={me.email ?? me.owner_id}
         signingOut={signingOut}
+        themePreference={themePreference}
+        onThemeChange={setTheme}
         onSelectTab={setTab}
         onSignOut={async () => {
           setSigningOut(true);

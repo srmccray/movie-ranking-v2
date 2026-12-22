@@ -8,6 +8,9 @@ import "./styles/cinema.css";
 import "./styles/modals.css";
 import "./styles/wrapped.css";
 import { App } from "./App";
+import { initThemeBeforeRender } from "./hooks/useTheme";
+
+initThemeBeforeRender();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

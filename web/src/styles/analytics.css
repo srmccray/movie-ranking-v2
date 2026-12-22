@@ -54,7 +54,7 @@
 }
 
 .genre-radar-data {
-  fill: rgba(168, 85, 247, 0.28);
+  fill: var(--radar-fill);
   stroke: var(--accent-primary);
   stroke-width: 2;
   transition: all 0.2s ease;

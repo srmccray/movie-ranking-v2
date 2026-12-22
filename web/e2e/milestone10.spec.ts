@@ -1,0 +1,54 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+async function expectAccessible(page: import("@playwright/test").Page, label: string) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  const severe = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  expect(severe, `WCAG AA violations on ${label}: ${JSON.stringify(severe)}`).toEqual([]);
+}
+
+test("Theme System: System default, Light/Dark switching, non-repeating ambient canvas & WCAG AA", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+
+  // Signed-out short viewport covers >= 100vh with no repeating background
+  const bgCheck = await page.evaluate(() => {
+    const bodyStyle = window.getComputedStyle(document.body);
+    const beforeStyle = window.getComputedStyle(document.body, "::before");
+    return {
+      theme: document.documentElement.getAttribute("data-theme"),
+      bodyMinH: parseFloat(bodyStyle.minHeight || "0"),
+      viewportH: window.innerHeight,
+      beforePos: beforeStyle.position,
+      beforeRepeat: beforeStyle.backgroundRepeat,
+    };
+  });
+  expect(bgCheck.theme).toBe("dark");
+  expect(bgCheck.bodyMinH).toBeGreaterThanOrEqual(bgCheck.viewportH);
+  expect(bgCheck.beforePos).toBe("fixed");
+  expect(bgCheck.beforeRepeat).toContain("no-repeat");
+
+  // Sign in and toggle Light mode inside Account menu
+  await page.getByRole("link", { name: /sign in/i }).click();
+  await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
+  await expectAccessible(page, "dark mode home");
+
+  await page.getByRole("button", { name: /Account menu/i }).click();
+  await page.getByRole("button", { name: "Light" }).click();
+  expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
+    "light",
+  );
+  await expectAccessible(page, "light mode home");
+
+  // Switch back to Dark via System and close popover
+  await page.getByRole("button", { name: "System" }).click();
+  expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
+    "dark",
+  );
+});

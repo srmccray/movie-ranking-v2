@@ -16,7 +16,7 @@
 .btn-ghost-danger:hover,
 .btn-ghost-danger:focus-visible {
   background: var(--danger-bg);
-  border-color: #b91c1c;
+  border-color: var(--danger-border);
   color: var(--danger-text);
 }
 
@@ -28,7 +28,7 @@
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: rgba(5, 8, 15, 0.78);
+  background: var(--backdrop-scrim);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-modal);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
