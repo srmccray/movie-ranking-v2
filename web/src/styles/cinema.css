@@ -51,7 +51,7 @@
 .top-nav-pill.is-active {
   background: var(--bg-elevated);
   color: var(--star-gold);
-  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.35);
+  box-shadow: inset 0 0 0 1px var(--active-ring);
 }
 
 .account-menu-wrap {
@@ -82,8 +82,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #6d28d9;
-  color: #ffffff;
+  background: var(--accent-solid);
+  color: var(--accent-on-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,15 +96,41 @@
   right: 0;
   top: calc(100% + 8px);
   z-index: 60;
-  min-width: 220px;
+  min-width: 236px;
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-popover);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.account-theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.account-theme-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.theme-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.theme-seg-btn {
+  justify-content: center;
+  padding: 4px 6px;
 }
 
 .account-popover-email {
@@ -193,13 +219,13 @@
 }
 
 .poster-wall-pill {
-  background: rgba(11, 13, 18, 0.88);
+  background: var(--pill-overlay-bg);
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   padding: 2px 7px;
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--star-gold);
+  color: #fbbf24;
 }
 
 .poster-wall-title {
@@ -238,7 +264,7 @@
     grid-auto-columns: 1fr;
     gap: 6px;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: rgba(11, 13, 18, 0.96);
+    background: var(--nav-glass);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--border-subtle);
   }
@@ -265,9 +291,9 @@
   }
 
   .bottom-nav-btn.is-accent {
-    background: #6d28d9;
-    border-color: #7c3aed;
-    color: #ffffff;
+    background: var(--accent-solid);
+    border-color: var(--accent-solid-border);
+    color: var(--accent-on-primary);
   }
 }
 

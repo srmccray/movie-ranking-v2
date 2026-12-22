@@ -1,7 +1,7 @@
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 15, 0.8);
+  background: var(--backdrop-scrim);
   display: flex;
   justify-content: flex-end;
   align-items: stretch;

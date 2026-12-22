@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ThemePreference } from "../hooks/useTheme";
 import { LoadingSpinner } from "./LoadingSpinner";
 
 export type NavTabKey = "movies" | "analytics" | "wrapped";
@@ -7,6 +8,8 @@ type Props = {
   tab: NavTabKey;
   identityLabel: string;
   signingOut: boolean;
+  themePreference?: ThemePreference;
+  onThemeChange?: (next: ThemePreference) => void;
   onSelectTab: (tab: NavTabKey) => void;
   onSignOut: () => Promise<void>;
 };
@@ -17,7 +20,15 @@ function shortHandle(identity: string): string {
   return base.length > 16 ? `${base.slice(0, 14)}…` : base;
 }
 
-export function TopNavBar({ tab, identityLabel, signingOut, onSelectTab, onSignOut }: Props) {
+export function TopNavBar({
+  tab,
+  identityLabel,
+  signingOut,
+  themePreference = "system",
+  onThemeChange,
+  onSelectTab,
+  onSignOut,
+}: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -91,6 +102,33 @@ export function TopNavBar({ tab, identityLabel, signingOut, onSelectTab, onSignO
         {menuOpen && (
           <div className="account-popover" role="region" aria-label="Account details">
             <div className="account-popover-email">{identityLabel}</div>
+            {onThemeChange && (
+              <div className="account-theme-section">
+                <span className="account-theme-label">Theme</span>
+                <div className="theme-segmented" role="group" aria-label="Color theme">
+                  {(
+                    [
+                      ["system", "System"],
+                      ["dark", "Dark"],
+                      ["light", "Light"],
+                    ] as const
+                  ).map(([key, label]) => {
+                    const active = themePreference === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`btn btn-chip theme-seg-btn ${active ? "btn-active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => onThemeChange(key)}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <button
               type="button"
               className="btn btn-danger account-signout-btn"

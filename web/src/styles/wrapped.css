@@ -14,6 +14,12 @@
   max-width: 420px;
   min-height: 600px;
   background: linear-gradient(155deg, #161c2e 0%, #0b0d12 58%, #261442 100%);
+  color: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --star-gold: #fbbf24;
+  --border-subtle: rgba(255, 255, 255, 0.18);
+  --bg-elevated: rgba(255, 255, 255, 0.12);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
