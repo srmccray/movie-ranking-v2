@@ -1,7 +1,9 @@
 ---
 id: '0041'
 title: "Analytics Bento layout, time-scope bar, viewing rhythm, integrated radar & rating bell curve"
-status: Refined
+status: Complete
+prs:
+  - "#68"
 created: 2026-12-21
 persona: Quinn
 target_bc: web

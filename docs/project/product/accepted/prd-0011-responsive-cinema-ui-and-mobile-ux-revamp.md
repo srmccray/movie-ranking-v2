@@ -50,4 +50,4 @@ component: web
 - [`TASK-0030`: Modern unified top navigation bar & compact account menu](../../backlog/complete/0030-modern-unified-top-navigation-and-account-menu.md)
 - [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/complete/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
 - [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/complete/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
-- [`TASK-0046`: Incorporate custom brand logo across top nav, sign-in hero, favicons/PWA, Wrapped share crest, OIDC client, and README](../../backlog/refined/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)
+- [`TASK-0046`: Incorporate custom brand logo across top nav, sign-in hero, favicons/PWA, Wrapped share crest, OIDC client, and README](../../backlog/complete/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)

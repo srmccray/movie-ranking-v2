@@ -23,7 +23,7 @@ governing_stories:
 # TASK-0019: Mechanical SpecOps active-task & relational graph enforcement
 
 ## Summary
-Add `scripts/specops_guard.py` (wired into `scripts/ci_invariants.py --all`, local `scripts/hooks/commit-msg`, and `.github/workflows/ci.yml`) so every non-`docs/` commit and PR is mechanically blocked unless it cites an active `status: Refined` task in `docs/project/backlog/refined/`, and CI continuously verifies bidirectional PRD -> Story -> Task -> Persona -> Gherkin graph completeness. Update `AGENTS.md`, `GEMINI.md`, and `docs/reference/cli.md` with the strict SpecOps lifecycle invariant.
+Add `scripts/specops_guard.py` (wired into `scripts/ci_invariants.py --all`, local `scripts/hooks/commit-msg`, and `.github/workflows/ci.yml`) so every non-`docs/` commit and PR is mechanically blocked unless it cites an active `status: Complete` task in `docs/project/backlog/refined/`, and CI continuously verifies bidirectional PRD -> Story -> Task -> Persona -> Gherkin graph completeness. Update `AGENTS.md`, `GEMINI.md`, and `docs/reference/cli.md` with the strict SpecOps lifecycle invariant.
 
 ## Mutation & Property Scope
 `scripts/specops_guard.py`, `tests/features/specops_guardrails.feature`, and `tests/test_specops_guard.py` (`pytest` + `pytest-bdd` blackbox CLI and pure evaluator tests).

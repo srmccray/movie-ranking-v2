@@ -1,7 +1,9 @@
 ---
 id: '0044'
 title: "Default new watch logs to unselected star rating and Home viewing format"
-status: Refined
+status: Complete
+prs:
+  - "#64"
 created: 2026-12-21
 persona: Sam
 target_bc: web
