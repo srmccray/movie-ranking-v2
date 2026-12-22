@@ -4,10 +4,60 @@ type Props = {
   dashboard: AnalyticsDashboardResponse;
 };
 
+export type BellCurvePoint = {
+  rating: number;
+  count: number;
+  heightPct: number;
+  x: number;
+  y: number;
+};
+
+export type BellCurveGeometry = {
+  maxCount: number;
+  points: BellCurvePoint[];
+  linePath: string;
+  areaPath: string;
+};
+
+export function buildBellCurveGeometry(
+  buckets: ReadonlyArray<{ rating: number; count: number }>,
+): BellCurveGeometry {
+  const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+  const points: BellCurvePoint[] = buckets.map((b, idx) => {
+    const heightPct = b.count > 0 ? Math.max(12, Math.round((b.count / maxCount) * 100)) : 0;
+    const x = idx * 100 + 50;
+    const y = Number((100 - heightPct * 0.88).toFixed(2));
+    return {
+      rating: b.rating,
+      count: b.count,
+      heightPct,
+      x,
+      y,
+    };
+  });
+
+  if (points.length === 0) {
+    return { maxCount, points, linePath: "", areaPath: "" };
+  }
+
+  let linePath = `M ${points[0].x},${points[0].y}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const cp1x = prev.x + 50;
+    const cp2x = curr.x - 50;
+    linePath += ` C ${cp1x},${prev.y} ${cp2x},${curr.y} ${curr.x},${curr.y}`;
+  }
+  const first = points[0];
+  const last = points[points.length - 1];
+  const areaPath = `${linePath} L ${last.x},100 L ${first.x},100 Z`;
+  return { maxCount, points, linePath, areaPath };
+}
+
 export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
   const maxMonth = Math.max(1, ...dashboard.monthly_pace.map((m) => m.watches));
   const maxWeekday = Math.max(1, ...dashboard.weekday_cadence.map((w) => w.watches));
-  const maxRating = Math.max(1, ...dashboard.rating_distribution.map((r) => r.count));
+  const bellGeo = buildBellCurveGeometry(dashboard.rating_distribution);
   const cal = dashboard.critic_calibration;
 
   const calLabel =
@@ -31,23 +81,36 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
             {calLabel && <span className="badge">{calLabel}</span>}
           </div>
         </div>
-        <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
-          {dashboard.rating_distribution.map((b) => {
-            const pct = Math.round((b.count / maxRating) * 100);
-            const isMode = dashboard.hero.rating_mode === b.rating && b.count > 0;
-            return (
-              <div key={b.rating} role="listitem" className="bell-col">
-                <span className="bell-count">{b.count}</span>
-                <div className="bell-track">
-                  <div
-                    className={`bell-fill ${isMode ? "is-mode" : ""}`}
-                    style={{ height: `${b.count > 0 ? Math.max(10, pct) : 0}%` }}
-                  />
+        <div className="bell-curve-stage">
+          {bellGeo.linePath && (
+            <svg
+              className="bell-curve-svg"
+              viewBox="0 0 500 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path className="bell-curve-area" d={bellGeo.areaPath} />
+              <path className="bell-curve-line" d={bellGeo.linePath} />
+            </svg>
+          )}
+          <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
+            {bellGeo.points.map((pt) => {
+              const isMode = dashboard.hero.rating_mode === pt.rating && pt.count > 0;
+              return (
+                <div key={pt.rating} role="listitem" className="bell-col">
+                  <div className="bell-bar-zone">
+                    <span className="bell-count">{pt.count}</span>
+                    <div
+                      className={`bell-fill ${isMode ? "is-mode" : ""} ${pt.count === 0 ? "is-zero" : ""}`}
+                      data-rating={pt.rating}
+                      style={{ height: `${pt.heightPct}%` }}
+                    />
+                  </div>
+                  <span className="bell-label">{pt.rating} ★</span>
                 </div>
-                <span className="bell-label">{b.rating} ★</span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 

@@ -132,10 +132,20 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(bottomNav).toBeHidden();
   await expectAccessible(page, "desktop 1440x900 layout");
 
-  // 5. Analytics renders GitHub-style ActivityHeatmap and Genre Breakdown radar chart
+  // 5. Analytics renders GitHub-style ActivityHeatmap, Rating Bell Curve, and Genre Breakdown radar chart
   await page.getByRole("navigation", { name: /Primary sections/i }).getByRole("button", { name: "Analytics" }).click();
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();
   await expect(page.getByText(/watch(?:es)? in the last year/i)).toBeVisible();
+  await expect(page.locator(".bell-curve-line")).toBeVisible();
+  const bellFills = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>(".bell-fill:not(.is-zero)")).map(
+      (el) => window.getComputedStyle(el).backgroundImage,
+    ),
+  );
+  expect(bellFills.length).toBeGreaterThanOrEqual(2);
+  for (const bg of bellFills) {
+    expect(bg).not.toBe("none");
+  }
   await expect(page.getByRole("heading", { name: "Genre Breakdown" })).toBeVisible();
   await page.getByRole("button", { name: "Average Rating" }).click();
   await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
