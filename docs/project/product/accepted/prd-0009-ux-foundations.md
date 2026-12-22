@@ -40,6 +40,7 @@ component: web
 - [`US-0022`: See accessible loading spinners across views and actions](../../user_stories/accepted/us-0022-see-accessible-loading-spinners-across-views.md)
 - [`US-0037`: Render a cohesive analytics loading state without empty skeleton boxes underneath](../../user_stories/accepted/us-0037-eliminate-empty-skeleton-boxes-below-analytics-loading-spinner.md)
 - [`US-0041`: Experience a unified viewport-fixed Obsidian Violet and Daylight theme system with System/Dark/Light controls](../../user_stories/accepted/us-0041-unified-obsidian-violet-and-daylight-theme-system.md)
+- [`US-0064`: Customize the app's ambient background from the Account menu across Genre Aura (default), Latest Watch Glow, Poster Wall Mosaic, Velvet Cinema, and Obsidian Minimal](../../user_stories/accepted/us-0064-selectable-ambient-background-themes-with-genre-aura-latest-watch-glow-and-poster-mosaic.md)
 
 ## Implementing Backlog Tasks
 
@@ -49,3 +50,4 @@ component: web
 - [`TASK-0017`: Accessible loading spinners, concurrent TMDB enrichment & live v1 migration](../../backlog/complete/0017-accessible-loading-spinners-and-concurrent-v1-migration.md)
 - [`TASK-0033`: Fix Analytics loading state duplicate spinner & empty skeleton containers](../../backlog/complete/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
 - [`TASK-0038`: Unified Obsidian Violet & Daylight semantic theme system, viewport-fixed aura, and System/Dark/Light account toggle](../../backlog/complete/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
+- [`TASK-0064`: Add selectable viewport-fixed ambient background themes (Genre Aura default, Latest Watch Glow, Poster Wall Mosaic, Velvet Cinema, Obsidian Minimal) in the Account menu](../../backlog/proposed/0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema.md)

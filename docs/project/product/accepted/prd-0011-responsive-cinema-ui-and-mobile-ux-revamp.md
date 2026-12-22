@@ -43,6 +43,9 @@ component: web
 - [`US-0035`: Polish movie logging modal, control baseline alignment, and feed action hierarchy](../../user_stories/accepted/us-0035-align-log-movie-composer-and-control-ergonomics.md)
 - [`US-0039`: Streamline library search and filters with progressive disclosure and active filter pills](../../user_stories/accepted/us-0039-streamline-library-search-and-progressive-filter-ux.md)
 - [`US-0047`: Incorporate custom clapperboard-podium brand logo across navigation, sign-in, favicons/PWA, Wrapped share cards, and README](../../user_stories/accepted/us-0047-incorporate-custom-brand-logo-favicons-pwa-and-share-crest.md)
+- [`US-0055`: Switch to a Pattern A Compact List view for rapid single-click star, favorite, date, format, companion, and tag editing](../../user_stories/accepted/us-0055-compact-quick-edit-list-view-for-rapid-library-editing.md)
+- [`US-0060`: Experience cohesive 60fps app-wide motion across navigation, flyouts/modals, inline edit accordions, search menus, morphing analytics charts, and tactile micro-interactions](../../user_stories/accepted/us-0060-cohesive-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
+- [`US-0065`: Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation](../../user_stories/accepted/us-0065-consistent-hover-and-active-states-across-all-buttons-controls-and-two-step-delete.md)
 
 ## Implementing Backlog Tasks
 
@@ -51,3 +54,6 @@ component: web
 - [`TASK-0031`: UI usability, baseline alignment & Log-Watch Modal ergonomics pass](../../backlog/complete/0031-ui-usability-control-alignment-and-log-watch-composer-polish.md)
 - [`TASK-0036`: Progressive-disclosure library search, quick chips & advanced filter sheet](../../backlog/complete/0036-progressive-disclosure-library-search-quick-chips-and-filter-sheet.md)
 - [`TASK-0046`: Incorporate custom brand logo across top nav, sign-in hero, favicons/PWA, Wrapped share crest, OIDC client, and README](../../backlog/complete/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)
+- [`TASK-0055`: Add Pattern A Compact List view mode with 1-click stars/favorite, auto-saving inline date & format controls, and quick-expand enrichment row](../../backlog/proposed/0055-pattern-a-compact-quick-edit-list-view.md)
+- [`TASK-0060`: Implement zero-dependency app-wide motion system across navigation/views, flyouts/modals/push-pop, 0fr->1fr inline accordions & search menus, 60fps SVG chart morphing, and tactile micro-interactions](../../backlog/proposed/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
+- [`TASK-0065`: Add WCAG-compliant hover/active tokens across all button variants & interactive controls and differentiate Step-1 Delete vs Step-2 Confirm Delete with Escape dismiss](../../backlog/proposed/0065-consistent-button-and-control-hover-states-and-two-step-delete-progression.md)

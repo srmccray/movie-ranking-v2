@@ -63,5 +63,12 @@
 - Balance Analytics 6-KPI strip with `6×1` -> `3×2` -> `2×3` even-divisor responsive breakpoints (`TASK-0050`).
 - Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop (`TASK-0051`).
 
+## Milestone 12 (Proposed — PR Pending): Interactive Analytics Trilogy, 10-Chapter Animated Wrapped, Compact & Bulk Library Editing, Ambient Backdrops & App-Wide Motion (`PRD-0003`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0053`–`US-0066`, `TASK-0053`–`TASK-0066`)
+- **UI Polish, Pills & Format Filtering**: Upgrade Rating Bell Curve line distinction (`TASK-0053`), standardize Dark/Light hover/active tokens & two-step Delete progression (`TASK-0065`), sort displayed tag/companion pills alphabetically (`TASK-0057`), replace raw format text with House/Ticket/Airplane SVG icons (`TASK-0058`), and add end-to-end `watch_format` library filtering & flyout cross-linking (`TASK-0066`).
+- **Interactive Analytics Expansion**: Extend drill-down flyouts across all 14 Analytics dimensions (`TASK-0054`), eliminate row-locked Bento gaps with two balanced vertical columns, and add Viewing Companions, Budget Scale, and enriched Critic Calibration & World Cinema cards (`TASK-0063`).
+- **10-Chapter Animated Wrapped**: Add poster storytelling to Slides 1–4 (`TASK-0059`), expand Wrapped to 10 adaptive chapters (`rhythm`, `hits`, `duds` with smart fallback, `hot_takes`, `crew`, World Passport) + refreshed PNG Summary Card (`TASK-0062`), and layer 4-beat choreography with an accessible adaptive auto-advance timer (`TASK-0061`).
+- **Rapid Library Editing**: Deliver Pattern A Compact Quick-Edit List (`TASK-0055`) and transactional multi-select Bulk Watch Editing (`TASK-0056`).
+- **Ambient Backdrops & 60fps Motion**: Add 5 selectable viewport-fixed ambient backgrounds (`Genre Aura` default, `Latest Watch Glow`, `Poster Wall Mosaic`, `Velvet Cinema`, `Obsidian Minimal`) in the Account menu (`TASK-0064`) and a cohesive app-wide 60fps motion & SVG chart morphing system (`TASK-0060`).
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
