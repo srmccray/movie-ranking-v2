@@ -1,7 +1,7 @@
 ---
 id: '0051'
 title: "Add time-scoped Analytics drill-down slide-over flyout for genres, directors, cast, decades, and tags with in-drawer movie push/pop"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Sam
 target_bc: analytics
@@ -37,8 +37,10 @@ Replace the single-poster / tab-bounce Analytics interactions with **Option A: U
 4. **Tests**:
    - Backend Hypothesis/API drilldown tests (`tests/test_analytics_drilldown.py`), updated `AnalyticsBento.test.tsx`, Playwright E2E, and `@axe-core/playwright` Dark & Light mode checks.
 
-## Mutation & Property Scope
-Hypothesis `@given` drill-down invariants + `mutmut` (`>=80%`) on `src/analytics/drilldown.py`, API endpoint tests, Vitest (`AnalyticsBento.test.tsx`), and Playwright E2E + Axe.
+## Generative Property Invariants & Mutation Testing Scope
+- **Domain Property Invariants**: `compute_drilldown_report` in pure `src/analytics/drilldown.py` enforces exact time-scope parity with `_filter_scope`, non-negative watch counts, bounded `[1, 5]` average ratings, and deterministic ordering across all 5 `DrilldownKind` values (`tests/test_analytics_drilldown.py`).
+- **Mutation Testing**: `src/analytics/drilldown.py` maintains `>=80%` mutant kill score under `mutmut`.
+- **INVEST & Modularity**: Separates pure `drilldown.py` (`<220` lines), `drilldown_router.py` (`<130` lines), and `AnalyticsDrilldownDrawer.tsx` (`<230` lines) so every file remains `<400` lines.
 
 ## Definition of Done
 1. Clicking Genre (spiderweb or bar), Top Director, Most-Watched Cast, Release Decade, or Top Tag opens a time-scoped slide-over flyout listing matching watched films without leaving Analytics, and clicking a film pushes/pops in place with `MovieDetailDrawer`.

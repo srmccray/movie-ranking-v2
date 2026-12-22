@@ -1,7 +1,7 @@
 ---
 id: '0050'
 title: "Fix Analytics 6-KPI strip 5+1 orphan wrap with explicit 6x1 -> 3x2 -> 2x3 even-divisor responsive breakpoints"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Quinn
 target_bc: web
@@ -30,8 +30,9 @@ Fix the `5 + 1` orphan wrap on the Analytics 6-KPI hero strip caused by `repeat(
 2. **Responsive Geometry Verification**:
    - Add Playwright E2E bounding-box assertions verifying `6×1` on desktop (`1024px`), `3×2` on tablet (`720px`), and `2×3` on mobile (`390px`) with zero horizontal overflow.
 
-## Mutation & Property Scope
-Playwright responsive geometry assertions (`milestone10.spec.ts` / `app.spec.ts`) and `@axe-core/playwright` checks.
+## Generative Property Invariants & Mutation Testing Scope
+- **Responsive Geometry Invariants**: `.analytics-kpi-grid` renders `6×1` on desktop (`>=860px`), `3×2` on tablet (`520px–859px`), and `2×3` on mobile (`<520px`) with zero orphan rows and zero horizontal overflow (`scrollWidth <= clientWidth`).
+- **INVEST & Modularity**: Thin CSS + Playwright geometry slice (`<400` lines per file).
 
 ## Definition of Done
 1. `.analytics-kpi-grid` renders `6×1` on desktop (`>= 860px`), `3×2` on tablet (`520px–859px`), and `2×3` on mobile (`< 520px`) with zero orphan rows or horizontal overflow.
