@@ -44,6 +44,7 @@ component: analytics
 - [`US-0052`: Inspect matching watched films in place via a time-scoped slide-over flyout when clicking genres, directors, cast, release decades, or top tags in Analytics](../../user_stories/accepted/us-0052-analytics-drilldown-flyout-for-genres-people-decades-and-tags.md)
 - [`US-0053`: Distinguish the Rating Bell Curve overlay with softened translucent bars, a Cinema Gold dual-stroke halo curve, peak vertex dots, and exact bar-top alignment](../../user_stories/accepted/us-0053-high-contrast-gold-halo-rating-bell-curve-and-exact-peak-alignment.md)
 - [`US-0054`: Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../user_stories/accepted/us-0054-comprehensive-analytics-flyouts-for-activity-rhythm-ratings-formats-runtime-and-languages.md)
+- [`US-0063`: Eliminate Analytics Bento vertical whitespace gaps via balanced 2-column stacks and explore Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards](../../user_stories/accepted/us-0063-gap-free-analytics-bento-columns-viewing-companions-budget-scale-and-enriched-deep-dives.md)
 
 ## Implementing Backlog Tasks
 
@@ -60,3 +61,4 @@ component: analytics
 - [`TASK-0052`: Harden analytics drill-down and library vocabulary property tests to exceed 80% mutmut threshold](../../backlog/complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
 - [`TASK-0053`: Improve Rating Bell Curve line distinction with Option A translucent glass bars, Cinema Gold (--star-gold) dual-stroke halo curve, circular peak dots, and exact 1:1 bar-top alignment](../../backlog/proposed/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
 - [`TASK-0054`: Expand Analytics drill-down flyout to Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../backlog/proposed/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
+- [`TASK-0063`: Eliminate Analytics Bento grid gaps with 2-column vertical stacks and add Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards](../../backlog/proposed/0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards.md)

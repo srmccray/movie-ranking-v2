@@ -10,6 +10,7 @@ dependencies:
   - TASK-0054
   - TASK-0055
   - TASK-0056
+  - TASK-0063
 governing_adrs:
   - ADR-0017
   - ADR-0026
