@@ -51,3 +51,4 @@
 | `US-0048` | Render an accurate 1-5 star rating bell curve with visible non-mode buckets, baseline histogram bars, and smooth curve silhouette | Accepted | Quinn | FEAT-ANAL-48 | `PRD-0003` |
 | `US-0049` | Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox | Accepted | Sam | FEAT-LIBR-49 | `PRD-0010` |
 | `US-0050` | Experience Wrapped as a borderless full-viewport chapter stage with true stepped podium elevation, terminal Replay navigation, and clear disabled button styling | Accepted | Quinn | FEAT-WEB-50 | `PRD-0012` |
+| `US-0051` | Render the 6-tile Analytics Hero KPI strip in balanced 6x1, 3x2, and 2x3 divisor rows without orphan card wrapping | Accepted | Quinn | FEAT-ANAL-51 | `PRD-0003` |
