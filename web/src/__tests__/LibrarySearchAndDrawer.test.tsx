@@ -76,6 +76,17 @@ describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
     await user.click(screen.getByRole("button", { name: /Pick a Rewatch/i }));
     expect(await screen.findByText(/Tonight's Rewatch Pick:/i)).toBeInTheDocument();
 
+    // Quick chips + Pattern A Filters modal + removable active filter pills (US-0039)
+    await user.click(screen.getByRole("button", { name: /^Filters$/i }));
+    const filterDialog = await screen.findByRole("dialog", { name: /Advanced library filters/i });
+    expect(filterDialog).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Science Fiction" }));
+    await user.click(screen.getByRole("button", { name: /Show Results/i }));
+    expect(screen.queryByRole("dialog", { name: /Advanced library filters/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Genre: Science Fiction")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Remove Science Fiction filter/i }));
+    expect(screen.queryByText("Genre: Science Fiction")).not.toBeInTheDocument();
+
     // Filter to empty state -> Clear filters restores
     const filterInput = screen.getByRole("searchbox", { name: /Search watched library/i });
     await user.type(filterInput, "nomatch");

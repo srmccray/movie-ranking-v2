@@ -120,3 +120,46 @@
     grid-template-columns: 1fr;
   }
 }
+
+.filter-pills-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.active-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.filter-pill-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.filter-pill-remove:hover {
+  color: var(--text-primary);
+}
+
+.filter-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

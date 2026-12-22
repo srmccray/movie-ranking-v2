@@ -1,49 +1,33 @@
 import { useEffect, useState } from "react";
 import type { WatchFilters } from "../api/client";
-import { LoadingSpinner } from "./LoadingSpinner";
-
-const GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
-  { id: 28, name: "Action" },
-  { id: 12, name: "Adventure" },
-  { id: 16, name: "Animation" },
-  { id: 35, name: "Comedy" },
-  { id: 80, name: "Crime" },
-  { id: 18, name: "Drama" },
-  { id: 14, name: "Fantasy" },
-  { id: 27, name: "Horror" },
-  { id: 9648, name: "Mystery" },
-  { id: 10749, name: "Romance" },
-  { id: 878, name: "Science Fiction" },
-  { id: 53, name: "Thriller" },
-];
+import { GENRE_OPTIONS, LibraryFilterModal } from "./LibraryFilterModal";
 
 type Props = {
   filters: WatchFilters;
   hasActiveFilters: boolean;
-  pickingRewatch: boolean;
   onFiltersChange: (next: WatchFilters) => void;
   onClearFilters: () => void;
-  onPickRewatch: () => Promise<void>;
+};
+
+type ActivePill = {
+  key: string;
+  label: string;
+  removeLabel: string;
+  onRemove: () => void;
 };
 
 export function LibraryFilterBar({
   filters,
   hasActiveFilters,
-  pickingRewatch,
   onFiltersChange,
   onClearFilters,
-  onPickRewatch,
 }: Props) {
   const [queryText, setQueryText] = useState(filters.q ?? "");
-  const [tagText, setTagText] = useState(filters.tag ?? "");
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     setQueryText(filters.q ?? "");
   }, [filters.q]);
-
-  useEffect(() => {
-    setTagText(filters.tag ?? "");
-  }, [filters.tag]);
 
   useEffect(() => {
     const trimmed = queryText.trim();
@@ -55,152 +39,174 @@ export function LibraryFilterBar({
     return () => window.clearTimeout(timer);
   }, [queryText, filters, onFiltersChange]);
 
-  useEffect(() => {
-    const trimmed = tagText.trim();
-    const current = (filters.tag ?? "").trim();
-    if (trimmed === current) return;
-    const timer = window.setTimeout(() => {
-      onFiltersChange({ ...filters, tag: trimmed || undefined });
-    }, 200);
-    return () => window.clearTimeout(timer);
-  }, [tagText, filters, onFiltersChange]);
+  const advancedCount = [
+    filters.rating !== undefined || (filters.min_rating !== undefined && filters.min_rating !== 4),
+    filters.genre_id !== undefined,
+    Boolean(filters.rewatches_only),
+    Boolean(filters.exclude_would_not_rewatch),
+    Boolean(filters.tag),
+  ].filter(Boolean).length;
 
-  const ratingValue =
-    filters.min_rating === 4
-      ? "4plus"
-      : filters.rating !== undefined
-        ? String(filters.rating)
-        : "all";
+  const activePills: ActivePill[] = [];
+  if (filters.q) {
+    activePills.push({
+      key: "q",
+      label: `Search: "${filters.q}"`,
+      removeLabel: "Remove search filter",
+      onRemove: () => {
+        setQueryText("");
+        onFiltersChange({ ...filters, q: undefined });
+      },
+    });
+  }
+  if (filters.favorites_only) {
+    activePills.push({
+      key: "fav",
+      label: "♥ Favorites",
+      removeLabel: "Remove Favorites filter",
+      onRemove: () => onFiltersChange({ ...filters, favorites_only: undefined }),
+    });
+  }
+  if (filters.min_rating === 4) {
+    activePills.push({
+      key: "min4",
+      label: "4+ ★",
+      removeLabel: "Remove 4+ rating filter",
+      onRemove: () => onFiltersChange({ ...filters, min_rating: undefined }),
+    });
+  } else if (filters.rating !== undefined) {
+    activePills.push({
+      key: "rating",
+      label: `${filters.rating} ★ only`,
+      removeLabel: "Remove rating filter",
+      onRemove: () => onFiltersChange({ ...filters, rating: undefined }),
+    });
+  }
+  if (filters.genre_id !== undefined) {
+    const genreName =
+      GENRE_OPTIONS.find((g) => g.id === filters.genre_id)?.name ?? `Genre ${filters.genre_id}`;
+    activePills.push({
+      key: "genre",
+      label: `Genre: ${genreName}`,
+      removeLabel: `Remove ${genreName} filter`,
+      onRemove: () => onFiltersChange({ ...filters, genre_id: undefined }),
+    });
+  }
+  if (filters.rewatches_only) {
+    activePills.push({
+      key: "rewatches",
+      label: "Rewatches only",
+      removeLabel: "Remove Rewatches only filter",
+      onRemove: () => onFiltersChange({ ...filters, rewatches_only: undefined }),
+    });
+  }
+  if (filters.exclude_would_not_rewatch) {
+    activePills.push({
+      key: "one-done",
+      label: "Hide One & Done",
+      removeLabel: "Remove Hide One & Done filter",
+      onRemove: () => onFiltersChange({ ...filters, exclude_would_not_rewatch: undefined }),
+    });
+  }
+  if (filters.tag) {
+    activePills.push({
+      key: "tag",
+      label: `#${filters.tag}`,
+      removeLabel: `Remove #${filters.tag} tag filter`,
+      onRemove: () => onFiltersChange({ ...filters, tag: undefined }),
+    });
+  }
 
   return (
-    <div className="filter-bar card" role="search" aria-label="Filter watched library">
-      <div className="filter-bar-row">
-        <div className="filter-search-wrap">
-          <input
-            type="search"
-            className="input filter-search-input"
-            aria-label="Search watched library"
-            placeholder="Search watched titles, directors, or cast..."
-            value={queryText}
-            onChange={(e) => setQueryText(e.target.value)}
-          />
+    <>
+      <div className="filter-bar card" role="search" aria-label="Filter watched library">
+        <div className="filter-bar-row">
+          <div className="filter-search-wrap">
+            <input
+              type="search"
+              className="input filter-search-input"
+              aria-label="Search watched library"
+              placeholder="Search watched titles, directors, or cast..."
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={`btn ${filters.favorites_only ? "btn-active" : ""}`}
+            aria-pressed={Boolean(filters.favorites_only)}
+            onClick={() =>
+              onFiltersChange({
+                ...filters,
+                favorites_only: filters.favorites_only ? undefined : true,
+              })
+            }
+          >
+            ♥ Favorites
+          </button>
+
+          <button
+            type="button"
+            className={`btn ${filters.min_rating === 4 ? "btn-active" : ""}`}
+            aria-pressed={filters.min_rating === 4}
+            onClick={() =>
+              onFiltersChange({
+                ...filters,
+                rating: undefined,
+                min_rating: filters.min_rating === 4 ? undefined : 4,
+              })
+            }
+          >
+            4+ ★
+          </button>
+
+          <button
+            type="button"
+            className={`btn ${advancedCount > 0 ? "btn-active" : ""}`}
+            aria-haspopup="dialog"
+            aria-expanded={modalOpen}
+            onClick={() => setModalOpen(true)}
+          >
+            {advancedCount > 0 ? `Filters · ${advancedCount}` : "Filters"}
+          </button>
         </div>
 
-        <select
-          className="input"
-          aria-label="Filter by rating"
-          value={ratingValue}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val === "all") {
-              onFiltersChange({ ...filters, rating: undefined, min_rating: undefined });
-            } else if (val === "4plus") {
-              onFiltersChange({ ...filters, rating: undefined, min_rating: 4 });
-            } else {
-              onFiltersChange({ ...filters, rating: Number(val), min_rating: undefined });
-            }
-          }}
-        >
-          <option value="all">All Ratings</option>
-          <option value="5">5 ★ only</option>
-          <option value="4plus">4+ ★</option>
-          <option value="4">4 ★ only</option>
-          <option value="3">3 ★ only</option>
-          <option value="2">2 ★ only</option>
-          <option value="1">1 ★ only</option>
-        </select>
-
-        <select
-          className="input"
-          aria-label="Filter by genre"
-          value={filters.genre_id !== undefined ? String(filters.genre_id) : "all"}
-          onChange={(e) => {
-            const val = e.target.value;
-            onFiltersChange({
-              ...filters,
-              genre_id: val === "all" ? undefined : Number(val),
-            });
-          }}
-        >
-          <option value="all">All Genres</option>
-          {GENRE_OPTIONS.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-
-        <button
-          type="button"
-          className={`btn ${filters.rewatches_only ? "btn-active" : ""}`}
-          aria-pressed={Boolean(filters.rewatches_only)}
-          onClick={() =>
-            onFiltersChange({
-              ...filters,
-              rewatches_only: filters.rewatches_only ? undefined : true,
-            })
-          }
-        >
-          Rewatches only
-        </button>
-
-        <button
-          type="button"
-          className={`btn ${filters.favorites_only ? "btn-active" : ""}`}
-          aria-pressed={Boolean(filters.favorites_only)}
-          onClick={() =>
-            onFiltersChange({
-              ...filters,
-              favorites_only: filters.favorites_only ? undefined : true,
-            })
-          }
-        >
-          ♥ Favorites
-        </button>
-
-        <button
-          type="button"
-          className={`btn ${filters.exclude_would_not_rewatch ? "btn-active" : ""}`}
-          aria-pressed={Boolean(filters.exclude_would_not_rewatch)}
-          onClick={() =>
-            onFiltersChange({
-              ...filters,
-              exclude_would_not_rewatch: filters.exclude_would_not_rewatch ? undefined : true,
-            })
-          }
-        >
-          Hide One &amp; Done
-        </button>
-
-        <input
-          type="text"
-          className="input"
-          aria-label="Filter by tag"
-          placeholder="Tag..."
-          style={{ width: 120 }}
-          value={tagText}
-          onChange={(e) => setTagText(e.target.value)}
-        />
-
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={pickingRewatch}
-          onClick={() => void onPickRewatch()}
-        >
-          {pickingRewatch ? (
-            <LoadingSpinner size="sm" label="Picking..." inline />
-          ) : (
-            "Pick a Rewatch"
-          )}
-        </button>
-
-        {hasActiveFilters && (
-          <button type="button" className="btn" onClick={onClearFilters}>
-            Clear filters
-          </button>
+        {hasActiveFilters && activePills.length > 0 && (
+          <div className="filter-pills-bar" role="region" aria-label="Active filters">
+            {activePills.map((pill) => (
+              <span key={pill.key} className="badge active-filter-pill">
+                <span>{pill.label}</span>
+                <button
+                  type="button"
+                  className="filter-pill-remove"
+                  aria-label={pill.removeLabel}
+                  onClick={pill.onRemove}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => {
+                setQueryText("");
+                onClearFilters();
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
         )}
       </div>
-    </div>
+
+      <LibraryFilterModal
+        open={modalOpen}
+        filters={filters}
+        onApply={onFiltersChange}
+        onClose={() => setModalOpen(false)}
+      />
+    </>
   );
 }
