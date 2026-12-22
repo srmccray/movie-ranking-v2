@@ -11,6 +11,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0062 (Proposed)**: [`0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport`](proposed/0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport.md)
 - **TASK-0055 (Proposed)**: [`0055-pattern-a-compact-quick-edit-list-view`](proposed/0055-pattern-a-compact-quick-edit-list-view.md)
 - **TASK-0056 (Proposed)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](proposed/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
+- **TASK-0064 (Proposed)**: [`0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema`](proposed/0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema.md)
 - **TASK-0060 (Proposed)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](proposed/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - **TASK-0061 (Proposed)**: [`0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer`](proposed/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
 - **TASK-0052 (Complete)**: [`0052-harden-analytics-drilldown-and-vocabulary-mutation-tests`](complete/0052-harden-analytics-drilldown-and-vocabulary-mutation-tests.md)
