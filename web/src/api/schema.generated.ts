@@ -419,7 +419,10 @@ export interface components {
             rating?: number | null;
             /** Tags */
             tags?: string[] | null;
-            /** Watch Format */
+            /**
+             * Watch Format
+             * @description Optional watch format: theater, home, or airplane.
+             */
             watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
@@ -561,7 +564,10 @@ export interface components {
             tags?: string[] | null;
             /** Tmdb Id */
             tmdb_id: number;
-            /** Watch Format */
+            /**
+             * Watch Format
+             * @description Optional watch format: theater, home, or airplane.
+             */
             watch_format?: string | null;
             /** Watched At */
             watched_at?: string | null;
@@ -898,7 +904,10 @@ export interface components {
             rating: number;
             /** Source */
             source: string;
-            /** Watch Format */
+            /**
+             * Watch Format
+             * @description Optional watch format: theater, home, or airplane.
+             */
             watch_format?: string | null;
             /**
              * Watched At
@@ -961,7 +970,10 @@ export interface components {
             tmdb_id: number;
             /** Total Watches */
             total_watches: number;
-            /** Watch Format */
+            /**
+             * Watch Format
+             * @description Optional watch format: theater, home, or airplane.
+             */
             watch_format?: string | null;
             /** Watch Id */
             watch_id: string;

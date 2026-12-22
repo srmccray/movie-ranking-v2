@@ -32,7 +32,7 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
         assert empty.json()["total_watches"] == 0
         assert empty.json()["slides_available"] == []
 
-        # Sam logs 2025 Arrival & 2026 Dune: Part Two (with IMAX + favorite)
+        # Sam logs 2025 Arrival & 2026 Dune: Part Two (with theater + favorite)
         await client.post(
             "/api/v1/library/watches",
             json={"tmdb_id": 329865, "rating": 5, "watched_at": "2025-05-10T12:00:00Z"},
@@ -44,7 +44,7 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
                 "tmdb_id": 693134,
                 "rating": 5,
                 "watched_at": "2026-08-14T12:00:00Z",
-                "watch_format": "imax",
+                "watch_format": "theater",
                 "is_favorite": True,
             },
             headers=sam_headers,
@@ -58,7 +58,7 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
         assert l_body["available_years"] == [2026, 2025]
         assert l_body["total_watches"] == 1
         assert l_body["era_span"] is None
-        assert l_body["format_breakdown"] == [{"watch_format": "imax", "count": 1}]
+        assert l_body["format_breakdown"] == [{"watch_format": "theater", "count": 1}]
 
         # All-Time spans both 2016 (Arrival) and 2024 (Dune: Part Two)
         all_time = await client.get(

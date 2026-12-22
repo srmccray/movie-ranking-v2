@@ -123,11 +123,13 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     await user.click(favBtn);
     await waitFor(() => expect(patchPayloads).toEqual([{ is_favorite: true }]));
 
-    // Quick-add with "+ Add details" expanded
+    // Quick-add with "+ Add details" expanded (only Theater, Home, Airplane formats)
     await user.type(screen.getByRole("combobox", { name: /Search movies to add/i }), "Arrival");
     await user.click(await screen.findByRole("option", { name: /Arrival/i }));
     await user.click(screen.getByRole("button", { name: /\+ Add details/i }));
-    await user.click(screen.getByRole("button", { name: "IMAX" }));
+    expect(screen.queryByRole("button", { name: "IMAX" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Streaming" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Home" }));
     await user.click(screen.getByRole("checkbox", { name: /One & Done/i }));
     await user.type(screen.getByPlaceholderText(/comfort-movie/i), "comfort-movie");
     await user.type(screen.getByPlaceholderText(/Optional thoughts/i), "Mind-bending ending.");
@@ -136,7 +138,7 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     await waitFor(() => expect(postPayloads).toHaveLength(1));
     expect(postPayloads[0]).toMatchObject({
       tmdb_id: 329865,
-      watch_format: "imax",
+      watch_format: "home",
       would_not_rewatch: true,
       tags: ["comfort-movie"],
       notes: "Mind-bending ending.",

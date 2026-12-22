@@ -118,11 +118,11 @@ def test_enrichment_edge_cases_and_aggregate_preservation() -> None:
         rating=5,
         notes="  Great sound  ",
         would_not_rewatch=True,
-        watch_format="imax",
+        watch_format="theater",
     )
     assert w1.notes == "Great sound"
     assert w1.would_not_rewatch is True
-    assert w1.watch_format == "imax"
+    assert w1.watch_format == "theater"
 
     agg = LibraryEntryAggregate.create_initial(
         entry_id="e1",
@@ -144,7 +144,7 @@ def test_enrichment_edge_cases_and_aggregate_preservation() -> None:
     edited_w1 = next(w for w in agg3.watches if w.id == "w1")
     assert edited_w1.notes == "Great sound"
     assert edited_w1.would_not_rewatch is True
-    assert edited_w1.watch_format == "imax"
+    assert edited_w1.watch_format == "theater"
     assert agg3.is_favorite is True
     assert agg3.tags == ("sci-fi", "imax")
 
