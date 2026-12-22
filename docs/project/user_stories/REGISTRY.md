@@ -59,3 +59,4 @@
 | `US-0056` | Select multiple watches in Compact List to batch-apply viewing format, tags, companions, or favorite status via a sticky Bulk Action Bar | Accepted | Sam | FEAT-LIBR-56 | `PRD-0010` |
 | `US-0057` | Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views | Accepted | Sam | FEAT-WEB-57 | `PRD-0010` |
 | `US-0058` | Represent watch formats with accessible House, Cinema Ticket, and Airplane SVG icon badges on cards/detail views and icon+text labels in pickers and charts | Accepted | Quinn | FEAT-WEB-58 | `PRD-0010` |
+| `US-0059` | Enrich Wrapped Slides 1–4 with non-interactive movie poster bookends, period mosaics, deduplicated genre thumbnails, fanned filmography stacks, and superlative spotlight cards | Accepted | Quinn | FEAT-ANAL-59 | `PRD-0012` |
