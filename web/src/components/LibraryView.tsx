@@ -125,14 +125,12 @@ export function LibraryView({
   if (!pageData || pageData.items.length === 0) {
     return (
       <section aria-label="Watched movies" className="movies-page-stack">
-        {showFilterBar && onFiltersChange && onClearFilters && onPickRewatch && (
+        {showFilterBar && onFiltersChange && onClearFilters && (
           <LibraryFilterBar
             filters={filters}
             hasActiveFilters={hasActiveFilters}
-            pickingRewatch={pickingRewatch}
             onFiltersChange={onFiltersChange}
             onClearFilters={onClearFilters}
-            onPickRewatch={onPickRewatch}
           />
         )}
         <section className="card" aria-label={hasActiveFilters ? "No matching movies" : "Empty library"}>
@@ -168,14 +166,12 @@ export function LibraryView({
 
   return (
     <section aria-label="Watched movies" className="movies-page-stack">
-      {showFilterBar && onFiltersChange && onClearFilters && onPickRewatch && (
+      {showFilterBar && onFiltersChange && onClearFilters && (
         <LibraryFilterBar
           filters={filters}
           hasActiveFilters={hasActiveFilters}
-          pickingRewatch={pickingRewatch}
           onFiltersChange={onFiltersChange}
           onClearFilters={onClearFilters}
-          onPickRewatch={onPickRewatch}
         />
       )}
 
@@ -218,6 +214,21 @@ export function LibraryView({
             {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
           </div>
           <div className="header-actions">
+            {onPickRewatch && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={pickingRewatch}
+                onClick={() => void onPickRewatch()}
+              >
+                {pickingRewatch ? (
+                  <LoadingSpinner size="sm" label="Picking..." inline />
+                ) : (
+                  "Pick a Rewatch"
+                )}
+              </button>
+            )}
+
             <div className="view-mode-toggle" role="group" aria-label="Library view mode">
               <button
                 type="button"

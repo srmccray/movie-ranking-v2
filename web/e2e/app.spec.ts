@@ -78,7 +78,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");
   await expect(sortSelect).toHaveValue("title");
 
-  // 4c. Filter watched library & Pick a Rewatch
+  // 4c. Filter watched library, Pattern A Filters modal & Pick a Rewatch
+  await page.getByRole("button", { name: /^Filters$/i }).click();
+  await expect(page.getByRole("dialog", { name: /Advanced library filters/i })).toBeVisible();
+  await expectAccessible(page, "advanced library filters modal open");
+  await page.getByRole("button", { name: "Close filters" }).click();
+
   const libSearch = page.getByRole("searchbox", { name: /Search watched library/i });
   await libSearch.fill("Amy Adams");
   await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
