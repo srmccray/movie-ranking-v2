@@ -2,7 +2,6 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0037 (Refined)**: [`0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary`](refined/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
 - **TASK-0029 (Proposed)**: [`0029-streamline-watch-formats-to-theater-home-and-airplane`](proposed/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
 - **TASK-0033 (Proposed)**: [`0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers`](proposed/0033-fix-analytics-loading-spinner-and-orphan-empty-skeleton-containers.md)
 - **TASK-0030 (Proposed)**: [`0030-modern-unified-top-navigation-and-account-menu`](proposed/0030-modern-unified-top-navigation-and-account-menu.md)
@@ -11,6 +10,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0034 (Proposed)**: [`0034-wrapped-visual-design-and-storytelling-research-spike`](proposed/0034-wrapped-visual-design-and-storytelling-research-spike.md)
 - **TASK-0035 (Proposed)**: [`0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul`](proposed/0035-wrapped-kinetic-story-stage-visual-and-share-card-overhaul.md)
 - **TASK-0032 (Proposed)**: [`0032-comprehensive-readme-and-diataxis-documentation-refinement`](proposed/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
+- **TASK-0037 (Complete)**: [`0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary`](complete/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
 - **TASK-0028 (Complete)**: [`0028-spotify-wrapped-story-deck-ui-and-canvas-share-card`](complete/0028-spotify-wrapped-story-deck-ui-and-canvas-share-card.md)
 - **TASK-0027 (Complete)**: [`0027-wrapped-year-in-review-backend-aggregator-and-api`](complete/0027-wrapped-year-in-review-backend-aggregator-and-api.md)
 - **TASK-0026 (Complete)**: [`0026-responsive-cinema-ui-and-mobile-ux-revamp`](complete/0026-responsive-cinema-ui-and-mobile-ux-revamp.md)

@@ -1,7 +1,9 @@
 ---
 id: '0037'
 title: "Optimize CI/CD path gating, native ARM64 builds, parallel caching & canary cost"
-status: Refined
+status: Complete
+prs:
+  - "#45"
 created: 2026-12-21
 persona: Robin
 target_bc: core
