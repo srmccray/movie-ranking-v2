@@ -257,3 +257,29 @@ def test_aggregate_vocabulary_invariants(
     assert [c for c, _ in comps] == [
         c for c, _ in sorted(comps, key=lambda kv: (-kv[1], kv[0].lower(), kv[0]))
     ]
+
+
+def test_watched_with_and_aggregate_vocabulary_boundaries() -> None:
+    from library.domain import (
+        MAX_COMPANION_LEN,
+        MAX_WATCHED_WITH,
+        aggregate_vocabulary,
+        normalize_watched_with,
+    )
+
+    assert normalize_watched_with(None) == ()
+    assert normalize_watched_with([" ", "  Alice   Smith ", "alice smith", "Bob"]) == (
+        "Alice Smith",
+        "Bob",
+    )
+    with pytest.raises(ValueError, match="cannot exceed"):
+        normalize_watched_with(["a" * (MAX_COMPANION_LEN + 1)])
+    with pytest.raises(ValueError, match="more than"):
+        normalize_watched_with([f"P{i}" for i in range(MAX_WATCHED_WITH + 1)])
+
+    tags, comps = aggregate_vocabulary(
+        [["Date Night", "date-night", "sci-fi"], ["sci-fi"]],
+        [[" Alice ", "alice", "Bob"], ["ALICE"]],
+    )
+    assert tags == (("sci-fi", 2), ("date-night", 1))
+    assert comps == (("Alice", 2), ("Bob", 1))

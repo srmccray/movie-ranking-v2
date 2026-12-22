@@ -1,4 +1,4 @@
-"""Pure Hypothesis property tests for analytics drill-down domain logic (ADR-0009)."""
+"""Pure Hypothesis property & deterministic tests for analytics drill-down (ADR-0009)."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def test_drilldown_report_invariants(
         assert all(1 <= i.latest_rating <= 5 for i in report.items)
 
 
-def test_drilldown_edge_cases_and_name_resolution() -> None:
+def test_drilldown_parsers_and_empty_branches() -> None:
     s1 = DashboardWatchSample(
         movie_id="m1",
         title="Dune: Part Two",
@@ -83,10 +83,40 @@ def test_drilldown_edge_cases_and_name_resolution() -> None:
         top_cast=("Zendaya",),
         tags=("sci-fi",),
     )
+    by_id = compute_drilldown_report(
+        [s1],
+        kind="genre",
+        value=" 878 ",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert by_id.value == "878" and by_id.label == "Science Fiction" and by_id.unique_movies == 1
+    unk_id = compute_drilldown_report(
+        [s1],
+        kind="genre",
+        value="999",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert unk_id.label == "999" and unk_id.total_watches == 0
+    neg_id = compute_drilldown_report(
+        [s1],
+        kind="genre",
+        value="-5",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert neg_id.label == "-5" and neg_id.total_watches == 0
     by_name = compute_drilldown_report(
         [s1],
         kind="genre",
-        value="science fiction",
+        value=" science fiction ",
         scope="all",
         requested_year=None,
         reference_date=date(2026, 12, 20),
@@ -102,7 +132,13 @@ def test_drilldown_edge_cases_and_name_resolution() -> None:
         reference_date=date(2026, 12, 20),
         genre_names_map=_GENRES,
     )
-    assert bad_genre.total_watches == 0 and bad_genre.items == ()
+    assert (
+        bad_genre.total_watches == 0
+        and bad_genre.unique_movies == 0
+        and bad_genre.average_rating == 0.0
+        and bad_genre.label == "nonexistent"
+        and bad_genre.items == ()
+    )
     bad_decade = compute_drilldown_report(
         [s1],
         kind="decade",
@@ -112,4 +148,178 @@ def test_drilldown_edge_cases_and_name_resolution() -> None:
         reference_date=date(2026, 12, 20),
         genre_names_map=_GENRES,
     )
-    assert bad_decade.total_watches == 0
+    assert bad_decade.total_watches == 0 and bad_decade.label == "invalid"
+
+
+def test_drilldown_matching_boundaries_aggregation_and_sorting() -> None:
+    samples = [
+        DashboardWatchSample(
+            movie_id="m_old",
+            title="Ancient",
+            year=1879,
+            poster_url=None,
+            watched_at=datetime(2026, 1, 1, tzinfo=UTC),
+            rating=3,
+        ),
+        DashboardWatchSample(
+            movie_id="m_1880",
+            title="First Film",
+            year=1880,
+            poster_url=None,
+            watched_at=datetime(2026, 1, 2, tzinfo=UTC),
+            rating=4,
+        ),
+        DashboardWatchSample(
+            movie_id="m_none",
+            title="No Year",
+            year=None,
+            poster_url=None,
+            watched_at=datetime(2026, 1, 3, tzinfo=UTC),
+            rating=4,
+            director=None,
+        ),
+        DashboardWatchSample(
+            movie_id="m_multi",
+            title="Alpha",
+            year=1995,
+            poster_url="/p1.jpg",
+            watched_at=datetime(2026, 2, 1, tzinfo=UTC),
+            rating=4,
+            director=" Denis Villeneuve ",
+            top_cast=("Timothee", " Zendaya "),
+            tags=("Sci-Fi",),
+            is_favorite=True,
+        ),
+        DashboardWatchSample(
+            movie_id="m_multi",
+            title="Alpha",
+            year=1995,
+            poster_url=None,
+            watched_at=datetime(2026, 6, 1, tzinfo=UTC),
+            rating=5,
+            director=" Denis Villeneuve ",
+            top_cast=("Timothee", " Zendaya "),
+            tags=("Sci-Fi",),
+            is_favorite=False,
+        ),
+        DashboardWatchSample(
+            movie_id="m_multi",
+            title="Alpha",
+            year=1995,
+            poster_url=None,
+            watched_at=datetime(2026, 6, 1, tzinfo=UTC),
+            rating=5,
+            director=" Denis Villeneuve ",
+            top_cast=("Timothee", " Zendaya "),
+            tags=("Sci-Fi",),
+            is_favorite=False,
+        ),
+        DashboardWatchSample(
+            movie_id="m_beta",
+            title="Beta",
+            year=1998,
+            poster_url="/beta.jpg",
+            watched_at=datetime(2025, 1, 1, tzinfo=UTC),
+            rating=4,
+            director="Denis Villeneuve",
+            top_cast=("Zendaya",),
+            tags=("sci-fi",),
+        ),
+        DashboardWatchSample(
+            movie_id="m_gamma",
+            title="Gamma",
+            year=1999,
+            poster_url="/gamma.jpg",
+            watched_at=datetime(2025, 1, 1, tzinfo=UTC),
+            rating=4,
+            director="Denis Villeneuve",
+            top_cast=("Zendaya",),
+            tags=("sci-fi",),
+        ),
+        DashboardWatchSample(
+            movie_id="m_delta",
+            title="Delta",
+            year=1999,
+            poster_url="/delta.jpg",
+            watched_at=datetime(2026, 3, 1, tzinfo=UTC),
+            rating=4,
+            director="Denis Villeneuve",
+            top_cast=("Zendaya",),
+            tags=("sci-fi",),
+        ),
+    ]
+
+    dec_1880 = compute_drilldown_report(
+        samples,
+        kind="decade",
+        value=" 1885 ",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert dec_1880.label == "1880s" and [i.movie_id for i in dec_1880.items] == ["m_1880"]
+
+    dir_rep = compute_drilldown_report(
+        samples,
+        kind="director",
+        value="  denis villeneuve  ",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert dir_rep.label == "Denis Villeneuve"
+    assert dir_rep.value == "denis villeneuve"
+    assert dir_rep.total_watches == 6
+    assert dir_rep.unique_movies == 4
+    assert dir_rep.average_rating == 4.33
+    assert [i.movie_id for i in dir_rep.items] == ["m_multi", "m_delta", "m_beta", "m_gamma"]
+    top = dir_rep.items[0]
+    assert (
+        top.watches == 3
+        and top.latest_rating == 5
+        and top.average_rating == 4.67
+        and top.poster_url == "/p1.jpg"
+        and top.last_watched_date == date(2026, 6, 1)
+        and top.is_favorite is True
+    )
+
+    cast_rep = compute_drilldown_report(
+        samples,
+        kind="cast",
+        value=" zendaya ",
+        scope="rolling_12m",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert cast_rep.label == "Zendaya"
+    assert cast_rep.selected_year is None
+    assert [i.movie_id for i in cast_rep.items] == ["m_multi", "m_delta"]
+
+    no_cast = compute_drilldown_report(
+        samples,
+        kind="cast",
+        value="Nobody",
+        scope="year",
+        requested_year=2026,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert (
+        no_cast.label == "Nobody"
+        and no_cast.selected_year == 2026
+        and no_cast.total_watches == 0
+    )
+
+    tag_rep = compute_drilldown_report(
+        samples,
+        kind="tag",
+        value=" #SCI-FI ",
+        scope="year",
+        requested_year=2026,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert tag_rep.label == "#sci-fi" and tag_rep.value == "#SCI-FI" and tag_rep.unique_movies == 2
