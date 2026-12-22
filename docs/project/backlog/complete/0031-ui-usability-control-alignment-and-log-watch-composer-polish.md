@@ -1,7 +1,9 @@
 ---
 id: '0031'
 title: "UI usability, baseline alignment & Log-Watch Modal ergonomics pass"
-status: Refined
+status: Complete
+prs:
+  - "#51"
 created: 2026-12-21
 persona: Quinn
 target_bc: web
