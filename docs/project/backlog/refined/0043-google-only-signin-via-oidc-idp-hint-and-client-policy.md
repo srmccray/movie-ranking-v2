@@ -1,7 +1,7 @@
 ---
 id: '0043'
 title: "Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy"
-status: Proposed
+status: Refined
 created: 2026-12-21
 persona: Sam
 target_bc: web

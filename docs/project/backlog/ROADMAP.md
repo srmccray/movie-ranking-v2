@@ -46,7 +46,7 @@
 - Run a Wrapped visual design & storytelling research spike (`TASK-0034`).
 - Refresh `README.md` and the full Diataxis `docs/` tree to match all shipped endpoints and architecture (`TASK-0032`).
 
-## Candidate Backlog (Proposed): Viewport Canvas, Auth Refresh, Google-Only Sign-In, Analytics Bento & Wrapped (`PRD-0001`, `PRD-0003`, `PRD-0009`, `PRD-0011`, `PRD-0012`, `US-0038`, `US-0041`–`US-0044`, `TASK-0038`–`TASK-0043`, `TASK-0035`)
+## Milestone 10 (In Progress): Theme System, Auth Polish, Brand Logo, Watch Ergonomics, Wrapped Hybrid & Bento Analytics (`PRD-0001`, `PRD-0003`, `PRD-0009`, `PRD-0010`, `PRD-0011`, `PRD-0012`, `US-0038`, `US-0041`–`US-0047`, `TASK-0035`, `TASK-0038`–`TASK-0046`)
 - Deliver unified Obsidian Violet (dark) & Editorial Daylight (light) semantic theme system with viewport-fixed aura and account-popover `System / Dark / Light` toggle (`TASK-0038`).
 - Add single-flight token refresh mutex and graceful session-expiry recovery (`TASK-0039`).
 - Incorporate custom clapperboard-podium brand logo across top nav, sign-in, favicons/PWA, Wrapped share crest, OIDC client, and `README.md` (`TASK-0046`).

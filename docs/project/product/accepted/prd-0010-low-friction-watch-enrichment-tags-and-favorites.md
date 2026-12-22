@@ -46,5 +46,5 @@ component: library
 
 - [`TASK-0025`: Low-friction watch enrichment, tags & favorites](../../backlog/complete/0025-low-friction-watch-enrichment-tags-and-favorites.md)
 - [`TASK-0029`: Streamline tracked watch formats to theater, home, and airplane](../../backlog/complete/0029-streamline-watch-formats-to-theater-home-and-airplane.md)
-- [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
-- [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/proposed/0045-per-watch-watched-with-companion-pills-and-filtering.md)
+- [`TASK-0044`: Default new watch logs to unselected star rating and Home viewing format](../../backlog/refined/0044-unselected-initial-rating-and-default-home-format-on-add.md)
+- [`TASK-0045`: Per-watch 'Watched with' companion pills in add/edit UI, watch tiles, and library filters](../../backlog/refined/0045-per-watch-watched-with-companion-pills-and-filtering.md)
