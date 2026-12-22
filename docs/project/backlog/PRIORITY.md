@@ -4,6 +4,7 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0038 (Proposed)**: [`0038-semantic-theme-system-viewport-fixed-aura-and-light-mode`](proposed/0038-semantic-theme-system-viewport-fixed-aura-and-light-mode.md)
 - **TASK-0039 (Proposed)**: [`0039-single-flight-token-refresh-and-graceful-session-expiry-recovery`](proposed/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
+- **TASK-0046 (Proposed)**: [`0046-brand-logo-system-favicons-pwa-manifest-and-share-crest`](proposed/0046-brand-logo-system-favicons-pwa-manifest-and-share-crest.md)
 - **TASK-0043 (Proposed)**: [`0043-google-only-signin-via-oidc-idp-hint-and-client-policy`](proposed/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
 - **TASK-0044 (Proposed)**: [`0044-unselected-initial-rating-and-default-home-format-on-add`](proposed/0044-unselected-initial-rating-and-default-home-format-on-add.md)
 - **TASK-0045 (Proposed)**: [`0045-per-watch-watched-with-companion-pills-and-filtering`](proposed/0045-per-watch-watched-with-companion-pills-and-filtering.md)

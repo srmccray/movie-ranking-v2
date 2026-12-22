@@ -47,3 +47,4 @@
 | `US-0044` | Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy | Accepted | Sam | FEAT-WEB-44 | `PRD-0001` |
 | `US-0045` | Start new movie logs with no stars preselected and Home as the default watch format | Accepted | Sam | FEAT-WEB-45 | `PRD-0010` |
 | `US-0046` | Track who I watched a movie with via lightweight companion pills in add, edit, and feed views | Accepted | Sam | FEAT-LIBR-46 | `PRD-0010` |
+| `US-0047` | Incorporate custom clapperboard-podium brand logo across navigation, sign-in, favicons/PWA, Wrapped share cards, and README | Accepted | Quinn | FEAT-WEB-47 | `PRD-0011` |
