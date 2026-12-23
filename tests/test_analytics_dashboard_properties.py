@@ -10,30 +10,10 @@ from hypothesis import strategies as st
 from analytics.dashboard import compute_dashboard_report
 from analytics.dashboard_models import DashboardWatchSample
 from catalog.domain import TMDB_GENRE_NAMES
+from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _SAMPLE_STRAT = st.lists(
-    st.builds(
-        DashboardWatchSample,
-        movie_id=st.sampled_from(["m1", "m2", "m3", "m4"]),
-        title=st.sampled_from(["Dune", "Arrival", "Blade Runner", "Sicario"]),
-        year=st.sampled_from([1982, 2015, 2016, 2024, None]),
-        poster_url=st.sampled_from(["https://img.test/p.jpg", None]),
-        watched_at=st.integers(min_value=2025, max_value=2040).flatmap(
-            lambda yr: st.integers(min_value=1, max_value=28).map(
-                lambda day: datetime(yr, 6, day, 12, 0, tzinfo=UTC)
-            )
-        ),
-        rating=st.integers(min_value=1, max_value=5),
-        genre_ids=st.sampled_from([(878, 18), (18,), (28, 53)]),
-        runtime_minutes=st.sampled_from([85, 110, 135, 166, None]),
-        director=st.sampled_from(["Denis Villeneuve", "Ridley Scott", None]),
-        top_cast=st.sampled_from([("Zendaya", "Rebecca Ferguson"), ("Amy Adams",)]),
-        vote_average=st.sampled_from([6.0, 8.4, 9.0, None]),
-        original_language=st.sampled_from(["en", "fr", "ja", None]),
-        watch_format=st.sampled_from(["theater", "home", "airplane", None]),
-        is_favorite=st.booleans(),
-        tags=st.sampled_from([("sci-fi",), ("comfort-movie",), ()]),
-    ),
+    analytics_watch_sample_strategy(min_year=2025, max_year=2040),
     min_size=0,
     max_size=25,
 )

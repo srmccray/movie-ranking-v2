@@ -2,34 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from hypothesis import given
 from hypothesis import strategies as st
 
 from analytics.wrapped import WrappedWatchSample, compute_wrapped_report
 from catalog.domain import TMDB_GENRE_NAMES
+from tests.analytics_strategies import analytics_watch_sample_strategy
 
-_BASE_DT = datetime(2025, 1, 1, tzinfo=UTC)
-_SAMPLE_STRAT = st.builds(
-    WrappedWatchSample,
-    movie_id=st.sampled_from(["m1", "m2", "m3", "m4"]),
-    title=st.sampled_from(["Dune", "Arrival", "Blade Runner", "Interstellar"]),
-    year=st.sampled_from([1982, 2014, 2016, 2024]),
-    poster_url=st.just(None),
-    watched_at=st.integers(min_value=0, max_value=720).map(
-        lambda d: _BASE_DT + timedelta(days=d)
-    ),
-    rating=st.integers(min_value=1, max_value=5),
-    runtime_minutes=st.sampled_from([90, 120, 166, None]),
-    genre_ids=st.sampled_from([(878, 12), (18,), (28, 878)]),
-    director=st.sampled_from(["Denis Villeneuve", "Christopher Nolan", None]),
-    top_cast=st.sampled_from([("Amy Adams", "Zendaya"), ("Ryan Gosling",)]),
-    budget=st.sampled_from([47_000_000, 190_000_000, None]),
-    vote_count=st.sampled_from([500, 5800, 17500, None]),
-    watch_format=st.sampled_from(["theater", "home", "airplane", None]),
-    is_favorite=st.booleans(),
-)
+_SAMPLE_STRAT = analytics_watch_sample_strategy(min_year=2025, max_year=2026)
 
 
 @given(samples=st.lists(_SAMPLE_STRAT, min_size=0, max_size=25))

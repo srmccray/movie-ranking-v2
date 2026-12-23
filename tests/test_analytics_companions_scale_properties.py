@@ -14,32 +14,13 @@ from analytics.dashboard_companions_scale import (
 from analytics.dashboard_models import DashboardScope, DashboardWatchSample
 from analytics.dashboard_sections import compute_calibration
 from analytics.drilldown import DrilldownKind, compute_drilldown_report
+from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _GENRES = {878: "Science Fiction", 18: "Drama"}
+_SAMPLE_STRAT = analytics_watch_sample_strategy()
 
 
-def _sample_strategy() -> st.SearchStrategy[DashboardWatchSample]:
-    return st.builds(
-        DashboardWatchSample,
-        movie_id=st.sampled_from(["m1", "m2", "m3"]),
-        title=st.sampled_from(["Arrival", "Moonlight", "Dune: Part Two"]),
-        year=st.sampled_from([2016, 2024]),
-        poster_url=st.just(None),
-        watched_at=st.datetimes(
-            min_value=datetime(2024, 1, 1),
-            max_value=datetime(2026, 12, 31),
-            timezones=st.just(UTC),
-        ),
-        rating=st.integers(min_value=1, max_value=5),
-        genre_ids=st.sampled_from([(878,), (18,)]),
-        vote_average=st.sampled_from([None, 6.2, 8.2]),
-        watched_with=st.sampled_from([(), ("Alice",), ("Alice", "Bob")]),
-        budget=st.sampled_from([None, 4_000_000, 35_000_000, 110_000_000, 190_000_000]),
-        revenue=st.sampled_from([None, 65_000_000, 711_000_000]),
-    )
-
-
-@given(samples=st.lists(_sample_strategy(), max_size=15))
+@given(samples=st.lists(_SAMPLE_STRAT, max_size=15))
 def test_companion_and_budget_scale_conservation_invariants(
     samples: list[DashboardWatchSample],
 ) -> None:
@@ -67,7 +48,7 @@ def test_companion_and_budget_scale_conservation_invariants(
 
 
 @given(
-    samples=st.lists(_sample_strategy(), max_size=12),
+    samples=st.lists(_SAMPLE_STRAT, max_size=12),
     kind=st.sampled_from(["companion", "budget_tier"]),
     scope=st.sampled_from(["all", "rolling_12m", "year"]),
 )

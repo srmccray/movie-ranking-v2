@@ -15,6 +15,7 @@ from analytics.wrapped_chapters import (
     compute_world_passport,
 )
 from analytics.wrapped_models import WrappedWatchSample
+from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _GENRES = {878: "Science Fiction", 18: "Drama"}
 _CANONICAL_ORDER = [
@@ -31,32 +32,7 @@ _CANONICAL_ORDER = [
 ]
 
 
-def _sample_strategy() -> st.SearchStrategy[WrappedWatchSample]:
-    return st.builds(
-        WrappedWatchSample,
-        movie_id=st.sampled_from(["m1", "m2", "m3", "m4"]),
-        title=st.sampled_from(["Arrival", "Dune: Part Two", "Parasite", "Cats"]),
-        year=st.sampled_from([2016, 2019, 2024]),
-        poster_url=st.sampled_from([None, "/a.jpg", "/p.jpg"]),
-        watched_at=st.datetimes(
-            min_value=datetime(2026, 1, 1),
-            max_value=datetime(2026, 12, 31),
-            timezones=st.just(UTC),
-        ),
-        rating=st.integers(min_value=1, max_value=5),
-        runtime_minutes=st.sampled_from([90, 120, 166]),
-        genre_ids=st.sampled_from([(878,), (18,)]),
-        director=st.sampled_from(["Denis Villeneuve", "Bong Joon-ho"]),
-        top_cast=st.just(("Amy Adams",)),
-        vote_average=st.sampled_from([None, 5.2, 8.2]),
-        original_language=st.sampled_from(["en", "ko"]),
-        would_not_rewatch=st.booleans(),
-        watched_with=st.sampled_from([(), ("Alice",), ("Alice", "Bob")]),
-        tags=st.sampled_from([(), ("sci-fi",)]),
-    )
-
-
-@given(samples=st.lists(_sample_strategy(), max_size=16))
+@given(samples=st.lists(analytics_watch_sample_strategy(min_year=2026, max_year=2026), max_size=16))
 def test_wrapped_ten_chapters_invariants(samples: list[WrappedWatchSample]) -> None:
     report = compute_wrapped_report(
         samples,

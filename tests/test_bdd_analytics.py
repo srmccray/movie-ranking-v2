@@ -2,41 +2,19 @@
 
 from __future__ import annotations
 
-import asyncio
-from collections.abc import AsyncIterator
+from typing import Any
 
 import httpx
-import pytest
-from identity_client.testing import LocalIssuer
 from pytest_bdd import given, scenarios, then, when
-
-from composition.app import create_app
-from core.config import Settings
 
 scenarios("features/viewing_analytics.feature")
 
 
-@pytest.fixture
-async def an_ctx(test_settings: Settings) -> AsyncIterator[dict[str, object]]:
-    issuer = LocalIssuer(
-        issuer=test_settings.identity_issuer,
-        audience=test_settings.identity_client_id,
-    )
-    app = create_app(test_settings, verifier=issuer.verifier())
-    sam_token = issuer.mint_token(sub="usr_sam")
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app),
-        base_url="http://testserver",
-    ) as client:
-        yield {
-            "client": client,
-            "headers": {"Authorization": f"Bearer {sam_token}"},
-        }
-    await app.state.engine.dispose()
-
-
-def _fetch_dashboard(client: httpx.AsyncClient, headers: dict[str, str]) -> httpx.Response:
-    return asyncio.get_event_loop().run_until_complete(
+def _fetch_dashboard(ctx: dict[str, Any]) -> httpx.Response:
+    client = ctx["client"]
+    headers = ctx["headers"]
+    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
+    return ctx["run"](
         client.get(
             "/api/v1/analytics/dashboard",
             params={"today": "2026-12-20"},
@@ -46,20 +24,17 @@ def _fetch_dashboard(client: httpx.AsyncClient, headers: dict[str, str]) -> http
 
 
 @given("an authenticated owner with no watched movies", target_fixture="ctx")
-def given_empty_owner(an_ctx: dict[str, object]) -> dict[str, object]:
-    return an_ctx
+def given_empty_owner(bdd_auth_ctx: dict[str, Any]) -> dict[str, Any]:
+    return bdd_auth_ctx
 
 
 @when("the owner requests GET /api/v1/analytics/dashboard")
-def when_empty_analytics(ctx: dict[str, object]) -> None:
-    client = ctx["client"]
-    headers = ctx["headers"]
-    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    ctx["dash_resp"] = _fetch_dashboard(client, headers)
+def when_empty_analytics(ctx: dict[str, Any]) -> None:
+    ctx["dash_resp"] = _fetch_dashboard(ctx)
 
 
 @then("the dashboard returns 200 with zeroed aggregates and 5 rating buckets")
-def then_zero_states(ctx: dict[str, object]) -> None:
+def then_zero_states(ctx: dict[str, Any]) -> None:
     resp = ctx["dash_resp"]
     assert isinstance(resp, httpx.Response) and resp.status_code == 200
     body = resp.json()
@@ -76,33 +51,29 @@ def then_zero_states(ctx: dict[str, object]) -> None:
     "Sam logged Dune: Part Two twice and Parasite once across known dates",
     target_fixture="seeded_ctx",
 )
-def given_seeded_analytics(an_ctx: dict[str, object]) -> dict[str, object]:
-    client = an_ctx["client"]
-    headers = an_ctx["headers"]
+def given_seeded_analytics(bdd_auth_ctx: dict[str, Any]) -> dict[str, Any]:
+    client = bdd_auth_ctx["client"]
+    headers = bdd_auth_ctx["headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    loop = asyncio.get_event_loop()
     for payload in [
         {"tmdb_id": 693134, "rating": 5, "watched_at": "2026-12-01T20:00:00Z"},
         {"tmdb_id": 693134, "rating": 4, "watched_at": "2026-12-02T20:00:00Z"},
         {"tmdb_id": 496243, "rating": 5, "watched_at": "2026-12-02T22:00:00Z"},
     ]:
-        r = loop.run_until_complete(
+        r = bdd_auth_ctx["run"](
             client.post("/api/v1/library/watches", json=payload, headers=headers)
         )
         assert r.status_code == 201
-    return an_ctx
+    return bdd_auth_ctx
 
 
 @when("Sam requests GET /api/v1/analytics/dashboard")
-def when_seeded_analytics(seeded_ctx: dict[str, object]) -> None:
-    client = seeded_ctx["client"]
-    headers = seeded_ctx["headers"]
-    assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    seeded_ctx["dash_resp"] = _fetch_dashboard(client, headers)
+def when_seeded_analytics(seeded_ctx: dict[str, Any]) -> None:
+    seeded_ctx["dash_resp"] = _fetch_dashboard(seeded_ctx)
 
 
 @then("hero shows 2 unique_movies, 3 total_watches, and 1 total_rewatches")
-def then_seeded_stats(seeded_ctx: dict[str, object]) -> None:
+def then_seeded_stats(seeded_ctx: dict[str, Any]) -> None:
     resp = seeded_ctx["dash_resp"]
     assert isinstance(resp, httpx.Response) and resp.status_code == 200
     body = resp.json()
@@ -117,7 +88,7 @@ def then_seeded_stats(seeded_ctx: dict[str, object]) -> None:
 
 
 @then("genre breakdown and rating distribution reflect all 3 WatchEvents")
-def then_seeded_genres_ratings(seeded_ctx: dict[str, object]) -> None:
+def then_seeded_genres_ratings(seeded_ctx: dict[str, Any]) -> None:
     resp = seeded_ctx["dash_resp"]
     assert isinstance(resp, httpx.Response)
     body = resp.json()
@@ -129,11 +100,11 @@ def then_seeded_genres_ratings(seeded_ctx: dict[str, object]) -> None:
 
 
 @when("Sam queries GET /api/v1/analytics/drilldown for genre 878")
-def when_sam_drilldown_genre(seeded_ctx: dict[str, object]) -> None:
+def when_sam_drilldown_genre(seeded_ctx: dict[str, Any]) -> None:
     client = seeded_ctx["client"]
     headers = seeded_ctx["headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    resp = asyncio.get_event_loop().run_until_complete(
+    resp = seeded_ctx["run"](
         client.get(
             "/api/v1/analytics/drilldown",
             params={"kind": "genre", "value": "878"},
@@ -145,7 +116,7 @@ def when_sam_drilldown_genre(seeded_ctx: dict[str, object]) -> None:
 
 
 @then("the drill-down response lists Dune: Part Two with 2 watches and average rating 4.5")
-def then_drilldown_matches(seeded_ctx: dict[str, object]) -> None:
+def then_drilldown_matches(seeded_ctx: dict[str, Any]) -> None:
     dd = seeded_ctx["drilldown"]
     assert isinstance(dd, dict)
     assert dd["label"] == "Science Fiction"
