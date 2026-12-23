@@ -127,6 +127,7 @@ export function LibraryFilterFlyout({
       closeLabel="Close filters"
       closeButtonContent="✕"
       closeButtonClassName="btn log-watch-close"
+      backdropClassName="drawer-backdrop-form"
       panelClassName="filter-flyout-panel"
       bodyClassName="filter-flyout-body"
       returnFocusTo={returnFocusTo}

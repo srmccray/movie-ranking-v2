@@ -2,6 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 export async function expectAccessible(page: Page, label: string) {
+  await expect(page.locator('[data-state="closing"]')).toHaveCount(0);
+  await page.evaluate(async () => {
+    const anims = document.getAnimations().filter((anim) => {
+      const timing = anim.effect?.getComputedTiming();
+      const duration = typeof timing?.duration === "number" ? timing.duration : 0;
+      return timing?.iterations !== Infinity && duration > 0 && duration <= 1000;
+    });
+    await Promise.allSettled(anims.map((anim) => anim.finished));
+  });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();

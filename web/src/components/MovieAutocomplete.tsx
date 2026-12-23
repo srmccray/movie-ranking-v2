@@ -90,6 +90,10 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
   const showEmpty = hasSearched && !loading && !error && results.length === 0 && query.trim().length >= 2;
 
   const handleSelect = (movie: MovieSearchResult) => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && rootRef.current?.contains(active)) {
+      active.blur();
+    }
     setQuery("");
     setResults([]);
     setMenuOpen(false);

@@ -2,9 +2,10 @@ type Props = {
   label: string;
   size?: "sm" | "md" | "lg";
   inline?: boolean;
+  hideLabel?: boolean;
 };
 
-export function LoadingSpinner({ label, size = "md", inline = false }: Props) {
+export function LoadingSpinner({ label, size = "md", inline = false, hideLabel = false }: Props) {
   return (
     <span
       className={inline ? "loading-inline" : "loading-state-card"}
@@ -12,7 +13,7 @@ export function LoadingSpinner({ label, size = "md", inline = false }: Props) {
       aria-live="polite"
     >
       <span className={`spinner spinner-${size}`} aria-hidden="true" />
-      <span className={inline ? undefined : "muted"}>{label}</span>
+      <span className={hideLabel ? "sr-only" : inline ? undefined : "muted"}>{label}</span>
     </span>
   );
 }
