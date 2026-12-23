@@ -10,7 +10,6 @@ export type SelectedWatchMovie = {
   title: string;
   year: number | null;
   poster_url: string | null;
-  current_rating: number | null;
   watch_count: number;
 };
 

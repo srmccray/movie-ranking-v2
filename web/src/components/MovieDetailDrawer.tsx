@@ -4,8 +4,7 @@ import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
-import { sortPillsAlphabetically } from "./WatchEnrichmentFields";
-import { WatchFormatBadge } from "./WatchFormatIcon";
+import { WatchPillsRow } from "./WatchPillsRow";
 
 type Props = {
   open: boolean;
@@ -101,11 +100,9 @@ export function MovieDetailDrawer({
                   {detail.original_language && (
                     <span className="badge">{detail.original_language.toUpperCase()}</span>
                   )}
-                  {(detail.tags ?? []).map((tag) => (
-                    <span key={tag} className="badge tag-pill">
-                      #{tag}
-                    </span>
-                  ))}
+                  {(detail.tags ?? []).length > 0 && (
+                    <WatchPillsRow showFormat={false} tags={detail.tags} />
+                  )}
                 </div>
                 {detail.director && (
                   <p className="muted" style={{ margin: 0 }}>
@@ -178,21 +175,13 @@ export function MovieDetailDrawer({
                     <div>
                       <div>
                         Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                        <WatchFormatBadge format={w.watch_format} style={{ marginLeft: 8 }} />
-                        {w.would_not_rewatch && (
-                          <span className="badge one-done-pill" style={{ marginLeft: 6 }}>
-                            One &amp; Done
-                          </span>
-                        )}
-                        {sortPillsAlphabetically(w.watched_with).map((person) => (
-                          <span
-                            key={person}
-                            className="badge companion-pill"
-                            style={{ marginLeft: 6 }}
-                          >
-                            👤 {person}
-                          </span>
-                        ))}
+                        <WatchPillsRow
+                          watchFormat={w.watch_format}
+                          wouldNotRewatch={w.would_not_rewatch}
+                          watchedWith={w.watched_with}
+                          showTags={false}
+                          inlineMargin
+                        />
                       </div>
                       {w.notes && <p className="watch-note-preview" style={{ marginTop: 4 }}>{w.notes}</p>}
                     </div>

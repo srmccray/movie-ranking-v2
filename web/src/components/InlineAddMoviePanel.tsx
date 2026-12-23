@@ -1,10 +1,9 @@
 import { useCallback, useRef, useState, type RefObject } from "react";
-import { api, type LogWatchPayload, type MovieSearchResult } from "../api/client";
+import { api, type MovieSearchResult } from "../api/client";
 import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import {
-  parseTagsInput,
-  parseWatchedWithInput,
+  applyDraftToLogWatchPayload,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 
@@ -36,7 +35,6 @@ function toSelected(movie: MovieSearchResult): SelectedWatchMovie {
     title: movie.title,
     year: movie.year ?? null,
     poster_url: movie.poster_url ?? null,
-    current_rating: movie.current_rating ?? null,
     watch_count: movie.watch_count,
   };
 }
@@ -68,23 +66,14 @@ export function InlineAddMoviePanel({ onSaved, searchInputRef }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const payload: LogWatchPayload = {
-        tmdb_id: selected.tmdb_id,
-        rating,
-        watched_at: `${watchDate}T12:00:00Z`,
-      };
-      if (enrichment.watchFormat) {
-        payload.watch_format = enrichment.watchFormat;
-      }
-      if (showDetails) {
-        if (enrichment.notes.trim()) payload.notes = enrichment.notes.trim();
-        if (enrichment.wouldNotRewatch) payload.would_not_rewatch = true;
-        if (enrichment.isFavorite) payload.is_favorite = true;
-        const parsedTags = parseTagsInput(enrichment.tagsText);
-        if (parsedTags.length > 0) payload.tags = parsedTags;
-        const parsedWatchedWith = parseWatchedWithInput(enrichment.watchedWithText);
-        if (parsedWatchedWith.length > 0) payload.watched_with = parsedWatchedWith;
-      }
+      const payload = applyDraftToLogWatchPayload(
+        {
+          tmdb_id: selected.tmdb_id,
+          rating,
+          watched_at: `${watchDate}T12:00:00Z`,
+        },
+        enrichment,
+      );
       await api.logWatch(payload);
       setSelected(null);
       setRating(0);

@@ -9,21 +9,15 @@ import {
   type WatchSort,
 } from "../api/client";
 import { isAbortError, WATCH_FEED_PAGE_SIZE } from "../constants";
+import {
+  appendUniqueWatchPage,
+  applyOptimisticWatchPatch,
+  hasAnyWatchFilter,
+  reconcileBulkEntriesInFeed,
+  reconcileUpdatedEntryInFeed,
+} from "./watchFeedReconcile";
 
-export function hasAnyWatchFilter(filters: WatchFilters): boolean {
-  return Boolean(
-    filters.q?.trim() ||
-      filters.rating !== undefined ||
-      filters.min_rating !== undefined ||
-      filters.genre_id !== undefined ||
-      filters.rewatches_only ||
-      filters.favorites_only ||
-      filters.tag?.trim() ||
-      filters.watched_with?.trim() ||
-      filters.watch_format ||
-      filters.exclude_would_not_rewatch,
-  );
-}
+export { hasAnyWatchFilter };
 
 export function useWatchFeed() {
   const [sort, setSort] = useState<WatchSort>("recent");
@@ -89,7 +83,7 @@ export function useWatchFeed() {
     const nextPage = Math.floor(current.items.length / WATCH_FEED_PAGE_SIZE) + 1;
     const controller = new AbortController();
     abortRef.current = controller;
-    const reqId = reqSeqRef.current;
+    const reqId = ++reqSeqRef.current;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
@@ -101,14 +95,7 @@ export function useWatchFeed() {
         filtersRef.current,
       );
       if (reqId === reqSeqRef.current) {
-        const seen = new Set(current.items.map((item) => item.watch_id));
-        const appended = data.items.filter((item) => !seen.has(item.watch_id));
-        updateFeed({
-          page: data.page,
-          page_size: WATCH_FEED_PAGE_SIZE,
-          total: data.total,
-          items: [...current.items, ...appended],
-        });
+        updateFeed(appendUniqueWatchPage(current, data));
       }
     } catch (err) {
       if (!isAbortError(err) && reqId === reqSeqRef.current) {
@@ -129,81 +116,16 @@ export function useWatchFeed() {
   }, [loadWatches]);
 
   const patchWatchOptimistically = useCallback(
-    async (
-      watchId: string,
-      entryId: string,
-      payload: EditWatchPayload,
-    ) => {
+    async (watchId: string, entryId: string, payload: EditWatchPayload) => {
       const prev = feedRef.current;
       if (prev) {
-        const nextItems = prev.items.map((tile) => {
-          const sameWatch = tile.watch_id === watchId;
-          const sameEntry = tile.entry_id === entryId;
-          if (!sameWatch && !sameEntry) return tile;
-          return {
-            ...tile,
-            rating: sameWatch && payload.rating != null ? payload.rating : tile.rating,
-            watched_at:
-              sameWatch && payload.watched_at != null ? payload.watched_at : tile.watched_at,
-            notes: sameWatch && payload.notes !== undefined ? payload.notes : tile.notes,
-            would_not_rewatch:
-              sameWatch && payload.would_not_rewatch != null
-                ? payload.would_not_rewatch
-                : tile.would_not_rewatch,
-            watch_format:
-              sameWatch && payload.watch_format !== undefined
-                ? payload.watch_format
-                : tile.watch_format,
-            watched_with:
-              sameWatch && payload.watched_with != null
-                ? payload.watched_with
-                : tile.watched_with,
-            is_favorite:
-              sameEntry && payload.is_favorite != null
-                ? payload.is_favorite
-                : tile.is_favorite,
-            tags: sameEntry && payload.tags != null ? payload.tags : tile.tags,
-          };
-        });
-        updateFeed({ ...prev, items: nextItems });
+        updateFeed(applyOptimisticWatchPatch(prev, watchId, entryId, payload));
       }
       try {
         const updated = await api.editWatch(watchId, payload);
         const latest = feedRef.current;
         if (latest) {
-          const reconciledItems = latest.items.map((tile) => {
-            const sameEntry = tile.entry_id === updated.id || tile.entry_id === entryId;
-            if (!sameEntry) return tile;
-            const sameWatch = tile.watch_id === watchId;
-            const matchedWatch = sameWatch
-              ? (updated.watches ?? []).find((w) => w.id === watchId)
-              : undefined;
-            return {
-              ...tile,
-              is_favorite:
-                payload.is_favorite !== undefined || updated.is_favorite !== undefined
-                  ? Boolean(updated.is_favorite)
-                  : tile.is_favorite,
-              tags:
-                payload.tags !== undefined
-                  ? (updated.tags ?? [])
-                  : updated.tags?.length
-                    ? updated.tags
-                    : tile.tags,
-              total_watches: updated.watch_count ?? tile.total_watches,
-              ...(matchedWatch
-                ? {
-                    rating: matchedWatch.rating,
-                    watched_at: matchedWatch.watched_at,
-                    notes: matchedWatch.notes ?? null,
-                    would_not_rewatch: Boolean(matchedWatch.would_not_rewatch),
-                    watch_format: matchedWatch.watch_format ?? null,
-                    watched_with: matchedWatch.watched_with ?? [],
-                  }
-                : {}),
-            };
-          });
-          updateFeed({ ...latest, items: reconciledItems });
+          updateFeed(reconcileUpdatedEntryInFeed(latest, watchId, entryId, payload, updated));
         }
       } catch (err) {
         if (prev) {
@@ -220,32 +142,7 @@ export function useWatchFeed() {
       const res = await api.bulkEditWatches(payload);
       const latest = feedRef.current;
       if (!latest) return;
-      const entriesById = new Map(res.entries.map((e) => [e.id, e]));
-      const watchesById = new Map(
-        res.entries.flatMap((e) => (e.watches ?? []).map((w) => [w.id, w] as const)),
-      );
-      const reconciledItems = latest.items.map((tile) => {
-        const entry = entriesById.get(tile.entry_id);
-        const w = watchesById.get(tile.watch_id);
-        if (!entry && !w) return tile;
-        return {
-          ...tile,
-          ...(entry
-            ? {
-                is_favorite: Boolean(entry.is_favorite),
-                tags: entry.tags ?? tile.tags,
-              }
-            : {}),
-          ...(w
-            ? {
-                watch_format: w.watch_format ?? null,
-                would_not_rewatch: Boolean(w.would_not_rewatch),
-                watched_with: w.watched_with ?? [],
-              }
-            : {}),
-        };
-      });
-      updateFeed({ ...latest, items: reconciledItems });
+      updateFeed(reconcileBulkEntriesInFeed(latest, res));
     },
     [updateFeed],
   );
@@ -268,21 +165,16 @@ export function useWatchFeed() {
     [loadWatches],
   );
 
-  const clearFilters = useCallback(() => {
-    applyFilters({});
-  }, [applyFilters]);
+  const clearFilters = useCallback(() => { applyFilters({}); }, [applyFilters]);
 
   const triggerRewatchPick = useCallback(async () => {
     setPickingRewatch(true);
     setRewatchPickError(null);
     try {
-      const picked = await api.pickRewatch(4);
-      setRewatchPick(picked);
+      setRewatchPick(await api.pickRewatch(4));
     } catch (err) {
       setRewatchPick(null);
-      setRewatchPickError(
-        err instanceof Error ? err.message : "No qualifying 4-5 star movies found.",
-      );
+      setRewatchPickError(err instanceof Error ? err.message : "No qualifying 4-5 star movies found.");
     } finally {
       setPickingRewatch(false);
     }
@@ -309,26 +201,9 @@ export function useWatchFeed() {
   }, [updateFeed]);
 
   return {
-    sort,
-    filters,
-    hasActiveFilters: hasAnyWatchFilter(filters),
-    feedPage,
-    loadingLib,
-    loadingMore,
-    rewatchPick,
-    rewatchPickError,
-    pickingRewatch,
-    setLoadingLib,
-    loadWatches,
-    loadMore,
-    refreshCurrent,
-    patchWatchOptimistically,
-    bulkPatchWatches,
-    changeSort,
-    applyFilters,
-    clearFilters,
-    triggerRewatchPick,
-    dismissRewatchPick,
-    resetFeed,
+    sort, filters, hasActiveFilters: hasAnyWatchFilter(filters), feedPage, loadingLib, loadingMore,
+    rewatchPick, rewatchPickError, pickingRewatch, setLoadingLib, loadWatches, loadMore,
+    refreshCurrent, patchWatchOptimistically, bulkPatchWatches, changeSort, applyFilters,
+    clearFilters, triggerRewatchPick, dismissRewatchPick, resetFeed,
   };
 }

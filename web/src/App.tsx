@@ -228,7 +228,6 @@ export function App() {
 
       <BottomNav
         tab={tab}
-        showWrapped
         onSelectTab={setTab}
         onQuickLog={() => {
           setTab("movies");
