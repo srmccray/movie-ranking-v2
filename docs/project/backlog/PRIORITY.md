@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0105 (Proposed)**: [`0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars`](proposed/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
-- **TASK-0106 (Proposed)**: [`0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling`](proposed/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
+- **TASK-0105 (Refined)**: [`0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars`](refined/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
+- **TASK-0106 (Refined)**: [`0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling`](refined/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
 - **TASK-0107 (Proposed)**: [`0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades`](proposed/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
 - **TASK-0108 (Proposed)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](proposed/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
 - **TASK-0104 (Complete)**: [`0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider`](complete/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
