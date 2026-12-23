@@ -110,7 +110,10 @@ export function AnalyticsDrilldownDrawer({
   const canOpenInMovies =
     Boolean(onOpenInMovies) &&
     Boolean(drilldown) &&
-    (drilldown?.kind === "genre" || drilldown?.kind === "tag");
+    (drilldown?.kind === "genre" ||
+      drilldown?.kind === "tag" ||
+      drilldown?.kind === "rating" ||
+      drilldown?.kind === "format");
 
   return (
     <div

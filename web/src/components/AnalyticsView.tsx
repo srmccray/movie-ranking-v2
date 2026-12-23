@@ -195,6 +195,7 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         activity={dashboard.activity_days}
         startDate={dashboard.activity_start_date}
         endDate={dashboard.activity_end_date}
+        onSelectDay={(dateStr, el) => void openDrilldown("day", dateStr, el)}
       />
 
       <div className="analytics-bento-grid">
@@ -205,7 +206,10 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
             void openDrilldown("genre", String(genreId), triggerEl)
           }
         />
-        <AnalyticsRhythmAndBellCurve dashboard={dashboard} />
+        <AnalyticsRhythmAndBellCurve
+          dashboard={dashboard}
+          onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+        />
       </div>
 
       <AnalyticsDeepDiveCards

@@ -5,6 +5,7 @@ type Props = {
   activity: ActivityDay[];
   startDate: string;
   endDate: string;
+  onSelectDay?: (dateStr: string, triggerEl: HTMLElement | null) => void;
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -27,7 +28,7 @@ function formatDay(dateStr: string): string {
   });
 }
 
-export function ActivityHeatmap({ activity, startDate, endDate }: Props) {
+export function ActivityHeatmap({ activity, startDate, endDate, onSelectDay }: Props) {
   const [activeDay, setActiveDay] = useState<{ date: string; count: number } | null>(null);
 
   const countMap = useMemo(() => {
@@ -131,12 +132,17 @@ export function ActivityHeatmap({ activity, startDate, endDate }: Props) {
                     <button
                       key={day.dateStr}
                       type="button"
-                      className={`heatmap-cell heatmap-level-${levelForCount(day.count)}`}
+                      className={`heatmap-cell heatmap-level-${levelForCount(day.count)}${day.count === 0 ? " heatmap-cell-zero" : ""}`}
                       title={`${day.count} ${day.count === 1 ? "watch" : "watches"} on ${formatDay(day.dateStr)}`}
                       aria-label={`${day.count} ${day.count === 1 ? "watch" : "watches"} on ${formatDay(day.dateStr)}`}
                       onMouseEnter={() => setActiveDay({ date: day.dateStr, count: day.count })}
                       onFocus={() => setActiveDay({ date: day.dateStr, count: day.count })}
                       onMouseLeave={() => setActiveDay(null)}
+                      onClick={(e) => {
+                        if (day.count > 0 && onSelectDay) {
+                          onSelectDay(day.dateStr, e.currentTarget);
+                        }
+                      }}
                     />
                   ),
                 )}

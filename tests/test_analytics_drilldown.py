@@ -31,6 +31,7 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
                 "tmdb_id": 693134,
                 "rating": 5,
                 "watched_at": "2026-12-01T20:00:00Z",
+                "watch_format": "home",
                 "tags": ["sci-fi"],
             },
             {
@@ -78,6 +79,13 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
             ({"kind": "cast", "value": "Amy Adams"}, "Amy Adams"),
             ({"kind": "decade", "value": "2020"}, "2020s"),
             ({"kind": "tag", "value": "sci-fi"}, "#sci-fi"),
+            ({"kind": "day", "value": "2026-12-01"}, "Dec 1, 2026"),
+            ({"kind": "rating", "value": "5"}, "5 ★ Watches"),
+            ({"kind": "month", "value": "2026-12"}, "Dec 2026"),
+            ({"kind": "weekday", "value": "1"}, "Tuesdays"),
+            ({"kind": "format", "value": "home"}, "Home Watches"),
+            ({"kind": "runtime", "value": "150m+"}, "Runtime: 150m+"),
+            ({"kind": "language", "value": "en"}, "Language: EN"),
         ]:
             resp = await client.get("/api/v1/analytics/drilldown", params=params, headers=sam_h)
             assert resp.status_code == 200

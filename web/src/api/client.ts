@@ -16,7 +16,19 @@ export type GenreResponse = components["schemas"]["GenreResponseDTO"];
 export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
 export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
-export type DrilldownKind = "genre" | "director" | "cast" | "decade" | "tag";
+export type DrilldownKind =
+  | "genre"
+  | "director"
+  | "cast"
+  | "decade"
+  | "tag"
+  | "day"
+  | "rating"
+  | "month"
+  | "weekday"
+  | "format"
+  | "runtime"
+  | "language";
 export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
