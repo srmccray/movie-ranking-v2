@@ -1,7 +1,8 @@
 ---
 id: '0076'
 title: "Unify Analytics watch-sample projection, single SQL loader, shared calculators, declarative DTOs, and retire legacy analytics routes"
-status: Refined
+status: Complete
+prs: ["#125"]
 created: 2026-12-22
 persona: Sam
 target_bc: analytics
