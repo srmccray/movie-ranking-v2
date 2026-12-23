@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0056 (Refined)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](refined/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
 - **TASK-0064 (Refined)**: [`0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema`](refined/0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema.md)
 - **TASK-0060 (Refined)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](refined/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - **TASK-0061 (Refined)**: [`0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer`](refined/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
+- **TASK-0056 (Complete)**: [`0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar`](complete/0056-multi-select-bulk-watch-enrichment-api-and-sticky-bulk-bar.md)
 - **TASK-0055 (Complete)**: [`0055-pattern-a-compact-quick-edit-list-view`](complete/0055-pattern-a-compact-quick-edit-list-view.md)
 - **TASK-0062 (Complete)**: [`0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport`](complete/0062-expand-wrapped-to-ten-adaptive-chapters-rhythm-hits-duds-hot-takes-crew-and-passport.md)
 - **TASK-0059 (Complete)**: [`0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras`](complete/0059-poster-rich-wrapped-chapters-opening-genres-credits-and-eras.md)
