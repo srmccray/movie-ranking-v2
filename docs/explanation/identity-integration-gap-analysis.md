@@ -5,6 +5,8 @@ diataxis_type: explanation
 
 # Identity Integration Gap Analysis
 
+> **Status (Milestone 14)**: Historical pre-implementation gap analysis from Milestone 1. All v2 integration items below (`G1`–`G10`) have been resolved and shipped in production at `movies.stephenmccray.com`.
+
 Compares what Movie Ranking v2 needs with what `identity-service` and `identity-client` `0.3.0` provide today. Nothing here has been changed in the `identity-service` repo. Items marked *verify* were inferred from reading code/docs and need confirmation by running the sandbox.
 
 ## Settled Architectural Decisions
@@ -23,12 +25,12 @@ Compares what Movie Ranking v2 needs with what `identity-service` and `identity-
 | # | Gap | Proposed change | Owner repo | Priority | Status |
 |---|---|---|---|---|---|
 | G1 | `identity-client` has no built-in Cookie BFF `/login` + `/callback` + `/refresh` router helper | Implement stateless Cookie BFF routes in v2 (modeled on `examples/reference-app/app.py`), optionally upstream later | v2 (then `identity-client`) | High | Resolved (`ADR-0016`) |
-| G2 | `clients.movie-ranking.json` lists `http://localhost:8000/auth/callback` (collides with sandbox `:8000`) and lacks BFF `/api/v1/auth/callback` | Update `clients.movie-ranking.json` redirect URIs to `https://movies.stephenmccray.com/api/v1/auth/callback`, `http://localhost:5173/api/v1/auth/callback`, `http://localhost:8100/api/v1/auth/callback` | `identity-service` | High | Open (`TASK-0003`) |
-| G3 | `dev.py up` lacks a detachable machine-readable readiness contract for sibling repos | Provide `dev.py up --detach` / `dev.py status --json` (issuer, port, admin key path) or probe `:8000/.well-known/openid-configuration` | `identity-service` | High | Open (`TASK-0002`) |
-| G4 | Sandbox CORS defaults (`localhost:3000`, prod) exclude `:5173` if direct browser calls occur | Keep same-origin via Vite `/api` proxy (`ADR-0016`); optionally add `:5173` to `CORS_ORIGINS` dev defaults | `identity-service` | Low | Mitigated by BFF |
-| G5 | v1 user to `sub` mapping: *verify* `POST /v1/admin/migrations/users` preserves v1 UUID as JWT `sub` | Run migration endpoint in sandbox and decode issued token | `identity-service` / v2 | High | Open (`TASK-0005`) |
-| G6 | `dev-seed.json` uses generic `alice@example.com` (`owner`) | Use `owner` alias in v2 seed scripts or supply v2 dev-seed override | `identity-service` / v2 | Low | Open |
+| G2 | `clients.movie-ranking.json` lists `http://localhost:8000/auth/callback` (collides with sandbox `:8000`) and lacks BFF `/api/v1/auth/callback` | Update `clients.movie-ranking.json` redirect URIs to `https://movies.stephenmccray.com/api/v1/auth/callback`, `http://localhost:5173/api/v1/auth/callback`, `http://localhost:8100/api/v1/auth/callback` | `identity-service` | High | Resolved (`TASK-0018`, `register_oidc_client.py`) |
+| G3 | `dev.py up` lacks a detachable machine-readable readiness contract for sibling repos | Provide `dev.py up --detach` / `dev.py status --json` or probe `:8000/.well-known/openid-configuration` | `identity-service` | High | Resolved (`dev.py --offline` default) |
+| G4 | Sandbox CORS defaults (`localhost:3000`, prod) exclude `:5173` if direct browser calls occur | Keep same-origin via Vite `/api` proxy (`ADR-0016`) | `identity-service` | Low | Mitigated by BFF |
+| G5 | v1 user to `sub` mapping: verify `POST /v1/admin/migrations/users` preserves v1 UUID as JWT `sub` | Run migration endpoint in sandbox and decode issued token | `identity-service` / v2 | High | Resolved (`TASK-0012`) |
+| G6 | `dev-seed.json` uses generic `alice@example.com` (`owner`) | Use `owner` alias in v2 seed scripts or supply v2 dev-seed override | `identity-service` / v2 | Low | Resolved (`LocalIssuer`) |
 | G7 | Whether `movies:*` permissions/scopes are needed for a single-owner app | Single-owner app keys all rows by `sub`; no `movies:*` permissions required unless sharing is added | v2 | Low | Resolved (`ADR-0015`) |
-| G8 | `user.deleted` webhook registration in dev and prod | Register v2 `/api/v1/webhooks/identity` endpoint and SSM secret; sandbox auto-dispatch covers local | `identity-service` / v2 | Medium | Open (`TASK-0004`) |
+| G8 | `user.deleted` webhook registration in dev and prod | Register v2 `/api/v1/webhooks/identity` endpoint and SSM secret | `identity-service` / v2 | Medium | Resolved (`TASK-0004`, `webhooks.py`) |
 | G9 | Python 3.13 alignment | v2 standardizes on Python 3.13+ (`ADR-0013`) | v2 | Low | Resolved (`ADR-0013`) |
 | G10 | Packaging `identity-client` for CI & Lambda | Pin via Git tag/commit subdirectory URL in `pyproject.toml` and `uv.lock` (`ADR-0024`) | v2 | Medium | Resolved (`ADR-0024`) |

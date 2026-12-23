@@ -82,9 +82,7 @@ def evaluate_branch_protection(
     missing = [check for check in normalized_required if check not in configured_set]
     enforce_raw = payload.get("enforce_admins")
     enforce_admins = (
-        bool(enforce_raw.get("enabled"))
-        if isinstance(enforce_raw, dict)
-        else bool(enforce_raw)
+        bool(enforce_raw.get("enabled")) if isinstance(enforce_raw, dict) else bool(enforce_raw)
     )
     issues: list[str] = []
     if missing:

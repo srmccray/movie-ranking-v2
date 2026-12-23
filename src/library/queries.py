@@ -311,9 +311,7 @@ async def query_owner_vocabulary(
     ).all()
     companion_rows = (
         await session.scalars(
-            select(WatchEventModel.watched_with).where(
-                WatchEventModel.owner_id == owner_id.value
-            )
+            select(WatchEventModel.watched_with).where(WatchEventModel.owner_id == owner_id.value)
         )
     ).all()
     return aggregate_vocabulary(

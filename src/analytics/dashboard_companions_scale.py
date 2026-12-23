@@ -54,9 +54,7 @@ def compute_companion_analytics(
     scoped: Sequence[DashboardWatchSample], *, limit: int = 8
 ) -> CompanionAnalytics:
     """Compute Solo vs. Crew splits and top poster-anchored viewing companions."""
-    solo_cnt, crew_cnt, solo_pct, crew_pct, display_names, grouped = group_companion_samples(
-        scoped
-    )
+    solo_cnt, crew_cnt, solo_pct, crew_pct, display_names, grouped = group_companion_samples(scoped)
     solo_avg = (
         round(
             sum(s.rating for s in scoped if not any(w.strip() for w in s.watched_with)) / solo_cnt,
@@ -112,9 +110,7 @@ def compute_budget_scale(scoped: Sequence[DashboardWatchSample]) -> BudgetScaleA
     tiers: list[BudgetTierStat] = []
     for key, label, lo, hi in BUDGET_TIER_SPECS:
         matched = [
-            s
-            for s in budgeted
-            if (s.budget or 0) >= lo and (hi is None or (s.budget or 0) <= hi)
+            s for s in budgeted if (s.budget or 0) >= lo and (hi is None or (s.budget or 0) <= hi)
         ]
         avg = round(sum(s.rating for s in matched) / len(matched), 2) if matched else 0.0
         pct = round((len(matched) / total_budgeted) * 100, 1) if total_budgeted else 0.0

@@ -22,7 +22,7 @@ STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -
 if [ -n "$STAGED_SH" ]; then
     for sh_file in $STAGED_SH; do
         if [ -f "$sh_file" ]; then
-            bash -n "$sh_file"
+            sh -n "$sh_file"
         fi
     done
 fi
@@ -31,6 +31,8 @@ STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -
 if [ -n "$STAGED_PY" ]; then
     # shellcheck disable=SC2086
     uv run ruff check $STAGED_PY
+    # shellcheck disable=SC2086
+    uv run ruff format --check $STAGED_PY
 fi
 
 uv run python scripts/ci_invariants.py --all

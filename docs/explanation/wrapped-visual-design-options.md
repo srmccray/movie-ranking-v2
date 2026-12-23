@@ -5,6 +5,8 @@ diataxis_type: explanation
 
 # Wrapped Visual Design & Storytelling Options (`TASK-0034`)
 
+> **Status (Milestone 14)**: Option 1 ("Neon Cinema Aura") + blurred TMDB poster color-wash shipped in `TASK-0035`, and was subsequently expanded in `TASK-0049`, `TASK-0059`, `TASK-0061`, `TASK-0062`, and `TASK-0068` into the current **10-chapter borderless full-viewport story stage** with 4-beat choreography and adaptive auto-advance timer.
+
 This research note evaluates why the initial Year in Review ("Wrapped") UI (`WrappedSlideCard.tsx`, `YearInReviewView.tsx`, `wrapped.css`, `wrappedCanvas.ts`) feels visually flat despite rich backend data (`GET /api/v1/analytics/wrapped`), and presents **three zero-dependency (`ADR-0026`) visual directions** ready for selection before implementing `TASK-0035`.
 
 ---

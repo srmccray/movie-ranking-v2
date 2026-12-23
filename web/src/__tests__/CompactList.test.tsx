@@ -2,15 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse } from "./testHelpers";
 
 describe("Pattern A Compact Quick-Edit List View (TASK-0055)", () => {
   afterEach(() => {

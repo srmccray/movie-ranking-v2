@@ -9,20 +9,20 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import uvicorn
-from alembic.config import Config as AlembicConfig
 from fastapi import FastAPI, Form, Query
 from fastapi.responses import RedirectResponse
 from identity_client.testing import LocalIssuer
 
-from alembic import command as alembic_command
-
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _SRC_DIR = _REPO_ROOT / "src"
-if str(_SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(_SRC_DIR))
+for _path in (str(_SRC_DIR), str(_REPO_ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
+from alembic import command as alembic_command  # noqa: E402
 from composition.app import create_app  # noqa: E402
 from core.config import Settings  # noqa: E402
+from scripts._ops_helpers import build_alembic_config  # noqa: E402
 
 
 def _build_mock_oidc_app(issuer: LocalIssuer) -> FastAPI:
@@ -48,9 +48,7 @@ def _build_mock_oidc_app(issuer: LocalIssuer) -> FastAPI:
 async def _serve_all() -> None:
     tmp_dir = Path(tempfile.mkdtemp(prefix="mr_e2e_"))
     db_url = f"sqlite+aiosqlite:///{tmp_dir / 'e2e.db'}"
-    cfg = AlembicConfig(str(_REPO_ROOT / "alembic.ini"))
-    cfg.set_main_option("script_location", str(_REPO_ROOT / "alembic"))
-    cfg.set_main_option("sqlalchemy.url", db_url)
+    cfg = build_alembic_config(_REPO_ROOT, db_url)
     await asyncio.to_thread(alembic_command.upgrade, cfg, "head")
 
     issuer_url = "http://127.0.0.1:8101"

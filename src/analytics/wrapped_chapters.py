@@ -230,8 +230,7 @@ def compute_crew_chapter(scoped: Sequence[WrappedWatchSample]) -> CrewChapter | 
     )
 
     top_tags = tuple(
-        WrappedTagStat(tag=t, watch_count=c)
-        for t, c in compute_movie_tag_counts(scoped, limit=8)
+        WrappedTagStat(tag=t, watch_count=c) for t, c in compute_movie_tag_counts(scoped, limit=8)
     )
 
     if not companions and not top_tags:

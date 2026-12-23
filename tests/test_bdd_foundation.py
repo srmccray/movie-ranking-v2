@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 from io import StringIO
+from typing import Any
 from unittest.mock import patch
 
 import httpx
@@ -17,21 +17,19 @@ scenarios("features/foundation_dx.feature")
 
 
 @given("the application is running with a migrated database", target_fixture="ctx")
-def given_app_running(client: httpx.AsyncClient) -> dict[str, object]:
-    return {"client": client}
+def given_app_running(bdd_auth_ctx: dict[str, Any]) -> dict[str, Any]:
+    return bdd_auth_ctx
 
 
 @when("a client requests GET /healthz with check_db=true")
-def when_request_healthz(ctx: dict[str, object]) -> None:
+def when_request_healthz(ctx: dict[str, Any]) -> None:
     client = ctx["client"]
     assert isinstance(client, httpx.AsyncClient)
-    ctx["response"] = asyncio.get_event_loop().run_until_complete(
-        client.get("/healthz", params={"check_db": "true"})
-    )
+    ctx["response"] = ctx["run"](client.get("/healthz", params={"check_db": "true"}))
 
 
 @then("the response status is 200 and includes an X-Request-ID header")
-def then_healthz_ok(ctx: dict[str, object]) -> None:
+def then_healthz_ok(ctx: dict[str, Any]) -> None:
     resp = ctx["response"]
     assert isinstance(resp, httpx.Response)
     assert resp.status_code == 200

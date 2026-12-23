@@ -131,9 +131,7 @@ def _match_calendar_or_rating(
         if parsed is None:
             return [], clean
         yr, mo, label = parsed
-        matched = [
-            s for s in scoped if s.watched_date.year == yr and s.watched_date.month == mo
-        ]
+        matched = [s for s in scoped if s.watched_date.year == yr and s.watched_date.month == mo]
         return matched, label
 
     if not clean.isdigit() or not (0 <= int(clean) <= 6):
@@ -199,9 +197,7 @@ def match_drilldown_samples(
             matched = [s for s in scoped if not any(w.strip() for w in s.watched_with)]
             return matched, "Solo Watches"
         low = clean.lower()
-        matched = [
-            s for s in scoped if any(w.strip().lower() == low for w in s.watched_with)
-        ]
+        matched = [s for s in scoped if any(w.strip().lower() == low for w in s.watched_with)]
         label = clean
         for s in matched:
             hit = next((w.strip() for w in s.watched_with if w.strip().lower() == low), None)

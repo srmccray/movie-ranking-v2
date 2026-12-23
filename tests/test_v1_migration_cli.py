@@ -86,13 +86,9 @@ def test_export_flags_unresolved_manual_movie_when_strict(tmp_path: Path) -> Non
 
 
 def test_migrate_v1_to_v2_dry_run_and_apply_with_live_enrichment(
-    tmp_path: Path, test_settings: Settings
+    tmp_path: Path, test_settings: Settings, issuer: LocalIssuer
 ) -> None:
     v1_url = _seed_v1_sqlite(tmp_path / "v1_apply.db", include_manual=False)
-    issuer = LocalIssuer(
-        issuer=test_settings.identity_issuer,
-        audience=test_settings.identity_client_id,
-    )
     app = create_app(test_settings, verifier=issuer.verifier())
     token = issuer.mint_token(sub="usr_sam_new")
 

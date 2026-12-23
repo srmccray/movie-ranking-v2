@@ -136,9 +136,7 @@ def check_specops_graph(root: Path) -> list[str]:
             fm = parse_frontmatter(md.read_text(encoding="utf-8"))
             tid = _norm_id("TASK", fm.get("id"))
             if str(fm.get("status", "")).strip() != expected_status:
-                errors.append(
-                    f"{tid or md.name}: expected status '{expected_status}' in {bucket}/"
-                )
+                errors.append(f"{tid or md.name}: expected status '{expected_status}' in {bucket}/")
             persona = str(fm.get("persona", "")).strip()
             if personas and persona not in personas:
                 errors.append(f"{tid or md.name}: unregistered persona '{persona}'")

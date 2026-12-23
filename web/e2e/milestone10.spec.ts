@@ -1,15 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-
-async function expectAccessible(page: import("@playwright/test").Page, label: string) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa"])
-    .analyze();
-  const severe = results.violations.filter(
-    (v) => v.impact === "serious" || v.impact === "critical",
-  );
-  expect(severe, `WCAG AA violations on ${label}: ${JSON.stringify(severe)}`).toEqual([]);
-}
+import { expectAccessible, signInWithGoogle } from "./helpers";
 
 test("Theme System: System default, Light/Dark switching, non-repeating ambient canvas & WCAG AA", async ({
   page,
@@ -37,8 +27,7 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   expect(bgCheck.beforeRepeat).toContain("no-repeat");
 
   // Sign in and toggle Light mode + Backdrops inside Account menu
-  await page.getByRole("link", { name: /continue with google/i }).click();
-  await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
+  await signInWithGoogle(page);
   await expectAccessible(page, "dark mode home");
 
   await page.getByRole("button", { name: /Account menu/i }).click();

@@ -31,22 +31,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
+      - name: Set up Python & uv
+        uses: ./.github/actions/setup-python-uv
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
-
-      - name: Install dependencies
-        run: uv sync --locked
 
       - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
         run: uv run python scripts/ci_invariants.py --all
@@ -65,9 +54,11 @@ jobs:
               - 'tests/**'
               - 'alembic/**'
               - 'alembic.ini'
+              - 'ruff.toml'
               - 'scripts/**'
               - 'pyproject.toml'
               - 'uv.lock'
+              - '.github/actions/**'
               - '.github/workflows/ci.yml'
             web:
               - 'web/**'
@@ -77,6 +68,7 @@ jobs:
               - 'scripts/e2e_harness.py'
               - 'pyproject.toml'
               - 'uv.lock'
+              - '.github/actions/**'
               - '.github/workflows/ci.yml'
             infra:
               - 'infra/**'
@@ -122,22 +114,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
+      - name: Set up Python & uv
+        uses: ./.github/actions/setup-python-uv
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Run Ruff lint checks
-        run: uv run ruff check src tests scripts alembic
+      - name: Run Ruff lint & format checks
+        run: |
+          uv run ruff check src tests scripts alembic
+          uv run ruff format --check src tests scripts alembic
 
       - name: Run mypy static type checks
         run: uv run mypy src scripts
@@ -172,16 +155,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
+      - name: Set up Python & uv
+        uses: ./.github/actions/setup-python-uv
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -189,9 +164,6 @@ jobs:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: "web/package-lock.json"
-
-      - name: Install Python dependencies
-        run: uv sync --locked
 
       - name: Run Web frontend checks
         run: |

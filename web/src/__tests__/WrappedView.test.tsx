@@ -4,15 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
 import { renderWrappedSummaryPng } from "../utils/wrappedCanvas";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse } from "./testHelpers";
 
 describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () => {
   afterEach(() => {

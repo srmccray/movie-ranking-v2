@@ -81,9 +81,7 @@ def normalize_watched_with(raw: Sequence[str] | None) -> tuple[str, ...]:
         if not cleaned:
             continue
         if len(cleaned) > MAX_COMPANION_LEN:
-            raise ValueError(
-                f"Companion '{item}' cannot exceed {MAX_COMPANION_LEN} characters."
-            )
+            raise ValueError(f"Companion '{item}' cannot exceed {MAX_COMPANION_LEN} characters.")
         key = cleaned.lower()
         if key not in seen:
             seen.add(key)

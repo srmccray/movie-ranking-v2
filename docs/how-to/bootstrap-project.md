@@ -1,8 +1,25 @@
-# How-To: Bootstrap a SpecOps Project
+---
+title: "How-To: Work with SpecOps PMaC"
+diataxis_type: how-to
+---
 
-This recipe walks you through bootstrapping a new project with opinionated PMaC invariants and Diataxis documentation.
+# How-To: Work with SpecOps PMaC
 
-## Running Init
+Movie Ranking v2 enforces Project Management as Code (PMaC) via `specops` and repository guardrails.
+
+## Install Local Git Hooks
 ```bash
-uv run spec-ops init --name "MySystem" --diataxis
+./scripts/install_hooks.sh
+```
+This wires `scripts/hooks/pre-commit` (`ruff check`, `ruff format --check`, `ci_invariants.py --all`, backlog isolation) and `scripts/hooks/commit-msg` (`SpecOps-Task: TASK-XXXX`).
+
+## Pick Up a Refined Task in an Isolated Worktree
+```bash
+uv run spec-ops health
+uv run spec-ops worktree start TASK-XXXX
+```
+Every non-`docs/` commit must reference an active `status: Refined` task in `docs/project/backlog/refined/` via a `SpecOps-Task: TASK-XXXX` commit trailer. Keep every source/test file under `<400` lines (`<300` lines for `web/src/styles/*.css`) and verify before pushing:
+```bash
+uv run python scripts/ci_invariants.py --all
+uv run python scripts/specops_guard.py --check-graph
 ```

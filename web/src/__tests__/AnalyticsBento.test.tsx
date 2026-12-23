@@ -3,15 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { buildBellCurveGeometry } from "../components/AnalyticsRhythmAndBellCurve";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse } from "./testHelpers";
 
 describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
   afterEach(() => {
