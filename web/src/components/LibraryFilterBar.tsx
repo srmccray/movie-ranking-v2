@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { WatchFilters } from "../api/client";
-import { GENRE_OPTIONS, LibraryFilterModal } from "./LibraryFilterModal";
+import { GENRE_OPTIONS, LibraryFilterFlyout } from "./LibraryFilterFlyout";
 
 type Props = {
   filters: WatchFilters;
@@ -223,10 +223,10 @@ export function LibraryFilterBar({
         )}
       </div>
 
-      <LibraryFilterModal
+      <LibraryFilterFlyout
         open={modalOpen}
         filters={filters}
-        returnFocusTo={filterBtnRef.current}
+        returnFocusTo={filterBtnRef}
         onApply={onFiltersChange}
         onClose={() => setModalOpen(false)}
       />

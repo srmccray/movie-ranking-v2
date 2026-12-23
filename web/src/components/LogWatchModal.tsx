@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useId, useRef } from "react";
+import { useDialogLifecycle, type ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
@@ -14,7 +15,8 @@ export type SelectedWatchMovie = {
 };
 
 type Props = {
-  movie: SelectedWatchMovie;
+  open: boolean;
+  movie: SelectedWatchMovie | null;
   rating: number;
   watchDate: string;
   maxDate: string;
@@ -22,6 +24,7 @@ type Props = {
   enrichment: WatchEnrichmentDraft;
   saving: boolean;
   error: string | null;
+  returnFocusTo?: ReturnFocusTarget;
   onRatingChange: (rating: number) => void;
   onWatchDateChange: (date: string) => void;
   onToggleDetails: () => void;
@@ -31,6 +34,7 @@ type Props = {
 };
 
 export function LogWatchModal({
+  open,
   movie,
   rating,
   watchDate,
@@ -39,6 +43,7 @@ export function LogWatchModal({
   enrichment,
   saving,
   error,
+  returnFocusTo,
   onRatingChange,
   onWatchDateChange,
   onToggleDetails,
@@ -46,15 +51,18 @@ export function LogWatchModal({
   onSubmit,
   onClose,
 }: Props) {
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && !saving) {
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, saving]);
+  const titleId = useId();
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogLifecycle({
+    open: open && Boolean(movie),
+    onClose,
+    disabled: saving,
+    initialFocusRef: closeBtnRef,
+    returnFocusTo,
+  });
+
+  if (!open || !movie) return null;
 
   return (
     <div
@@ -69,13 +77,13 @@ export function LogWatchModal({
         className="log-watch-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="log-watch-modal-title"
+        aria-labelledby={titleId}
       >
         <div className="log-watch-header">
           <div className="log-watch-movie">
             <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
             <div className="inline-selected-info">
-              <h2 id="log-watch-modal-title" className="log-watch-title">
+              <h2 id={titleId} className="log-watch-title">
                 {movie.title}
                 {movie.year ? <span className="muted"> ({movie.year})</span> : null}
               </h2>
@@ -96,6 +104,7 @@ export function LogWatchModal({
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className="btn log-watch-close"
             aria-label="Close log watch dialog"

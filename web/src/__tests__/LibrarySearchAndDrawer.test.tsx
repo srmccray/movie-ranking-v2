@@ -79,13 +79,15 @@ describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
     // Quick chips + slide-over Filters flyout + removable active filter pills (US-0039 / US-0070)
     const filtersBtn = screen.getByRole("button", { name: /^Filters$/i });
     await user.click(filtersBtn);
-    const filterDialog = await screen.findByRole("dialog", { name: /Advanced library filters/i });
+    const filterDialog = await screen.findByRole("dialog", { name: /Filter Watched Library/i });
+    expect(document.body.style.overflow).toBe("hidden");
     expect(filterDialog).toHaveClass("drawer-panel", "filter-flyout-panel");
     expect(filterDialog.querySelector(".filter-flyout-body")).toBeInTheDocument();
     expect(filterDialog.querySelector(".filter-flyout-footer")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Science Fiction" }));
     await user.click(screen.getByRole("button", { name: /Show Results/i }));
-    expect(screen.queryByRole("dialog", { name: /Advanced library filters/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /Filter Watched Library/i })).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
     expect(filtersBtn).toHaveFocus();
     expect(screen.getByText("Genre: Science Fiction")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Remove Science Fiction filter/i }));

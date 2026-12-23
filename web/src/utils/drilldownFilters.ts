@@ -1,0 +1,38 @@
+import type { DrilldownKind, WatchFilters } from "../api/client";
+import type { WatchFormatKey } from "../constants";
+
+export function canDrilldownOpenInMovies(
+  kind: DrilldownKind | undefined,
+  value: string | undefined,
+): boolean {
+  return (
+    kind === "genre" ||
+    kind === "tag" ||
+    kind === "rating" ||
+    kind === "format" ||
+    (kind === "companion" && value !== "__solo__")
+  );
+}
+
+export function applyDrilldownToWatchFilters(
+  filters: WatchFilters,
+  kind: DrilldownKind,
+  value: string,
+): WatchFilters | null {
+  if (kind === "genre") {
+    return { ...filters, genre_id: Number(value) };
+  }
+  if (kind === "tag") {
+    return { ...filters, tag: value };
+  }
+  if (kind === "format") {
+    return { ...filters, watch_format: value as WatchFormatKey };
+  }
+  if (kind === "rating") {
+    return { ...filters, rating: Number(value), min_rating: undefined };
+  }
+  if (kind === "companion" && value !== "__solo__") {
+    return { ...filters, watched_with: value };
+  }
+  return null;
+}

@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   api,
   type BulkEditWatchesPayload,
   type EditWatchPayload,
   type LibraryEntry,
-  type MovieDetailResponse,
   type WatchFeedPage,
   type WatchFilters,
   type WatchSort,
 } from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
+import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { CompactWatchList } from "./CompactWatchList";
 import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -67,31 +67,15 @@ export function LibraryView({
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [viewMode, setViewMode] = useState<LibraryViewMode>("feed");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [detailData, setDetailData] = useState<MovieDetailResponse | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const [drawerTrigger, setDrawerTrigger] = useState<HTMLElement | null>(null);
-
-  const inspectMovie = useCallback(async (movieId: string, triggerEl: HTMLElement) => {
-    setDrawerTrigger(triggerEl);
-    setDrawerOpen(true);
-    setDetailData(null);
-    setDetailError(null);
-    setDetailLoading(true);
-    try {
-      const detail = await api.getMovieDetail(movieId);
-      setDetailData(detail);
-    } catch (err) {
-      setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
-    } finally {
-      setDetailLoading(false);
-    }
-  }, []);
-
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-  }, []);
+  const {
+    open: drawerOpen,
+    detail: detailData,
+    loading: detailLoading,
+    error: detailError,
+    triggerEl: drawerTrigger,
+    inspectMovie,
+    closeInspector: closeDrawer,
+  } = useMovieDetailInspector();
 
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
 

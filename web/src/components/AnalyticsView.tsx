@@ -5,9 +5,9 @@ import {
   type AnalyticsDrilldownResponse,
   type AnalyticsScope,
   type DrilldownKind,
-  type MovieDetailResponse,
 } from "../api/client";
 import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
+import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AnalyticsCompanionsAndScale } from "./AnalyticsCompanionsAndScale";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
@@ -32,31 +32,16 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
   const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [detail, setDetail] = useState<MovieDetailResponse | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
   const [drilldownOpen, setDrilldownOpen] = useState(false);
   const [drilldownData, setDrilldownData] = useState<AnalyticsDrilldownResponse | null>(null);
   const [drilldownLoading, setDrilldownLoading] = useState(false);
   const [drilldownError, setDrilldownError] = useState<string | null>(null);
-  const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
+  const [drilldownReturnEl, setDrilldownReturnEl] = useState<HTMLElement | null>(null);
+  const movieInspector = useMovieDetailInspector();
 
-  async function inspectMovie(movieId: string, triggerEl: HTMLElement | null) {
+  function inspectMovie(movieId: string, triggerEl: HTMLElement | null) {
     setDrilldownOpen(false);
-    setReturnFocusEl(triggerEl);
-    setDrawerOpen(true);
-    setDetail(null);
-    setDetailLoading(true);
-    setDetailError(null);
-    try {
-      const data = await api.getMovieDetail(movieId);
-      setDetail(data);
-    } catch (err) {
-      setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
-    } finally {
-      setDetailLoading(false);
-    }
+    void movieInspector.inspectMovie(movieId, triggerEl);
   }
 
   async function openDrilldown(
@@ -64,8 +49,8 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
     value: string,
     triggerEl: HTMLElement | null,
   ) {
-    setDrawerOpen(false);
-    setReturnFocusEl(triggerEl);
+    movieInspector.closeInspector();
+    setDrilldownReturnEl(triggerEl);
     setDrilldownOpen(true);
     setDrilldownData(null);
     setDrilldownLoading(true);
@@ -260,18 +245,18 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         drilldown={drilldownData}
         loading={drilldownLoading}
         error={drilldownError}
-        returnFocusTo={returnFocusEl}
+        returnFocusTo={drilldownReturnEl}
         onOpenInMovies={onOpenInMovies}
         onClose={() => setDrilldownOpen(false)}
       />
 
       <MovieDetailDrawer
-        open={drawerOpen}
-        detail={detail}
-        loading={detailLoading}
-        error={detailError}
-        returnFocusTo={returnFocusEl}
-        onClose={() => setDrawerOpen(false)}
+        open={movieInspector.open}
+        detail={movieInspector.detail}
+        loading={movieInspector.loading}
+        error={movieInspector.error}
+        returnFocusTo={movieInspector.triggerEl}
+        onClose={movieInspector.closeInspector}
       />
     </section>
   );

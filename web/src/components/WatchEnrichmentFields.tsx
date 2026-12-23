@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { api, type LibraryVocabulary } from "../api/client";
 import { WATCH_FORMATS, type WatchFormatKey } from "../constants";
+import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TokenPillInput } from "./TokenPillInput";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
@@ -48,22 +47,7 @@ export function parseWatchedWithInput(watchedWithText: string): string[] {
 }
 
 export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Props) {
-  const [vocab, setVocab] = useState<LibraryVocabulary>({ tags: [], watched_with: [] });
-
-  useEffect(() => {
-    let active = true;
-    api
-      .getVocabulary()
-      .then((data) => {
-        if (active) setVocab(data);
-      })
-      .catch(() => {
-        // Non-blocking: freeform entry still works if vocabulary fetch fails
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const vocab = useLibraryVocabulary();
 
   return (
     <div className="enrichment-panel">
