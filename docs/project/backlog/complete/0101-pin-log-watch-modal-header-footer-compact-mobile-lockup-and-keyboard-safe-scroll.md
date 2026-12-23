@@ -1,7 +1,9 @@
 ---
 id: '0101'
 title: "Pin LogWatchModal header/footer, compact mobile header lockup, and keyboard-safe scroll"
-status: Refined
+status: Complete
+prs:
+  - "#141"
 created: 2026-12-23
 persona: Quinn
 target_bc: web
