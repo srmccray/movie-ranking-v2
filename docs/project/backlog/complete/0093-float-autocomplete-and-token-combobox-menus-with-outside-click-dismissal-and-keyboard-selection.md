@@ -1,7 +1,9 @@
 ---
 id: '0093'
 title: "Float MovieAutocomplete and TokenPillInput menus with outside-click dismissal and keyboard selection"
-status: Refined
+status: Complete
+prs:
+  - "#144"
 created: 2026-12-23
 persona: Sam
 target_bc: web

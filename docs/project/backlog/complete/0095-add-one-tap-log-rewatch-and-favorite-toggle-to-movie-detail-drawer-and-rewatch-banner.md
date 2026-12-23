@@ -1,7 +1,9 @@
 ---
 id: '0095'
 title: "Add one-tap Log Rewatch and interactive Favorite toggle to MovieDetailDrawer and RewatchPickBanner"
-status: Refined
+status: Complete
+prs:
+  - "#144"
 created: 2026-12-23
 persona: Sam
 target_bc: web
