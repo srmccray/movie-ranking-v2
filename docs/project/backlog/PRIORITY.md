@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0075 (Proposed)**: [`0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries`](proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
-- **TASK-0076 (Proposed)**: [`0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos`](proposed/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
+- **TASK-0075 (Refined)**: [`0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries`](refined/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
+- **TASK-0076 (Refined)**: [`0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos`](refined/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
 - **TASK-0077 (Proposed)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
 - **TASK-0078 (Proposed)**: [`0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks`](proposed/0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks.md)
 - **TASK-0079 (Proposed)**: [`0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed`](proposed/0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed.md)
