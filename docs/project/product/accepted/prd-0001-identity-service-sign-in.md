@@ -54,4 +54,4 @@ component: web
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - [`TASK-0043`: Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy](../../backlog/complete/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
-- [`TASK-0073`: Fix Auth BFF 401 cookie clearing, pool outbound httpx clients, add RFC 7807 ValidationProblem, and type all OpenAPI responses](../../backlog/refined/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
+- [`TASK-0073`: Fix Auth BFF 401 cookie clearing, pool outbound httpx clients, add RFC 7807 ValidationProblem, and type all OpenAPI responses](../../backlog/complete/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)

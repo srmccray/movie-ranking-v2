@@ -2,8 +2,6 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0073 (Refined)**: [`0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses`](refined/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
-- **TASK-0074 (Refined)**: [`0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints`](refined/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
 - **TASK-0075 (Proposed)**: [`0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries`](proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
 - **TASK-0076 (Proposed)**: [`0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos`](proposed/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
 - **TASK-0077 (Proposed)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
@@ -18,6 +16,8 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0086 (Proposed)**: [`0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests`](proposed/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
 - **TASK-0087 (Proposed)**: [`0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs`](proposed/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
 - **TASK-0088 (Proposed)**: [`0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns`](proposed/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
+- **TASK-0074 (Complete)**: [`0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints`](complete/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
+- **TASK-0073 (Complete)**: [`0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses`](complete/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
 - **TASK-0072 (Complete)**: [`0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography`](complete/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
 - **TASK-0071 (Complete)**: [`0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives`](complete/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - **TASK-0070 (Complete)**: [`0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer`](complete/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
