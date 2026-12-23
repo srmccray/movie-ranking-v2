@@ -12,6 +12,7 @@ type Props = {
   error: string | null;
   returnFocusTo: HTMLElement | null;
   backLabel?: string;
+  panelClassName?: string;
   onBack?: () => void;
   onClose: () => void;
 };
@@ -39,6 +40,7 @@ export function MovieDetailDrawer({
   error,
   returnFocusTo,
   backLabel,
+  panelClassName,
   onBack,
   onClose,
 }: Props) {
@@ -82,7 +84,7 @@ export function MovieDetailDrawer({
       }}
     >
       <div
-        className="drawer-panel"
+        className={`drawer-panel ${panelClassName ?? ""}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

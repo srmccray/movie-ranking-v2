@@ -181,58 +181,60 @@ export function App() {
       />
 
       <main>
-        {tab === "movies" && (
-          <div className="movies-page-stack">
-            <InlineAddMoviePanel onSaved={() => refreshCurrent()} />
-            <LibraryView
-              pageData={feedPage}
-              loading={loadingLib}
-              loadingMore={loadingMore}
-              sort={sort}
-              filters={filters}
-              hasActiveFilters={hasActiveFilters}
-              rewatchPick={rewatchPick}
-              rewatchPickError={rewatchPickError}
-              pickingRewatch={pickingRewatch}
-              onSortChange={changeSort}
-              onFiltersChange={applyFilters}
-              onClearFilters={clearFilters}
-              onPickRewatch={triggerRewatchPick}
-              onDismissRewatchPick={dismissRewatchPick}
-              onPatchWatch={patchWatchOptimistically}
-              onBulkPatchWatches={bulkPatchWatches}
-              onRefresh={refreshCurrent}
-              onLoadMore={loadMore}
+        <div key={tab} className="view-stage">
+          {tab === "movies" && (
+            <div className="movies-page-stack">
+              <InlineAddMoviePanel onSaved={() => refreshCurrent()} />
+              <LibraryView
+                pageData={feedPage}
+                loading={loadingLib}
+                loadingMore={loadingMore}
+                sort={sort}
+                filters={filters}
+                hasActiveFilters={hasActiveFilters}
+                rewatchPick={rewatchPick}
+                rewatchPickError={rewatchPickError}
+                pickingRewatch={pickingRewatch}
+                onSortChange={changeSort}
+                onFiltersChange={applyFilters}
+                onClearFilters={clearFilters}
+                onPickRewatch={triggerRewatchPick}
+                onDismissRewatchPick={dismissRewatchPick}
+                onPatchWatch={patchWatchOptimistically}
+                onBulkPatchWatches={bulkPatchWatches}
+                onRefresh={refreshCurrent}
+                onLoadMore={loadMore}
+              />
+            </div>
+          )}
+          {tab === "analytics" && (
+            <AnalyticsView
+              onOpenInMovies={(kind, value) => {
+                const kindKey: string = kind;
+                if (kindKey === "genre") {
+                  applyFilters({ ...filters, genre_id: Number(value) });
+                  setTab("movies");
+                } else if (kindKey === "tag") {
+                  applyFilters({ ...filters, tag: value });
+                  setTab("movies");
+                } else if (kindKey === "format") {
+                  applyFilters({
+                    ...filters,
+                    watch_format: value as "theater" | "home" | "airplane",
+                  });
+                  setTab("movies");
+                } else if (kindKey === "rating") {
+                  applyFilters({ ...filters, rating: Number(value), min_rating: undefined });
+                  setTab("movies");
+                } else if (kindKey === "companion" && value !== "__solo__") {
+                  applyFilters({ ...filters, watched_with: value });
+                  setTab("movies");
+                }
+              }}
             />
-          </div>
-        )}
-        {tab === "analytics" && (
-          <AnalyticsView
-            onOpenInMovies={(kind, value) => {
-              const kindKey: string = kind;
-              if (kindKey === "genre") {
-                applyFilters({ ...filters, genre_id: Number(value) });
-                setTab("movies");
-              } else if (kindKey === "tag") {
-                applyFilters({ ...filters, tag: value });
-                setTab("movies");
-              } else if (kindKey === "format") {
-                applyFilters({
-                  ...filters,
-                  watch_format: value as "theater" | "home" | "airplane",
-                });
-                setTab("movies");
-              } else if (kindKey === "rating") {
-                applyFilters({ ...filters, rating: Number(value), min_rating: undefined });
-                setTab("movies");
-              } else if (kindKey === "companion" && value !== "__solo__") {
-                applyFilters({ ...filters, watched_with: value });
-                setTab("movies");
-              }
-            }}
-          />
-        )}
-        {tab === "wrapped" && <YearInReviewView />}
+          )}
+          {tab === "wrapped" && <YearInReviewView />}
+        </div>
       </main>
 
       <BottomNav

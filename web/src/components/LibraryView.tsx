@@ -277,37 +277,39 @@ export function LibraryView({
           </div>
         </div>
 
-        {viewMode === "wall" ? (
-          <PosterWallGrid
-            items={pageData.items}
-            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-          />
-        ) : viewMode === "list" ? (
-          <CompactWatchList
-            items={pageData.items}
-            loading={loading}
-            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-            onPatchWatch={onPatchWatch}
-            onBulkPatchWatches={onBulkPatchWatches}
-            onRefresh={onRefresh}
-          />
-        ) : (
-          <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-            {pageData.items.map((tile) => (
-              <MovieCard
-                key={tile.watch_id}
-                tile={tile}
-                onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-                onPatchWatch={onPatchWatch}
-                onUpdated={onRefresh}
-                onDelete={async (watchId) => {
-                  await api.deleteWatch(watchId);
-                  await onRefresh();
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div key={viewMode} className="library-feed-stage">
+          {viewMode === "wall" ? (
+            <PosterWallGrid
+              items={pageData.items}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            />
+          ) : viewMode === "list" ? (
+            <CompactWatchList
+              items={pageData.items}
+              loading={loading}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+              onPatchWatch={onPatchWatch}
+              onBulkPatchWatches={onBulkPatchWatches}
+              onRefresh={onRefresh}
+            />
+          ) : (
+            <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+              {pageData.items.map((tile) => (
+                <MovieCard
+                  key={tile.watch_id}
+                  tile={tile}
+                  onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+                  onPatchWatch={onPatchWatch}
+                  onUpdated={onRefresh}
+                  onDelete={async (watchId) => {
+                    await api.deleteWatch(watchId);
+                    await onRefresh();
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="feed-scroll-footer">
           <span className="muted">

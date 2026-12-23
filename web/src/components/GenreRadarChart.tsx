@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from "react";
+import { useAnimatedNumberArray } from "../hooks/useAnimatedNumbers";
 import {
   RADAR_CENTER,
   RADAR_RADIUS,
   RADAR_SIZE,
   buildRadarAxes,
-  createDataPolygon,
   createGridPolygon,
   getMetricMax,
   getMetricValue,
@@ -26,10 +26,28 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
 
   const axes = useMemo(() => buildRadarAxes(genres), [genres]);
   const maxVal = useMemo(() => getMetricMax(axes, metric), [axes, metric]);
-  const dataPoints = useMemo(() => createDataPolygon(axes, metric), [axes, metric]);
+  const targetRadii = useMemo(
+    () =>
+      axes.map((axis) => {
+        const val = getMetricValue(axis, metric);
+        return (Math.max(0, Math.min(val, maxVal)) / maxVal) * RADAR_RADIUS;
+      }),
+    [axes, metric, maxVal],
+  );
+  const animatedRadii = useAnimatedNumberArray(targetRadii, 260);
 
   const sides = axes.length;
   const angleStep = 360 / sides;
+  const dataPoints = useMemo(
+    () =>
+      axes
+        .map((_, idx) => {
+          const { x, y } = polarToCartesian(idx * angleStep, animatedRadii[idx] ?? 0);
+          return `${x},${y}`;
+        })
+        .join(" "),
+    [axes, angleStep, animatedRadii],
+  );
   const metricLabel = metric === "count" ? "Watch Count" : "Average Rating";
 
   return (
@@ -97,8 +115,7 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
           <polygon points={dataPoints} className="genre-radar-data" />
 
           {axes.map((axis, idx) => {
-            const val = getMetricValue(axis, metric);
-            const r = (Math.max(0, Math.min(val, maxVal)) / maxVal) * RADAR_RADIUS;
+            const r = animatedRadii[idx] ?? 0;
             const { x, y } = polarToCartesian(idx * angleStep, r);
             const clickable = Boolean(onSelectGenre && axis.watch_count > 0);
             return (
