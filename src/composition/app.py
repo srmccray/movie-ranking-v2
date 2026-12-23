@@ -24,7 +24,8 @@ from core.config import Settings, get_settings
 from core.database import check_db_ready, create_engine_and_sessionmaker
 from core.errors import ServiceUnavailableProblem, register_problem_handlers
 from imports.v1_migration_router import build_v1_migration_router
-from library.models import purge_owner_library
+from library.queries import lookup_library_overlays_by_tmdb
+from library.repository import purge_owner_library
 from library.router import build_library_router
 
 
@@ -96,6 +97,7 @@ def create_app(
     app.state.identity_http_transport = identity_http_transport
     app.state.identity_http_client = identity_http_client
     app.state.movie_metadata_port = _build_metadata_port(runtime_settings, movie_metadata_port)
+    app.state.library_overlay_lookup = lookup_library_overlays_by_tmdb
     app.state.current_principal_dep = current_principal
     app.state.current_owner_id_dep = current_owner_id
     purge_handlers: list[OwnerPurgeHandler] = [purge_owner_library]

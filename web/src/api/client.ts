@@ -3,7 +3,7 @@ import type { components } from "./schema.generated";
 export type MeResponse = { owner_id: string; email: string | null };
 export type MovieSearchResponse = components["schemas"]["MovieSearchResponseDTO"];
 export type MovieSearchResult = components["schemas"]["MovieSearchResultDTO"];
-export type LibraryPage = components["schemas"]["LibraryPageDTO"];
+export type AuthMe = components["schemas"]["AuthMeResponseDTO"];
 export type LibraryEntry = components["schemas"]["LibraryEntryDTO"];
 export type WatchTile = components["schemas"]["WatchTileDTO"];
 export type WatchFeedPage = components["schemas"]["WatchFeedPageDTO"];

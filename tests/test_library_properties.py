@@ -312,3 +312,51 @@ def test_watched_with_and_aggregate_vocabulary_boundaries() -> None:
     )
     assert tags == (("sci-fi", 2), ("date-night", 1))
     assert comps == (("Alice", 2), ("Bob", 1))
+
+
+@given(
+    new_rating=st.integers(min_value=1, max_value=5),
+    watch_format=st.sampled_from(["theater", "home", "airplane", None]),
+    is_favorite=st.booleans(),
+    would_not_rewatch=st.booleans(),
+)
+def test_edit_watch_normalizes_full_enrichment_invariants(
+    new_rating: int,
+    watch_format: str | None,
+    is_favorite: bool,
+    would_not_rewatch: bool,
+) -> None:
+    from catalog.domain import resolve_genre_names
+
+    owner = OwnerId("usr_edit")
+    base = LibraryEntryAggregate.create_initial(
+        entry_id="e1",
+        owner_id=owner,
+        movie_id="m1",
+        watch=WatchRecord(
+            id="w1",
+            watched_at=datetime(2026, 1, 1, tzinfo=UTC),
+            rating=3,
+        ),
+    )
+    edited = base.edit_watch(
+        "w1",
+        rating=new_rating,
+        notes="  Tight pacing  ",
+        notes_provided=True,
+        would_not_rewatch=would_not_rewatch,
+        watch_format=watch_format,
+        watch_format_provided=True,
+        watched_with=[" Alice ", "alice"],
+        is_favorite=is_favorite,
+        tags=["Sci Fi", "sci-fi"],
+    )
+    assert edited.watch_count == 1
+    assert edited.current_rating == new_rating
+    assert edited.is_favorite is is_favorite
+    assert edited.tags == ("sci-fi",)
+    assert edited.watches[0].notes == "Tight pacing"
+    assert edited.watches[0].watch_format == watch_format
+    assert edited.watches[0].would_not_rewatch is would_not_rewatch
+    assert edited.watches[0].watched_with == ("Alice",)
+    assert resolve_genre_names([878, 99999]) == ["Science Fiction", "Genre 99999"]

@@ -12,7 +12,7 @@ from typing import Literal, cast
 from core.owner import OwnerId
 from core.time import normalize_utc
 
-WatchSource = Literal["manual", "prime_import", "v1_migration"]
+WatchSource = Literal["manual", "v1_migration"]
 WatchFormat = Literal["theater", "home", "airplane"]
 VALID_WATCH_FORMATS: frozenset[str] = frozenset({"theater", "home", "airplane"})
 MAX_WATCH_NOTES_LEN = 1000
@@ -230,9 +230,16 @@ class LibraryEntryAggregate:
         *,
         watched_at: datetime | None = None,
         rating: int | None = None,
+        notes: str | None = None,
+        notes_provided: bool = False,
+        would_not_rewatch: bool | None = None,
+        watch_format: str | None = None,
+        watch_format_provided: bool = False,
         watched_with: Sequence[str] | None = None,
+        is_favorite: bool | None = None,
+        tags: Sequence[str] | None = None,
     ) -> LibraryEntryAggregate:
-        """Edit an existing watch's date, rating, or companions without changing watch_count."""
+        """Edit an existing watch's fields and entry-level metadata without changing watch_count."""
         found = False
         updated: list[WatchRecord] = []
         for w in self.watches:
@@ -245,9 +252,17 @@ class LibraryEntryAggregate:
                         rating=rating if rating is not None else w.rating,
                         source=w.source,
                         external_key=w.external_key,
-                        notes=w.notes,
-                        would_not_rewatch=w.would_not_rewatch,
-                        watch_format=w.watch_format,
+                        notes=normalize_watch_notes(notes) if notes_provided else w.notes,
+                        would_not_rewatch=(
+                            would_not_rewatch
+                            if would_not_rewatch is not None
+                            else w.would_not_rewatch
+                        ),
+                        watch_format=(
+                            normalize_watch_format(watch_format)
+                            if watch_format_provided
+                            else w.watch_format
+                        ),
                         watched_with=normalize_watched_with(watched_with)
                         if watched_with is not None
                         else w.watched_with,
@@ -262,8 +277,8 @@ class LibraryEntryAggregate:
             owner_id=self.owner_id,
             movie_id=self.movie_id,
             watches=tuple(updated),
-            is_favorite=self.is_favorite,
-            tags=self.tags,
+            is_favorite=is_favorite if is_favorite is not None else self.is_favorite,
+            tags=normalize_entry_tags(tags) if tags is not None else self.tags,
         )
 
     def remove_watch(self, watch_id: str) -> LibraryEntryAggregate | None:

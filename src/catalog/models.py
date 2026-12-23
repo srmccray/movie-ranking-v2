@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 
 from sqlalchemy import JSON, BigInteger, Date, DateTime, Float, Integer, String, Text, select
@@ -121,3 +122,38 @@ async def upsert_from_catalog(session: AsyncSession, movie: CatalogMovie) -> Mov
         _apply_catalog_fields(existing_after, merged, now)
         await session.flush()
         return existing_after
+
+
+async def upsert_many_from_catalog(
+    session: AsyncSession, movies: Sequence[CatalogMovie]
+) -> dict[int, MovieModel]:
+    """Batch-insert or non-destructively merge multiple CatalogMovie rows."""
+    if not movies:
+        return {}
+    now = datetime.now(UTC)
+    unique_movies = {m.tmdb_id: m for m in movies}
+    existing_rows = (
+        await session.scalars(
+            select(MovieModel).where(MovieModel.tmdb_id.in_(list(unique_movies.keys())))
+        )
+    ).all()
+    by_tmdb: dict[int, MovieModel] = {m.tmdb_id: m for m in existing_rows}
+
+    for tmdb_id, movie in unique_movies.items():
+        existing = by_tmdb.get(tmdb_id)
+        if existing is not None:
+            merged = merge_catalog_metadata(existing.to_catalog_movie(), movie)
+            _apply_catalog_fields(existing, merged, now)
+            continue
+        created = MovieModel(
+            id=str(uuid.uuid4()),
+            tmdb_id=tmdb_id,
+            created_at=now,
+            updated_at=now,
+        )
+        _apply_catalog_fields(created, movie, now)
+        session.add(created)
+        by_tmdb[tmdb_id] = created
+
+    await session.flush()
+    return by_tmdb

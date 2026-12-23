@@ -16,11 +16,9 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
-from core.owner import OwnerId
 
 
 class LibraryEntryModel(Base):
@@ -99,18 +97,3 @@ class WatchEventModel(Base):
     )
 
     entry: Mapped[LibraryEntryModel] = relationship(back_populates="watches")
-
-
-async def purge_owner_library(session: AsyncSession, owner_id: OwnerId) -> int:
-    """Delete all watch_events and library_entries for owner_id on user.deleted."""
-    from sqlalchemy import delete
-
-    res_watches = await session.execute(
-        delete(WatchEventModel).where(WatchEventModel.owner_id == owner_id.value)
-    )
-    res_entries = await session.execute(
-        delete(LibraryEntryModel).where(LibraryEntryModel.owner_id == owner_id.value)
-    )
-    w_count = int(getattr(res_watches, "rowcount", 0) or 0)
-    e_count = int(getattr(res_entries, "rowcount", 0) or 0)
-    return w_count + e_count

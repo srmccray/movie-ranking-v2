@@ -6,14 +6,11 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from catalog.models import MovieModel
-from catalog.ports import MovieMetadataPort
+from catalog.ports import LibraryOverlayLookup, LibrarySearchOverlay, MovieMetadataPort
 from core.database import get_db_session
 from core.owner import OwnerId
-from library.models import LibraryEntryModel
 
 
 class MovieSearchResultDTO(BaseModel):
@@ -59,18 +56,12 @@ def build_catalog_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         movies = await port.search_movies(q, page=page)
         tmdb_ids = [m.tmdb_id for m in movies]
 
-        existing_by_tmdb: dict[int, LibraryEntryModel] = {}
-        if tmdb_ids:
-            stmt = (
-                select(MovieModel.tmdb_id, LibraryEntryModel)
-                .join(LibraryEntryModel, LibraryEntryModel.movie_id == MovieModel.id)
-                .where(
-                    LibraryEntryModel.owner_id == owner_id.value,
-                    MovieModel.tmdb_id.in_(tmdb_ids),
-                )
-            )
-            rows = (await session.execute(stmt)).all()
-            existing_by_tmdb = {tmdb_id: entry for tmdb_id, entry in rows}
+        existing_by_tmdb: dict[int, LibrarySearchOverlay] = {}
+        overlay_lookup: LibraryOverlayLookup | None = getattr(
+            request.app.state, "library_overlay_lookup", None
+        )
+        if tmdb_ids and overlay_lookup is not None:
+            existing_by_tmdb = await overlay_lookup(session, owner_id, tmdb_ids)
 
         results = []
         for movie in movies:
@@ -88,7 +79,7 @@ def build_catalog_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                     vote_count=movie.vote_count,
                     overview=movie.overview,
                     director=movie.director,
-                    library_entry_id=entry.id if entry else None,
+                    library_entry_id=entry.entry_id if entry else None,
                     current_rating=entry.current_rating if entry else None,
                     watch_count=entry.watch_count if entry else 0,
                 )

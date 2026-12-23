@@ -192,17 +192,17 @@ def given_two_owners(lib_ctx: dict[str, object]) -> dict[str, object]:
     return lib_ctx
 
 
-@when("Sam lists GET /api/v1/library with page_size 2")
+@when("Sam lists GET /api/v1/library/watches with page_size 2")
 def when_sam_pages(iso_ctx: dict[str, object]) -> None:
     client = iso_ctx["client"]
     sam_h = iso_ctx["sam_headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(sam_h, dict)
     loop = asyncio.get_event_loop()
     iso_ctx["p1"] = loop.run_until_complete(
-        client.get("/api/v1/library", params={"page": 1, "page_size": 2}, headers=sam_h)
+        client.get("/api/v1/library/watches", params={"page": 1, "page_size": 2}, headers=sam_h)
     ).json()
     iso_ctx["p2"] = loop.run_until_complete(
-        client.get("/api/v1/library", params={"page": 2, "page_size": 2}, headers=sam_h)
+        client.get("/api/v1/library/watches", params={"page": 2, "page_size": 2}, headers=sam_h)
     ).json()
 
 
@@ -263,7 +263,11 @@ def then_sam_purged_bob_intact(iso_ctx: dict[str, object]) -> None:
     assert isinstance(client, httpx.AsyncClient)
     assert isinstance(sam_h, dict) and isinstance(bob_h, dict)
     loop = asyncio.get_event_loop()
-    sam_lib = loop.run_until_complete(client.get("/api/v1/library", headers=sam_h)).json()
-    bob_lib = loop.run_until_complete(client.get("/api/v1/library", headers=bob_h)).json()
+    sam_lib = loop.run_until_complete(
+        client.get("/api/v1/library/watches", headers=sam_h)
+    ).json()
+    bob_lib = loop.run_until_complete(
+        client.get("/api/v1/library/watches", headers=bob_h)
+    ).json()
     assert sam_lib["total"] == 0
     assert bob_lib["total"] == 1

@@ -1692,38 +1692,6 @@
         "title": "LibraryEntryDTO",
         "type": "object"
       },
-      "LibraryPageDTO": {
-        "description": "Paginated library response.",
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/LibraryEntryDTO"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "page": {
-            "title": "Page",
-            "type": "integer"
-          },
-          "page_size": {
-            "title": "Page Size",
-            "type": "integer"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "page",
-          "page_size",
-          "total",
-          "items"
-        ],
-        "title": "LibraryPageDTO",
-        "type": "object"
-      },
       "LibraryVocabularyDTO": {
         "description": "Owner-scoped reusable tags and watched_with companions ordered by frequency.",
         "properties": {
@@ -3110,7 +3078,6 @@
           "source": {
             "enum": [
               "manual",
-              "prime_import",
               "v1_migration"
             ],
             "title": "Source",
@@ -3266,7 +3233,6 @@
           "source": {
             "enum": [
               "manual",
-              "prime_import",
               "v1_migration"
             ],
             "title": "Source",
@@ -4396,77 +4362,6 @@
         ]
       }
     },
-    "/api/v1/library": {
-      "get": {
-        "operationId": "list_library_api_v1_library_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Page",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page_size",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Page Size",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "default": "recent",
-              "enum": [
-                "recent",
-                "rating",
-                "title"
-              ],
-              "title": "Sort",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryPageDTO"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Library",
-        "tags": [
-          "library"
-        ]
-      }
-    },
     "/api/v1/library/movies/{movie_id}": {
       "get": {
         "operationId": "get_movie_detail_api_v1_library_movies__movie_id__get",
@@ -4963,81 +4858,6 @@
           }
         },
         "summary": "Edit Watch",
-        "tags": [
-          "library"
-        ]
-      }
-    },
-    "/api/v1/library/{entry_id}": {
-      "delete": {
-        "operationId": "delete_library_entry_api_v1_library__entry_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "entry_id",
-            "required": true,
-            "schema": {
-              "title": "Entry Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Delete Library Entry",
-        "tags": [
-          "library"
-        ]
-      },
-      "get": {
-        "operationId": "get_library_entry_api_v1_library__entry_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "entry_id",
-            "required": true,
-            "schema": {
-              "title": "Entry Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LibraryEntryDTO"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Library Entry",
         "tags": [
           "library"
         ]

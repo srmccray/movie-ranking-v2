@@ -12,18 +12,6 @@ from core.time import normalize_utc as normalize_utc_dt
 
 
 @dataclass(frozen=True, slots=True)
-class V1MovieRecord:
-    """Versioned v1 movie export record."""
-
-    tmdb_id: int
-    title: str
-    year: int | None = None
-    poster_url: str | None = None
-    genre_ids: tuple[int, ...] = ()
-    runtime_minutes: int | None = None
-
-
-@dataclass(frozen=True, slots=True)
 class V1RankingRecord:
     """Versioned v1 ranking export record."""
 

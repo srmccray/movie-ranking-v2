@@ -242,23 +242,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/library": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Library */
-        get: operations["list_library_api_v1_library_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/library/movies/{movie_id}": {
         parameters: {
             query?: never;
@@ -361,24 +344,6 @@ export interface paths {
         head?: never;
         /** Edit Watch */
         patch: operations["edit_watch_api_v1_library_watches__watch_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/library/{entry_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Library Entry */
-        get: operations["get_library_entry_api_v1_library__entry_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Library Entry */
-        delete: operations["delete_library_entry_api_v1_library__entry_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/movies/search": {
@@ -994,20 +959,6 @@ export interface components {
             year: number | null;
         };
         /**
-         * LibraryPageDTO
-         * @description Paginated library response.
-         */
-        LibraryPageDTO: {
-            /** Items */
-            items: components["schemas"]["LibraryEntryDTO"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total */
-            total: number;
-        };
-        /**
          * LibraryVocabularyDTO
          * @description Owner-scoped reusable tags and watched_with companions ordered by frequency.
          */
@@ -1472,7 +1423,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "manual" | "prime_import" | "v1_migration";
+            source: "manual" | "v1_migration";
             /**
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
@@ -1535,7 +1486,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "manual" | "prime_import" | "v1_migration";
+            source: "manual" | "v1_migration";
             /** Tags */
             tags?: string[];
             /** Title */
@@ -2061,39 +2012,6 @@ export interface operations {
             };
         };
     };
-    list_library_api_v1_library_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                sort?: "recent" | "rating" | "title";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryPageDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_movie_detail_api_v1_library_movies__movie_id__get: {
         parameters: {
             query?: never;
@@ -2337,66 +2255,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LibraryEntryDTO"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_library_entry_api_v1_library__entry_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryEntryDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_library_entry_api_v1_library__entry_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
