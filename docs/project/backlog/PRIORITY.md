@@ -2,6 +2,13 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0102 (Proposed)**: [`0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet`](proposed/0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet.md)
+- **TASK-0103 (Proposed)**: [`0103-fix-compact-watch-row-saving-spinner-wrap-and-enforce-desktop-nowrap-truncation`](proposed/0103-fix-compact-watch-row-saving-spinner-wrap-and-enforce-desktop-nowrap-truncation.md)
+- **TASK-0104 (Proposed)**: [`0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider`](proposed/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
+- **TASK-0105 (Proposed)**: [`0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars`](proposed/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
+- **TASK-0106 (Proposed)**: [`0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling`](proposed/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
+- **TASK-0107 (Proposed)**: [`0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades`](proposed/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
+- **TASK-0108 (Proposed)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](proposed/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
 - **TASK-0100 (Complete)**: [`0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state`](complete/0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state.md)
 - **TASK-0099 (Complete)**: [`0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar`](complete/0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar.md)
 - **TASK-0098 (Complete)**: [`0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift`](complete/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)

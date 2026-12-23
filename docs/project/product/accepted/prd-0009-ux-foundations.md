@@ -46,6 +46,7 @@ component: web
 - [`US-0082`: Consolidate layered stylesheets into single-owner domain stylesheets under 300 lines](../../user_stories/accepted/us-0082-consolidate-layered-stylesheets-into-single-owner-domain-stylesheets-under-300-lines.md)
 - [`US-0092`: Trap Tab focus inside aria-modal dialogs, focus primary controls on LogWatchModal open, and preserve Analytics drilldown scroll and focus on Back/Escape](../../user_stories/accepted/us-0092-trap-keyboard-focus-in-modal-overlays-and-preserve-drilldown-back-navigation-state.md)
 - [`US-0097`: Separate Light Mode graphical Cinema Gold from dark-amber text gold and scope dark-theme interactive tokens inside Wrapped](../../user_stories/accepted/us-0097-fix-light-mode-cinema-gold-visual-tokens-and-wrapped-stage-button-contrast.md)
+- [`US-0108`: Add slow GPU-composited ambient backdrop motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic](../../user_stories/accepted/us-0108-add-slow-gpu-composited-ambient-backdrop-movement-with-reduced-motion-freeze.md)
 
 ## Implementing Backlog Tasks
 
@@ -61,3 +62,4 @@ component: web
 - [`TASK-0082`: Consolidate 17 layered Milestone 8-13 stylesheets into 12 single-owner domain stylesheets (<300 lines each)](../../backlog/complete/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
 - [`TASK-0092`: Add dialog focus trapping, LogWatchModal primary focus, and Analytics drilldown back-navigation state preservation](../../backlog/complete/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
 - [`TASK-0097`: Split Light Mode Cinema Gold tokens and scope Wrapped dark-stage interactive tokens](../../backlog/complete/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)
+- [`TASK-0108`: Add slow GPU-composited ambient motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic](../../backlog/proposed/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
