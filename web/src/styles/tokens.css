@@ -39,6 +39,13 @@
   --one-done-text: #fcd34d;
   --tag-border: #7c3aed;
   --tag-text: #ddd6fe;
+  --bell-bar-top: rgba(168, 85, 247, 0.52);
+  --bell-bar-bottom: rgba(124, 58, 237, 0.34);
+  --bell-bar-border: rgba(196, 181, 253, 0.42);
+  --bell-mode-top: rgba(251, 191, 36, 0.55);
+  --bell-mode-bottom: rgba(168, 85, 247, 0.38);
+  --bell-mode-border: rgba(251, 191, 36, 0.72);
+  --bell-area-fill: rgba(251, 191, 36, 0.14);
   --control-height: 40px;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -92,6 +99,13 @@
   --one-done-text: #92400e;
   --tag-border: #7c3aed;
   --tag-text: #5b21b6;
+  --bell-bar-top: rgba(124, 58, 237, 0.36);
+  --bell-bar-bottom: rgba(109, 40, 217, 0.22);
+  --bell-bar-border: rgba(109, 40, 217, 0.45);
+  --bell-mode-top: rgba(146, 64, 14, 0.32);
+  --bell-mode-bottom: rgba(124, 58, 237, 0.26);
+  --bell-mode-border: rgba(146, 64, 14, 0.65);
+  --bell-area-fill: rgba(146, 64, 14, 0.12);
 }
 
 * {

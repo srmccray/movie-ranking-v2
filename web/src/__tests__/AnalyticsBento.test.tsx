@@ -178,7 +178,9 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     await user.click(analyticsBtn[0]);
 
     expect(await screen.findByText("Rating Bell Curve")).toBeInTheDocument();
-    expect(document.querySelector(".bell-curve-line")?.getAttribute("d")).toContain("M 50,");
+    expect(document.querySelector(".bell-curve-line")?.getAttribute("d")).toContain("M 0,100");
+    expect(document.querySelector(".bell-curve-halo")?.getAttribute("d")).toContain("M 0,100");
+    expect(document.querySelectorAll(".bell-peak-dot")).toHaveLength(5);
     const bellFills = Array.from(document.querySelectorAll<HTMLElement>(".bell-fill"));
     expect(bellFills).toHaveLength(5);
     for (const fill of bellFills) {
@@ -221,8 +223,10 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     expect(geo.points[0].heightPct).toBe(0);
     expect(geo.points[0].y).toBe(100);
     expect(geo.points[2].heightPct).toBe(100);
+    expect(geo.points[2].y).toBe(0);
     expect(geo.points[4].heightPct).toBe(12);
-    expect(geo.linePath).toContain("C 100,100");
-    expect(geo.areaPath).toMatch(/Z$/);
+    expect(geo.linePath).toContain("M 0,100");
+    expect(geo.linePath).toContain("475,100 500,100");
+    expect(geo.areaPath).toMatch(/L 500,100 L 0,100 Z$/);
   });
 });
