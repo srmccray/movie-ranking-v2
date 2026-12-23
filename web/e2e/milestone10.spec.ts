@@ -100,6 +100,23 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
     expect(kpiGeometry.count).toBe(6);
     expect(kpiGeometry.rowCount).toBe(expectedRows);
     expect(kpiGeometry.overflow).toBe(false);
+
+    const barOverlap = await page.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll<HTMLElement>(".decade-row"));
+      return rows
+        .map((row) => {
+          const label = row.querySelector<HTMLElement>(".decade-label");
+          const track = row.querySelector<HTMLElement>(".bar-track");
+          if (!label || !track) return null;
+          return {
+            text: label.textContent ?? "",
+            labelRight: label.getBoundingClientRect().right,
+            trackLeft: track.getBoundingClientRect().left,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null && x.labelRight > x.trackLeft + 1);
+    });
+    expect(barOverlap).toEqual([]);
   }
   await page.setViewportSize({ width: 1024, height: 800 });
   await expectAccessible(page, "dark mode analytics");

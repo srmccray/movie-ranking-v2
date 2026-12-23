@@ -73,7 +73,7 @@ export function AnalyticsDeepDiveCards({
       <div className="card">
         <h2 className="card-title">Venue Formats &amp; Runtime</h2>
         {dashboard.formats.length > 0 && (
-          <div className="weekday-bars" style={{ marginBottom: 12 }}>
+          <div className="weekday-bars format-bars" style={{ marginBottom: 12 }}>
             {dashboard.formats.map((f) => {
               const rowContent = (
                 <>
