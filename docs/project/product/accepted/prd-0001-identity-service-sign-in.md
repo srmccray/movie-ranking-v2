@@ -44,6 +44,7 @@ component: web
 - [`US-0002`: Account deletion purges my data](../../user_stories/accepted/us-0002-account-deletion-purges-my-data.md)
 - [`US-0042`: Deduplicate concurrent token refreshes and recover gracefully when a session expires](../../user_stories/accepted/us-0042-single-flight-token-refresh-and-graceful-session-expiry.md)
 - [`US-0044`: Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy](../../user_stories/accepted/us-0044-sign-in-exclusively-with-google-via-oidc-idp-hint.md)
+- [`US-0073`: Preserve BFF session cookie clearing on 401 refresh failure, pool outbound HTTP clients, and type all OpenAPI contracts](../../user_stories/accepted/us-0073-preserve-bff-cookie-clearing-on-401-pool-http-clients-and-type-all-openapi-contracts.md)
 
 ## Implementing Backlog Tasks
 
@@ -53,3 +54,4 @@ component: web
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - [`TASK-0039`: Single-flight token refresh mutex and graceful session-expiry recovery](../../backlog/complete/0039-single-flight-token-refresh-and-graceful-session-expiry-recovery.md)
 - [`TASK-0043`: Google-only sign-in via OIDC idp_hint=google and per-client identity-service policy](../../backlog/complete/0043-google-only-signin-via-oidc-idp-hint-and-client-policy.md)
+- [`TASK-0073`: Fix Auth BFF 401 cookie clearing, pool outbound httpx clients, add RFC 7807 ValidationProblem, and type all OpenAPI responses](../../backlog/proposed/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)

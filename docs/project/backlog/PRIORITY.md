@@ -2,6 +2,22 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0073 (Proposed)**: [`0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses`](proposed/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
+- **TASK-0074 (Proposed)**: [`0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints`](proposed/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
+- **TASK-0075 (Proposed)**: [`0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries`](proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
+- **TASK-0076 (Proposed)**: [`0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos`](proposed/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
+- **TASK-0077 (Proposed)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
+- **TASK-0078 (Proposed)**: [`0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks`](proposed/0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks.md)
+- **TASK-0079 (Proposed)**: [`0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed`](proposed/0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed.md)
+- **TASK-0080 (Proposed)**: [`0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math`](proposed/0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math.md)
+- **TASK-0081 (Proposed)**: [`0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens`](proposed/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
+- **TASK-0082 (Proposed)**: [`0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets`](proposed/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
+- **TASK-0083 (Proposed)**: [`0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests`](proposed/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
+- **TASK-0084 (Proposed)**: [`0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests`](proposed/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
+- **TASK-0085 (Proposed)**: [`0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates`](proposed/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
+- **TASK-0086 (Proposed)**: [`0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests`](proposed/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
+- **TASK-0087 (Proposed)**: [`0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs`](proposed/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
+- **TASK-0088 (Proposed)**: [`0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns`](proposed/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
 - **TASK-0072 (Complete)**: [`0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography`](complete/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
 - **TASK-0071 (Complete)**: [`0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives`](complete/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - **TASK-0070 (Complete)**: [`0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer`](complete/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)

@@ -48,6 +48,8 @@ component: web
 - [`US-0065`: Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation](../../user_stories/accepted/us-0065-consistent-hover-and-active-states-across-all-buttons-controls-and-two-step-delete.md)
 - [`US-0070`: Open library advanced filters in a full-height right-edge slide-over flyout with a scrollable body and sticky Reset / Show Results footer](../../user_stories/accepted/us-0070-library-advanced-filters-slide-over-flyout-with-sticky-footer.md)
 - [`US-0072`: Experience perceptible 3-tier motion pacing across flyouts, views, and morphing charts with initial-load Analytics chart-draw choreography](../../user_stories/accepted/us-0072-expressive-three-tier-motion-pacing-and-initial-analytics-chart-choreography.md)
+- [`US-0077`: Derive frontend API types from generated OpenAPI schema and unify shared frontend constants and utilities](../../user_stories/accepted/us-0077-derive-frontend-api-types-from-generated-openapi-schema-and-unify-shared-utilities.md)
+- [`US-0078`: Unify accessible DrawerShell, dialog focus lifecycle, MovieDetailInspector hook, and vocabulary hook](../../user_stories/accepted/us-0078-unify-accessible-drawer-shell-dialog-focus-lifecycle-and-movie-detail-inspector.md)
 
 ## Implementing Backlog Tasks
 
@@ -61,3 +63,5 @@ component: web
 - [`TASK-0065`: Add WCAG-compliant hover/active tokens across all button variants & interactive controls and differentiate Step-1 Delete vs Step-2 Confirm Delete with Escape dismiss](../../backlog/complete/0065-consistent-button-and-control-hover-states-and-two-step-delete-progression.md)
 - [`TASK-0070`: Convert LibraryFilterModal from centered dialog to full-height right-edge slide-over flyout drawer with sticky Reset/Show Results footer](../../backlog/complete/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
 - [`TASK-0072`: Re-tune 3-tier motion pacing (340ms full-slide flyouts, 450ms-540ms chart/KPI morphs) and add initial-load Analytics chart-draw & card stagger choreography](../../backlog/complete/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
+- [`TASK-0077`: Derive frontend client types from schema.generated.ts, centralize shared constants/utilities, and prune dead client exports](../../backlog/proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
+- [`TASK-0078`: Unify <DrawerShell>, useDialogLifecycle, useMovieDetailInspector, and useLibraryVocabulary across flyouts and LogWatchModal](../../backlog/proposed/0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks.md)

@@ -73,3 +73,19 @@
 | `US-0070` | Open library advanced filters in a full-height right-edge slide-over flyout with a scrollable body and sticky Reset / Show Results footer | Accepted | Sam | FEAT-WEB-70 | `PRD-0011` |
 | `US-0071` | Align Analytics horizontal bar rows with non-overlapping grid label tracks across Indie vs. Blockbuster, World Cinema, Venue Formats, and Runtime | Accepted | Sam | FEAT-ANAL-71 | `PRD-0003` |
 | `US-0072` | Experience perceptible 3-tier motion pacing across flyouts, views, and morphing charts with initial-load Analytics chart-draw choreography | Accepted | Quinn | FEAT-WEB-72 | `PRD-0011` |
+| `US-0073` | Preserve BFF session cookie clearing on 401 refresh failure, pool outbound HTTP clients, and type all OpenAPI contracts | Accepted | Robin | FEAT-AUTH-73 | `PRD-0001` |
+| `US-0074` | Register Alembic ORM metadata, enforce SQLite foreign keys, and add composite DB indexes and CHECK constraints | Accepted | Dev | FEAT-CORE-74 | `PRD-0007` |
+| `US-0075` | Decouple catalog-library boundary, retire legacy entry routes, unify write repository, and optimize feed and import queries | Accepted | Robin | FEAT-LIBR-75 | `PRD-0002` |
+| `US-0076` | Unify Analytics watch-sample projection, single SQL loader, shared dimension calculators, and retire legacy endpoints | Accepted | Sam | FEAT-ANAL-76 | `PRD-0003` |
+| `US-0077` | Derive frontend API types from generated OpenAPI schema and unify shared frontend constants and utilities | Accepted | Dev | FEAT-WEB-77 | `PRD-0011` |
+| `US-0078` | Unify accessible DrawerShell, dialog focus lifecycle, MovieDetailInspector hook, and vocabulary hook | Accepted | Quinn | FEAT-WEB-78 | `PRD-0011` |
+| `US-0079` | Preserve collapsed add-watch details, unify enrichment/delete/pill primitives, and split LibraryView and useWatchFeed | Accepted | Sam | FEAT-WEB-79 | `PRD-0010` |
+| `US-0080` | Generalize Analytics and Wrapped shared visual primitives and deduplicate SVG and rAF animation math | Accepted | Quinn | FEAT-WEB-80 | `PRD-0012` |
+| `US-0081` | Prune dead CSS selectors, fix broken motion targets, and complete design token scales | Accepted | Quinn | FEAT-WEB-81 | `PRD-0009` |
+| `US-0082` | Consolidate layered stylesheets into single-owner domain stylesheets under 300 lines | Accepted | Quinn | FEAT-WEB-82 | `PRD-0009` |
+| `US-0083` | Unify backend auth, BDD, and Hypothesis test fixtures and split near-limit drilldown property suite | Accepted | Dev | FEAT-TEST-83 | `PRD-0007` |
+| `US-0084` | Unify frontend Vitest and Playwright factories and decompose near-limit test suites | Accepted | Dev | FEAT-WEB-84 | `PRD-0007` |
+| `US-0085` | Synchronize DDD purity and mutmut domain scopes, score suspicious mutants, and expand local CI gates | Accepted | Robin | FEAT-GUARD-85 | `PRD-0007` |
+| `US-0086` | Enforce CDK replacement preflight, add .dockerignore, harden Dockerfile SHA parity, and deduplicate workflows | Accepted | Robin | FEAT-CICD-86 | `PRD-0007` |
+| `US-0087` | Render Markdown tables and Diataxis navigation in docs builder and refresh README and all docs through Milestone 13 | Accepted | Dev | FEAT-DOCS-87 | `PRD-0006` |
+| `US-0088` | Align CDK Lambda ECR image reference and scope deploy-role IAM resource ARNs | Accepted | Robin | FEAT-INFRA-88 | `PRD-0008` |
