@@ -1,7 +1,7 @@
 ---
 id: '0055'
 title: "Add Pattern A Compact List view mode with 1-click stars/favorite, auto-saving inline date & format controls, and quick-expand enrichment row"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: web

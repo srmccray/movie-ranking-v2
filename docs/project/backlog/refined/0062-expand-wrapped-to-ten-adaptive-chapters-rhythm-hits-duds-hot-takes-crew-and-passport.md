@@ -1,7 +1,7 @@
 ---
 id: '0062'
 title: "Expand Wrapped to a 10-slide adaptive story deck adding Viewing Rhythm, 5-Star Hits, 1-Star Duds (with 2-star/One-and-Done fallback), Critic Hot Takes, Movie Crew & Tags, and World Passport"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: analytics

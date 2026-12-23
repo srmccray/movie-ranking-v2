@@ -1,7 +1,7 @@
 ---
 id: '0063'
 title: "Eliminate Analytics Bento grid gaps with 2-column vertical stacks and add Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: analytics
