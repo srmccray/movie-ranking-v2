@@ -136,19 +136,31 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
       )}
 
       {report.biggest_blockbuster && (
-        <div className="wrapped-rank-row">
-          <span>Biggest Blockbuster</span>
-          <span>
-            {report.biggest_blockbuster.title} ({report.biggest_blockbuster.metric_label})
-          </span>
+        <div className="wrapped-spotlight-card">
+          <PosterArtwork
+            posterUrl={report.biggest_blockbuster.poster_url}
+            title={report.biggest_blockbuster.title}
+            size="sm"
+          />
+          <div className="wrapped-bookend-meta">
+            <span className="wrapped-bookend-tag">Biggest Blockbuster</span>
+            <strong>{report.biggest_blockbuster.title}</strong>
+            <span className="muted">{report.biggest_blockbuster.metric_label}</span>
+          </div>
         </div>
       )}
       {report.hidden_gem && (
-        <div className="wrapped-rank-row">
-          <span>Hidden Gem</span>
-          <span>
-            {report.hidden_gem.title} ({report.hidden_gem.metric_label})
-          </span>
+        <div className="wrapped-spotlight-card">
+          <PosterArtwork
+            posterUrl={report.hidden_gem.poster_url}
+            title={report.hidden_gem.title}
+            size="sm"
+          />
+          <div className="wrapped-bookend-meta">
+            <span className="wrapped-bookend-tag">Hidden Gem</span>
+            <strong>{report.hidden_gem.title}</strong>
+            <span className="muted">{report.hidden_gem.metric_label}</span>
+          </div>
         </div>
       )}
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import calendar
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
@@ -24,6 +24,12 @@ from analytics.wrapped_models import (
     WrappedReport,
     WrappedScope,
     WrappedWatchSample,
+)
+from analytics.wrapped_posters import (
+    curate_genre_posters,
+    select_bookends,
+    select_opening_posters,
+    select_person_sample_movies,
 )
 
 __all__ = [
@@ -73,34 +79,39 @@ def _derive_archetype(
 def _compute_people_stats(
     samples: Sequence[WrappedWatchSample], *, is_cast: bool, limit: int
 ) -> tuple[PersonStat, ...]:
-    counts: Counter[str] = Counter()
-    rating_sums: Counter[str] = Counter()
+    grouped: dict[str, list[WrappedWatchSample]] = defaultdict(list)
     for s in samples:
         names = s.top_cast if is_cast else ((s.director,) if s.director else ())
         for raw_name in names:
             name = raw_name.strip()
             if name:
-                counts[name] += 1
-                rating_sums[name] += s.rating
+                grouped[name].append(s)
     ranked = sorted(
-        counts.items(),
-        key=lambda item: (-item[1], -round(rating_sums[item[0]] / item[1], 2), item[0]),
+        grouped.items(),
+        key=lambda item: (
+            -len(item[1]),
+            -round(sum(x.rating for x in item[1]) / len(item[1]), 2),
+            item[0],
+        ),
     )[:limit]
     return tuple(
         PersonStat(
             name=name,
-            watch_count=count,
-            average_rating=round(rating_sums[name] / count, 2),
+            watch_count=len(items),
+            average_rating=round(sum(x.rating for x in items) / len(items), 2),
+            sample_movies=select_person_sample_movies(items, limit=3),
         )
-        for name, count in ranked
+        for name, items in ranked
     )
 
 
 def _compute_era_span(samples: Sequence[WrappedWatchSample]) -> EraSpan | None:
-    by_movie: dict[str, tuple[int, str]] = {}
+    by_movie: dict[str, tuple[int, str, str | None]] = {}
     for s in samples:
-        if s.year is not None and s.movie_id not in by_movie:
-            by_movie[s.movie_id] = (s.year, s.title)
+        if s.year is not None:
+            prev = by_movie.get(s.movie_id)
+            if prev is None or (prev[2] is None and s.poster_url is not None):
+                by_movie[s.movie_id] = (s.year, s.title, s.poster_url)
     if len(by_movie) < 2:
         return None
     oldest = min(by_movie.values(), key=lambda pair: (pair[0], pair[1]))
@@ -110,6 +121,8 @@ def _compute_era_span(samples: Sequence[WrappedWatchSample]) -> EraSpan | None:
         oldest_title=oldest[1],
         newest_year=newest[0],
         newest_title=newest[1],
+        oldest_poster_url=oldest[2],
+        newest_poster_url=newest[2],
     )
 
 
@@ -244,13 +257,16 @@ def compute_wrapped_report(
         )
         for s in scoped
     ]
-    genres = tuple(compute_genre_breakdown(analytics_samples, genre_names_map)[:6])
+    base_genres = tuple(compute_genre_breakdown(analytics_samples, genre_names_map)[:6])
+    genres, top_genre_posters = curate_genre_posters(scoped, base_genres, triptych_limit=3)
     archetype = _derive_archetype(
-        genres,
+        base_genres,
         total_watches=total_watches,
         total_rewatches=total_rewatches,
         average_rating=avg_rating,
     )
+    first_watch, latest_watch = select_bookends(scoped)
+    opening_posters = select_opening_posters(scoped, limit=8)
     top_directors = _compute_people_stats(scoped, is_cast=False, limit=3)
     top_cast = _compute_people_stats(scoped, is_cast=True, limit=5)
     era_span = _compute_era_span(scoped)
@@ -295,4 +311,8 @@ def compute_wrapped_report(
         format_breakdown=format_breakdown,
         podium=podium,
         slides_available=tuple(slides),
+        first_watch=first_watch,
+        latest_watch=latest_watch,
+        opening_posters=opening_posters,
+        top_genre_posters=top_genre_posters,
     )

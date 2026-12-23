@@ -1,5 +1,12 @@
 import type { WrappedResponse } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { PosterArtwork } from "./PosterArtwork";
+import {
+  WrappedDirectorPosterStack,
+  WrappedEraBookends,
+  WrappedGenreTriptych,
+  WrappedOpeningGallery,
+} from "./WrappedChapterPosters";
 import {
   WrappedEraTimeline,
   WrappedGenreAuraSvg,
@@ -36,6 +43,7 @@ export function WrappedSlideCard({
               {report.total_hours.toFixed(1)} hours watched across {report.unique_movies} unique
               movies ({report.total_rewatches} rewatches).
             </p>
+            <WrappedOpeningGallery report={report} />
           </div>
           <div className="wrapped-stat-grid">
             <div className="wrapped-stat-box">
@@ -64,14 +72,33 @@ export function WrappedSlideCard({
             <span className="wrapped-kicker">Your Genre Aura</span>
             <h3 className="wrapped-hero-stat">{report.archetype.title}</h3>
             <p className="wrapped-lead">{report.archetype.tagline}</p>
-            <WrappedGenreAuraSvg genres={report.genres} />
+            <div className="wrapped-genre-visuals">
+              <WrappedGenreAuraSvg genres={report.genres} />
+              <WrappedGenreTriptych posters={report.top_genre_posters} />
+            </div>
           </div>
           <ul className="wrapped-rank-list">
             {report.genres.map((g, idx) => (
               <li key={g.genre_id} className="wrapped-rank-row">
-                <span>
-                  #{idx + 1} {g.genre_name}
-                </span>
+                <div className="wrapped-genre-row-left">
+                  {g.representative_title && (
+                    <PosterArtwork
+                      posterUrl={g.representative_poster_url}
+                      title={g.representative_title}
+                      size="sm"
+                    />
+                  )}
+                  <div className="wrapped-genre-row-text">
+                    <span>
+                      #{idx + 1} {g.genre_name}
+                    </span>
+                    {g.representative_title && (
+                      <span className="muted" style={{ fontSize: "0.78rem" }}>
+                        Led by {g.representative_title}
+                      </span>
+                    )}
+                  </div>
+                </div>
                 <span className="rating-pill">
                   {g.watch_count} · {g.average_rating.toFixed(1)} ★
                 </span>
@@ -91,12 +118,28 @@ export function WrappedSlideCard({
             {report.top_cast.length > 0 && (
               <div>
                 <h4 className="drawer-section-heading">Most Watched Cast</h4>
-                <div className="header-actions">
-                  {report.top_cast.map((actor) => (
-                    <span key={actor.name} className="badge">
-                      {actor.name} ({actor.watch_count})
-                    </span>
-                  ))}
+                <div className="wrapped-cast-grid">
+                  {report.top_cast.map((actor) => {
+                    const sample = actor.sample_movies[0];
+                    return (
+                      <div key={actor.name} className="wrapped-cast-card">
+                        {sample && (
+                          <PosterArtwork
+                            posterUrl={sample.poster_url}
+                            title={sample.title}
+                            size="sm"
+                          />
+                        )}
+                        <div className="wrapped-bookend-meta">
+                          <strong>{actor.name}</strong>
+                          <span className="muted">
+                            {actor.watch_count} {actor.watch_count === 1 ? "watch" : "watches"} ·{" "}
+                            {actor.average_rating.toFixed(1)} ★
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -106,14 +149,17 @@ export function WrappedSlideCard({
               <h4 className="drawer-section-heading">Top Directors</h4>
               <ul className="wrapped-rank-list">
                 {report.top_directors.map((d, idx) => (
-                  <li key={d.name} className="wrapped-rank-row">
-                    <span>
-                      {idx === 0 ? "★ " : ""}
-                      {d.name}
-                    </span>
-                    <span className="rating-pill">
-                      {d.watch_count}x · {d.average_rating.toFixed(1)} ★
-                    </span>
+                  <li key={d.name} className="wrapped-rank-row wrapped-director-row">
+                    <div>
+                      <strong>
+                        {idx === 0 ? "★ " : ""}
+                        {d.name}
+                      </strong>
+                      <div className="muted" style={{ fontSize: "0.8rem" }}>
+                        {d.watch_count}x · {d.average_rating.toFixed(1)} ★
+                      </div>
+                    </div>
+                    <WrappedDirectorPosterStack movies={d.sample_movies} />
                   </li>
                 ))}
               </ul>
@@ -133,6 +179,7 @@ export function WrappedSlideCard({
             ) : (
               <h3 className="wrapped-hero-stat">Deep Cuts</h3>
             )}
+            <WrappedEraBookends era={report.era_span} />
           </div>
           <WrappedEraTimeline report={report} />
         </div>
