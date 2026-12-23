@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WatchFilters } from "../api/client";
 import { GENRE_OPTIONS, LibraryFilterModal } from "./LibraryFilterModal";
 
@@ -24,6 +24,7 @@ export function LibraryFilterBar({
 }: Props) {
   const [queryText, setQueryText] = useState(filters.q ?? "");
   const [modalOpen, setModalOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setQueryText(filters.q ?? "");
@@ -182,6 +183,7 @@ export function LibraryFilterBar({
           </button>
 
           <button
+            ref={filterBtnRef}
             type="button"
             className={`btn ${advancedCount > 0 ? "btn-active" : ""}`}
             aria-haspopup="dialog"
@@ -224,6 +226,7 @@ export function LibraryFilterBar({
       <LibraryFilterModal
         open={modalOpen}
         filters={filters}
+        returnFocusTo={filterBtnRef.current}
         onApply={onFiltersChange}
         onClose={() => setModalOpen(false)}
       />
