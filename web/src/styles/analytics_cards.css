@@ -1,0 +1,117 @@
+.bar-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: 6px; }
+.bar-track { flex: 1; height: 12px; background: var(--bg-elevated); border-radius: var(--radius-pill); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent-primary); }
+
+.bar-row-btn {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bar-row-btn:hover,
+.bar-row-btn:focus-visible {
+  border-color: var(--accent-primary);
+  background: var(--bg-elevated);
+}
+
+.weekday-bars { display: flex; flex-direction: column; gap: 6px; }
+.weekday-name { width: 36px; font-size: 0.85rem; color: var(--text-secondary); }
+.weekday-count { width: 28px; text-align: right; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.genre-bars-list { display: flex; flex-direction: column; gap: 8px; margin-top: var(--space-2); }
+
+.genre-bar-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+}
+.genre-bar-btn:hover { border-color: var(--accent-primary); }
+
+.decade-row {
+  display: grid;
+  grid-template-columns: var(--bar-label-col) minmax(64px, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.86rem;
+}
+.decade-label { color: var(--text-primary); font-weight: 600; }
+.decade-meta { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.decade-row-btn {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.decade-row-btn:hover { border-color: var(--accent-primary); }
+
+.format-bars { --bar-label-col: 96px; }
+.world-lang-bars { --bar-label-col: 112px; display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-3); }
+.world-lang-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.budget-tier-bars { --bar-label-col: minmax(124px, 144px); }
+.budget-tier-label { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.budget-tier-range { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+
+.calibration-grid { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.deep-dive-poster-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.deep-dive-poster-btn:hover { border-color: var(--accent-primary); }
+
+.deep-dive-poster-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.companion-split-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.companion-split-pill { display: inline-flex; align-items: center; gap: 6px; }
+
+.agreement-meter {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-2);
+}
+.agreement-seg { height: 100%; }
+.agreement-seg-higher { background: var(--star-gold); }
+.agreement-seg-aligned { background: var(--accent-primary); }
+.agreement-seg-lower { background: var(--text-secondary); }
+.agreement-legend { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); font-size: 0.78rem; }
+
+.tag-pill-btn { cursor: pointer; font: inherit; background: var(--bg-elevated); }
+.tag-pill-btn:hover { border-color: var(--accent-primary); }
+.drilldown-kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }

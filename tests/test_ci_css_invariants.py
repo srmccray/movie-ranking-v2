@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from hypothesis import given
@@ -15,6 +16,20 @@ _IDENT = st.from_regex(r"[a-z][a-z0-9-]{2,20}", fullmatch=True)
 def test_repo_stylesheets_have_zero_undefined_css_vars() -> None:
     root = Path(__file__).resolve().parent.parent
     assert check_css_custom_properties(root) == []
+
+
+def test_stylesheets_consolidated_under_300_lines_and_imported_in_main() -> None:
+    root = Path(__file__).resolve().parent.parent
+    styles_dir = root / "web" / "src" / "styles"
+    css_files = sorted(styles_dir.glob("*.css"))
+    assert len(css_files) == 12
+    for css_file in css_files:
+        line_count = len(css_file.read_text(encoding="utf-8").splitlines())
+        assert line_count < 300, f"{css_file.name} has {line_count} lines (>=300)"
+
+    main_src = (root / "web" / "src" / "main.tsx").read_text(encoding="utf-8")
+    imported = set(re.findall(r'import\s+["\']\./styles/([^"\']+\.css)["\']', main_src))
+    assert imported == {f.name for f in css_files}
 
 
 @given(defined_name=_IDENT, missing_name=_IDENT)
