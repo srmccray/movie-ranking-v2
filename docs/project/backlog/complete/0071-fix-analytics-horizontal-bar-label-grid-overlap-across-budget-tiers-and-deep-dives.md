@@ -1,7 +1,9 @@
 ---
 id: '0071'
 title: "Fix Analytics horizontal bar label overlap via --bar-label-col grid track sizing and stacked Indie vs. Blockbuster tier labels"
-status: Refined
+status: Complete
+prs:
+  - "#116"
 created: 2026-12-22
 persona: Sam
 target_bc: web
