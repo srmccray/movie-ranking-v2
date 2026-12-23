@@ -11,7 +11,6 @@ from typing import Any, TypeVar
 
 import httpx
 import pytest
-from alembic.config import Config as AlembicConfig
 from identity_client.testing import LocalIssuer
 from sqlalchemy import String, Text, event, inspect, text
 from sqlalchemy.orm import Session
@@ -20,6 +19,7 @@ from alembic import command as alembic_command
 from composition.app import create_app
 from core.config import Settings
 from core.database import create_engine_and_sessionmaker
+from scripts._ops_helpers import build_alembic_config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 _T = TypeVar("_T")
@@ -43,12 +43,9 @@ def _enforce_string_lengths(session: Session, _flush_context: object, _instances
 event.listen(Session, "before_flush", _enforce_string_lengths)
 
 
-def make_alembic_config(db_url: str) -> AlembicConfig:
+def make_alembic_config(db_url: str):
     """Create an Alembic Config bound to db_url."""
-    cfg = AlembicConfig(str(REPO_ROOT / "alembic.ini"))
-    cfg.set_main_option("script_location", str(REPO_ROOT / "alembic"))
-    cfg.set_main_option("sqlalchemy.url", db_url)
-    return cfg
+    return build_alembic_config(REPO_ROOT, db_url)
 
 
 async def _reset_postgres_schema(db_url: str) -> None:

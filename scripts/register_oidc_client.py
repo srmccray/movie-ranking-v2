@@ -6,9 +6,11 @@ import argparse
 import json
 import os
 import sys
-from typing import Any, Protocol
+from typing import Any
 
 import httpx
+
+from scripts._ops_helpers import SsmReader, read_ssm_secret
 
 DEFAULT_CLIENT_ID = "movie-ranking-web"
 DEFAULT_DISPLAY_NAME = "Movie Ranking"
@@ -24,12 +26,7 @@ DEFAULT_ALLOWED_SCOPES: tuple[str, ...] = (
 )
 
 
-class SsmReader(Protocol):
-    """Minimal SSM GetParameter protocol for reading admin key in-memory."""
-
-    def get_parameter(self, *, Name: str, WithDecryption: bool = True) -> dict[str, Any]:
-        """Read a single parameter from AWS SSM Parameter Store."""
-        ...
+ALLOWED_SCOPE_SPACE = " ".join(DEFAULT_ALLOWED_SCOPES)
 
 
 def plan_client_registration(
@@ -139,13 +136,11 @@ def main(
     args = _parse_args(argv)
     admin_key = str(args.admin_key).strip()
     if not admin_key and args.admin_key_ssm:
-        reader = ssm_client
-        if reader is None:
-            import boto3
-
-            reader = boto3.client("ssm", region_name=args.region)
-        resp = reader.get_parameter(Name=args.admin_key_ssm, WithDecryption=True)
-        admin_key = str(resp.get("Parameter", {}).get("Value", "")).strip()
+        admin_key = read_ssm_secret(
+            args.admin_key_ssm,
+            ssm_client=ssm_client,
+            region_name=args.region,
+        )
 
     if not admin_key:
         sys.stderr.write(

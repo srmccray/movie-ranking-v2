@@ -10,13 +10,11 @@ import sys
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from scripts._ops_helpers import SsmReader, read_ssm_secret
 
-class SsmClient(Protocol):
+
+class SsmClient(SsmReader, Protocol):
     """Minimal SSM GetParameter/PutParameter interface for dependency injection."""
-
-    def get_parameter(self, *, Name: str, WithDecryption: bool = True) -> dict[str, Any]:
-        """Read a single parameter from AWS SSM Parameter Store."""
-        ...
 
     def put_parameter(
         self,
@@ -115,11 +113,6 @@ def apply_ssm_parameters(
     return {"applied": True, "parameters": preview}
 
 
-def _read_ssm_secret(ssm_client: SsmClient, param_name: str) -> str:
-    resp = ssm_client.get_parameter(Name=param_name, WithDecryption=True)
-    return str(resp.get("Parameter", {}).get("Value", "")).strip()
-
-
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Bootstrap /movie-ranking-v2/prod SSM parameters safely."
@@ -148,14 +141,18 @@ def main(
     """CLI entrypoint for dry-run preview or SSM SecureString provisioning."""
     args = _parse_args(argv)
     client = ssm_client
-    if client is None and (args.apply or args.copy_tmdb_key_from_ssm):
+    if client is None and args.apply:
         import boto3
 
         client = boto3.client("ssm", region_name=args.region)
 
     tmdb_key = os.environ.get(args.tmdb_api_key_env, "").strip()
-    if not tmdb_key and args.copy_tmdb_key_from_ssm and client is not None:
-        tmdb_key = _read_ssm_secret(client, args.copy_tmdb_key_from_ssm)
+    if not tmdb_key and args.copy_tmdb_key_from_ssm:
+        tmdb_key = read_ssm_secret(
+            args.copy_tmdb_key_from_ssm,
+            ssm_client=client,
+            region_name=args.region,
+        )
 
     cfg = BootstrapConfig(
         prefix=args.prefix,

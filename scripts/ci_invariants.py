@@ -6,23 +6,26 @@ import argparse
 import ast
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 _REPO_ROOT_STR = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT_STR not in sys.path:
     sys.path.insert(0, _REPO_ROOT_STR)
 
-from scripts.specops_guard import check_specops_graph  # noqa: E402
+from scripts.export_openapi import render_openapi_json  # noqa: E402
+from scripts.specops_guard import check_specops_graph, parse_frontmatter  # noqa: E402
 from scripts.supply_chain_invariants import find_supply_chain_violations  # noqa: E402
 
 _SOURCE_ROOTS = ("src", "tests", "scripts", "alembic", "web", "infra")
 _SOURCE_EXTS = frozenset({".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".html"})
+_SECRET_SCAN_EXTS = _SOURCE_EXTS | frozenset({".json", ".yml", ".yaml", ".toml"})
+_SECRET_IGNORE_NAMES = frozenset({"package-lock.json", "uv.lock"})
 _IGNORE_DIRS = frozenset(
     {"node_modules", ".cdk.out", "__pycache__", ".venv", ".git", "dist", "site", "mutants"}
 )
 _GENERATED_NAMES = frozenset({"schema.generated.ts"})
 _ARTIFACT_GROUPS = ("adrs", "product", "backlog", "user_stories")
-_ID_RE = re.compile(r"^id:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", re.MULTILINE)
 _FILENAME_NUM_RE = re.compile(r"^(adr|prd|us)-(\d{4})-", re.IGNORECASE)
 _MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
 _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "file://", "#")
@@ -66,25 +69,29 @@ def check_file_limits(root: Path, *, max_lines: int = 499, warn_lines: int = 400
     return errors
 
 
+def _load_mutmut_domain_modules(root: Path) -> list[Path]:
+    pyproject = root / "pyproject.toml"
+    if not pyproject.is_file():
+        return list((root / "src").glob("*/domain.py"))
+    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    raw_list = data.get("tool", {}).get("mutmut", {}).get("only_mutate", [])
+    return [root / str(rel) for rel in raw_list]
+
+
 def check_ddd_purity(root: Path) -> list[str]:
-    """Ensure pure domain modules never import web, DB, HTTP, or cloud frameworks."""
+    """Ensure pure domain modules (synced with [tool.mutmut] only_mutate) import zero infra."""
     errors: list[str] = []
-    candidates = list((root / "src").glob("*/domain.py"))
-    for extra in (
-        root / "src" / "core" / "owner.py",
-        root / "src" / "core" / "pkce.py",
-        root / "src" / "analytics" / "dashboard_companions_scale.py",
-        root / "src" / "analytics" / "dimensions.py",
-        root / "src" / "analytics" / "drilldown.py",
-        root / "src" / "analytics" / "drilldown_matchers.py",
-        root / "src" / "analytics" / "wrapped.py",
-        root / "src" / "analytics" / "wrapped_chapters.py",
-        root / "src" / "analytics" / "wrapped_models.py",
-        root / "src" / "analytics" / "wrapped_posters.py",
-    ):
-        if extra.is_file():
-            candidates.append(extra)
-    for mod_path in sorted(candidates):
+    candidates = _load_mutmut_domain_modules(root)
+    candidate_set = {p.resolve() for p in candidates}
+    for dom in sorted((root / "src").glob("*/domain.py")):
+        if (root / "pyproject.toml").is_file() and dom.resolve() not in candidate_set:
+            errors.append(
+                f"Domain module {dom.relative_to(root)} missing from [tool.mutmut] only_mutate"
+            )
+    for mod_path in sorted(candidates, key=lambda p: p.as_posix()):
+        if not mod_path.is_file():
+            errors.append(f"Missing domain module in only_mutate: {mod_path.relative_to(root)}")
+            continue
         tree = ast.parse(mod_path.read_text(encoding="utf-8"), filename=str(mod_path))
         for node in ast.walk(tree):
             tops: list[str] = []
@@ -145,13 +152,10 @@ def check_ids_registries_and_priority(root: Path) -> list[str]:
             continue
         seen: dict[str, list[Path]] = {}
         for md in sorted(gdir.rglob("*.md")):
-            txt = md.read_text(encoding="utf-8")
-            if txt.startswith("---"):
-                parts = txt.split("---", 2)
-                if len(parts) >= 3:
-                    match = _ID_RE.search(parts[1])
-                    if match:
-                        seen.setdefault(match.group(1).strip(), []).append(md)
+            fm = parse_frontmatter(md.read_text(encoding="utf-8"))
+            aid = str(fm.get("id", "")).strip()
+            if aid:
+                seen.setdefault(aid, []).append(md)
         for aid, paths in seen.items():
             if len(paths) > 1:
                 errors.append(f"Duplicate ID {aid} in {group}: {[str(x) for x in paths]}")
@@ -199,7 +203,7 @@ def check_ids_registries_and_priority(root: Path) -> list[str]:
 
 
 def check_links_and_secrets(root: Path) -> list[str]:
-    """Verify relative markdown links in docs/ and scan source files for secret patterns."""
+    """Verify relative markdown links in docs/ and scan all source roots for secrets."""
     errors: list[str] = []
     docs_dir = root / "docs"
     if docs_dir.is_dir():
@@ -218,11 +222,18 @@ def check_links_and_secrets(root: Path) -> list[str]:
                     if clean and not (md.parent / clean).resolve().exists():
                         errors.append(f"Broken link in {md.relative_to(root)}: {target}")
 
-    for folder in ("src", "tests", "scripts", "alembic"):
+    for folder in _SOURCE_ROOTS:
         p = root / folder
         if not p.is_dir():
             continue
-        for f in sorted(p.rglob("*.py")):
+        for f in sorted(p.rglob("*")):
+            if (
+                not f.is_file()
+                or f.suffix not in _SECRET_SCAN_EXTS
+                or f.name in _SECRET_IGNORE_NAMES
+                or any(part in _IGNORE_DIRS for part in f.parts)
+            ):
+                continue
             text = f.read_text(encoding="utf-8")
             for pat in _SECRET_PATTERNS:
                 if pat.search(text):
@@ -253,6 +264,16 @@ def check_css_custom_properties(root: Path) -> list[str]:
     return errors
 
 
+def check_openapi_drift(root: Path) -> list[str]:
+    """Fail if web/openapi.json drifts from the FastAPI app OpenAPI schema."""
+    snapshot = root / "web" / "openapi.json"
+    if not (root / "src").is_dir() or not snapshot.is_file():
+        return []
+    if snapshot.read_text(encoding="utf-8") != render_openapi_json():
+        return ["OpenAPI schema drift detected in web/openapi.json. Run scripts/export_openapi.py."]
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run SpecOps repository invariants.")
     parser.add_argument("--all", action="store_true", help="Run all invariant checks.")
@@ -265,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
         *check_ids_registries_and_priority(root),
         *check_links_and_secrets(root),
         *check_css_custom_properties(root),
+        *check_openapi_drift(root),
         *check_specops_graph(root),
         *find_supply_chain_violations(root),
     ]
@@ -273,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "All SpecOps CI invariants passed "
-        "(file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)."
+        "(file limits, DDD purity, DAG, IDs, registries, links, secrets, OpenAPI, supply-chain)."
     )
     return 0
 

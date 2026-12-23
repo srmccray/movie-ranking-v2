@@ -30,10 +30,15 @@ class MutationReport:
     passed: bool
 
 
-def compute_mutation_score(killed: int, survived: int, timeout: int = 0) -> float:
-    """Return mutation kill percentage in [0.0, 100.0] (timeout counts as killed)."""
+def compute_mutation_score(
+    killed: int,
+    survived: int,
+    timeout: int = 0,
+    suspicious: int = 0,
+) -> float:
+    """Return mutation kill percentage in [0.0, 100.0] (timeout=killed, suspicious=un-killed)."""
     effective_killed = max(0, killed) + max(0, timeout)
-    total = effective_killed + max(0, survived)
+    total = effective_killed + max(0, survived) + max(0, suspicious)
     if total == 0:
         return 100.0
     return round((effective_killed / total) * 100.0, 2)
@@ -48,8 +53,8 @@ def evaluate_mutation_gate(
     min_score: float = 80.0,
 ) -> MutationReport:
     """Evaluate counts against min_score threshold."""
-    score = compute_mutation_score(killed, survived, timeout=timeout)
-    total_scored = max(0, killed) + max(0, survived) + max(0, timeout)
+    score = compute_mutation_score(killed, survived, timeout=timeout, suspicious=suspicious)
+    total_scored = max(0, killed) + max(0, survived) + max(0, timeout) + max(0, suspicious)
     return MutationReport(
         killed=max(0, killed),
         survived=max(0, survived),
@@ -121,7 +126,8 @@ def main(argv: list[str] | None = None) -> int:
         stream.write(
             f"{tag}: mutation score {report.score_pct:.2f}% "
             f"(killed={report.killed}, timeout={report.timeout}, "
-            f"survived={report.survived}, min={report.min_score:.2f}%)\n"
+            f"survived={report.survived}, suspicious={report.suspicious}, "
+            f"min={report.min_score:.2f}%)\n"
         )
     return 0 if report.passed else 1
 
