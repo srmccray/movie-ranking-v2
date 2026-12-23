@@ -157,14 +157,16 @@
 .token-suggestion-btn:hover,
 .token-suggestion-btn.highlighted { background: var(--bg-elevated); }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .drawer-backdrop { align-items: flex-end; }
   .drawer-panel {
     max-width: 100%;
-    max-height: 88vh;
+    max-height: 88dvh;
     border-left: none;
     border-top: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   }
   .drawer-panel.filter-flyout-panel { max-width: 100%; }
+  .filter-flyout-footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }

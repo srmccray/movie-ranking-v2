@@ -220,7 +220,7 @@
 }
 
 .poster-wall-title { font-size: 0.85rem; font-weight: 600; line-height: 1.25; color: var(--text-primary); }
-.view-mode-toggle { display: inline-flex; gap: 6px; }
+.view-mode-toggle { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .bottom-nav { display: none; }
 
 @media (max-width: 767px) {

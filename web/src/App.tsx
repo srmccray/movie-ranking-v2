@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
-import type { NavTabKey } from "./constants";
+import { prefersReducedMotion, type NavTabKey } from "./constants";
 import { applyDrilldownToWatchFilters } from "./utils/drilldownFilters";
 import { AmbientBackdrop } from "./components/AmbientBackdrop";
 import { AnalyticsView } from "./components/AnalyticsView";
@@ -30,6 +30,7 @@ export function App() {
     filters,
     hasActiveFilters,
     feedPage,
+    feedError,
     loadingLib,
     loadingMore,
     rewatchPick,
@@ -84,6 +85,13 @@ export function App() {
       active = false;
     };
   }, [loadWatches, setLoadingLib]);
+
+  function selectTab(nextTab: NavTabKey) {
+    setTab(nextTab);
+    if (nextTab !== tab && typeof window.scrollTo === "function") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
 
   if (!authChecked) {
     return (
@@ -167,7 +175,7 @@ export function App() {
         onThemeChange={setTheme}
         backdropPreference={backdrop}
         onBackdropChange={setBackdrop}
-        onSelectTab={setTab}
+        onSelectTab={selectTab}
         onSignOut={async () => {
           setSigningOut(true);
           try {
@@ -191,6 +199,7 @@ export function App() {
               />
               <LibraryView
                 pageData={feedPage}
+                feedError={feedError}
                 loading={loadingLib}
                 loadingMore={loadingMore}
                 sort={sort}
@@ -207,6 +216,7 @@ export function App() {
                 onPatchWatch={patchWatchOptimistically}
                 onBulkPatchWatches={bulkPatchWatches}
                 onRefresh={refreshCurrent}
+                onRetry={() => loadWatches(1, sort)}
                 onLoadMore={loadMore}
               />
             </div>
@@ -217,7 +227,7 @@ export function App() {
                 const next = applyDrilldownToWatchFilters(filters, kind, value);
                 if (next) {
                   applyFilters(next);
-                  setTab("movies");
+                  selectTab("movies");
                 }
               }}
             />
@@ -228,12 +238,15 @@ export function App() {
 
       <BottomNav
         tab={tab}
-        onSelectTab={setTab}
+        onSelectTab={selectTab}
         onQuickLog={() => {
-          setTab("movies");
+          selectTab("movies");
           window.setTimeout(() => {
             searchInputRef.current?.focus();
-            searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+            searchInputRef.current?.scrollIntoView({
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+              block: "center",
+            });
           }, 0);
         }}
       />

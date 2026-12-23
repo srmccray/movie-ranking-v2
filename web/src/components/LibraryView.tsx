@@ -24,6 +24,7 @@ export type { WatchSort, LibraryViewMode };
 
 type Props = {
   pageData: WatchFeedPage | null;
+  feedError?: string | null;
   loading: boolean;
   loadingMore?: boolean;
   sort: WatchSort;
@@ -44,11 +45,13 @@ type Props = {
   ) => Promise<void>;
   onBulkPatchWatches?: (payload: BulkEditWatchesPayload) => Promise<void>;
   onRefresh: () => Promise<void>;
+  onRetry?: () => Promise<void>;
   onLoadMore?: () => Promise<void>;
 };
 
 export function LibraryView({
   pageData,
+  feedError = null,
   loading,
   loadingMore = false,
   sort,
@@ -65,6 +68,7 @@ export function LibraryView({
   onPatchWatch,
   onBulkPatchWatches,
   onRefresh,
+  onRetry,
   onLoadMore,
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -127,10 +131,25 @@ export function LibraryView({
             onClearFilters={onClearFilters}
           />
         )}
-        <LibraryEmptyState
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={onClearFilters}
-        />
+        {feedError ? (
+          <div className="error-banner" role="alert">
+            <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+              <span>{feedError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void (onRetry ? onRetry() : onRefresh())}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : (
+          <LibraryEmptyState
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={onClearFilters}
+          />
+        )}
       </section>
     );
   }
@@ -217,6 +236,21 @@ export function LibraryView({
             </div>
           )}
         </div>
+
+        {feedError && (
+          <div className="error-banner" role="alert">
+            <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+              <span>{feedError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void (hasMore && onLoadMore ? onLoadMore() : onRefresh())}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="feed-scroll-footer">
           <span className="muted">
