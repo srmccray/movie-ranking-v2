@@ -32,6 +32,7 @@ async def test_dashboard_endpoint_returns_scoped_m1_to_m7(test_settings: Setting
                 "watch_format": "theater",
                 "is_favorite": True,
                 "tags": ["sci-fi"],
+                "watched_with": ["Alice"],
             },
             headers=headers,
         )
@@ -51,5 +52,8 @@ async def test_dashboard_endpoint_returns_scoped_m1_to_m7(test_settings: Setting
         assert len(body["decades"]) == 1
         assert body["formats"][0]["watch_format"] == "theater"
         assert body["top_tags"][0]["tag"] == "sci-fi"
+        assert body["companions"]["crew_watches"] == 1
+        assert body["companions"]["companions"][0]["name"] == "Alice"
+        assert any(t["watches"] >= 1 for t in body["budget_scale"]["tiers"])
 
     await app.state.engine.dispose()

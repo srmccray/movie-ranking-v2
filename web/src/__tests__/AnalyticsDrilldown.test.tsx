@@ -74,8 +74,12 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
           critic_calibration: {
             mean_delta: null,
             compared_count: 0,
+            higher_pct: 0,
+            aligned_pct: 0,
+            lower_pct: 0,
             underrated_gem: null,
             hot_take: null,
+            consensus_favorite: null,
           },
           top_directors: [
             {
@@ -102,6 +106,20 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
           runtime_buckets: [],
           languages: [],
           top_tags: [{ tag: "sci-fi", watches: 2 }],
+          companions: {
+            solo_watches: 1,
+            crew_watches: 2,
+            solo_pct: 33.3,
+            crew_pct: 66.7,
+            solo_avg_rating: 4,
+            crew_avg_rating: 5,
+            companions: [],
+          },
+          budget_scale: {
+            tiers: [],
+            lowest_budget_gem: null,
+            biggest_box_office: null,
+          },
         });
       }
       if (url.startsWith("/api/v1/analytics/drilldown?")) {
@@ -243,14 +261,49 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
           })),
           decades: [],
           golden_decade: null,
-          critic_calibration: { mean_delta: null, compared_count: 0, underrated_gem: null, hot_take: null },
+          critic_calibration: {
+            mean_delta: 0.4,
+            compared_count: 2,
+            higher_pct: 50,
+            aligned_pct: 50,
+            lower_pct: 0,
+            underrated_gem: null,
+            hot_take: null,
+            consensus_favorite: null,
+          },
           top_directors: [],
           top_cast: [],
           top_rewatched: [],
           formats: [{ watch_format: "theater", watches: 2, share_pct: 100, average_rating: 5 }],
-          runtime_buckets: [{ label: "120-149m", watches: 2, share_pct: 100 }],
-          languages: [{ language: "en", watches: 2, share_pct: 100 }],
+          runtime_buckets: [{ label: "120-149m", watches: 2, share_pct: 100, average_rating: 5 }],
+          languages: [{ language: "en", watches: 2, share_pct: 100, average_rating: 5 }],
           top_tags: [],
+          companions: {
+            solo_watches: 1,
+            crew_watches: 1,
+            solo_pct: 50,
+            crew_pct: 50,
+            solo_avg_rating: 4,
+            crew_avg_rating: 5,
+            companions: [
+              {
+                name: "Alice",
+                watches: 1,
+                average_rating: 5,
+                anchor_movie_id: "m1",
+                anchor_title: "Dune: Part Two",
+                anchor_poster_url: null,
+              },
+            ],
+          },
+          budget_scale: {
+            tiers: [
+              { tier_key: "indie", label: "Indie (<$15M)", watches: 0, share_pct: 0, average_rating: 0 },
+              { tier_key: "mega", label: "Mega-Blockbuster ($150M+)", watches: 2, share_pct: 100, average_rating: 5 },
+            ],
+            lowest_budget_gem: null,
+            biggest_box_office: null,
+          },
         });
       }
       if (url.startsWith("/api/v1/analytics/drilldown")) {
@@ -297,13 +350,15 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
       /Inspect Tue watches/i,
       /Inspect theater watches/i,
       /Inspect 120-149m runtime watches/i,
-      /Inspect EN language watches/i,
+      /Inspect EN \(English\) language watches/i,
+      /Inspect films watched with Alice/i,
+      /Inspect Mega-Blockbuster \(\$150M\+\) films/i,
     ]) {
       await user.click(screen.getByRole("button", { name: pattern }));
       expect(await screen.findByRole("dialog")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: /Close breakdown/i }));
     }
 
-    await waitFor(() => expect(drillCalls).toHaveLength(7));
+    await waitFor(() => expect(drillCalls).toHaveLength(9));
   }, 15_000);
 });

@@ -480,6 +480,29 @@ export interface components {
             /** Watches */
             watches: number;
         };
+        /** BudgetScaleAnalyticsDTO */
+        BudgetScaleAnalyticsDTO: {
+            biggest_box_office: components["schemas"]["AnchoredMovieDTO"] | null;
+            lowest_budget_gem: components["schemas"]["AnchoredMovieDTO"] | null;
+            /** Tiers */
+            tiers: components["schemas"]["BudgetTierStatDTO"][];
+        };
+        /** BudgetTierStatDTO */
+        BudgetTierStatDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Label */
+            label: string;
+            /** Share Pct */
+            share_pct: number;
+            /**
+             * Tier Key
+             * @enum {string}
+             */
+            tier_key: "indie" | "mid" | "tentpole" | "mega";
+            /** Watches */
+            watches: number;
+        };
         /** CalibrationHighlightDTO */
         CalibrationHighlightDTO: {
             /** Delta */
@@ -504,11 +527,35 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CompanionAnalyticsDTO */
+        CompanionAnalyticsDTO: {
+            /** Companions */
+            companions: components["schemas"]["AnchoredPersonDTO"][];
+            /** Crew Avg Rating */
+            crew_avg_rating: number;
+            /** Crew Pct */
+            crew_pct: number;
+            /** Crew Watches */
+            crew_watches: number;
+            /** Solo Avg Rating */
+            solo_avg_rating: number;
+            /** Solo Pct */
+            solo_pct: number;
+            /** Solo Watches */
+            solo_watches: number;
+        };
         /** CriticCalibrationDTO */
         CriticCalibrationDTO: {
+            /** Aligned Pct */
+            aligned_pct: number;
             /** Compared Count */
             compared_count: number;
+            consensus_favorite: components["schemas"]["CalibrationHighlightDTO"] | null;
+            /** Higher Pct */
+            higher_pct: number;
             hot_take: components["schemas"]["CalibrationHighlightDTO"] | null;
+            /** Lower Pct */
+            lower_pct: number;
             /** Mean Delta */
             mean_delta: number | null;
             underrated_gem: components["schemas"]["CalibrationHighlightDTO"] | null;
@@ -532,6 +579,8 @@ export interface components {
             activity_start_date: string;
             /** Available Years */
             available_years: number[];
+            budget_scale: components["schemas"]["BudgetScaleAnalyticsDTO"];
+            companions: components["schemas"]["CompanionAnalyticsDTO"];
             critic_calibration: components["schemas"]["CriticCalibrationDTO"];
             /** Decades */
             decades: components["schemas"]["DecadeStatDTO"][];
@@ -620,7 +669,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier";
             /** Label */
             label: string;
             /**
@@ -746,6 +795,8 @@ export interface components {
         };
         /** LanguagePointDTO */
         LanguagePointDTO: {
+            /** Average Rating */
+            average_rating: number;
             /** Language */
             language: string;
             /** Share Pct */
@@ -1464,7 +1515,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;

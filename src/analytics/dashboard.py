@@ -6,6 +6,7 @@ from collections import Counter
 from collections.abc import Sequence
 from datetime import date, timedelta
 
+from analytics.dashboard_companions_scale import compute_budget_scale, compute_companion_analytics
 from analytics.dashboard_models import (
     DashboardReport,
     DashboardScope,
@@ -222,4 +223,6 @@ def compute_dashboard_report(
         runtime_buckets=runtime_buckets,
         languages=languages,
         top_tags=top_tags,
+        companions=compute_companion_analytics(scoped),
+        budget_scale=compute_budget_scale(scoped),
     )

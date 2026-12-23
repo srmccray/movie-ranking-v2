@@ -147,6 +147,83 @@
         "title": "AnchoredPersonDTO",
         "type": "object"
       },
+      "BudgetScaleAnalyticsDTO": {
+        "properties": {
+          "biggest_box_office": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchoredMovieDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowest_budget_gem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchoredMovieDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetTierStatDTO"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tiers",
+          "lowest_budget_gem",
+          "biggest_box_office"
+        ],
+        "title": "BudgetScaleAnalyticsDTO",
+        "type": "object"
+      },
+      "BudgetTierStatDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "tier_key": {
+            "enum": [
+              "indie",
+              "mid",
+              "tentpole",
+              "mega"
+            ],
+            "title": "Tier Key",
+            "type": "string"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tier_key",
+          "label",
+          "watches",
+          "share_pct",
+          "average_rating"
+        ],
+        "title": "BudgetTierStatDTO",
+        "type": "object"
+      },
       "CalibrationHighlightDTO": {
         "properties": {
           "delta": {
@@ -222,11 +299,75 @@
         "title": "CinephileArchetypeDTO",
         "type": "object"
       },
+      "CompanionAnalyticsDTO": {
+        "properties": {
+          "companions": {
+            "items": {
+              "$ref": "#/components/schemas/AnchoredPersonDTO"
+            },
+            "title": "Companions",
+            "type": "array"
+          },
+          "crew_avg_rating": {
+            "title": "Crew Avg Rating",
+            "type": "number"
+          },
+          "crew_pct": {
+            "title": "Crew Pct",
+            "type": "number"
+          },
+          "crew_watches": {
+            "title": "Crew Watches",
+            "type": "integer"
+          },
+          "solo_avg_rating": {
+            "title": "Solo Avg Rating",
+            "type": "number"
+          },
+          "solo_pct": {
+            "title": "Solo Pct",
+            "type": "number"
+          },
+          "solo_watches": {
+            "title": "Solo Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "solo_watches",
+          "crew_watches",
+          "solo_pct",
+          "crew_pct",
+          "solo_avg_rating",
+          "crew_avg_rating",
+          "companions"
+        ],
+        "title": "CompanionAnalyticsDTO",
+        "type": "object"
+      },
       "CriticCalibrationDTO": {
         "properties": {
+          "aligned_pct": {
+            "title": "Aligned Pct",
+            "type": "number"
+          },
           "compared_count": {
             "title": "Compared Count",
             "type": "integer"
+          },
+          "consensus_favorite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "higher_pct": {
+            "title": "Higher Pct",
+            "type": "number"
           },
           "hot_take": {
             "anyOf": [
@@ -237,6 +378,10 @@
                 "type": "null"
               }
             ]
+          },
+          "lower_pct": {
+            "title": "Lower Pct",
+            "type": "number"
           },
           "mean_delta": {
             "anyOf": [
@@ -263,8 +408,12 @@
         "required": [
           "mean_delta",
           "compared_count",
+          "higher_pct",
+          "aligned_pct",
+          "lower_pct",
           "underrated_gem",
-          "hot_take"
+          "hot_take",
+          "consensus_favorite"
         ],
         "title": "CriticCalibrationDTO",
         "type": "object"
@@ -295,6 +444,12 @@
             },
             "title": "Available Years",
             "type": "array"
+          },
+          "budget_scale": {
+            "$ref": "#/components/schemas/BudgetScaleAnalyticsDTO"
+          },
+          "companions": {
+            "$ref": "#/components/schemas/CompanionAnalyticsDTO"
           },
           "critic_calibration": {
             "$ref": "#/components/schemas/CriticCalibrationDTO"
@@ -438,7 +593,9 @@
           "formats",
           "runtime_buckets",
           "languages",
-          "top_tags"
+          "top_tags",
+          "companions",
+          "budget_scale"
         ],
         "title": "DashboardResponseDTO",
         "type": "object"
@@ -572,7 +729,9 @@
               "weekday",
               "format",
               "runtime",
-              "language"
+              "language",
+              "companion",
+              "budget_tier"
             ],
             "title": "Kind",
             "type": "string"
@@ -949,6 +1108,10 @@
       },
       "LanguagePointDTO": {
         "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
           "language": {
             "title": "Language",
             "type": "string"
@@ -965,7 +1128,8 @@
         "required": [
           "language",
           "watches",
-          "share_pct"
+          "share_pct",
+          "average_rating"
         ],
         "title": "LanguagePointDTO",
         "type": "object"
@@ -2992,7 +3156,9 @@
                 "weekday",
                 "format",
                 "runtime",
-                "language"
+                "language",
+                "companion",
+                "budget_tier"
               ],
               "title": "Kind",
               "type": "string"

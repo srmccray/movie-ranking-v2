@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Literal
 
+from analytics.dashboard_companions_scale import BUDGET_TIER_SPECS, match_budget_tier
 from analytics.dashboard_models import DashboardWatchSample
 from analytics.dashboard_sections import _RUNTIME_BUCKETS
 
@@ -22,6 +23,8 @@ DrilldownKind = Literal[
     "format",
     "runtime",
     "language",
+    "companion",
+    "budget_tier",
 ]
 
 _WEEKDAY_PLURALS = (
@@ -190,7 +193,30 @@ def match_drilldown_samples(
         ]
         return matched, f"Runtime: {bucket_label}"
 
-    # kind == "language"
-    low = clean.lower()
-    matched = [s for s in scoped if (s.original_language or "").strip().lower() == low]
-    return matched, f"Language: {low.upper()}"
+    if kind == "language":
+        low = clean.lower()
+        matched = [s for s in scoped if (s.original_language or "").strip().lower() == low]
+        return matched, f"Language: {low.upper()}"
+
+    if kind == "companion":
+        if clean == "__solo__":
+            matched = [s for s in scoped if not any(w.strip() for w in s.watched_with)]
+            return matched, "Solo Watches"
+        low = clean.lower()
+        matched = [
+            s for s in scoped if any(w.strip().lower() == low for w in s.watched_with)
+        ]
+        label = clean
+        for s in matched:
+            hit = next((w.strip() for w in s.watched_with if w.strip().lower() == low), None)
+            if hit:
+                label = hit
+                break
+        return matched, f"With {label}"
+
+    # kind == "budget_tier"
+    tier_key = clean.lower()
+    spec = next((sp for sp in BUDGET_TIER_SPECS if sp[0] == tier_key), None)
+    if spec is None:
+        return [], clean
+    return [s for s in scoped if match_budget_tier(s, tier_key)], spec[1]

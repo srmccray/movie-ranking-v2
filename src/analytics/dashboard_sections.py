@@ -61,12 +61,26 @@ def compute_calibration(scoped: Sequence[DashboardWatchSample]) -> CriticCalibra
             deltas.append((delta, s, tmdb_five))
     if not deltas:
         return CriticCalibration(
-            mean_delta=None, compared_count=0, underrated_gem=None, hot_take=None
+            mean_delta=None,
+            compared_count=0,
+            higher_pct=0.0,
+            aligned_pct=0.0,
+            lower_pct=0.0,
+            underrated_gem=None,
+            hot_take=None,
+            consensus_favorite=None,
         )
 
     mean_delta = round(sum(d for d, _, _ in deltas) / len(deltas), 2)
+    total_cmp = len(deltas)
+    higher_cnt = sum(1 for d, _, _ in deltas if d > 0.25)
+    aligned_cnt = sum(1 for d, _, _ in deltas if abs(d) <= 0.25)
+    higher_pct = round((higher_cnt / total_cmp) * 100, 1)
+    aligned_pct = round((aligned_cnt / total_cmp) * 100, 1)
+    lower_pct = round(max(0.0, 100.0 - higher_pct - aligned_pct), 1)
     pos = [item for item in deltas if item[0] > 0]
     neg = [item for item in deltas if item[0] < 0]
+    consensus_pool = [item for item in deltas if abs(item[0]) <= 0.5]
 
     gem = None
     if pos:
@@ -93,11 +107,31 @@ def compute_calibration(scoped: Sequence[DashboardWatchSample]) -> CriticCalibra
             tmdb_five_star=tmdb_five,
             delta=d,
         )
+    consensus = None
+    if consensus_pool:
+        d, s, tmdb_five = max(
+            consensus_pool,
+            key=lambda x: (x[1].rating, -abs(x[0]), x[1].watched_at),
+        )
+        consensus = CalibrationHighlight(
+            movie_id=s.movie_id,
+            title=s.title,
+            year=s.year,
+            poster_url=s.poster_url,
+            user_rating=s.rating,
+            tmdb_five_star=tmdb_five,
+            delta=d,
+        )
+
     return CriticCalibration(
         mean_delta=mean_delta,
         compared_count=len(deltas),
+        higher_pct=higher_pct,
+        aligned_pct=aligned_pct,
+        lower_pct=lower_pct,
         underrated_gem=gem,
         hot_take=hot,
+        consensus_favorite=consensus,
     )
 
 
@@ -192,19 +226,19 @@ def compute_formats_and_buckets(
             )
         )
 
-    lang_counts = Counter(
-        s.original_language.strip().lower()
-        for s in scoped
-        if s.original_language and s.original_language.strip()
-    )
-    lang_total = sum(lang_counts.values()) or 1
+    lang_groups: dict[str, list[int]] = defaultdict(list)
+    for s in scoped:
+        if s.original_language and s.original_language.strip():
+            lang_groups[s.original_language.strip().lower()].append(s.rating)
+    lang_total = sum(len(v) for v in lang_groups.values()) or 1
     languages = tuple(
         LanguagePoint(
             language=lang,
-            watches=cnt,
-            share_pct=round((cnt / lang_total) * 100, 1),
+            watches=len(ratings),
+            share_pct=round((len(ratings) / lang_total) * 100, 1),
+            average_rating=round(sum(ratings) / len(ratings), 2),
         )
-        for lang, cnt in sorted(lang_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:6]
+        for lang, ratings in sorted(lang_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:6]
     )
 
     seen_movie_tags: set[str] = set()

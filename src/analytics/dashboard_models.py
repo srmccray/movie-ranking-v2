@@ -30,6 +30,9 @@ class DashboardWatchSample:
     watch_format: str | None = None
     is_favorite: bool = False
     tags: tuple[str, ...] = ()
+    watched_with: tuple[str, ...] = ()
+    budget: int | None = None
+    revenue: int | None = None
 
     @property
     def watched_date(self) -> date:
@@ -111,8 +114,12 @@ class CriticCalibration:
 
     mean_delta: float | None
     compared_count: int
+    higher_pct: float
+    aligned_pct: float
+    lower_pct: float
     underrated_gem: CalibrationHighlight | None
     hot_take: CalibrationHighlight | None
+    consensus_favorite: CalibrationHighlight | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +176,40 @@ class LanguagePoint:
     language: str
     watches: int
     share_pct: float
+    average_rating: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class CompanionAnalytics:
+    """Solo vs. Viewing Companions breakdown."""
+
+    solo_watches: int
+    crew_watches: int
+    solo_pct: float
+    crew_pct: float
+    solo_avg_rating: float
+    crew_avg_rating: float
+    companions: tuple[AnchoredPersonStat, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetTierStat:
+    """Production budget tier breakdown."""
+
+    tier_key: Literal["indie", "mid", "tentpole", "mega"]
+    label: str
+    watches: int
+    share_pct: float
+    average_rating: float
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetScaleAnalytics:
+    """Indie vs. Blockbuster production scale breakdown."""
+
+    tiers: tuple[BudgetTierStat, ...]
+    lowest_budget_gem: AnchoredMovieStat | None
+    biggest_box_office: AnchoredMovieStat | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,3 +245,5 @@ class DashboardReport:
     runtime_buckets: tuple[RuntimeBucketPoint, ...]
     languages: tuple[LanguagePoint, ...]
     top_tags: tuple[TagCountPoint, ...]
+    companions: CompanionAnalytics
+    budget_scale: BudgetScaleAnalytics

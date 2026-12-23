@@ -28,7 +28,9 @@ export type DrilldownKind =
   | "weekday"
   | "format"
   | "runtime"
-  | "language";
+  | "language"
+  | "companion"
+  | "budget_tier";
 export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
