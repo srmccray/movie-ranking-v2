@@ -52,6 +52,18 @@ test("Lambda uses ARM64 container image, 512 MB, live alias, ECR scan, 14-day lo
     (res) => res.Properties?.PackageType === "Image",
   );
   assert.ok(apiFn, "Expected container-image API Lambda function");
+  const imageUriSerialized = JSON.stringify(apiFn.Properties?.Code?.ImageUri ?? "");
+  assert.ok(
+    imageUriSerialized.includes("ApiRepository"),
+    "ApiFunction must reference dedicated ApiRepository ECR image",
+  );
+  assert.equal(
+    imageUriSerialized.includes("container-assets"),
+    false,
+    "ApiFunction must not build redundant CDK bootstrap container assets",
+  );
+  const versions = template.findResources("AWS::Lambda::Version");
+  assert.equal(Object.values(versions)[0]?.DeletionPolicy, "Retain");
   const envVars = apiFn.Properties?.Environment?.Variables ?? {};
   assert.equal(envVars.APP_ENV, "production");
   assert.equal(envVars.SSM_PARAMETER_PREFIX, "/movie-ranking-v2/prod/");
@@ -174,4 +186,19 @@ test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranki
       `GitHubActionsDeployRole must grant REQUIRED_DEPLOY_ACTION ${action}`,
     );
   }
+  const allPoliciesText = JSON.stringify(policies);
+  assert.equal(allPoliciesText.includes(":policy/*"), false);
+  assert.equal(allPoliciesText.includes(":role/cdk-*"), false);
+
+  const scopedStack = new MovieRankingOidcRoleStack(new cdk.App(), "ScopedOidcRoles", {
+    githubRepo: "srmccray/movie-ranking-v2",
+    stackNamePrefix: "MovieRankingV2Stack",
+    cleanSsmPrefix: "movie-ranking-v2/prod",
+    siteBucketName: "custom-site-bucket",
+    distributionId: "EDIST123",
+    env: { account: "111122223333", region: "us-east-1" },
+  });
+  const scopedText = JSON.stringify(Template.fromStack(scopedStack).findResources("AWS::IAM::Policy"));
+  assert.ok(scopedText.includes("arn:aws:s3:::custom-site-bucket"));
+  assert.ok(scopedText.includes("arn:aws:cloudfront::111122223333:distribution/EDIST123"));
 });
