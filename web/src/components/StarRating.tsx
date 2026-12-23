@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 
 type Props = {
   value: number;
@@ -6,6 +6,7 @@ type Props = {
   readonly?: boolean;
   size?: "sm" | "md" | "lg";
   label?: string;
+  firstRadioRef?: RefObject<HTMLButtonElement>;
 };
 
 function StarSvg({ filled }: { filled: boolean }) {
@@ -32,6 +33,7 @@ export function StarRating({
   readonly = false,
   size = "md",
   label = "Your rating",
+  firstRadioRef,
 }: Props) {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
   const displayValue = hoverValue ?? value;
@@ -61,6 +63,7 @@ export function StarRating({
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
+          ref={star === 1 ? firstRadioRef : undefined}
           type="button"
           className={`star star-btn ${star <= displayValue ? "star-filled" : "star-empty"}`}
           role="radio"

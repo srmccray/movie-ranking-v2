@@ -226,7 +226,9 @@ describe("Movie Ranking App", () => {
     await user.click(accountTrigger);
     expect(screen.getByText("sam@example.com")).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(screen.queryByText("sam@example.com")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("sam@example.com")).not.toBeInTheDocument(),
+    );
 
     await user.click(accountTrigger);
     await user.click(screen.getByRole("button", { name: /Sign Out/i }));

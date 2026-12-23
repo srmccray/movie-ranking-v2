@@ -14,7 +14,14 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   // 2. Log initial watch via debounced autocomplete -> Option A Log-Watch Modal
   await searchInput.fill("Dune");
   await page.getByRole("option", { name: /Dune: Part Two/i }).click();
-  await expect(page.getByRole("dialog", { name: /Dune: Part Two/i })).toBeVisible();
+  const logDialog = page.getByRole("dialog", { name: /Dune: Part Two/i });
+  await expect(logDialog).toBeVisible();
+  const logPortalCheck = await logDialog.evaluate((el) => ({
+    inBody: el.parentElement?.parentElement === document.body,
+    scrollLeft: document.documentElement.scrollLeft,
+  }));
+  expect(logPortalCheck.inBody).toBe(true);
+  expect(logPortalCheck.scrollLeft).toBe(0);
   const saveDisabledOpacity = await page
     .getByRole("button", { name: /Save Watch/i })
     .evaluate((el) => parseFloat(window.getComputedStyle(el).opacity));
@@ -95,6 +102,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.locator("article.movie-card-visual h3 button").first().click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
+  const drawerPortalCheck = await drawer.evaluate((el) => ({
+    inBody: el.parentElement?.parentElement === document.body,
+    scrollLeft: document.documentElement.scrollLeft,
+  }));
+  expect(drawerPortalCheck.inBody).toBe(true);
+  expect(drawerPortalCheck.scrollLeft).toBe(0);
   await expect(drawer.getByRole("link", { name: /View on IMDb/i })).toBeVisible();
   await expectAccessible(page, "movie detail drawer open");
   await page.keyboard.press("Escape");

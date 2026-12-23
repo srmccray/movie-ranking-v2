@@ -4,6 +4,7 @@ import {
   BACKDROP_OPTIONS,
   type BackdropPreference,
 } from "../hooks/useBackdropTheme";
+import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import type { ThemePreference } from "../hooks/useTheme";
 import { BrandLogo } from "./BrandLogo";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -40,6 +41,11 @@ export function TopNavBar({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const {
+    mounted: popoverMounted,
+    phase: popoverPhase,
+    isClosing: popoverClosing,
+  } = useExitPresence(menuOpen, 150);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -70,7 +76,10 @@ export function TopNavBar({
         type="button"
         className="top-bar-brand top-bar-brand-btn"
         aria-label="Movie Ranking home"
-        onClick={() => onSelectTab("movies")}
+        onClick={() => {
+          setMenuOpen(false);
+          onSelectTab("movies");
+        }}
       >
         <BrandLogo size="sm" />
         <h1 className="brand-title">Movie Ranking</h1>
@@ -85,7 +94,10 @@ export function TopNavBar({
               type="button"
               className={`top-nav-pill ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
-              onClick={() => onSelectTab(key)}
+              onClick={() => {
+                setMenuOpen(false);
+                onSelectTab(key);
+              }}
             >
               {label}
             </button>
@@ -93,7 +105,15 @@ export function TopNavBar({
         })}
       </nav>
 
-      <div className="account-menu-wrap" ref={menuWrapRef}>
+      <div
+        className="account-menu-wrap"
+        ref={menuWrapRef}
+        onBlur={(e) => {
+          if (menuOpen && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) {
+            setMenuOpen(false);
+          }
+        }}
+      >
         <button
           ref={triggerRef}
           type="button"
@@ -109,8 +129,16 @@ export function TopNavBar({
           <span className="account-handle">{shortHandle(identityLabel)}</span>
         </button>
 
-        {menuOpen && (
-          <div className="account-popover" role="region" aria-label="Account details">
+        {popoverMounted && (
+          <div
+            ref={(el) => setInertOnElement(el, popoverClosing)}
+            className="account-popover"
+            data-state={popoverPhase}
+            aria-hidden={popoverClosing || undefined}
+            style={popoverClosing ? { pointerEvents: "none" } : undefined}
+            role="region"
+            aria-label="Account details"
+          >
             <div className="account-popover-email">{identityLabel}</div>
             {onThemeChange && (
               <div className="account-theme-section">

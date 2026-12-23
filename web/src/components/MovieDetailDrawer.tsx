@@ -1,3 +1,4 @@
+import { useRef, type RefObject } from "react";
 import type { MovieDetailResponse } from "../api/client";
 import { formatRuntime } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
@@ -14,7 +15,9 @@ type Props = {
   returnFocusTo: ReturnFocusTarget;
   backLabel?: string;
   panelClassName?: string;
+  panelRef?: RefObject<HTMLDivElement>;
   onBack?: () => void;
+  onEscape?: () => void;
   onClose: () => void;
 };
 
@@ -35,19 +38,31 @@ export function MovieDetailDrawer({
   returnFocusTo,
   backLabel,
   panelClassName,
+  panelRef,
   onBack,
+  onEscape,
   onClose,
 }: Props) {
-  const budgetLabel = formatCurrency(detail?.budget);
-  const revenueLabel = formatCurrency(detail?.revenue);
-  const runtimeLabel = formatRuntime(detail?.runtime_minutes);
+  const lastDetailRef = useRef<MovieDetailResponse | null>(null);
+  if (detail) {
+    lastDetailRef.current = detail;
+  }
+  const activeDetail = open ? detail : (detail ?? lastDetailRef.current);
+  const budgetLabel = formatCurrency(activeDetail?.budget);
+  const revenueLabel = formatCurrency(activeDetail?.revenue);
+  const runtimeLabel = formatRuntime(activeDetail?.runtime_minutes);
 
   return (
     <DrawerShell
       open={open}
-      title={detail ? `${detail.title}${detail.year ? ` (${detail.year})` : ""}` : "Movie Details"}
+      title={
+        activeDetail
+          ? `${activeDetail.title}${activeDetail.year ? ` (${activeDetail.year})` : ""}`
+          : "Movie Details"
+      }
       closeLabel="Close movie details"
       panelClassName={panelClassName}
+      panelRef={panelRef}
       returnFocusTo={returnFocusTo}
       headerLeading={
         onBack ? (
@@ -56,10 +71,11 @@ export function MovieDetailDrawer({
           </button>
         ) : undefined
       }
+      onEscape={onEscape}
       onClose={onClose}
     >
 
-        {loading && !detail && (
+        {loading && !activeDetail && (
           <div className="loading-state-card" aria-busy="true">
             <LoadingSpinner size="md" label="Loading movie details..." />
           </div>
@@ -71,13 +87,13 @@ export function MovieDetailDrawer({
           </div>
         )}
 
-        {detail && (
+        {activeDetail && (
           <div className="drawer-content">
-            {detail.backdrop_url && (
+            {activeDetail.backdrop_url && (
               <div className="drawer-backdrop-banner">
                 <img
-                  src={detail.backdrop_url}
-                  alt={`${detail.title} backdrop`}
+                  src={activeDetail.backdrop_url}
+                  alt={`${activeDetail.title} backdrop`}
                   className="drawer-backdrop-img"
                   loading="lazy"
                   decoding="async"
@@ -86,38 +102,38 @@ export function MovieDetailDrawer({
             )}
 
             <div className="drawer-hero">
-              <PosterArtwork posterUrl={detail.poster_url} title={detail.title} size="md" />
+              <PosterArtwork posterUrl={activeDetail.poster_url} title={activeDetail.title} size="md" />
               <div className="drawer-hero-meta">
-                {detail.tagline && <p className="drawer-tagline">“{detail.tagline}”</p>}
+                {activeDetail.tagline && <p className="drawer-tagline">“{activeDetail.tagline}”</p>}
                 <div className="header-actions">
-                  {detail.is_favorite && <span className="badge rating-pill">♥ Favorite</span>}
-                  {detail.genre_names.map((g) => (
+                  {activeDetail.is_favorite && <span className="badge rating-pill">♥ Favorite</span>}
+                  {activeDetail.genre_names.map((g) => (
                     <span key={g} className="badge">
                       {g}
                     </span>
                   ))}
                   {runtimeLabel && <span className="badge">{runtimeLabel}</span>}
-                  {detail.original_language && (
-                    <span className="badge">{detail.original_language.toUpperCase()}</span>
+                  {activeDetail.original_language && (
+                    <span className="badge">{activeDetail.original_language.toUpperCase()}</span>
                   )}
-                  {(detail.tags ?? []).length > 0 && (
-                    <WatchPillsRow showFormat={false} tags={detail.tags} />
+                  {(activeDetail.tags ?? []).length > 0 && (
+                    <WatchPillsRow showFormat={false} tags={activeDetail.tags} />
                   )}
                 </div>
-                {detail.director && (
+                {activeDetail.director && (
                   <p className="muted" style={{ margin: 0 }}>
-                    <strong>Director:</strong> {detail.director}
+                    <strong>Director:</strong> {activeDetail.director}
                   </p>
                 )}
-                {detail.vote_average !== null && detail.vote_average !== undefined && (
+                {activeDetail.vote_average !== null && activeDetail.vote_average !== undefined && (
                   <p className="muted" style={{ margin: 0 }}>
-                    <strong>TMDB Score:</strong> {detail.vote_average.toFixed(1)} / 10
-                    {detail.vote_count ? ` (${detail.vote_count.toLocaleString()} votes)` : ""}
+                    <strong>TMDB Score:</strong> {activeDetail.vote_average.toFixed(1)} / 10
+                    {activeDetail.vote_count ? ` (${activeDetail.vote_count.toLocaleString()} votes)` : ""}
                   </p>
                 )}
-                {detail.imdb_url && (
+                {activeDetail.imdb_url && (
                   <a
-                    href={detail.imdb_url}
+                    href={activeDetail.imdb_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-link"
@@ -128,18 +144,18 @@ export function MovieDetailDrawer({
               </div>
             </div>
 
-            {detail.overview && (
+            {activeDetail.overview && (
               <div>
                 <h3 className="drawer-section-heading">Synopsis</h3>
-                <p className="drawer-overview">{detail.overview}</p>
+                <p className="drawer-overview">{activeDetail.overview}</p>
               </div>
             )}
 
-            {(detail.top_cast?.length ?? 0) > 0 && (
+            {(activeDetail.top_cast?.length ?? 0) > 0 && (
               <div>
                 <h3 className="drawer-section-heading">Top Cast</h3>
                 <div className="header-actions">
-                  {(detail.top_cast ?? []).map((actor) => (
+                  {(activeDetail.top_cast ?? []).map((actor) => (
                     <span key={actor} className="badge">
                       {actor}
                     </span>
@@ -167,14 +183,14 @@ export function MovieDetailDrawer({
 
             <div>
               <h3 className="drawer-section-heading">
-                Watch History ({detail.watch_count})
+                Watch History ({activeDetail.watch_count})
               </h3>
               <ul className="drawer-watch-list">
-                {detail.watches.map((w, idx) => (
+                {activeDetail.watches.map((w, idx) => (
                   <li key={w.id} className="drawer-watch-row">
                     <div>
                       <div>
-                        Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
+                        Watch #{activeDetail.watches.length - idx} · {w.watched_at.slice(0, 10)}
                         <WatchPillsRow
                           watchFormat={w.watch_format}
                           wouldNotRewatch={w.would_not_rewatch}

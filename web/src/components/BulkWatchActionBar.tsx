@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { BulkEditWatchesPayload } from "../api/client";
 import { WATCH_FORMATS } from "../constants";
+import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
 type Props = {
@@ -13,8 +14,14 @@ type Props = {
 export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Props) {
   const [tagInput, setTagInput] = useState("");
   const [crewInput, setCrewInput] = useState("");
+  const lastCountRef = useRef(0);
+  if (selectedCount > 0) {
+    lastCountRef.current = selectedCount;
+  }
+  const { mounted, phase, isClosing } = useExitPresence(selectedCount > 0, 180);
 
-  if (selectedCount === 0) return null;
+  if (!mounted) return null;
+  const displayCount = selectedCount > 0 ? selectedCount : lastCountRef.current;
 
   async function submitTag() {
     const clean = tagInput.trim();
@@ -31,9 +38,17 @@ export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Pr
   }
 
   return (
-    <div className="bulk-action-bar card" role="region" aria-label="Bulk watch actions">
+    <div
+      ref={(el) => setInertOnElement(el, isClosing)}
+      className="bulk-action-bar card"
+      data-state={phase}
+      aria-hidden={isClosing || undefined}
+      style={isClosing ? { pointerEvents: "none" } : undefined}
+      role="region"
+      aria-label="Bulk watch actions"
+    >
       <div className="bulk-bar-row">
-        <strong className="bulk-bar-count">{selectedCount} selected</strong>
+        <strong className="bulk-bar-count">{displayCount} selected</strong>
 
         <div className="bulk-bar-group" role="group" aria-label="Bulk set viewing format">
           {WATCH_FORMATS.map((fmt) => (

@@ -1,6 +1,7 @@
 .drawer-backdrop {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   background: var(--backdrop-scrim);
   display: flex;
   justify-content: flex-end;
