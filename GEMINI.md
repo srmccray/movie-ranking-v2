@@ -10,6 +10,7 @@ Welcome to **movie-ranking**, governed by **SpecOps** Project Management as Code
 5. **Specification as Code**: Specifications live under `docs/project/` with YAML frontmatter. (ADR-0001)
 6. **Strict SpecOps Lifecycle Gate**: Every non-`docs/` implementation branch, commit, or PR must cite an active `status: Refined` task in `docs/project/backlog/refined/` via `SpecOps-Task: TASK-XXXX`. Reusing `Complete` or `Proposed` task IDs is blocked by `commit-msg` and CI (`scripts/specops_guard.py`).
 7. **SpecOps Worktree & Live Fleet Telemetry**: Execute engineering tasks in `.worktrees/task-XXXX` (`uv run spec-ops worktree start TASK-XXXX`) and maintain `.specops/worker.json` lifecycle states (`Executing` -> `Running Preflight` -> `Awaiting CI`) for `spec-ops worker --telemetry` and the Lead Console.
+8. **Single-Commit Candidate Backlog Batching**: Submit candidate backlog additions/updates as one single atomic `docs/` commit and PR rather than per-task commits.
 
 - **Executable BDD Scenarios (ADR-0006)**: Acceptance tests execute Gherkin scenarios via `pytest-bdd` through public frontdoors without mock backdoors.
 - **Domain-Driven Design (ADR-0007)**: Code is segmented into explicit bounded contexts with pure domain models isolated from infrastructure.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type EditWatchPayload, type WatchTile } from "../api/client";
 import { WATCH_FORMATS } from "../constants";
+import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
@@ -201,7 +202,7 @@ export function CompactWatchRow({
         </div>
       )}
 
-      {detailsOpen && (
+      <AnimatedAccordion open={detailsOpen}>
         <div className="compact-row-editor">
           <WatchEnrichmentFields draft={draft} disabled={busy} onChange={setDraft} />
           <div className="header-actions" style={{ marginTop: 8 }}>
@@ -213,7 +214,7 @@ export function CompactWatchRow({
             </button>
           </div>
         </div>
-      )}
+      </AnimatedAccordion>
 
       {error && (
         <div className="error-banner" role="status">

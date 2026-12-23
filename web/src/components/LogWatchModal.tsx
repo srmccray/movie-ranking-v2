@@ -1,5 +1,8 @@
 import { useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useDialogLifecycle, type ReturnFocusTarget } from "../hooks/useDialogLifecycle";
+import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
+import { AnimatedAccordion } from "./AnimatedAccordion";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
@@ -51,45 +54,61 @@ export function LogWatchModal({
   onClose,
 }: Props) {
   const titleId = useId();
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const firstStarRef = useRef<HTMLButtonElement | null>(null);
+  const lastMovieRef = useRef<SelectedWatchMovie | null>(null);
+  if (movie) {
+    lastMovieRef.current = movie;
+  }
+
+  const isOpen = open && Boolean(movie);
+  const { mounted, phase, isClosing } = useExitPresence(isOpen, 240);
+  const activeMovie = isOpen ? movie : (movie ?? lastMovieRef.current);
 
   useDialogLifecycle({
-    open: open && Boolean(movie),
+    open: isOpen,
     onClose,
     disabled: saving,
-    initialFocusRef: closeBtnRef,
+    containerRef: modalRef,
+    initialFocusRef: firstStarRef,
     returnFocusTo,
   });
 
-  if (!open || !movie) return null;
+  if (!mounted || !activeMovie) return null;
 
-  return (
+  const content = (
     <div
+      ref={(el) => setInertOnElement(el, isClosing)}
       className="log-watch-backdrop"
+      data-state={phase}
+      aria-hidden={isClosing || undefined}
+      style={isClosing ? { pointerEvents: "none" } : undefined}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !saving) {
+        if (e.target === e.currentTarget && !saving && !isClosing) {
           onClose();
         }
       }}
     >
       <div
+        ref={modalRef}
         className="log-watch-modal"
+        data-state={phase}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
         <div className="log-watch-header">
           <div className="log-watch-movie">
-            <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
+            <PosterArtwork posterUrl={activeMovie.poster_url} title={activeMovie.title} size="md" />
             <div className="inline-selected-info">
               <h2 id={titleId} className="log-watch-title">
-                {movie.title}
-                {movie.year ? <span className="muted"> ({movie.year})</span> : null}
+                {activeMovie.title}
+                {activeMovie.year ? <span className="muted"> ({activeMovie.year})</span> : null}
               </h2>
-              {movie.watch_count > 0 && (
+              {activeMovie.watch_count > 0 && (
                 <span className="badge">
-                  Previously watched {movie.watch_count}{" "}
-                  {movie.watch_count === 1 ? "time" : "times"}
+                  Previously watched {activeMovie.watch_count}{" "}
+                  {activeMovie.watch_count === 1 ? "time" : "times"}
                 </span>
               )}
               <button
@@ -103,7 +122,6 @@ export function LogWatchModal({
             </div>
           </div>
           <button
-            ref={closeBtnRef}
             type="button"
             className="btn log-watch-close"
             aria-label="Close log watch dialog"
@@ -114,51 +132,67 @@ export function LogWatchModal({
           </button>
         </div>
 
-        {error && (
-          <div className="error-banner" role="alert">
-            {error}
-          </div>
-        )}
+        <form onSubmit={onSubmit} className="inline-selected-form log-watch-form">
+          <div
+            className="log-watch-body"
+            onFocusCapture={(e) => {
+              const target = e.target;
+              if (target instanceof HTMLElement && typeof target.scrollIntoView === "function") {
+                target.scrollIntoView({ block: "nearest" });
+              }
+            }}
+          >
+            {error && (
+              <div className="error-banner" role="alert">
+                {error}
+              </div>
+            )}
 
-        <form onSubmit={onSubmit} className="inline-selected-form">
-          <div className="log-watch-controls">
-            <div className="field-row">
-              <span className="muted">Your Rating</span>
-              <StarRating value={rating} onChange={onRatingChange} size="lg" label="Your rating" />
+            <div className="log-watch-controls">
+              <div className="field-row">
+                <span className="muted">Your Rating</span>
+                <StarRating
+                  value={rating}
+                  onChange={onRatingChange}
+                  size="lg"
+                  label="Your rating"
+                  firstRadioRef={firstStarRef}
+                />
+              </div>
+
+              <label className="field-row">
+                <span className="muted">Watch Date</span>
+                <input
+                  type="date"
+                  className="input"
+                  value={watchDate}
+                  max={maxDate}
+                  onChange={(e) => onWatchDateChange(e.target.value)}
+                  required
+                />
+              </label>
             </div>
 
-            <label className="field-row">
-              <span className="muted">Watch Date</span>
-              <input
-                type="date"
-                className="input"
-                value={watchDate}
-                max={maxDate}
-                onChange={(e) => onWatchDateChange(e.target.value)}
-                required
+            <div className="log-watch-details-row">
+              <button
+                type="button"
+                className="btn"
+                aria-expanded={showDetails}
+                disabled={saving}
+                onClick={onToggleDetails}
+              >
+                {showDetails ? "− Hide details" : "+ Add details"}
+              </button>
+            </div>
+
+            <AnimatedAccordion open={showDetails}>
+              <WatchEnrichmentFields
+                draft={enrichment}
+                disabled={saving}
+                onChange={onEnrichmentChange}
               />
-            </label>
+            </AnimatedAccordion>
           </div>
-
-          <div className="log-watch-details-row">
-            <button
-              type="button"
-              className="btn"
-              aria-expanded={showDetails}
-              disabled={saving}
-              onClick={onToggleDetails}
-            >
-              {showDetails ? "− Hide details" : "+ Add details"}
-            </button>
-          </div>
-
-          {showDetails && (
-            <WatchEnrichmentFields
-              draft={enrichment}
-              disabled={saving}
-              onChange={onEnrichmentChange}
-            />
-          )}
 
           <div className="log-watch-footer">
             <button type="button" className="btn" disabled={saving} onClick={onClose}>
@@ -176,4 +210,6 @@ export function LogWatchModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }

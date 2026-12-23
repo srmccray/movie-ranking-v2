@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type EditWatchPayload, type WatchTile } from "../api/client";
+import { AnimatedAccordion } from "./AnimatedAccordion";
 import { LoadingSpinner } from "./LoadingSpinner";
 import {
   WatchEnrichmentFields,
@@ -78,37 +79,33 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
 
       {tile.notes && !editing && <p className="watch-note-preview">{tile.notes}</p>}
 
-      {editing && (
-        <div className="accordion-shell is-open">
-          <div className="accordion-inner">
-            <div className="card-enrichment-editor">
-              <WatchEnrichmentFields
-                draft={draft}
-                disabled={saving || submitting}
-                onChange={setDraft}
-              />
-              <div className="header-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={saving || submitting}
-                  onClick={() => void handleSave()}
-                >
-                  {submitting ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Details"}
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={saving || submitting}
-                  onClick={() => setEditing(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+      <AnimatedAccordion open={editing}>
+        <div className="card-enrichment-editor">
+          <WatchEnrichmentFields
+            draft={draft}
+            disabled={saving || submitting}
+            onChange={setDraft}
+          />
+          <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={saving || submitting}
+              onClick={() => void handleSave()}
+            >
+              {submitting ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Details"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={saving || submitting}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
           </div>
         </div>
-      )}
+      </AnimatedAccordion>
     </div>
   );
 }

@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import type { LibraryEntry, WatchSort } from "../api/client";
+import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import { LoadingSpinner } from "./LoadingSpinner";
 
 export type LibraryViewMode = "feed" | "list" | "wall";
@@ -22,22 +24,37 @@ export function RewatchPickBanner({
   onInspectMovie: (movieId: string, triggerEl: HTMLElement) => void;
   onDismiss?: () => void;
 }) {
+  const lastPickRef = useRef<LibraryEntry | null>(null);
+  if (rewatchPick) {
+    lastPickRef.current = rewatchPick;
+  }
+  const { mounted, phase, isClosing } = useExitPresence(Boolean(rewatchPick), 180);
+  const displayPick = rewatchPick ?? lastPickRef.current;
+
   return (
     <>
-      {rewatchPick && (
-        <div className="card rewatch-pick-banner" role="region" aria-label="Rewatch suggestion">
+      {mounted && displayPick && (
+        <div
+          ref={(el) => setInertOnElement(el, isClosing)}
+          className="card rewatch-pick-banner"
+          data-state={phase}
+          aria-hidden={isClosing || undefined}
+          style={isClosing ? { pointerEvents: "none" } : undefined}
+          role="region"
+          aria-label="Rewatch suggestion"
+        >
           <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
             <div>
               <strong>Tonight&apos;s Rewatch Pick:</strong>{" "}
               <button
                 type="button"
                 className="btn-link"
-                onClick={(e) => onInspectMovie(rewatchPick.movie_id, e.currentTarget)}
+                onClick={(e) => onInspectMovie(displayPick.movie_id, e.currentTarget)}
               >
-                {rewatchPick.title}
+                {displayPick.title}
               </button>
-              {rewatchPick.year ? ` (${rewatchPick.year})` : ""} ·{" "}
-              <span className="rating-pill">{rewatchPick.current_rating} ★</span>
+              {displayPick.year ? ` (${displayPick.year})` : ""} ·{" "}
+              <span className="rating-pill">{displayPick.current_rating} ★</span>
             </div>
             {onDismiss && (
               <button type="button" className="btn" onClick={onDismiss}>

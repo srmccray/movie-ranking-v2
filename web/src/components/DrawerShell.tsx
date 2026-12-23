@@ -1,5 +1,7 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useDialogLifecycle, type ReturnFocusTarget } from "../hooks/useDialogLifecycle";
+import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 
 type Props = {
   open: boolean;
@@ -12,8 +14,10 @@ type Props = {
   headerLeading?: ReactNode;
   headerMeta?: ReactNode;
   footer?: ReactNode;
+  panelRef?: RefObject<HTMLDivElement>;
   returnFocusTo?: ReturnFocusTarget;
   escapeEnabled?: boolean;
+  onEscape?: () => void;
   onClose: () => void;
   children: ReactNode;
 };
@@ -29,34 +33,47 @@ export function DrawerShell({
   headerLeading,
   headerMeta,
   footer,
+  panelRef: externalPanelRef,
   returnFocusTo,
   escapeEnabled = true,
+  onEscape,
   onClose,
   children,
 }: Props) {
   const titleId = useId();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const internalPanelRef = useRef<HTMLDivElement | null>(null);
+  const activePanelRef = externalPanelRef ?? internalPanelRef;
+  const { mounted, phase, isClosing } = useExitPresence(open, 240);
 
   useDialogLifecycle({
     open,
     onClose,
+    onEscape,
     escapeEnabled,
+    containerRef: activePanelRef,
     initialFocusRef: closeBtnRef,
     returnFocusTo,
   });
 
-  if (!open) return null;
+  if (!mounted) return null;
 
-  return (
+  const content = (
     <div
+      ref={(el) => setInertOnElement(el, isClosing)}
       className="drawer-backdrop"
+      data-state={phase}
+      aria-hidden={isClosing || undefined}
+      style={isClosing ? { pointerEvents: "none" } : undefined}
       role="presentation"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !isClosing) onClose();
       }}
     >
       <div
+        ref={activePanelRef}
         className={`drawer-panel ${panelClassName ?? ""}`.trim()}
+        data-state={phase}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -86,4 +103,6 @@ export function DrawerShell({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }
