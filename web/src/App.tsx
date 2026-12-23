@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
+import { AmbientBackdrop } from "./components/AmbientBackdrop";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
 import { BrandLogo } from "./components/BrandLogo";
@@ -8,6 +9,7 @@ import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { TopNavBar } from "./components/TopNavBar";
 import { YearInReviewView } from "./components/YearInReviewView";
+import { useBackdropTheme } from "./hooks/useBackdropTheme";
 import { useTheme } from "./hooks/useTheme";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
@@ -46,6 +48,11 @@ export function App() {
     resetFeed,
   } = useWatchFeed();
 
+  const { backdrop, setBackdrop, snapshot, clearBackdropSnapshot } = useBackdropTheme(
+    feedPage?.items ?? null,
+    hasActiveFilters,
+  );
+
   useEffect(() => {
     return onSessionExpired(() => {
       setMe(null);
@@ -80,6 +87,7 @@ export function App() {
   if (!authChecked) {
     return (
       <main className="app-shell" aria-busy="true" aria-label="Loading session">
+        <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />
         <div className="card loading-state-card">
           <BrandLogo size="md" />
           <LoadingSpinner size="lg" label="Checking your session..." />
@@ -91,6 +99,7 @@ export function App() {
   if (!me) {
     return (
       <main className="app-shell">
+        <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />
         <section className="card auth-hero-card">
           <div className="auth-hero-lockup">
             <BrandLogo size="lg" alt="Movie Ranking logo" />
@@ -148,18 +157,22 @@ export function App() {
 
   return (
     <div className="app-shell">
+      {tab !== "wrapped" && <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />}
       <TopNavBar
         tab={tab}
         identityLabel={me.email ?? me.owner_id}
         signingOut={signingOut}
         themePreference={themePreference}
         onThemeChange={setTheme}
+        backdropPreference={backdrop}
+        onBackdropChange={setBackdrop}
         onSelectTab={setTab}
         onSignOut={async () => {
           setSigningOut(true);
           try {
             await api.logout();
             setMe(null);
+            clearBackdropSnapshot();
             resetFeed();
           } finally {
             setSigningOut(false);

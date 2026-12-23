@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  BACKDROP_OPTIONS,
+  type BackdropPreference,
+} from "../hooks/useBackdropTheme";
 import type { ThemePreference } from "../hooks/useTheme";
 import { BrandLogo } from "./BrandLogo";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -11,6 +15,8 @@ type Props = {
   signingOut: boolean;
   themePreference?: ThemePreference;
   onThemeChange?: (next: ThemePreference) => void;
+  backdropPreference?: BackdropPreference;
+  onBackdropChange?: (next: BackdropPreference) => void;
   onSelectTab: (tab: NavTabKey) => void;
   onSignOut: () => Promise<void>;
 };
@@ -27,6 +33,8 @@ export function TopNavBar({
   signingOut,
   themePreference = "system",
   onThemeChange,
+  backdropPreference = "genre_aura",
+  onBackdropChange,
   onSelectTab,
   onSignOut,
 }: Props) {
@@ -127,6 +135,32 @@ export function TopNavBar({
                         onClick={() => onThemeChange(key)}
                       >
                         {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {onBackdropChange && (
+              <div className="account-theme-section">
+                <span className="account-theme-label">Backdrop</span>
+                <div className="backdrop-grid" role="group" aria-label="Background atmosphere">
+                  {BACKDROP_OPTIONS.map((opt) => {
+                    const active = backdropPreference === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        className={`btn btn-chip backdrop-chip-btn ${active ? "btn-active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => onBackdropChange(opt.key)}
+                      >
+                        <span
+                          className="backdrop-swatch"
+                          style={{ background: opt.swatch }}
+                          aria-hidden="true"
+                        />
+                        <span>{opt.label}</span>
                       </button>
                     );
                   })}
