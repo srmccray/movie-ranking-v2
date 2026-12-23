@@ -1,7 +1,8 @@
 ---
 id: '0087'
 title: "Fix scripts/build_docs.py table/list & Diataxis sidebar renderer and refresh README.md + docs/ through Milestone 13"
-status: Refined
+status: Complete
+prs: ["#134"]
 created: 2026-12-22
 persona: Dev
 target_bc: core
