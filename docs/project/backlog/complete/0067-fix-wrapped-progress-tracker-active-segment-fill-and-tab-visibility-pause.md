@@ -1,7 +1,9 @@
 ---
 id: '0067'
 title: "Fix Wrapped story progress tracker off-by-one active segment fill, stale slideKey flash, and destructive visibilitychange pause"
-status: Refined
+status: Complete
+prs:
+  - "#107"
 created: 2026-12-22
 persona: Quinn
 target_bc: web
