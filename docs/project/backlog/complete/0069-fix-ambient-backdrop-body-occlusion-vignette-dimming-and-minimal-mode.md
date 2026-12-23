@@ -1,7 +1,10 @@
 ---
 id: '0069'
 title: "Fix Ambient Backdrop body background occlusion, vignette double-dimming, and Obsidian Minimal glow leak across Dark and Light modes"
-status: Refined
+status: Complete
+prs:
+  - "#111"
+  - "#112"
 created: 2026-12-22
 persona: Quinn
 target_bc: web

@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0069 (Refined)**: [`0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode`](refined/0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode.md)
 - **TASK-0070 (Refined)**: [`0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer`](refined/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
 - **TASK-0071 (Refined)**: [`0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives`](refined/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - **TASK-0072 (Refined)**: [`0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography`](refined/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
+- **TASK-0069 (Complete)**: [`0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode`](complete/0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode.md)
 - **TASK-0068 (Complete)**: [`0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing`](complete/0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing.md)
 - **TASK-0067 (Complete)**: [`0067-fix-wrapped-progress-tracker-active-segment-fill-and-tab-visibility-pause`](complete/0067-fix-wrapped-progress-tracker-active-segment-fill-and-tab-visibility-pause.md)
 - **TASK-0061 (Complete)**: [`0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer`](complete/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
