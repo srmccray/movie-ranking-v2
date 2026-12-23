@@ -5,12 +5,14 @@ from __future__ import annotations
 import hmac
 import secrets
 import time
+from collections.abc import Awaitable, Callable
 from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 from identity_client import JWTVerifier, Principal, TokenVerificationError
+from pydantic import BaseModel
 
 from composition.auth_acl import (
     ACCESS_COOKIE_NAME,
@@ -29,6 +31,13 @@ from core.pkce import (
 
 _OIDC_STATE_COOKIE = "mr_oidc_state"
 _AUTH_PREFIX = "/api/v1/auth"
+
+
+class AuthMeResponseDTO(BaseModel):
+    """Typed response for GET /api/v1/auth/me."""
+
+    owner_id: str
+    email: str | None = None
 
 
 def _callback_uri(settings: Settings) -> str:
@@ -89,15 +98,21 @@ async def _exchange_token(
     settings: Settings,
     data: dict[str, str],
 ) -> dict[str, str]:
-    transport: httpx.AsyncBaseTransport | None = getattr(
-        request.app.state, "identity_http_transport", None
+    shared_client: httpx.AsyncClient | None = getattr(
+        request.app.state, "identity_http_client", None
     )
-    async with httpx.AsyncClient(
-        transport=transport,
-        base_url=settings.identity_issuer.rstrip("/"),
-        timeout=10.0,
-    ) as client:
-        resp = await client.post("/oauth/token", data=data)
+    if shared_client is not None:
+        resp = await shared_client.post("/oauth/token", data=data)
+    else:
+        transport: httpx.AsyncBaseTransport | None = getattr(
+            request.app.state, "identity_http_transport", None
+        )
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url=settings.identity_issuer.rstrip("/"),
+            timeout=10.0,
+        ) as client:
+            resp = await client.post("/oauth/token", data=data)
     if resp.status_code != 200:
         raise UnauthorizedProblem(f"Identity token exchange failed ({resp.status_code}).")
     payload = resp.json()
@@ -110,7 +125,7 @@ async def _exchange_token(
 def build_auth_bff_router(
     settings: Settings,
     verifier: JWTVerifier,
-    current_principal_dep: object,
+    current_principal_dep: Callable[..., Awaitable[Principal]],
 ) -> APIRouter:
     """Create the Stateless Cookie BFF router."""
     router = APIRouter(prefix=_AUTH_PREFIX, tags=["auth"])
@@ -192,7 +207,7 @@ def build_auth_bff_router(
         return resp
 
     @router.post("/refresh", status_code=status.HTTP_204_NO_CONTENT)
-    async def refresh(request: Request, response: Response) -> Response:
+    async def refresh(request: Request) -> Response:
         _require_csrf(request)
         refresh_token = request.cookies.get(REFRESH_COOKIE_NAME, "")
         if not refresh_token:
@@ -209,8 +224,12 @@ def build_auth_bff_router(
             )
             await verifier.verify_token(tokens["access_token"])
         except (UnauthorizedProblem, TokenVerificationError) as exc:
-            _clear_session_cookies(response, settings=settings)
-            raise UnauthorizedProblem("Refresh session rejected.") from exc
+            cookie_holder = Response()
+            _clear_session_cookies(cookie_holder, settings=settings)
+            raise UnauthorizedProblem(
+                "Refresh session rejected.",
+                raw_headers=cookie_holder.raw_headers,
+            ) from exc
 
         out = Response(status_code=status.HTTP_204_NO_CONTENT)
         _set_session_cookies(
@@ -228,13 +247,13 @@ def build_auth_bff_router(
         _clear_session_cookies(out, settings=settings)
         return out
 
-    @router.get("/me")
+    @router.get("/me", response_model=AuthMeResponseDTO)
     async def get_me(
-        principal: Principal = Depends(current_principal_dep),  # type: ignore[arg-type]
-    ) -> dict[str, object]:
-        return {
-            "owner_id": principal.sub,
-            "email": principal.email,
-        }
+        principal: Principal = Depends(current_principal_dep),
+    ) -> AuthMeResponseDTO:
+        return AuthMeResponseDTO(
+            owner_id=principal.sub,
+            email=principal.email,
+        )
 
     return router

@@ -96,3 +96,100 @@ def test_alembic_0005_normalizes_legacy_watch_formats(tmp_path: Path) -> None:
     with sqlite3.connect(db_path) as conn:
         rows = dict(conn.execute("SELECT id, watch_format FROM watch_events").fetchall())
     assert rows == {"w1": "theater", "w2": "home", "w3": "airplane"}
+
+
+def test_alembic_env_registers_all_orm_tables() -> None:
+    import importlib.util
+
+    from alembic.config import Config
+
+    from core.database import Base
+
+    spec = importlib.util.spec_from_file_location(
+        "alembic_env_check", Path(__file__).resolve().parent.parent / "alembic" / "env.py"
+    )
+    assert spec is not None and spec.loader is not None
+    # Import ORM modules as alembic/env.py does and confirm Base.metadata is complete.
+    import catalog.models  # noqa: F401
+    import composition.webhooks  # noqa: F401
+    import library.models  # noqa: F401
+
+    assert {
+        "processed_webhook_events",
+        "movies",
+        "library_entries",
+        "watch_events",
+    } <= set(Base.metadata.tables)
+    env_text = (Path(__file__).resolve().parent.parent / "alembic" / "env.py").read_text(
+        encoding="utf-8"
+    )
+    assert "catalog.models" in env_text
+    assert "composition.webhooks" in env_text
+    assert "library.models" in env_text
+    _ = Config
+
+
+def test_sqlite_engine_enforces_foreign_keys_and_0007_constraints(tmp_path: Path) -> None:
+    import asyncio
+    from datetime import UTC, datetime
+
+    from sqlalchemy import text
+    from sqlalchemy.exc import IntegrityError
+
+    from catalog.domain import CatalogMovie
+    from catalog.models import upsert_from_catalog
+    from core.config import Settings
+    from core.database import create_engine_and_sessionmaker
+
+    db_path = tmp_path / "constraints.db"
+    cfg = make_alembic_config(f"sqlite+aiosqlite:///{db_path}")
+    alembic_command.upgrade(cfg, "head")
+
+    with sqlite3.connect(db_path) as conn:
+        indexes = {r[1] for r in conn.execute("PRAGMA index_list(watch_events)").fetchall()}
+        assert "ix_watch_events_owner_watched_id" in indexes
+        assert "ix_watch_events_owner_external_key" in indexes
+
+    async def _verify() -> None:
+        settings = Settings(app_env="test", database_url=f"sqlite+aiosqlite:///{db_path}")
+        engine, session_factory = create_engine_and_sessionmaker(settings)
+        try:
+            async with session_factory() as session:
+                fk_state = await session.scalar(text("PRAGMA foreign_keys"))
+                assert fk_state == 1
+
+                now = datetime.now(UTC)
+                with __import__("pytest").raises(IntegrityError):
+                    await session.execute(
+                        text(
+                            "INSERT INTO library_entries "
+                            "(id, owner_id, movie_id, current_rating, watch_count, "
+                            "first_watched_at, last_watched_at, is_favorite, tags, "
+                            "created_at, updated_at) "
+                            "VALUES ('e_bad', 'u1', 'missing_movie', 5, 1, :ts, :ts, 0, '[]', "
+                            ":ts, :ts)"
+                        ),
+                        {"ts": now.isoformat()},
+                    )
+                await session.rollback()
+
+                movie = await upsert_from_catalog(
+                    session, CatalogMovie(tmdb_id=555555, title="Arrival", year=2016)
+                )
+                await session.commit()
+                # Verify idempotent upsert even when movie already exists.
+                merged = await upsert_from_catalog(
+                    session,
+                    CatalogMovie(
+                        tmdb_id=555555,
+                        title="Arrival",
+                        year=2016,
+                        director="Denis Villeneuve",
+                    ),
+                )
+                assert merged.id == movie.id
+                assert merged.director == "Denis Villeneuve"
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_verify())

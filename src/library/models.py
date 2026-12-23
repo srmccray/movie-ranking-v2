@@ -5,7 +5,17 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -17,7 +27,14 @@ class LibraryEntryModel(Base):
     """Owner-scoped movie library entry caching summary watch metadata."""
 
     __tablename__ = "library_entries"
-    __table_args__ = (UniqueConstraint("owner_id", "movie_id", name="uq_library_owner_movie"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "movie_id", name="uq_library_owner_movie"),
+        CheckConstraint(
+            "current_rating >= 1 AND current_rating <= 5",
+            name="ck_library_entries_current_rating",
+        ),
+        CheckConstraint("watch_count >= 1", name="ck_library_entries_watch_count"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     owner_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
@@ -50,6 +67,13 @@ class WatchEventModel(Base):
     __tablename__ = "watch_events"
     __table_args__ = (
         UniqueConstraint("library_entry_id", "external_key", name="uq_watch_entry_external_key"),
+        Index("ix_watch_events_owner_watched_id", "owner_id", "watched_at", "id"),
+        Index("ix_watch_events_owner_external_key", "owner_id", "external_key"),
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_watch_events_rating"),
+        CheckConstraint(
+            "watch_format IS NULL OR watch_format IN ('theater', 'home', 'airplane')",
+            name="ck_watch_events_watch_format",
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))

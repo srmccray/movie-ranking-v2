@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -16,10 +18,19 @@ class ProblemException(Exception):
     error_type: str = "https://movies.stephenmccray.com/problems/bad-request"
     title: str = "Bad Request"
 
-    def __init__(self, detail: str, *, headers: dict[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        detail: str,
+        *,
+        headers: dict[str, str] | None = None,
+        raw_headers: Sequence[tuple[bytes, bytes]] | None = None,
+    ) -> None:
         super().__init__(detail)
         self.detail = detail
         self.headers = headers or {}
+        self.raw_headers: tuple[tuple[bytes, bytes], ...] = (
+            tuple(raw_headers) if raw_headers else ()
+        )
 
 
 class UnauthorizedProblem(ProblemException):
@@ -54,6 +65,14 @@ class ConflictProblem(ProblemException):
     title = "Conflict"
 
 
+class ValidationProblem(ProblemException):
+    """422 Unprocessable Content RFC 7807 error."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    error_type = "https://movies.stephenmccray.com/problems/validation-error"
+    title = "Validation Error"
+
+
 class ServiceUnavailableProblem(ProblemException):
     """503 Service Unavailable RFC 7807 error."""
 
@@ -70,6 +89,7 @@ def _problem_response(
     title: str,
     detail: str,
     headers: dict[str, str] | None = None,
+    raw_headers: Sequence[tuple[bytes, bytes]] = (),
 ) -> JSONResponse:
     request_id = getattr(request.state, "request_id", None)
     payload: dict[str, object] = {
@@ -81,12 +101,15 @@ def _problem_response(
     }
     if request_id:
         payload["request_id"] = request_id
-    return JSONResponse(
+    response = JSONResponse(
         status_code=status_code,
         content=payload,
         media_type=_PROBLEM_MEDIA_TYPE,
         headers=headers,
     )
+    if raw_headers:
+        response.raw_headers.extend(raw_headers)
+    return response
 
 
 def register_problem_handlers(app: FastAPI) -> None:
@@ -101,6 +124,7 @@ def register_problem_handlers(app: FastAPI) -> None:
             title=exc.title,
             detail=exc.detail,
             headers=exc.headers,
+            raw_headers=exc.raw_headers,
         )
 
     @app.exception_handler(HTTPException)

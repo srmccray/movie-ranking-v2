@@ -105,36 +105,52 @@ class TmdbMovieMetadataAdapter:
         *,
         base_url: str = "https://api.themoviedb.org/3",
         transport: httpx.AsyncBaseTransport | None = None,
+        http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._transport = transport
+        self._http_client = http_client
+        self._owned_client: httpx.AsyncClient | None = None
+
+    def _get_client(self) -> httpx.AsyncClient:
+        if self._http_client is not None:
+            return self._http_client
+        if self._owned_client is None or self._owned_client.is_closed:
+            self._owned_client = httpx.AsyncClient(
+                base_url=self._base_url,
+                transport=self._transport,
+                timeout=10.0,
+            )
+        return self._owned_client
+
+    async def aclose(self) -> None:
+        """Close the internally managed httpx.AsyncClient if created."""
+        if self._owned_client is not None and not self._owned_client.is_closed:
+            await self._owned_client.aclose()
+            self._owned_client = None
 
     async def search_movies(self, query: str, page: int = 1) -> list[CatalogMovie]:
         cleaned = query.strip()
         if not cleaned:
             return []
-        async with httpx.AsyncClient(
-            base_url=self._base_url, transport=self._transport, timeout=10.0
-        ) as client:
-            resp = await client.get(
-                "/search/movie",
-                params={"api_key": self._api_key, "query": cleaned, "page": page},
-            )
-            resp.raise_for_status()
-            results = resp.json().get("results", [])
+        client = self._get_client()
+        resp = await client.get(
+            "/search/movie",
+            params={"api_key": self._api_key, "query": cleaned, "page": page},
+        )
+        resp.raise_for_status()
+        results = resp.json().get("results", [])
         return [_to_catalog_movie(item) for item in results if isinstance(item, dict)]
 
     async def get_movie(self, tmdb_id: int) -> CatalogMovie | None:
-        async with httpx.AsyncClient(
-            base_url=self._base_url, transport=self._transport, timeout=10.0
-        ) as client:
-            resp = await client.get(
-                f"/movie/{tmdb_id}",
-                params={"api_key": self._api_key, "append_to_response": "credits"},
-            )
-            if resp.status_code == 404:
-                return None
-            resp.raise_for_status()
-            payload = resp.json()
+        client = self._get_client()
+        resp = await client.get(
+            f"/movie/{tmdb_id}",
+            params={"api_key": self._api_key, "append_to_response": "credits"},
+        )
+        if resp.status_code == 404:
+            return None
+        resp.raise_for_status()
+        payload = resp.json()
         return _to_catalog_movie(payload) if isinstance(payload, dict) else None

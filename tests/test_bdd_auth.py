@@ -225,3 +225,74 @@ def then_invalid_webhook_401(wh_ctx: dict[str, object]) -> None:
         )
     )
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_failed_refresh_preserves_set_cookie_clear_headers(
+    test_settings: Settings,
+) -> None:
+    issuer = LocalIssuer(
+        issuer=test_settings.identity_issuer,
+        audience=test_settings.identity_client_id,
+    )
+
+    def _reject_refresh(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": "invalid_grant"})
+
+    app = create_app(
+        test_settings,
+        verifier=issuer.verifier(),
+        identity_http_transport=httpx.MockTransport(_reject_refresh),
+    )
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://testserver",
+            cookies={
+                "mr_access_token": "stale_acc",
+                "mr_refresh_token": "stale_ref",
+                "csrf_token": "csrf_ok",
+            },
+        ) as client:
+            resp = await client.post(
+                "/api/v1/auth/refresh",
+                headers={"X-CSRF-Token": "csrf_ok"},
+            )
+            assert resp.status_code == 401
+            assert resp.headers["content-type"].startswith("application/problem+json")
+            set_cookies = resp.headers.get_list("set-cookie")
+            joined = "\n".join(set_cookies)
+            for cookie_name in ("mr_access_token=", "mr_refresh_token=", "csrf_token="):
+                assert cookie_name in joined
+            assert any(
+                "Max-Age=0" in header or "expires=" in header.lower() for header in set_cookies
+            )
+    finally:
+        await app.state.engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_invalid_webhook_owner_id_returns_422_validation_problem(
+    test_settings: Settings,
+) -> None:
+    issuer = LocalIssuer(
+        issuer=test_settings.identity_issuer,
+        audience=test_settings.identity_client_id,
+    )
+    app = create_app(test_settings, verifier=issuer.verifier())
+    try:
+        body, headers = sign_test_webhook(
+            test_settings.identity_webhook_secret,
+            "user.deleted",
+            {"user_id": "bad\x00owner"},
+            event_id="evt_bad_owner",
+        )
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://testserver",
+        ) as client:
+            resp = await client.post("/api/v1/webhooks/identity", content=body, headers=headers)
+            assert resp.status_code == 422
+            assert resp.json()["title"] == "Validation Error"
+    finally:
+        await app.state.engine.dispose()

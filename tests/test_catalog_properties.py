@@ -101,3 +101,24 @@ def test_tmdb_adapter_extracts_credits_and_treats_zero_financials_as_none() -> N
     assert movie.revenue == 714444358
     assert movie.imdb_id == "tt15239678"
     assert movie.backdrop_url == "https://image.tmdb.org/t/p/w780/backdrop.jpg"
+
+
+@pytest.mark.asyncio
+async def test_tmdb_adapter_reuses_pooled_client_and_closes_cleanly() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/search/movie"):
+            return httpx.Response(
+                200, json={"results": [{"id": 693134, "title": "Dune: Part Two"}]}
+            )
+        return httpx.Response(200, json={"id": 693134, "title": "Dune: Part Two"})
+
+    adapter = TmdbMovieMetadataAdapter("test-key", transport=httpx.MockTransport(handler))
+    found = await adapter.search_movies("Dune")
+    first_client = adapter._owned_client
+    detail = await adapter.get_movie(693134)
+    assert len(found) == 1 and detail is not None
+    assert first_client is not None
+    assert adapter._owned_client is first_client
+    assert not first_client.is_closed
+    await adapter.aclose()
+    assert first_client.is_closed

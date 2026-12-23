@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.database import get_db_session
-from core.errors import NotFoundProblem
+from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_schemas import BulkEditWatchesRequestDTO, BulkEditWatchesResponseDTO
 from library.domain import merge_entry_tags, merge_watched_with, normalize_watch_format
@@ -31,10 +31,7 @@ def build_bulk_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> A
     ) -> BulkEditWatchesResponseDTO:
         unique_ids = list(dict.fromkeys(w.strip() for w in body.watch_ids if w.strip()))
         if not unique_ids:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="watch_ids must contain at least one non-empty ID.",
-            )
+            raise ValidationProblem("watch_ids must contain at least one non-empty ID.")
 
         watch_rows = list(
             (
@@ -84,9 +81,7 @@ def build_bulk_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> A
                     entry.tags = list(merge_entry_tags(entry.tags, body.add_tags))
         except ValueError as exc:
             await session.rollback()
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-            ) from exc
+            raise ValidationProblem(str(exc)) from exc
 
         await session.commit()
         for entry in entries_by_id.values():

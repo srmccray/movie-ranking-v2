@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Literal
+
+from core.time import utc_date
 
 if TYPE_CHECKING:
     from analytics.wrapped_chapters import (
@@ -46,9 +48,7 @@ class WrappedWatchSample:
     @property
     def watched_date(self) -> date:
         """Return UTC calendar date of the watch."""
-        dt = self.watched_at
-        utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
-        return utc_dt.date()
+        return utc_date(self.watched_at)
 
 
 @dataclass(frozen=True, slots=True)

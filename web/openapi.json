@@ -147,6 +147,31 @@
         "title": "AnchoredPersonDTO",
         "type": "object"
       },
+      "AuthMeResponseDTO": {
+        "description": "Typed response for GET /api/v1/auth/me.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner_id"
+        ],
+        "title": "AuthMeResponseDTO",
+        "type": "object"
+      },
       "BudgetScaleAnalyticsDTO": {
         "properties": {
           "biggest_box_office": {
@@ -1047,6 +1072,11 @@
           "watch_format": {
             "anyOf": [
               {
+                "enum": [
+                  "theater",
+                  "home",
+                  "airplane"
+                ],
                 "type": "string"
               },
               {
@@ -1252,6 +1282,36 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponseDTO": {
+        "description": "Typed response for GET /healthz.",
+        "properties": {
+          "db_checked": {
+            "title": "Db Checked",
+            "type": "boolean"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "env",
+          "db_checked"
+        ],
+        "title": "HealthResponseDTO",
         "type": "object"
       },
       "HeroSummaryDTO": {
@@ -1742,6 +1802,11 @@
           "watch_format": {
             "anyOf": [
               {
+                "enum": [
+                  "theater",
+                  "home",
+                  "airplane"
+                ],
                 "type": "string"
               },
               {
@@ -3043,12 +3108,22 @@
             "type": "integer"
           },
           "source": {
+            "enum": [
+              "manual",
+              "prime_import",
+              "v1_migration"
+            ],
             "title": "Source",
             "type": "string"
           },
           "watch_format": {
             "anyOf": [
               {
+                "enum": [
+                  "theater",
+                  "home",
+                  "airplane"
+                ],
                 "type": "string"
               },
               {
@@ -3189,6 +3264,11 @@
             "title": "Runtime Minutes"
           },
           "source": {
+            "enum": [
+              "manual",
+              "prime_import",
+              "v1_migration"
+            ],
             "title": "Source",
             "type": "string"
           },
@@ -3214,6 +3294,11 @@
           "watch_format": {
             "anyOf": [
               {
+                "enum": [
+                  "theater",
+                  "home",
+                  "airplane"
+                ],
                 "type": "string"
               },
               {
@@ -3276,6 +3361,35 @@
           "total_watches"
         ],
         "title": "WatchTileDTO",
+        "type": "object"
+      },
+      "WebhookReceiptDTO": {
+        "description": "Typed response for POST /api/v1/webhooks/identity.",
+        "properties": {
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "purged_rows": {
+            "title": "Purged Rows",
+            "type": "integer"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          }
+        },
+        "required": [
+          "received",
+          "event_id",
+          "duplicate",
+          "purged_rows"
+        ],
+        "title": "WebhookReceiptDTO",
         "type": "object"
       },
       "WeekdayPointDTO": {
@@ -4193,9 +4307,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Me Api V1 Auth Me Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/AuthMeResponseDTO"
                 }
               }
             },
@@ -4995,9 +5107,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Receive Identity Webhook Api V1 Webhooks Identity Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/WebhookReceiptDTO"
                 }
               }
             },
@@ -5030,9 +5140,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Healthz Healthz Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/HealthResponseDTO"
                 }
               }
             },

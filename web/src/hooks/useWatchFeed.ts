@@ -5,6 +5,7 @@ import {
   type LibraryEntry,
   type WatchFeedPage,
   type WatchFilters,
+  type WatchTile,
 } from "../api/client";
 import type { WatchSort } from "../components/LibraryView";
 
@@ -154,7 +155,7 @@ export function useWatchFeed() {
                 : tile.would_not_rewatch,
             watch_format:
               sameWatch && payload.watch_format !== undefined
-                ? payload.watch_format
+                ? (payload.watch_format as WatchTile["watch_format"])
                 : tile.watch_format,
             watched_with:
               sameWatch && payload.watched_with !== undefined

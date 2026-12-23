@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, date, datetime
 
 from sqlalchemy import JSON, BigInteger, Date, DateTime, Float, Integer, String, Text, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -106,6 +107,17 @@ async def upsert_from_catalog(session: AsyncSession, movie: CatalogMovie) -> Mov
         updated_at=now,
     )
     _apply_catalog_fields(created, movie, now)
-    session.add(created)
-    await session.flush()
-    return created
+    try:
+        async with session.begin_nested():
+            session.add(created)
+            await session.flush()
+            return created
+    except IntegrityError:
+        existing_after = await session.scalar(
+            select(MovieModel).where(MovieModel.tmdb_id == movie.tmdb_id)
+        )
+        assert existing_after is not None
+        merged = merge_catalog_metadata(existing_after.to_catalog_movie(), movie)
+        _apply_catalog_fields(existing_after, merged, now)
+        await session.flush()
+        return existing_after

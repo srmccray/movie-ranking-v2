@@ -6,10 +6,11 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Literal, cast
 
 from core.owner import OwnerId
+from core.time import normalize_utc
 
 WatchSource = Literal["manual", "prime_import", "v1_migration"]
 WatchFormat = Literal["theater", "home", "airplane"]
@@ -20,13 +21,6 @@ MAX_TAG_LEN = 32
 MAX_WATCHED_WITH = 12
 MAX_COMPANION_LEN = 32
 _TAG_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
-
-
-def normalize_utc(value: datetime) -> datetime:
-    """Normalize any datetime into timezone-aware UTC."""
-    if value.tzinfo is None:
-        return value.replace(tzinfo=UTC)
-    return value.astimezone(UTC)
 
 
 def normalize_watch_format(raw: str | None) -> WatchFormat | None:
