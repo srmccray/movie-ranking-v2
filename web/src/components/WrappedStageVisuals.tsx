@@ -93,8 +93,8 @@ export function WrappedGenreAuraSvg({ genres }: { genres: WrappedResponse["genre
     <div className="wrapped-genre-aura-box">
       <svg
         aria-hidden="true"
-        width="144"
-        height="144"
+        width="212"
+        height="212"
         viewBox="0 0 160 160"
         className="wrapped-genre-aura-svg"
       >

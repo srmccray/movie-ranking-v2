@@ -229,11 +229,13 @@ export function WrappedSlideCard({
       )}
 
       {slideId === "podium" && (
-        <>
-          <span className="wrapped-kicker">Hall of Fame</span>
-          <h3 className="wrapped-hero-stat">Top Rated Podium</h3>
+        <div className="wrapped-showcase-center">
+          <div className="wrapped-showcase-head">
+            <span className="wrapped-kicker">Hall of Fame</span>
+            <h3 className="wrapped-hero-stat">Top Rated Podium</h3>
+          </div>
           <WrappedPodiumCollage podium={report.podium} />
-        </>
+        </div>
       )}
 
       {isFinalSlide && (
