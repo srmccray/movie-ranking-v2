@@ -11,19 +11,37 @@ from core.time import utc_date
 
 
 @dataclass(frozen=True, slots=True)
-class WatchAnalyticsSample:
-    """Pure projection of a watch event joined with movie metadata."""
+class AnalyticsWatchSample:
+    """Canonical pure projection of a watch event joined with movie & entry metadata."""
 
     movie_id: str
     watched_at: datetime
     rating: int
     genre_ids: tuple[int, ...] = ()
     runtime_minutes: int | None = None
+    title: str = ""
+    year: int | None = None
+    poster_url: str | None = None
+    director: str | None = None
+    top_cast: tuple[str, ...] = ()
+    vote_average: float | None = None
+    vote_count: int | None = None
+    original_language: str | None = None
+    watch_format: str | None = None
+    would_not_rewatch: bool = False
+    is_favorite: bool = False
+    tags: tuple[str, ...] = ()
+    watched_with: tuple[str, ...] = ()
+    budget: int | None = None
+    revenue: int | None = None
 
     @property
     def watched_date(self) -> date:
         """Return UTC calendar date of the watch."""
         return utc_date(self.watched_at)
+
+
+WatchAnalyticsSample = AnalyticsWatchSample
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,9 +94,6 @@ def longest_streak(dates: set[date]) -> int:
     return longest
 
 
-_longest_streak = longest_streak
-
-
 def compute_summary_stats(samples: Sequence[WatchAnalyticsSample]) -> SummaryStats:
     """Compute summary viewing statistics across all watch samples."""
     if not samples:
@@ -95,7 +110,7 @@ def compute_summary_stats(samples: Sequence[WatchAnalyticsSample]) -> SummarySta
     total_rewatches = max(0, total_watches - unique_movies)
     avg_rating = round(sum(s.rating for s in samples) / total_watches, 2)
     total_runtime = sum(s.runtime_minutes or 0 for s in samples)
-    streak = _longest_streak({s.watched_date for s in samples})
+    streak = longest_streak({s.watched_date for s in samples})
     return SummaryStats(
         unique_movies=unique_movies,
         total_watches=total_watches,

@@ -74,6 +74,7 @@ def check_ddd_purity(root: Path) -> list[str]:
         root / "src" / "core" / "owner.py",
         root / "src" / "core" / "pkce.py",
         root / "src" / "analytics" / "dashboard_companions_scale.py",
+        root / "src" / "analytics" / "dimensions.py",
         root / "src" / "analytics" / "drilldown.py",
         root / "src" / "analytics" / "drilldown_matchers.py",
         root / "src" / "analytics" / "wrapped.py",

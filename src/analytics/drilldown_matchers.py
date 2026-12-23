@@ -8,7 +8,7 @@ from typing import Literal
 
 from analytics.dashboard_companions_scale import BUDGET_TIER_SPECS, match_budget_tier
 from analytics.dashboard_models import DashboardWatchSample
-from analytics.dashboard_sections import _RUNTIME_BUCKETS
+from analytics.dimensions import RUNTIME_BUCKETS, movie_decade
 
 DrilldownKind = Literal[
     "genre",
@@ -164,11 +164,7 @@ def match_drilldown_samples(
         target_dec = _parse_decade_target(clean)
         if target_dec is None:
             return [], clean
-        matched = [
-            s
-            for s in scoped
-            if s.year is not None and s.year >= 1880 and (s.year // 10) * 10 == target_dec
-        ]
+        matched = [s for s in scoped if movie_decade(s.year) == target_dec]
         return matched, f"{target_dec}s"
 
     if kind in ("day", "rating", "month", "weekday"):
@@ -180,7 +176,7 @@ def match_drilldown_samples(
         return matched, _FORMAT_LABELS.get(low, f"{clean.capitalize()} Watches")
 
     if kind == "runtime":
-        bucket = next((b for b in _RUNTIME_BUCKETS if b[0] == clean), None)
+        bucket = next((b for b in RUNTIME_BUCKETS if b[0] == clean), None)
         if bucket is None:
             return [], clean
         bucket_label, lo, hi = bucket

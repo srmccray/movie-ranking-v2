@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from collections.abc import Sequence
 
 from analytics.dashboard_models import (
@@ -17,12 +17,12 @@ from analytics.dashboard_models import (
     RuntimeBucketPoint,
     TagCountPoint,
 )
-
-_RUNTIME_BUCKETS = (
-    ("<90m", 0, 89),
-    ("90-119m", 90, 119),
-    ("120-149m", 120, 149),
-    ("150m+", 150, 10_000),
+from analytics.dimensions import (
+    RUNTIME_BUCKETS,
+    compute_movie_tag_counts,
+    compute_tmdb_deltas,
+    group_people_samples,
+    movie_decade,
 )
 
 
@@ -32,8 +32,9 @@ def compute_decades(
     """Compute M3 dynamic release decade distribution and Golden Decade."""
     by_decade: dict[int, list[DashboardWatchSample]] = defaultdict(list)
     for s in scoped:
-        if s.year is not None and s.year >= 1880:
-            by_decade[(s.year // 10) * 10].append(s)
+        dec = movie_decade(s.year)
+        if dec is not None:
+            by_decade[dec].append(s)
 
     stats = [
         DecadeStat(
@@ -53,12 +54,7 @@ def compute_decades(
 
 def compute_calibration(scoped: Sequence[DashboardWatchSample]) -> CriticCalibration:
     """Compute M4 user rating vs TMDB vote_average/2 calibration and callouts."""
-    deltas: list[tuple[float, DashboardWatchSample, float]] = []
-    for s in scoped:
-        if s.vote_average is not None and s.vote_average > 0:
-            tmdb_five = round(s.vote_average / 2.0, 2)
-            delta = round(s.rating - tmdb_five, 2)
-            deltas.append((delta, s, tmdb_five))
+    deltas, mean_delta = compute_tmdb_deltas(scoped)
     if not deltas:
         return CriticCalibration(
             mean_delta=None,
@@ -71,7 +67,6 @@ def compute_calibration(scoped: Sequence[DashboardWatchSample]) -> CriticCalibra
             consensus_favorite=None,
         )
 
-    mean_delta = round(sum(d for d, _, _ in deltas) / len(deltas), 2)
     total_cmp = len(deltas)
     higher_cnt = sum(1 for d, _, _ in deltas if d > 0.25)
     aligned_cnt = sum(1 for d, _, _ in deltas if abs(d) <= 0.25)
@@ -139,17 +134,8 @@ def compute_people_leaders(
     samples: Sequence[DashboardWatchSample], *, is_cast: bool, limit: int = 5
 ) -> tuple[AnchoredPersonStat, ...]:
     """Compute M6 poster-anchored top directors or cast members."""
-    grouped: dict[str, list[DashboardWatchSample]] = defaultdict(list)
-    for s in samples:
-        names = s.top_cast if is_cast else ((s.director,) if s.director else ())
-        for raw_name in names:
-            clean = raw_name.strip()
-            if clean:
-                grouped[clean].append(s)
-
     leaders: list[AnchoredPersonStat] = []
-    for name, items in grouped.items():
-        avg = round(sum(i.rating for i in items) / len(items), 2)
+    for name, items, avg in group_people_samples(samples, is_cast=is_cast)[:limit]:
         anchor = max(items, key=lambda i: (bool(i.poster_url), i.rating, i.watched_at))
         leaders.append(
             AnchoredPersonStat(
@@ -161,8 +147,7 @@ def compute_people_leaders(
                 anchor_poster_url=anchor.poster_url,
             )
         )
-    leaders.sort(key=lambda p: (-p.watches, -p.average_rating, p.name))
-    return tuple(leaders[:limit])
+    return tuple(leaders)
 
 
 def compute_rewatched_movies(
@@ -215,7 +200,7 @@ def compute_formats_and_buckets(
     rt_samples = [s for s in scoped if s.runtime_minutes is not None and s.runtime_minutes > 0]
     rt_total = len(rt_samples) or 1
     runtime_buckets: list[RuntimeBucketPoint] = []
-    for label, lo, hi in _RUNTIME_BUCKETS:
+    for label, lo, hi in RUNTIME_BUCKETS:
         matched = [s.rating for s in rt_samples if lo <= (s.runtime_minutes or 0) <= hi]
         runtime_buckets.append(
             RuntimeBucketPoint(
@@ -241,17 +226,7 @@ def compute_formats_and_buckets(
         for lang, ratings in sorted(lang_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:6]
     )
 
-    seen_movie_tags: set[str] = set()
-    tag_counts: Counter[str] = Counter()
-    for s in scoped:
-        if s.movie_id in seen_movie_tags:
-            continue
-        seen_movie_tags.add(s.movie_id)
-        for t in s.tags:
-            if t:
-                tag_counts[t] += 1
     top_tags = tuple(
-        TagCountPoint(tag=t, watches=c)
-        for t, c in sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        TagCountPoint(tag=t, watches=c) for t, c in compute_movie_tag_counts(scoped, limit=8)
     )
     return formats, tuple(runtime_buckets), languages, top_tags

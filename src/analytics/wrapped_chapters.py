@@ -5,106 +5,47 @@ from __future__ import annotations
 import calendar
 from collections import Counter, defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
 from typing import Literal
 
+from analytics.dimensions import (
+    compute_movie_tag_counts,
+    compute_tmdb_deltas,
+    group_companion_samples,
+)
 from analytics.wrapped_models import (
+    CrewChapter,
+    DudsChapter,
+    HitsChapter,
+    HotTakesChapter,
+    MarathonDay,
     MovieHighlight,
     PersonStat,
     PosterSample,
+    RhythmChapter,
+    WorldLanguageStat,
+    WorldPassport,
+    WrappedTagStat,
     WrappedWatchSample,
 )
 from analytics.wrapped_posters import select_person_sample_movies
 
-
-@dataclass(frozen=True, slots=True)
-class MarathonDay:
-    """Single busiest day in the Wrapped period."""
-
-    date: str
-    watch_count: int
-    total_minutes: int
-    posters: tuple[PosterSample, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class RhythmChapter:
-    """Viewing rhythm, marathon day, and runtime extremes."""
-
-    signature_weekday: str
-    weekday_counts: tuple[int, ...]
-    marathon_day: MarathonDay | None
-    longest_movie: MovieHighlight | None
-    shortest_movie: MovieHighlight | None
-
-
-@dataclass(frozen=True, slots=True)
-class HitsChapter:
-    """5-star hits spotlight."""
-
-    five_star_count: int
-    hit_rate_pct: float
-    movies: tuple[PosterSample, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class DudsChapter:
-    """1-star duds or tough-watches fallback chapter."""
-
-    mode: Literal["one_star", "tough_watches"]
-    title: str
-    count: int
-    wasted_hours: float
-    one_and_done_count: int
-    movies: tuple[PosterSample, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class HotTakesChapter:
-    """Critic hot takes vs TMDB consensus."""
-
-    persona_title: str
-    mean_delta: float
-    compared_count: int
-    underrated_gem: MovieHighlight | None
-    hot_take: MovieHighlight | None
-
-
-@dataclass(frozen=True, slots=True)
-class WrappedTagStat:
-    """Top tag frequency inside Wrapped."""
-
-    tag: str
-    watch_count: int
-
-
-@dataclass(frozen=True, slots=True)
-class CrewChapter:
-    """Viewing companions and top tags breakdown."""
-
-    top_companion: PersonStat | None
-    companions: tuple[PersonStat, ...]
-    solo_pct: float
-    crew_pct: float
-    top_tags: tuple[WrappedTagStat, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class WorldLanguageStat:
-    """Language share inside World Passport."""
-
-    language: str
-    watch_count: int
-    share_pct: float
-
-
-@dataclass(frozen=True, slots=True)
-class WorldPassport:
-    """World cinema passport summary for the Eras chapter."""
-
-    language_count: int
-    non_english_pct: float
-    top_languages: tuple[WorldLanguageStat, ...]
+__all__ = [
+    "CrewChapter",
+    "DudsChapter",
+    "HitsChapter",
+    "HotTakesChapter",
+    "MarathonDay",
+    "RhythmChapter",
+    "WorldLanguageStat",
+    "WorldPassport",
+    "WrappedTagStat",
+    "compute_crew_chapter",
+    "compute_duds_chapter",
+    "compute_hits_chapter",
+    "compute_hot_takes_chapter",
+    "compute_rhythm_chapter",
+    "compute_world_passport",
+]
 
 
 def _unique_posters(
@@ -226,16 +167,9 @@ def compute_duds_chapter(scoped: Sequence[WrappedWatchSample]) -> DudsChapter | 
 
 def compute_hot_takes_chapter(scoped: Sequence[WrappedWatchSample]) -> HotTakesChapter | None:
     """Compute Critic Hot Takes chapter when any watch diverges >= 0.5 from TMDB."""
-    deltas: list[tuple[float, WrappedWatchSample, float]] = []
-    for s in scoped:
-        if s.vote_average is not None and s.vote_average > 0:
-            tmdb_five = round(s.vote_average / 2.0, 2)
-            delta = round(s.rating - tmdb_five, 2)
-            deltas.append((delta, s, tmdb_five))
-    if not any(abs(d) >= 0.5 for d, _, _ in deltas):
+    deltas, mean_delta = compute_tmdb_deltas(scoped)
+    if mean_delta is None or not any(abs(d) >= 0.5 for d, _, _ in deltas):
         return None
-
-    mean_delta = round(sum(d for d, _, _ in deltas) / len(deltas), 2)
     if mean_delta >= 0.5:
         persona = "Generous Optimist"
     elif mean_delta <= -0.5:
@@ -278,25 +212,7 @@ def compute_crew_chapter(scoped: Sequence[WrappedWatchSample]) -> CrewChapter | 
     """Compute Movie Crew & Tags chapter when companions or tags are present."""
     if not scoped:
         return None
-    solo_count = sum(1 for s in scoped if not any(w.strip() for w in s.watched_with))
-    total = len(scoped)
-    solo_pct = round((solo_count / total) * 100, 1)
-    crew_pct = round(max(0.0, 100.0 - solo_pct), 1)
-
-    grouped: dict[str, list[WrappedWatchSample]] = defaultdict(list)
-    display_names: dict[str, str] = {}
-    for s in scoped:
-        seen_in_watch: set[str] = set()
-        for raw_name in s.watched_with:
-            clean = raw_name.strip()
-            if not clean:
-                continue
-            low = clean.lower()
-            if low in seen_in_watch:
-                continue
-            seen_in_watch.add(low)
-            display_names.setdefault(low, clean)
-            grouped[low].append(s)
+    _, _, solo_pct, crew_pct, display_names, grouped = group_companion_samples(scoped)
 
     companions = tuple(
         sorted(
@@ -313,18 +229,9 @@ def compute_crew_chapter(scoped: Sequence[WrappedWatchSample]) -> CrewChapter | 
         )[:5]
     )
 
-    seen_movie_tags: set[str] = set()
-    tag_counts: Counter[str] = Counter()
-    for s in scoped:
-        if s.movie_id in seen_movie_tags:
-            continue
-        seen_movie_tags.add(s.movie_id)
-        for t in s.tags:
-            if t.strip():
-                tag_counts[t.strip()] += 1
     top_tags = tuple(
         WrappedTagStat(tag=t, watch_count=c)
-        for t, c in sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        for t, c in compute_movie_tag_counts(scoped, limit=8)
     )
 
     if not companions and not top_tags:

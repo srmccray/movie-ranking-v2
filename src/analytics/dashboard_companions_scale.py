@@ -14,6 +14,7 @@ from analytics.dashboard_models import (
     CompanionAnalytics,
     DashboardWatchSample,
 )
+from analytics.dimensions import group_companion_samples
 
 BudgetTierKey = Literal["indie", "mid", "tentpole", "mega"]
 
@@ -53,28 +54,25 @@ def compute_companion_analytics(
     scoped: Sequence[DashboardWatchSample], *, limit: int = 8
 ) -> CompanionAnalytics:
     """Compute Solo vs. Crew splits and top poster-anchored viewing companions."""
-    solo = [s for s in scoped if not any(w.strip() for w in s.watched_with)]
-    crew = [s for s in scoped if any(w.strip() for w in s.watched_with)]
-    total = len(scoped)
-    solo_pct = round((len(solo) / total) * 100, 1) if total else 0.0
-    crew_pct = round(max(0.0, 100.0 - solo_pct), 1) if total else 0.0
-    solo_avg = round(sum(s.rating for s in solo) / len(solo), 2) if solo else 0.0
-    crew_avg = round(sum(s.rating for s in crew) / len(crew), 2) if crew else 0.0
-
-    grouped: dict[str, list[DashboardWatchSample]] = defaultdict(list)
-    display_names: dict[str, str] = {}
-    for s in crew:
-        seen_in_watch: set[str] = set()
-        for raw_name in s.watched_with:
-            clean = raw_name.strip()
-            if not clean:
-                continue
-            low = clean.lower()
-            if low in seen_in_watch:
-                continue
-            seen_in_watch.add(low)
-            display_names.setdefault(low, clean)
-            grouped[low].append(s)
+    solo_cnt, crew_cnt, solo_pct, crew_pct, display_names, grouped = group_companion_samples(
+        scoped
+    )
+    solo_avg = (
+        round(
+            sum(s.rating for s in scoped if not any(w.strip() for w in s.watched_with)) / solo_cnt,
+            2,
+        )
+        if solo_cnt
+        else 0.0
+    )
+    crew_avg = (
+        round(
+            sum(s.rating for s in scoped if any(w.strip() for w in s.watched_with)) / crew_cnt,
+            2,
+        )
+        if crew_cnt
+        else 0.0
+    )
 
     leaders: list[AnchoredPersonStat] = []
     for low, items in grouped.items():
@@ -92,8 +90,8 @@ def compute_companion_analytics(
         )
     leaders.sort(key=lambda c: (-c.watches, -c.average_rating, c.name.lower()))
     return CompanionAnalytics(
-        solo_watches=len(solo),
-        crew_watches=len(crew),
+        solo_watches=solo_cnt,
+        crew_watches=crew_cnt,
         solo_pct=solo_pct,
         crew_pct=crew_pct,
         solo_avg_rating=solo_avg,

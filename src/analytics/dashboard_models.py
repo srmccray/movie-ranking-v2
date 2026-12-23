@@ -3,42 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
-from analytics.domain import GenreStat
-from core.time import utc_date
+from analytics.domain import AnalyticsWatchSample, GenreStat
 
 DashboardScope = Literal["all", "rolling_12m", "year"]
-
-
-@dataclass(frozen=True, slots=True)
-class DashboardWatchSample:
-    """Pure projection of a watch event joined with cached MovieModel & LibraryEntry columns."""
-
-    movie_id: str
-    title: str
-    year: int | None
-    poster_url: str | None
-    watched_at: datetime
-    rating: int
-    genre_ids: tuple[int, ...] = ()
-    runtime_minutes: int | None = None
-    director: str | None = None
-    top_cast: tuple[str, ...] = ()
-    vote_average: float | None = None
-    original_language: str | None = None
-    watch_format: str | None = None
-    is_favorite: bool = False
-    tags: tuple[str, ...] = ()
-    watched_with: tuple[str, ...] = ()
-    budget: int | None = None
-    revenue: int | None = None
-
-    @property
-    def watched_date(self) -> date:
-        """Return UTC calendar date of the watch."""
-        return utc_date(self.watched_at)
+DashboardWatchSample = AnalyticsWatchSample
 
 
 @dataclass(frozen=True, slots=True)

@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import calendar
-from collections import Counter, defaultdict
+from collections import Counter
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
+from analytics.dimensions import (
+    compute_basic_watch_totals,
+    group_people_samples,
+    resolve_time_scope,
+)
 from analytics.domain import (
     GenreStat,
-    WatchAnalyticsSample,
     compute_genre_breakdown,
-    longest_streak,
 )
 from analytics.wrapped_chapters import (
     compute_crew_chapter,
@@ -87,29 +90,14 @@ def _derive_archetype(
 def _compute_people_stats(
     samples: Sequence[WrappedWatchSample], *, is_cast: bool, limit: int
 ) -> tuple[PersonStat, ...]:
-    grouped: dict[str, list[WrappedWatchSample]] = defaultdict(list)
-    for s in samples:
-        names = s.top_cast if is_cast else ((s.director,) if s.director else ())
-        for raw_name in names:
-            name = raw_name.strip()
-            if name:
-                grouped[name].append(s)
-    ranked = sorted(
-        grouped.items(),
-        key=lambda item: (
-            -len(item[1]),
-            -round(sum(x.rating for x in item[1]) / len(item[1]), 2),
-            item[0],
-        ),
-    )[:limit]
     return tuple(
         PersonStat(
             name=name,
             watch_count=len(items),
-            average_rating=round(sum(x.rating for x in items) / len(items), 2),
+            average_rating=avg,
             sample_movies=select_person_sample_movies(items, limit=3),
         )
-        for name, items in ranked
+        for name, items, avg in group_people_samples(samples, is_cast=is_cast)[:limit]
     )
 
 
@@ -201,18 +189,14 @@ def compute_wrapped_report(
 ) -> WrappedReport:
     """Compute a deterministic Year-in-Review report for a year or all-time."""
     fallback_year = default_year if default_year is not None else datetime.now(UTC).year
-    available_years = tuple(sorted({s.watched_date.year for s in samples}, reverse=True))
-    selected_year: int | None
-    if scope == "all":
-        selected_year = None
-        scoped = list(samples)
-    else:
-        selected_year = (
-            requested_year
-            if requested_year is not None
-            else (available_years[0] if available_years else fallback_year)
-        )
-        scoped = [s for s in samples if s.watched_date.year == selected_year]
+    scoped, selected_year, available_years, _, _ = resolve_time_scope(
+        samples,
+        scope=scope,
+        requested_year=requested_year,
+        reference_date=date(fallback_year, 12, 31),
+        include_reference_year=False,
+        default_to_latest_active_year=True,
+    )
 
     if not scoped:
         return WrappedReport(
@@ -239,13 +223,15 @@ def compute_wrapped_report(
             slides_available=(),
         )
 
-    unique_movies = len({s.movie_id for s in scoped})
-    total_watches = len(scoped)
-    total_rewatches = max(0, total_watches - unique_movies)
-    total_runtime = sum(s.runtime_minutes or 0 for s in scoped)
-    total_hours = round(total_runtime / 60.0, 1)
-    avg_rating = round(sum(s.rating for s in scoped) / total_watches, 2)
-    streak = longest_streak({s.watched_date for s in scoped})
+    (
+        total_watches,
+        unique_movies,
+        total_rewatches,
+        total_runtime,
+        total_hours,
+        avg_rating,
+        streak,
+    ) = compute_basic_watch_totals(scoped)
 
     month_counts: Counter[int] = Counter(s.watched_date.month for s in scoped)
     top_month_num, top_month_count = min(month_counts.items(), key=lambda pair: (-pair[1], pair[0]))
@@ -255,17 +241,7 @@ def compute_wrapped_report(
         watch_count=top_month_count,
     )
 
-    analytics_samples = [
-        WatchAnalyticsSample(
-            movie_id=s.movie_id,
-            watched_at=s.watched_at,
-            rating=s.rating,
-            genre_ids=s.genre_ids,
-            runtime_minutes=s.runtime_minutes,
-        )
-        for s in scoped
-    ]
-    base_genres = tuple(compute_genre_breakdown(analytics_samples, genre_names_map)[:6])
+    base_genres = tuple(compute_genre_breakdown(scoped, genre_names_map)[:6])
     genres, top_genre_posters = curate_genre_posters(scoped, base_genres, triptych_limit=3)
     archetype = _derive_archetype(
         base_genres,

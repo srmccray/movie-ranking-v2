@@ -37,40 +37,38 @@ describe("Single-Flight Token Refresh & Session-Expiry Recovery (TASK-0039)", ()
       if (!refreshed) {
         return mockJsonResponse({ detail: "Token verification failed: Signature has expired" }, 401);
       }
-      if (url.endsWith("/stats")) {
+      if (url.startsWith("/api/v1/analytics/dashboard")) {
         return mockJsonResponse({
-          unique_movies: 1,
-          total_watches: 1,
-          total_rewatches: 0,
-          average_rating: 5,
-          total_runtime_minutes: 120,
-          longest_streak_days: 1,
+          scope: "all",
+          selected_year: null,
+          available_years: [2026],
+          hero: { total_watches: 1 },
         });
       }
-      if (url.endsWith("/activity")) {
-        return mockJsonResponse({ start_date: "2026-01-01", end_date: "2026-12-21", activity: [] });
+      if (url.startsWith("/api/v1/analytics/wrapped")) {
+        return mockJsonResponse({ selected_year: 2026, scope: "year", total_watches: 1 });
       }
-      if (url.endsWith("/genres")) {
-        return mockJsonResponse({ genres: [] });
+      if (url === "/api/v1/library/vocabulary") {
+        return mockJsonResponse({ tags: [], watched_with: [] });
       }
-      if (url.endsWith("/ratings")) {
-        return mockJsonResponse({ distribution: [] });
+      if (url.startsWith("/api/v1/library/watches")) {
+        return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
       }
       return mockJsonResponse({ detail: "Unexpected" }, 404);
     });
 
-    const [s, a, g, r] = await Promise.all([
-      api.getStats(),
-      api.getActivity(),
-      api.getGenres(),
-      api.getRatings(),
+    const [dash, wrapped, vocab, feed] = await Promise.all([
+      api.getAnalyticsDashboard({ scope: "all" }),
+      api.getWrapped({ year: 2026, scope: "year" }),
+      api.getVocabulary(),
+      api.listWatches(1, 12),
     ]);
 
     expect(refreshCount).toBe(1);
-    expect(s.total_watches).toBe(1);
-    expect(a.activity).toEqual([]);
-    expect(g.genres).toEqual([]);
-    expect(r.distribution).toEqual([]);
+    expect(dash.hero.total_watches).toBe(1);
+    expect(wrapped.total_watches).toBe(1);
+    expect(vocab.tags).toEqual([]);
+    expect(feed.items).toEqual([]);
   });
 
   it("silently refreshes /api/v1/auth/me when csrf_token exists, and skips refresh for anonymous boot", async () => {

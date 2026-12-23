@@ -35,15 +35,14 @@ async def an_ctx(test_settings: Settings) -> AsyncIterator[dict[str, object]]:
     await app.state.engine.dispose()
 
 
-def _fetch_all_analytics(client: httpx.AsyncClient, headers: dict[str, str]) -> dict[str, object]:
-    loop = asyncio.get_event_loop()
-    stats = loop.run_until_complete(client.get("/api/v1/analytics/stats", headers=headers))
-    activity = loop.run_until_complete(
-        client.get("/api/v1/analytics/activity", params={"today": "2026-12-20"}, headers=headers)
+def _fetch_dashboard(client: httpx.AsyncClient, headers: dict[str, str]) -> httpx.Response:
+    return asyncio.get_event_loop().run_until_complete(
+        client.get(
+            "/api/v1/analytics/dashboard",
+            params={"today": "2026-12-20"},
+            headers=headers,
+        )
     )
-    genres = loop.run_until_complete(client.get("/api/v1/analytics/genres", headers=headers))
-    ratings = loop.run_until_complete(client.get("/api/v1/analytics/ratings", headers=headers))
-    return {"stats": stats, "activity": activity, "genres": genres, "ratings": ratings}
 
 
 @given("an authenticated owner with no watched movies", target_fixture="ctx")
@@ -51,29 +50,24 @@ def given_empty_owner(an_ctx: dict[str, object]) -> dict[str, object]:
     return an_ctx
 
 
-@when("the owner requests stats, activity, genres, and ratings analytics")
+@when("the owner requests GET /api/v1/analytics/dashboard")
 def when_empty_analytics(ctx: dict[str, object]) -> None:
     client = ctx["client"]
     headers = ctx["headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    ctx["res"] = _fetch_all_analytics(client, headers)
+    ctx["dash_resp"] = _fetch_dashboard(client, headers)
 
 
-@then("all endpoints return 200 with zeroed aggregates and 5 rating buckets")
+@then("the dashboard returns 200 with zeroed aggregates and 5 rating buckets")
 def then_zero_states(ctx: dict[str, object]) -> None:
-    res = ctx["res"]
-    assert isinstance(res, dict)
-    stats = res["stats"]
-    activity = res["activity"]
-    genres = res["genres"]
-    ratings = res["ratings"]
-    assert isinstance(stats, httpx.Response) and stats.status_code == 200
-    assert stats.json()["unique_movies"] == 0
-    assert stats.json()["total_watches"] == 0
-    assert isinstance(activity, httpx.Response) and activity.json()["activity"] == []
-    assert isinstance(genres, httpx.Response) and genres.json()["genres"] == []
-    assert isinstance(ratings, httpx.Response)
-    buckets = ratings.json()["distribution"]
+    resp = ctx["dash_resp"]
+    assert isinstance(resp, httpx.Response) and resp.status_code == 200
+    body = resp.json()
+    assert body["hero"]["unique_movies"] == 0
+    assert body["hero"]["total_watches"] == 0
+    assert body["activity_days"] == []
+    assert body["genres"] == []
+    buckets = body["rating_distribution"]
     assert len(buckets) == 5
     assert all(b["count"] == 0 for b in buckets)
 
@@ -99,42 +93,38 @@ def given_seeded_analytics(an_ctx: dict[str, object]) -> dict[str, object]:
     return an_ctx
 
 
-@when("Sam requests stats, activity, genres, and ratings analytics")
+@when("Sam requests GET /api/v1/analytics/dashboard")
 def when_seeded_analytics(seeded_ctx: dict[str, object]) -> None:
     client = seeded_ctx["client"]
     headers = seeded_ctx["headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    seeded_ctx["res"] = _fetch_all_analytics(client, headers)
+    seeded_ctx["dash_resp"] = _fetch_dashboard(client, headers)
 
 
-@then("stats show 2 unique_movies, 3 total_watches, and 1 total_rewatches")
+@then("hero shows 2 unique_movies, 3 total_watches, and 1 total_rewatches")
 def then_seeded_stats(seeded_ctx: dict[str, object]) -> None:
-    res = seeded_ctx["res"]
-    assert isinstance(res, dict)
-    stats_resp = res["stats"]
-    act_resp = res["activity"]
-    assert isinstance(stats_resp, httpx.Response) and isinstance(act_resp, httpx.Response)
-    stats = stats_resp.json()
-    assert stats["unique_movies"] == 2
-    assert stats["total_watches"] == 3
-    assert stats["total_rewatches"] == 1
-    assert stats["longest_streak_days"] == 2
-    days = {item["date"]: item["count"] for item in act_resp.json()["activity"]}
+    resp = seeded_ctx["dash_resp"]
+    assert isinstance(resp, httpx.Response) and resp.status_code == 200
+    body = resp.json()
+    hero = body["hero"]
+    assert hero["unique_movies"] == 2
+    assert hero["total_watches"] == 3
+    assert hero["total_rewatches"] == 1
+    assert hero["longest_streak_days"] == 2
+    days = {item["date"]: item["count"] for item in body["activity_days"]}
     assert days["2026-12-01"] == 1
     assert days["2026-12-02"] == 2
 
 
 @then("genre breakdown and rating distribution reflect all 3 WatchEvents")
 def then_seeded_genres_ratings(seeded_ctx: dict[str, object]) -> None:
-    res = seeded_ctx["res"]
-    assert isinstance(res, dict)
-    genres_resp = res["genres"]
-    ratings_resp = res["ratings"]
-    assert isinstance(genres_resp, httpx.Response) and isinstance(ratings_resp, httpx.Response)
-    genres = {g["genre_name"]: g["watch_count"] for g in genres_resp.json()["genres"]}
+    resp = seeded_ctx["dash_resp"]
+    assert isinstance(resp, httpx.Response)
+    body = resp.json()
+    genres = {g["genre_name"]: g["watch_count"] for g in body["genres"]}
     assert genres["Science Fiction"] == 2
     assert genres["Drama"] == 1
-    dist = {b["rating"]: b["count"] for b in ratings_resp.json()["distribution"]}
+    dist = {b["rating"]: b["count"] for b in body["rating_distribution"]}
     assert dist[5] == 2 and dist[4] == 1 and dist[3] == 0
 
 

@@ -4,16 +4,20 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
-class PosterSampleDTO(BaseModel):
+class _WrappedDTO(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PosterSampleDTO(_WrappedDTO):
     movie_id: str
     title: str
     poster_url: str | None
 
 
-class MovieHighlightDTO(BaseModel):
+class MovieHighlightDTO(_WrappedDTO):
     movie_id: str
     title: str
     year: int | None
@@ -21,14 +25,14 @@ class MovieHighlightDTO(BaseModel):
     metric_label: str
 
 
-class MarathonDayDTO(BaseModel):
+class MarathonDayDTO(_WrappedDTO):
     date: str
     watch_count: int
     total_minutes: int
     posters: list[PosterSampleDTO]
 
 
-class RhythmChapterDTO(BaseModel):
+class RhythmChapterDTO(_WrappedDTO):
     signature_weekday: str
     weekday_counts: list[int]
     marathon_day: MarathonDayDTO | None
@@ -36,13 +40,13 @@ class RhythmChapterDTO(BaseModel):
     shortest_movie: MovieHighlightDTO | None
 
 
-class HitsChapterDTO(BaseModel):
+class HitsChapterDTO(_WrappedDTO):
     five_star_count: int
     hit_rate_pct: float
     movies: list[PosterSampleDTO]
 
 
-class DudsChapterDTO(BaseModel):
+class DudsChapterDTO(_WrappedDTO):
     mode: Literal["one_star", "tough_watches"]
     title: str
     count: int
@@ -51,7 +55,7 @@ class DudsChapterDTO(BaseModel):
     movies: list[PosterSampleDTO]
 
 
-class HotTakesChapterDTO(BaseModel):
+class HotTakesChapterDTO(_WrappedDTO):
     persona_title: str
     mean_delta: float
     compared_count: int
@@ -59,19 +63,19 @@ class HotTakesChapterDTO(BaseModel):
     hot_take: MovieHighlightDTO | None
 
 
-class WrappedTagStatDTO(BaseModel):
+class WrappedTagStatDTO(_WrappedDTO):
     tag: str
     watch_count: int
 
 
-class PersonStatDTO(BaseModel):
+class PersonStatDTO(_WrappedDTO):
     name: str
     watch_count: int
     average_rating: float
     sample_movies: list[PosterSampleDTO]
 
 
-class CrewChapterDTO(BaseModel):
+class CrewChapterDTO(_WrappedDTO):
     top_companion: PersonStatDTO | None
     companions: list[PersonStatDTO]
     solo_pct: float
@@ -79,13 +83,13 @@ class CrewChapterDTO(BaseModel):
     top_tags: list[WrappedTagStatDTO]
 
 
-class WorldLanguageStatDTO(BaseModel):
+class WorldLanguageStatDTO(_WrappedDTO):
     language: str
     watch_count: int
     share_pct: float
 
 
-class WorldPassportDTO(BaseModel):
+class WorldPassportDTO(_WrappedDTO):
     language_count: int
     non_english_pct: float
     top_languages: list[WorldLanguageStatDTO]

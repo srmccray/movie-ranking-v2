@@ -9,11 +9,7 @@ export type WatchTile = components["schemas"]["WatchTileDTO"];
 export type WatchFeedPage = components["schemas"]["WatchFeedPageDTO"];
 export type WatchEventItem = components["schemas"]["WatchEventDTO"];
 export type MovieDetailResponse = components["schemas"]["MovieDetailResponseDTO"];
-export type StatsResponse = components["schemas"]["StatsResponseDTO"];
-export type ActivityResponse = components["schemas"]["ActivityResponseDTO"];
 export type ActivityDay = components["schemas"]["ActivityDayDTO"];
-export type GenreResponse = components["schemas"]["GenreResponseDTO"];
-export type RatingDistributionResponse = components["schemas"]["RatingDistributionResponseDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
 export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
 export type DrilldownKind =
@@ -275,10 +271,6 @@ export const api = {
     vocabularyCache = vocab;
     return vocab;
   },
-  getStats: () => apiFetch<StatsResponse>("/api/v1/analytics/stats"),
-  getActivity: () => apiFetch<ActivityResponse>("/api/v1/analytics/activity"),
-  getGenres: () => apiFetch<GenreResponse>("/api/v1/analytics/genres"),
-  getRatings: () => apiFetch<RatingDistributionResponse>("/api/v1/analytics/ratings"),
   getAnalyticsDashboard: (params?: {
     scope?: "all" | "rolling_12m" | "year";
     year?: number;
