@@ -43,7 +43,13 @@ export function useWrappedStoryTimer({
   const durationMs = canAdvance ? getWrappedSlideDurationMs(slideId) : null;
   const [isPaused, setIsPaused] = useState<boolean>(() => prefersReducedMotion());
   const [isHolding, setIsHolding] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
+    typeof document !== "undefined" ? Boolean(document.hidden) : false,
+  );
+  const [progressState, setProgressState] = useState<{ key: string; value: number }>(() => ({
+    key: slideKey,
+    value: durationMs === null ? 1 : 0,
+  }));
 
   const remainingMsRef = useRef<number>(durationMs ?? 0);
   const startedAtRef = useRef<number | null>(null);
@@ -52,36 +58,40 @@ export function useWrappedStoryTimer({
   const onAdvanceRef = useRef(onAdvance);
   onAdvanceRef.current = onAdvance;
 
-  const isEffectivelyPaused = isPaused || isHolding || durationMs === null;
+  const isEffectivelyPaused = isPaused || isHolding || isTabHidden || durationMs === null;
+  const progress =
+    progressState.key === slideKey ? progressState.value : durationMs === null ? 1 : 0;
 
   useEffect(() => {
     remainingMsRef.current = durationMs ?? 0;
     startedAtRef.current = null;
-    setProgress(durationMs === null ? 1 : 0);
+    setProgressState({ key: slideKey, value: durationMs === null ? 1 : 0 });
   }, [slideKey, durationMs]);
 
   useEffect(() => {
     function onVisibilityChange() {
-      if (document.hidden) {
-        if (startedAtRef.current !== null) {
-          const elapsed = Date.now() - startedAtRef.current;
-          remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
-          startedAtRef.current = null;
-        }
-        setIsPaused(true);
+      const hidden = Boolean(document.hidden);
+      if (hidden && startedAtRef.current !== null) {
+        const elapsed = Date.now() - startedAtRef.current;
+        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
+        startedAtRef.current = null;
       }
+      setIsTabHidden(hidden);
     }
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
   useEffect(() => {
-    if (durationMs === null || isPaused || isHolding) {
+    if (durationMs === null || isPaused || isHolding || isTabHidden) {
       if (startedAtRef.current !== null && durationMs !== null) {
         const elapsed = Date.now() - startedAtRef.current;
         remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
         startedAtRef.current = null;
-        setProgress(Math.min(1, Math.max(0, 1 - remainingMsRef.current / durationMs)));
+        setProgressState({
+          key: slideKey,
+          value: Math.min(1, Math.max(0, 1 - remainingMsRef.current / durationMs)),
+        });
       }
       return;
     }
@@ -97,7 +107,7 @@ export function useWrappedStoryTimer({
     const timerId = window.setTimeout(() => {
       remainingMsRef.current = 0;
       startedAtRef.current = null;
-      setProgress(1);
+      setProgressState({ key: slideKey, value: 1 });
       onAdvanceRef.current();
     }, remaining);
 
@@ -106,7 +116,10 @@ export function useWrappedStoryTimer({
       if (startedAtRef.current === null) return;
       const elapsed = Date.now() - startedAtRef.current;
       const left = Math.max(0, remaining - elapsed);
-      setProgress(Math.min(1, Math.max(0, 1 - left / total)));
+      setProgressState({
+        key: slideKey,
+        value: Math.min(1, Math.max(0, 1 - left / total)),
+      });
       if (left > 0) {
         rafId = requestAnimationFrame(updateProgress);
       }
@@ -126,7 +139,7 @@ export function useWrappedStoryTimer({
         startedAtRef.current = null;
       }
     };
-  }, [slideKey, durationMs, isPaused, isHolding]);
+  }, [slideKey, durationMs, isPaused, isHolding, isTabHidden]);
 
   const togglePause = useCallback(() => {
     setIsPaused((prev) => !prev);
