@@ -6,6 +6,7 @@ import {
   type WatchFeedPage,
   type WatchFilters,
 } from "../api/client";
+import { CompactWatchList } from "./CompactWatchList";
 import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
@@ -13,7 +14,7 @@ import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { PosterWallGrid } from "./PosterWallGrid";
 
 export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
-export type LibraryViewMode = "feed" | "wall";
+export type LibraryViewMode = "feed" | "list" | "wall";
 
 type Props = {
   pageData: WatchFeedPage | null;
@@ -240,6 +241,14 @@ export function LibraryView({
               </button>
               <button
                 type="button"
+                className={`btn btn-chip ${viewMode === "list" ? "btn-active" : ""}`}
+                aria-pressed={viewMode === "list"}
+                onClick={() => setViewMode("list")}
+              >
+                Compact List
+              </button>
+              <button
+                type="button"
                 className={`btn btn-chip ${viewMode === "wall" ? "btn-active" : ""}`}
                 aria-pressed={viewMode === "wall"}
                 onClick={() => setViewMode("wall")}
@@ -269,6 +278,14 @@ export function LibraryView({
           <PosterWallGrid
             items={pageData.items}
             onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+          />
+        ) : viewMode === "list" ? (
+          <CompactWatchList
+            items={pageData.items}
+            loading={loading}
+            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            onPatchWatch={onPatchWatch}
+            onRefresh={onRefresh}
           />
         ) : (
           <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
