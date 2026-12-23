@@ -1,7 +1,7 @@
 ---
 id: '0072'
 title: "Re-tune 3-tier motion pacing (340ms full-slide flyouts, 450ms-540ms chart/KPI morphs) and add initial-load Analytics chart-draw & card stagger choreography"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web
@@ -36,6 +36,9 @@ Upgrade the `TASK-0060` motion system from sub-perceptual `160ms–260ms` timing
      - Staggered left-to-right `scaleX(0) -> 1` sweep (`560ms`) on horizontal bar cards and subtle week-column ripple on `ActivityHeatmap`.
 3. **Verification Scope**:
    - Update `MotionSystem.test.tsx` to cover `450ms`/`540ms` rAF convergence and reduced-motion snap, and run full Vitest, Playwright E2E, `@axe-core/playwright`, and SpecOps invariants.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. Page/view switches, full-width flyout drawers, interactive scope/metric morphs, and initial Analytics card & chart draws feel clearly perceptible at `60fps` while keeping text at `opacity: 1` and honoring `prefers-reduced-motion: reduce`.

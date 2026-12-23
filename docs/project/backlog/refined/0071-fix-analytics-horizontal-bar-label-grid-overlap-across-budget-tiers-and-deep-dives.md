@@ -1,7 +1,7 @@
 ---
 id: '0071'
 title: "Fix Analytics horizontal bar label overlap via --bar-label-col grid track sizing and stacked Indie vs. Blockbuster tier labels"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: web
@@ -29,6 +29,9 @@ Eliminate horizontal bar label/track overlap across Analytics Bento cards by par
    - Set `--bar-label-col` cleanly for `World Cinema` (`112px`), `Venue Formats` (`96px`), and `Release Decades` / `Runtime` (`84px`).
 3. **Verification Scope**:
    - Update/add Vitest + Playwright geometry assertions verifying `labelRect.right <= barTrackRect.left` across every Analytics horizontal bar row on desktop (`1440px`) and mobile (`390px`), plus `@axe-core/playwright` and SpecOps invariants.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. Zero text/bar overlap exists in `Indie vs. Blockbuster`, `World Cinema`, `Venue Formats`, `Runtime`, or `Release Decades` across desktop and mobile viewports.

@@ -1,7 +1,7 @@
 ---
 id: '0068'
 title: "Overhaul Wrapped 10-slide stage proportions, viewport-fit centering, hybrid showcase layouts, enlarged poster/typography scale, and chapter atmospheres"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web
@@ -35,6 +35,9 @@ Apply Option A (Hybrid Editorial Stage) across all 10 Wrapped chapters (`<400` l
    - Enlarge Genre Aura radar SVG (`220px`), fanned `#1` genre triptych (`104×156px`), genre row thumbnails (`52×78px`), 7-day Rhythm chart (`168px` height), and Opening/Rhythm/Credits/Crew/Eras posters (`88×132px`–`108×162px`).
 5. **Verification Scope**:
    - Update/add Vitest + Playwright desktop/mobile layout & `@axe-core/playwright` checks verifying single-screen fit, hybrid showcase rendering, active chapter atmospheres, and `<400`-line file limits.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. All 10 Wrapped chapters fit cleanly in the viewport with centered composition, enlarged posters/charts/typography, centered Hits/Duds/Hot Takes showcases, and active radial atmospheres.
