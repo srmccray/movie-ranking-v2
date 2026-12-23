@@ -620,7 +620,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language";
             /** Label */
             label: string;
             /**
@@ -1464,7 +1464,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;

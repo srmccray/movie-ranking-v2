@@ -1,7 +1,8 @@
-import type { AnalyticsDashboardResponse } from "../api/client";
+import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
+  onDrilldown: (kind: DrilldownKind, value: string, triggerEl: HTMLElement | null) => void;
 };
 
 export type BellCurvePoint = {
@@ -55,7 +56,7 @@ export function buildBellCurveGeometry(
   return { maxCount, points, linePath, areaPath };
 }
 
-export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
+export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
   const maxMonth = Math.max(1, ...dashboard.monthly_pace.map((m) => m.watches));
   const maxWeekday = Math.max(1, ...dashboard.weekday_cadence.map((w) => w.watches));
   const bellGeo = buildBellCurveGeometry(dashboard.rating_distribution);
@@ -106,6 +107,15 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
             <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
               {bellGeo.points.map((pt) => {
                 const isMode = dashboard.hero.rating_mode === pt.rating && pt.count > 0;
+                const fillEl = (
+                  <div
+                    className={`bell-fill ${isMode ? "is-mode" : ""} ${pt.count === 0 ? "is-zero" : ""}`}
+                    data-rating={pt.rating}
+                    style={{ height: `${pt.heightPct}%` }}
+                  >
+                    {pt.count > 0 && <span className="bell-peak-dot" aria-hidden="true" />}
+                  </div>
+                );
                 return (
                   <div
                     key={pt.rating}
@@ -113,13 +123,18 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
                     aria-label={`${pt.rating} stars: ${pt.count}`}
                     className="bell-bar-zone"
                   >
-                    <div
-                      className={`bell-fill ${isMode ? "is-mode" : ""} ${pt.count === 0 ? "is-zero" : ""}`}
-                      data-rating={pt.rating}
-                      style={{ height: `${pt.heightPct}%` }}
-                    >
-                      {pt.count > 0 && <span className="bell-peak-dot" aria-hidden="true" />}
-                    </div>
+                    {pt.count > 0 ? (
+                      <button
+                        type="button"
+                        className="bell-bar-btn"
+                        aria-label={`Inspect ${pt.rating} star watches (${pt.count})`}
+                        onClick={(e) => onDrilldown("rating", String(pt.rating), e.currentTarget)}
+                      >
+                        {fillEl}
+                      </button>
+                    ) : (
+                      fillEl
+                    )}
                   </div>
                 );
               })}
@@ -140,8 +155,8 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
         <div className="pace-grid" role="list" aria-label="Monthly viewing pace">
           {dashboard.monthly_pace.map((m) => {
             const pct = Math.round((m.watches / maxMonth) * 100);
-            return (
-              <div key={m.month_key} role="listitem" className="pace-col">
+            const inner = (
+              <>
                 <span className="pace-count">{m.watches > 0 ? m.watches : ""}</span>
                 <div className="pace-track">
                   <div
@@ -150,6 +165,22 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
                   />
                 </div>
                 <span className="pace-label">{m.label}</span>
+              </>
+            );
+            return (
+              <div key={m.month_key} role="listitem" className="pace-col">
+                {m.watches > 0 ? (
+                  <button
+                    type="button"
+                    className="pace-col-btn"
+                    aria-label={`Inspect ${m.label} watches (${m.watches})`}
+                    onClick={(e) => onDrilldown("month", m.month_key, e.currentTarget)}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  inner
+                )}
               </div>
             );
           })}
@@ -159,18 +190,35 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
       <div className="card">
         <h2 className="card-title">Weekday Cadence</h2>
         <div className="weekday-bars">
-          {dashboard.weekday_cadence.map((w) => (
-            <div key={w.weekday_index} className="bar-row">
-              <span className="weekday-name">{w.label}</span>
-              <div className="bar-track">
-                <div
-                  className="bar-fill"
-                  style={{ width: `${Math.round((w.watches / maxWeekday) * 100)}%` }}
-                />
+          {dashboard.weekday_cadence.map((w) => {
+            const barContent = (
+              <>
+                <span className="weekday-name">{w.label}</span>
+                <div className="bar-track">
+                  <div
+                    className="bar-fill"
+                    style={{ width: `${Math.round((w.watches / maxWeekday) * 100)}%` }}
+                  />
+                </div>
+                <span className="weekday-count">{w.watches}</span>
+              </>
+            );
+            return w.watches > 0 ? (
+              <button
+                key={w.weekday_index}
+                type="button"
+                className="bar-row bar-row-btn"
+                aria-label={`Inspect ${w.label} watches (${w.watches})`}
+                onClick={(e) => onDrilldown("weekday", String(w.weekday_index), e.currentTarget)}
+              >
+                {barContent}
+              </button>
+            ) : (
+              <div key={w.weekday_index} className="bar-row">
+                {barContent}
               </div>
-              <span className="weekday-count">{w.watches}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

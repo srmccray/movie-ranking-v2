@@ -565,7 +565,14 @@
               "director",
               "cast",
               "decade",
-              "tag"
+              "tag",
+              "day",
+              "rating",
+              "month",
+              "weekday",
+              "format",
+              "runtime",
+              "language"
             ],
             "title": "Kind",
             "type": "string"
@@ -2978,7 +2985,14 @@
                 "director",
                 "cast",
                 "decade",
-                "tag"
+                "tag",
+                "day",
+                "rating",
+                "month",
+                "weekday",
+                "format",
+                "runtime",
+                "language"
               ],
               "title": "Kind",
               "type": "string"

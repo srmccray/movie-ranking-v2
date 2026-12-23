@@ -27,16 +27,31 @@ def _sample_strategy() -> st.SearchStrategy[DashboardWatchSample]:
         ),
         rating=st.integers(min_value=1, max_value=5),
         genre_ids=st.sampled_from([(878, 18), (18,), (28,)]),
-        runtime_minutes=st.just(120),
+        runtime_minutes=st.sampled_from([85, 110, 130, 165]),
         director=st.sampled_from(["Denis Villeneuve", "Bong Joon-ho"]),
         top_cast=st.sampled_from([("Timothee Chalamet", "Zendaya"), ("Amy Adams",)]),
         tags=st.sampled_from([("sci-fi", "imax"), ("comfort-movie",)]),
+        watch_format=st.sampled_from(["home", "theater", "airplane"]),
+        original_language=st.sampled_from(["en", "ko"]),
     )
 
 
 @given(
     samples=st.lists(_sample_strategy(), max_size=12),
-    kind=st.sampled_from(["genre", "director", "cast", "decade", "tag"]),
+    kind=st.sampled_from([
+        "genre",
+        "director",
+        "cast",
+        "decade",
+        "tag",
+        "day",
+        "rating",
+        "month",
+        "weekday",
+        "format",
+        "runtime",
+        "language",
+    ]),
     scope=st.sampled_from(["all", "rolling_12m", "year"]),
 )
 def test_drilldown_report_invariants(
@@ -50,6 +65,13 @@ def test_drilldown_report_invariants(
         "cast": "Zendaya",
         "decade": "2020s",
         "tag": "sci-fi",
+        "day": "2026-12-20",
+        "rating": "5",
+        "month": "2026-12",
+        "weekday": "0",
+        "format": "theater",
+        "runtime": "120-149m",
+        "language": "en",
     }
     report = compute_drilldown_report(
         samples,
@@ -323,3 +345,44 @@ def test_drilldown_matching_boundaries_aggregation_and_sorting() -> None:
         genre_names_map=_GENRES,
     )
     assert tag_rep.label == "#sci-fi" and tag_rep.value == "#SCI-FI" and tag_rep.unique_movies == 2
+
+
+def test_drilldown_extended_dimensions_and_invalid_inputs() -> None:
+    s_ok = DashboardWatchSample(
+        movie_id="m1",
+        title="Arrival",
+        year=2016,
+        poster_url=None,
+        watched_at=datetime(2026, 12, 19, 12, 0, tzinfo=UTC),
+        rating=4,
+        genre_ids=(878,),
+        runtime_minutes=116,
+        watch_format="theater",
+        original_language="en",
+    )
+    cases: list[tuple[DrilldownKind, str, str, int]] = [
+        ("day", "2026-12-19", "Dec 19, 2026", 1),
+        ("day", "bad-date", "bad-date", 0),
+        ("rating", "4", "4 ★ Watches", 1),
+        ("rating", "9", "9", 0),
+        ("month", "2026-12", "Dec 2026", 1),
+        ("month", "2026-13", "2026-13", 0),
+        ("month", "bad", "bad", 0),
+        ("weekday", "5", "Saturdays", 1),
+        ("weekday", "8", "8", 0),
+        ("format", "theater", "Theater Watches", 1),
+        ("runtime", "90-119m", "Runtime: 90-119m", 1),
+        ("runtime", "unknown", "unknown", 0),
+        ("language", "en", "Language: EN", 1),
+    ]
+    for kind, val, exp_label, exp_count in cases:
+        rep = compute_drilldown_report(
+            [s_ok],
+            kind=kind,
+            value=val,
+            scope="all",
+            requested_year=None,
+            reference_date=date(2026, 12, 20),
+            genre_names_map=_GENRES,
+        )
+        assert rep.label == exp_label and rep.total_watches == exp_count

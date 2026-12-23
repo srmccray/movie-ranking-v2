@@ -1,0 +1,196 @@
+"""Pure dimension matchers for time-scoped analytics drill-down queries (ADR-0007)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import date
+from typing import Literal
+
+from analytics.dashboard_models import DashboardWatchSample
+from analytics.dashboard_sections import _RUNTIME_BUCKETS
+
+DrilldownKind = Literal[
+    "genre",
+    "director",
+    "cast",
+    "decade",
+    "tag",
+    "day",
+    "rating",
+    "month",
+    "weekday",
+    "format",
+    "runtime",
+    "language",
+]
+
+_WEEKDAY_PLURALS = (
+    "Mondays",
+    "Tuesdays",
+    "Wednesdays",
+    "Thursdays",
+    "Fridays",
+    "Saturdays",
+    "Sundays",
+)
+
+_FORMAT_LABELS = {
+    "theater": "Theater Watches",
+    "home": "Home Watches",
+    "airplane": "Airplane Watches",
+}
+
+
+def _parse_genre_target(raw_value: str, genre_names_map: dict[int, str]) -> tuple[int | None, str]:
+    clean = raw_value.strip()
+    if clean.lstrip("-").isdigit():
+        gid = int(clean)
+        return gid, genre_names_map.get(gid, clean)
+    lowered = clean.lower()
+    for gid, name in genre_names_map.items():
+        if name.lower() == lowered:
+            return gid, name
+    return None, clean
+
+
+def _parse_decade_target(raw_value: str) -> int | None:
+    clean = raw_value.strip().lower().rstrip("s")
+    if clean.isdigit():
+        return (int(clean) // 10) * 10
+    return None
+
+
+def _parse_month_target(raw_value: str) -> tuple[int, int, str] | None:
+    clean = raw_value.strip()
+    if len(clean) != 7 or clean[4] != "-":
+        return None
+    yr_str, mo_str = clean[:4], clean[5:]
+    if not (yr_str.isdigit() and mo_str.isdigit()):
+        return None
+    yr, mo = int(yr_str), int(mo_str)
+    if not (1900 <= yr <= 2100 and 1 <= mo <= 12):
+        return None
+    return yr, mo, date(yr, mo, 1).strftime("%b %Y")
+
+
+def _match_people_or_tag(
+    scoped: Sequence[DashboardWatchSample],
+    *,
+    kind: DrilldownKind,
+    clean: str,
+) -> tuple[list[DashboardWatchSample], str]:
+    low = clean.lower()
+    if kind == "director":
+        matched = [s for s in scoped if (s.director or "").strip().lower() == low]
+        label = next(
+            (s.director.strip() for s in matched if s.director and s.director.strip()),
+            clean,
+        )
+        return matched, label
+
+    if kind == "cast":
+        matched = [s for s in scoped if any(c.strip().lower() == low for c in s.top_cast)]
+        label = clean
+        for s in matched:
+            hit = next((c.strip() for c in s.top_cast if c.strip().lower() == low), None)
+            if hit:
+                label = hit
+                break
+        return matched, label
+
+    slug = low.lstrip("#")
+    matched = [s for s in scoped if any(t.lower() == slug for t in s.tags)]
+    return matched, f"#{slug}"
+
+
+def _match_calendar_or_rating(
+    scoped: Sequence[DashboardWatchSample],
+    *,
+    kind: DrilldownKind,
+    clean: str,
+) -> tuple[list[DashboardWatchSample], str]:
+    if kind == "day":
+        try:
+            target_day = date.fromisoformat(clean)
+        except ValueError:
+            return [], clean
+        matched = [s for s in scoped if s.watched_date == target_day]
+        return matched, f"{target_day.strftime('%b')} {target_day.day}, {target_day.year}"
+
+    if kind == "rating":
+        if not clean.isdigit() or not (1 <= int(clean) <= 5):
+            return [], clean
+        target_rating = int(clean)
+        return [s for s in scoped if s.rating == target_rating], f"{target_rating} ★ Watches"
+
+    if kind == "month":
+        parsed = _parse_month_target(clean)
+        if parsed is None:
+            return [], clean
+        yr, mo, label = parsed
+        matched = [
+            s for s in scoped if s.watched_date.year == yr and s.watched_date.month == mo
+        ]
+        return matched, label
+
+    if not clean.isdigit() or not (0 <= int(clean) <= 6):
+        return [], clean
+    wd = int(clean)
+    return [s for s in scoped if s.watched_date.weekday() == wd], _WEEKDAY_PLURALS[wd]
+
+
+def match_drilldown_samples(
+    scoped: Sequence[DashboardWatchSample],
+    *,
+    kind: DrilldownKind,
+    value: str,
+    genre_names_map: dict[int, str],
+) -> tuple[list[DashboardWatchSample], str]:
+    """Filter scoped watch samples for the requested drilldown dimension and display label."""
+    clean = value.strip()
+    if kind == "genre":
+        target_gid, label = _parse_genre_target(clean, genre_names_map)
+        if target_gid is None:
+            return [], label
+        return [s for s in scoped if target_gid in s.genre_ids], label
+
+    if kind in ("director", "cast", "tag"):
+        return _match_people_or_tag(scoped, kind=kind, clean=clean)
+
+    if kind == "decade":
+        target_dec = _parse_decade_target(clean)
+        if target_dec is None:
+            return [], clean
+        matched = [
+            s
+            for s in scoped
+            if s.year is not None and s.year >= 1880 and (s.year // 10) * 10 == target_dec
+        ]
+        return matched, f"{target_dec}s"
+
+    if kind in ("day", "rating", "month", "weekday"):
+        return _match_calendar_or_rating(scoped, kind=kind, clean=clean)
+
+    if kind == "format":
+        low = clean.lower()
+        matched = [s for s in scoped if (s.watch_format or "").strip().lower() == low]
+        return matched, _FORMAT_LABELS.get(low, f"{clean.capitalize()} Watches")
+
+    if kind == "runtime":
+        bucket = next((b for b in _RUNTIME_BUCKETS if b[0] == clean), None)
+        if bucket is None:
+            return [], clean
+        bucket_label, lo, hi = bucket
+        matched = [
+            s
+            for s in scoped
+            if s.runtime_minutes is not None
+            and s.runtime_minutes > 0
+            and lo <= s.runtime_minutes <= hi
+        ]
+        return matched, f"Runtime: {bucket_label}"
+
+    # kind == "language"
+    low = clean.lower()
+    matched = [s for s in scoped if (s.original_language or "").strip().lower() == low]
+    return matched, f"Language: {low.upper()}"

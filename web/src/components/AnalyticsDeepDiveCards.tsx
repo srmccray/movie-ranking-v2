@@ -100,32 +100,72 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie, onDrilldown 
         <h2 className="card-title">Venue Formats &amp; Runtime</h2>
         {dashboard.formats.length > 0 && (
           <div className="weekday-bars" style={{ marginBottom: 12 }}>
-            {dashboard.formats.map((f) => (
-              <div key={f.watch_format} className="decade-row">
-                <span className="decade-label watch-format-inline" style={{ textTransform: "capitalize" }}>
-                  <WatchFormatIcon format={f.watch_format} />
-                  <span>{f.watch_format}</span>
-                </span>
-                <div className="bar-track">
-                  <div className="bar-fill" style={{ width: `${Math.max(4, f.share_pct)}%` }} />
+            {dashboard.formats.map((f) => {
+              const rowContent = (
+                <>
+                  <span
+                    className="decade-label watch-format-inline"
+                    style={{ textTransform: "capitalize" }}
+                  >
+                    <WatchFormatIcon format={f.watch_format} />
+                    <span>{f.watch_format}</span>
+                  </span>
+                  <div className="bar-track">
+                    <div className="bar-fill" style={{ width: `${Math.max(4, f.share_pct)}%` }} />
+                  </div>
+                  <span className="muted decade-meta">
+                    {f.share_pct.toFixed(0)}% · {f.average_rating.toFixed(1)} ★
+                  </span>
+                </>
+              );
+              return f.watches > 0 ? (
+                <button
+                  key={f.watch_format}
+                  type="button"
+                  className="decade-row decade-row-btn"
+                  aria-label={`Inspect ${f.watch_format} watches`}
+                  onClick={(e) => onDrilldown("format", f.watch_format, e.currentTarget)}
+                >
+                  {rowContent}
+                </button>
+              ) : (
+                <div key={f.watch_format} className="decade-row">
+                  {rowContent}
                 </div>
-                <span className="muted decade-meta">
-                  {f.share_pct.toFixed(0)}% · {f.average_rating.toFixed(1)} ★
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
         <div className="weekday-bars">
-          {dashboard.runtime_buckets.map((r) => (
-            <div key={r.label} className="decade-row">
-              <span className="decade-label">{r.label}</span>
-              <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${r.watches > 0 ? Math.max(4, r.share_pct) : 0}%` }} />
+          {dashboard.runtime_buckets.map((r) => {
+            const rowContent = (
+              <>
+                <span className="decade-label">{r.label}</span>
+                <div className="bar-track">
+                  <div
+                    className="bar-fill"
+                    style={{ width: `${r.watches > 0 ? Math.max(4, r.share_pct) : 0}%` }}
+                  />
+                </div>
+                <span className="muted decade-meta">{r.watches}</span>
+              </>
+            );
+            return r.watches > 0 ? (
+              <button
+                key={r.label}
+                type="button"
+                className="decade-row decade-row-btn"
+                aria-label={`Inspect ${r.label} runtime watches`}
+                onClick={(e) => onDrilldown("runtime", r.label, e.currentTarget)}
+              >
+                {rowContent}
+              </button>
+            ) : (
+              <div key={r.label} className="decade-row">
+                {rowContent}
               </div>
-              <span className="muted decade-meta">{r.watches}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -134,9 +174,15 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie, onDrilldown 
         {dashboard.languages.length > 0 ? (
           <div className="header-actions" style={{ marginBottom: 12 }}>
             {dashboard.languages.map((l) => (
-              <span key={l.language} className="badge">
+              <button
+                key={l.language}
+                type="button"
+                className="badge tag-pill tag-pill-btn"
+                aria-label={`Inspect ${l.language.toUpperCase()} language watches`}
+                onClick={(e) => onDrilldown("language", l.language, e.currentTarget)}
+              >
                 {l.language.toUpperCase()} · {l.share_pct.toFixed(0)}%
-              </span>
+              </button>
             ))}
           </div>
         ) : (
