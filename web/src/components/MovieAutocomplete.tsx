@@ -18,7 +18,9 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
       setLoading(false);
       setError(null);
       setHasSearched(false);
+      setMenuOpen(false);
       setHighlightedIndex(-1);
       return;
     }
@@ -44,14 +47,17 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
         .searchMovies(trimmed, controller.signal)
         .then((res) => {
           if (controller.signal.aborted) return;
-          setResults(res.results.slice(0, 8));
+          const nextResults = res.results.slice(0, 8);
+          setResults(nextResults);
           setHasSearched(true);
+          setMenuOpen(nextResults.length > 0);
           setHighlightedIndex(-1);
         })
         .catch((err: unknown) => {
           if (isAbortError(err)) return;
           setError(err instanceof Error ? err.message : "Failed to search movies");
           setResults([]);
+          setMenuOpen(false);
           setHasSearched(true);
         })
         .finally(() => {
@@ -68,19 +74,41 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const showResults = results.length > 0;
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(e: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+        setHighlightedIndex(-1);
+      }
+    }
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [menuOpen]);
+
+  const showResults = menuOpen && results.length > 0;
   const showEmpty = hasSearched && !loading && !error && results.length === 0 && query.trim().length >= 2;
 
   const handleSelect = (movie: MovieSearchResult) => {
     setQuery("");
     setResults([]);
+    setMenuOpen(false);
     setHighlightedIndex(-1);
     setHasSearched(false);
     onSelect(movie);
   };
 
   return (
-    <div className="autocomplete-root">
+    <div
+      ref={rootRef}
+      className="autocomplete-root"
+      onBlur={(e) => {
+        if (menuOpen && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) {
+          setMenuOpen(false);
+          setHighlightedIndex(-1);
+        }
+      }}
+    >
       <div className="autocomplete-input-wrap">
         <input
           ref={inputRef}
@@ -89,6 +117,9 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
           placeholder="Start typing a movie title to log..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => {
+            if (results.length > 0) setMenuOpen(true);
+          }}
           onKeyDown={(e) => {
             if (!showResults) return;
             if (e.key === "ArrowDown") {
@@ -102,7 +133,7 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
               handleSelect(results[highlightedIndex]);
             } else if (e.key === "Escape") {
               e.preventDefault();
-              setResults([]);
+              setMenuOpen(false);
               setHighlightedIndex(-1);
             }
           }}
@@ -111,6 +142,9 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
           aria-autocomplete="list"
           aria-expanded={showResults}
           aria-controls={showResults ? listboxId : undefined}
+          aria-activedescendant={
+            showResults && highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined
+          }
         />
         {loading && (
           <span className="autocomplete-status muted">
@@ -136,9 +170,11 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
           {results.map((movie, idx) => (
             <li
               key={movie.tmdb_id}
+              id={`${listboxId}-opt-${idx}`}
               className={`autocomplete-option ${highlightedIndex === idx ? "highlighted" : ""}`}
               role="option"
               aria-selected={highlightedIndex === idx}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleSelect(movie)}
               onMouseEnter={() => setHighlightedIndex(idx)}
             >

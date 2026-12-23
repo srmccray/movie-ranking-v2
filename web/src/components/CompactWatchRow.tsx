@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type EditWatchPayload, type WatchTile } from "../api/client";
-import { WATCH_FORMATS } from "../constants";
+import { todayDateInput, WATCH_FORMATS } from "../constants";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 import {
@@ -40,13 +41,24 @@ export function CompactWatchRow({
   const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeEnrichmentDraft(tile));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dateTimerRef = useRef<number | null>(null);
+  const isTypingDateRef = useRef(false);
+  const maxDate = todayDateInput();
+  const committedDate = tile.watched_at.slice(0, 10);
 
   useEffect(() => {
-    setDateVal(tile.watched_at.slice(0, 10));
+    setDateVal(committedDate);
     if (!detailsOpen) {
       setDraft(makeEnrichmentDraft(tile));
     }
-  }, [tile, detailsOpen]);
+  }, [tile, committedDate, detailsOpen]);
+
+  useEffect(
+    () => () => {
+      if (dateTimerRef.current !== null) window.clearTimeout(dateTimerRef.current);
+    },
+    [],
+  );
 
   async function patch(payload: EditWatchPayload) {
     setBusy(true);
@@ -65,10 +77,38 @@ export function CompactWatchRow({
     }
   }
 
-  async function handleDateChange(nextDate: string) {
+  function isPlausibleDate(val: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+    const year = Number(val.slice(0, 4));
+    return year >= 1888 && val <= maxDate;
+  }
+
+  function handleDateChange(nextDate: string) {
     setDateVal(nextDate);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(nextDate) && nextDate !== tile.watched_at.slice(0, 10)) {
-      await patch({ watched_at: `${nextDate}T12:00:00Z` });
+    if (dateTimerRef.current !== null) {
+      window.clearTimeout(dateTimerRef.current);
+      dateTimerRef.current = null;
+    }
+    if (!isTypingDateRef.current && isPlausibleDate(nextDate) && nextDate !== committedDate) {
+      dateTimerRef.current = window.setTimeout(() => {
+        dateTimerRef.current = null;
+        void patch({ watched_at: `${nextDate}T12:00:00Z` });
+      }, 120);
+    }
+  }
+
+  function commitDateOrRevert() {
+    isTypingDateRef.current = false;
+    if (dateTimerRef.current !== null) {
+      window.clearTimeout(dateTimerRef.current);
+      dateTimerRef.current = null;
+    }
+    if (isPlausibleDate(dateVal)) {
+      if (dateVal !== committedDate) {
+        void patch({ watched_at: `${dateVal}T12:00:00Z` });
+      }
+    } else {
+      setDateVal(committedDate);
     }
   }
 
@@ -77,10 +117,12 @@ export function CompactWatchRow({
     setDetailsOpen(false);
   }
 
-  const hasPills =
+  const hasDetails =
+    Boolean(tile.notes?.trim()) ||
     Boolean(tile.would_not_rewatch) ||
     (tile.watched_with?.length ?? 0) > 0 ||
     (tile.tags?.length ?? 0) > 0;
+  const hasPills = hasDetails;
 
   return (
     <article className="compact-watch-row card" aria-label={`Compact row for ${tile.title}`}>
@@ -117,6 +159,7 @@ export function CompactWatchRow({
         <div className="compact-row-controls">
           <StarRating
             value={tile.rating}
+            disabled={busy}
             label={`Rating for ${tile.title}`}
             onChange={(rating) => {
               if (!busy) void patch({ rating });
@@ -124,7 +167,7 @@ export function CompactWatchRow({
           />
           <button
             type="button"
-            className={`btn btn-icon ${tile.is_favorite ? "btn-active" : ""}`}
+            className={`btn btn-chip compact-fmt-btn ${tile.is_favorite ? "btn-active" : ""}`}
             aria-label={tile.is_favorite ? `Unfavorite ${tile.title}` : `Favorite ${tile.title}`}
             aria-pressed={tile.is_favorite}
             disabled={busy}
@@ -137,9 +180,19 @@ export function CompactWatchRow({
             className="input compact-date-input"
             aria-label={`Watch date for ${tile.title}`}
             value={dateVal}
-            disabled={busy}
-            onChange={(e) => void handleDateChange(e.target.value)}
+            max={maxDate}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitDateOrRevert();
+              } else if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Delete") {
+                isTypingDateRef.current = true;
+              }
+            }}
+            onChange={(e) => handleDateChange(e.target.value)}
+            onBlur={commitDateOrRevert}
           />
+          {busy && <LoadingSpinner size="sm" label="Saving..." inline />}
           <div className="compact-format-group" role="group" aria-label={`Format for ${tile.title}`}>
             {WATCH_FORMATS.map((fmt) => {
               const active = tile.watch_format === fmt.value;
@@ -166,11 +219,7 @@ export function CompactWatchRow({
             aria-label={detailsOpen ? `Close details for ${tile.title}` : `Edit details for ${tile.title}`}
             onClick={() => setDetailsOpen((prev) => !prev)}
           >
-            {detailsOpen
-              ? "Close"
-              : (tile.tags?.length ?? 0) + (tile.watched_with?.length ?? 0) > 0
-                ? "✎ Details"
-                : "+ Details"}
+            {detailsOpen ? "Close" : hasDetails ? "✎ Details" : "+ Details"}
           </button>
           <ConfirmDeleteControl
             disabled={busy}
@@ -199,6 +248,7 @@ export function CompactWatchRow({
             tags={tile.tags}
             companionsFirst
           />
+          {tile.notes && <p className="watch-note-preview">{tile.notes}</p>}
         </div>
       )}
 

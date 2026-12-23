@@ -4,6 +4,7 @@ type Props = {
   value: number;
   onChange?: (rating: number) => void;
   readonly?: boolean;
+  disabled?: boolean;
   size?: "sm" | "md" | "lg";
   label?: string;
   firstRadioRef?: RefObject<HTMLButtonElement>;
@@ -31,6 +32,7 @@ export function StarRating({
   value,
   onChange,
   readonly = false,
+  disabled = false,
   size = "md",
   label = "Your rating",
   firstRadioRef,
@@ -69,10 +71,16 @@ export function StarRating({
           role="radio"
           aria-checked={star === value}
           aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
-          onClick={() => onChange?.(star)}
-          onMouseEnter={() => setHoverValue(star)}
+          disabled={disabled}
+          onClick={() => {
+            if (!disabled) onChange?.(star);
+          }}
+          onMouseEnter={() => {
+            if (!disabled) setHoverValue(star);
+          }}
           onMouseLeave={() => setHoverValue(null)}
           onKeyDown={(e) => {
+            if (disabled) return;
             if (e.key === "ArrowRight" && star < 5) {
               e.preventDefault();
               onChange?.(star + 1);

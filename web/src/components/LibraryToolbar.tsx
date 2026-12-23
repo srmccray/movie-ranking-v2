@@ -17,11 +17,13 @@ export function RewatchPickBanner({
   rewatchPick,
   rewatchPickError,
   onInspectMovie,
+  onLogRewatch,
   onDismiss,
 }: {
   rewatchPick: LibraryEntry | null;
   rewatchPickError: string | null;
   onInspectMovie: (movieId: string, triggerEl: HTMLElement) => void;
+  onLogRewatch?: (pick: LibraryEntry, triggerEl: HTMLElement) => void;
   onDismiss?: () => void;
 }) {
   const lastPickRef = useRef<LibraryEntry | null>(null);
@@ -56,11 +58,22 @@ export function RewatchPickBanner({
               {displayPick.year ? ` (${displayPick.year})` : ""} ·{" "}
               <span className="rating-pill">{displayPick.current_rating} ★</span>
             </div>
-            {onDismiss && (
-              <button type="button" className="btn" onClick={onDismiss}>
-                Dismiss
-              </button>
-            )}
+            <div className="header-actions">
+              {onLogRewatch && (
+                <button
+                  type="button"
+                  className="btn btn-chip btn-primary"
+                  onClick={(e) => onLogRewatch(displayPick, e.currentTarget)}
+                >
+                  + Log Rewatch
+                </button>
+              )}
+              {onDismiss && (
+                <button type="button" className="btn" onClick={onDismiss}>
+                  Dismiss
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

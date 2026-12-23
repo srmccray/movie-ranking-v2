@@ -37,6 +37,8 @@ export function TokenPillInput({
   const [committed, setCommitted] = useState<string[]>(() => parseTokens(valueText));
   const [inputValue, setInputValue] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const lastEmittedRef = useRef(valueText);
   const listboxId = useId();
@@ -46,8 +48,21 @@ export function TokenPillInput({
       lastEmittedRef.current = valueText;
       setCommitted(parseTokens(valueText));
       setInputValue("");
+      setHighlightedIndex(-1);
     }
   }, [valueText, parseTokens]);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    function onPointerDown(e: MouseEvent) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+        setHighlightedIndex(-1);
+      }
+    }
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [dropdownOpen]);
 
   function emit(nextCommitted: string[], nextInput: string) {
     const combined = mergeTokens(nextCommitted, parseTokens(nextInput), parseTokens).join(", ");
@@ -62,7 +77,18 @@ export function TokenPillInput({
     setCommitted(nextCommitted);
     setInputValue("");
     setDropdownOpen(false);
+    setHighlightedIndex(-1);
     emit(nextCommitted, "");
+  }
+
+  function addQuickToken(rawToken: string) {
+    const parsed = parseTokens(rawToken);
+    if (parsed.length === 0) return;
+    const nextCommitted = mergeTokens(committed, parsed, parseTokens);
+    setCommitted(nextCommitted);
+    setDropdownOpen(false);
+    setHighlightedIndex(-1);
+    emit(nextCommitted, inputValue);
   }
 
   function removeToken(target: string) {
@@ -86,21 +112,8 @@ export function TokenPillInput({
     }
     setInputValue(nextRaw);
     setDropdownOpen(nextRaw.trim().length > 0);
+    setHighlightedIndex(-1);
     emit(committed, nextRaw);
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter" && inputValue.trim()) {
-      e.preventDefault();
-      addToken(inputValue);
-    } else if (e.key === "Backspace" && !inputValue && committed.length > 0) {
-      e.preventDefault();
-      const nextCommitted = committed.slice(0, -1);
-      setCommitted(nextCommitted);
-      emit(nextCommitted, "");
-    } else if (e.key === "Escape") {
-      setDropdownOpen(false);
-    }
   }
 
   const selectedLower = useMemo(
@@ -118,6 +131,32 @@ export function TokenPillInput({
     if (!q) return [];
     return unselected.filter((s) => s.value.toLowerCase().includes(q)).slice(0, 6);
   }, [inputValue, unselected]);
+
+  const showSuggestions = dropdownOpen && filteredSuggestions.length > 0;
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (showSuggestions && e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev < filteredSuggestions.length - 1 ? prev + 1 : 0));
+    } else if (showSuggestions && e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter" && showSuggestions && highlightedIndex >= 0 && filteredSuggestions[highlightedIndex]) {
+      e.preventDefault();
+      addToken(filteredSuggestions[highlightedIndex].value);
+    } else if (e.key === "Enter" && inputValue.trim()) {
+      e.preventDefault();
+      addToken(inputValue);
+    } else if (e.key === "Backspace" && !inputValue && committed.length > 0) {
+      e.preventDefault();
+      const nextCommitted = committed.slice(0, -1);
+      setCommitted(nextCommitted);
+      emit(nextCommitted, "");
+    } else if (e.key === "Escape") {
+      setDropdownOpen(false);
+      setHighlightedIndex(-1);
+    }
+  }
 
   const quickChips = unselected.slice(0, 8);
 
@@ -144,14 +183,28 @@ export function TokenPillInput({
         </div>
       )}
 
-      <div className="token-pill-box">
+      <div
+        ref={boxRef}
+        className="token-pill-box"
+        onBlur={(e) => {
+          if (dropdownOpen && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) {
+            setDropdownOpen(false);
+            setHighlightedIndex(-1);
+          }
+        }}
+      >
         <input
           ref={inputRef}
           type="text"
           className="input autocomplete-input"
+          role="combobox"
+          aria-autocomplete="list"
           aria-label={inputAriaLabel}
-          aria-expanded={dropdownOpen && filteredSuggestions.length > 0}
-          aria-controls={listboxId}
+          aria-expanded={showSuggestions}
+          aria-controls={showSuggestions ? listboxId : undefined}
+          aria-activedescendant={
+            showSuggestions && highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined
+          }
           placeholder={placeholder}
           value={inputValue}
           disabled={disabled}
@@ -162,15 +215,21 @@ export function TokenPillInput({
           }}
         />
 
-        {dropdownOpen && filteredSuggestions.length > 0 && (
+        {showSuggestions && (
           <ul id={listboxId} className="token-suggestions-list" role="listbox" aria-label={`${label} suggestions`}>
-            {filteredSuggestions.map((s) => (
-              <li key={s.value} role="option" aria-selected={false}>
+            {filteredSuggestions.map((s, idx) => (
+              <li
+                key={s.value}
+                id={`${listboxId}-opt-${idx}`}
+                role="option"
+                aria-selected={highlightedIndex === idx}
+              >
                 <button
                   type="button"
-                  className="token-suggestion-btn"
+                  className={`token-suggestion-btn ${highlightedIndex === idx ? "highlighted" : ""}`}
                   disabled={disabled}
                   onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setHighlightedIndex(idx)}
                   onClick={() => {
                     addToken(s.value);
                     inputRef.current?.focus();
@@ -196,7 +255,7 @@ export function TokenPillInput({
               type="button"
               className="btn btn-chip"
               disabled={disabled}
-              onClick={() => addToken(s.value)}
+              onClick={() => addQuickToken(s.value)}
             >
               + {tokenPrefix}
               {s.value}

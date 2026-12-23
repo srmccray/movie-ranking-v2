@@ -87,7 +87,6 @@ export function WatchFormatBadge({
       aria-label={meta.ariaLabel}
       title={meta.label}
       data-tooltip={meta.label}
-      tabIndex={0}
       style={style}
     >
       <WatchFormatIcon format={meta.key} />
