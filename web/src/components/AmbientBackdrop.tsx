@@ -15,6 +15,9 @@ export function AmbientBackdrop({ backdrop, snapshot }: Props) {
 
   const latestOk = Boolean(snapshot.latestPosterUrl && !failedUrls.has(snapshot.latestPosterUrl));
   const mosaicUrls = snapshot.mosaicPosterUrls.filter((u) => !failedUrls.has(u)).slice(0, 12);
+  const showPhotoVignette =
+    (backdrop === "latest_poster" && latestOk) ||
+    (backdrop === "poster_mosaic" && mosaicUrls.length > 0);
 
   return (
     <div
@@ -48,7 +51,7 @@ export function AmbientBackdrop({ backdrop, snapshot }: Props) {
         </div>
       )}
 
-      <div className="ambient-vignette" />
+      {showPhotoVignette && <div className="ambient-vignette" />}
     </div>
   );
 }
