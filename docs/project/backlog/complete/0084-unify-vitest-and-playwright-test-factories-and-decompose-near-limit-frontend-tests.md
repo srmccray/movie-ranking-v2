@@ -1,7 +1,8 @@
 ---
 id: '0084'
 title: "Unify frontend Vitest & Playwright factories/helpers and decompose App.test.tsx (381L) & AnalyticsDrilldown.test.tsx (364L)"
-status: Refined
+status: Complete
+prs: ["#134"]
 created: 2026-12-22
 persona: Dev
 target_bc: web

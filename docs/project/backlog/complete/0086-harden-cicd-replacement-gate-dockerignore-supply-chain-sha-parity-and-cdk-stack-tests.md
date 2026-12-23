@@ -1,7 +1,8 @@
 ---
 id: '0086'
 title: "Harden CI/CD (--fail-on-replacement), add .dockerignore, enforce Dockerfile hash/SHA parity, and expand CDK stack.test.ts"
-status: Refined
+status: Complete
+prs: ["#134"]
 created: 2026-12-22
 persona: Robin
 target_bc: core

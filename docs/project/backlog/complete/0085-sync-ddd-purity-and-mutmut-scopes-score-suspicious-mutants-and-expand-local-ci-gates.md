@@ -1,7 +1,8 @@
 ---
 id: '0085'
 title: "Sync DDD purity & mutmut scopes (dashboard_sections.py), score suspicious mutants, and expand local CI gates"
-status: Refined
+status: Complete
+prs: ["#134"]
 created: 2026-12-22
 persona: Robin
 target_bc: core
