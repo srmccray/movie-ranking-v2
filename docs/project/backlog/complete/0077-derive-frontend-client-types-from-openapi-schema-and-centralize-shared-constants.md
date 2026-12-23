@@ -1,7 +1,8 @@
 ---
 id: '0077'
 title: "Derive frontend client types from schema.generated.ts, centralize shared constants/utilities, and prune dead client exports"
-status: Refined
+status: Complete
+prs: ["#128"]
 created: 2026-12-22
 persona: Dev
 target_bc: web

@@ -1,7 +1,8 @@
 ---
 id: '0080'
 title: "Generalize Analytics & Wrapped UI primitives (<AnalyticsBarRow>, <PosterCalloutButton>, <WrappedMovieSpotlight>) and deduplicate SVG/rAF math"
-status: Refined
+status: Complete
+prs: ["#128"]
 created: 2026-12-22
 persona: Quinn
 target_bc: web

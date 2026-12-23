@@ -1,7 +1,8 @@
 ---
 id: '0079'
 title: "Fix InlineAddMoviePanel collapsed-details drop, unify enrichment/delete/pill primitives, and split LibraryView (355L) & useWatchFeed (336L)"
-status: Refined
+status: Complete
+prs: ["#128"]
 created: 2026-12-22
 persona: Sam
 target_bc: web
