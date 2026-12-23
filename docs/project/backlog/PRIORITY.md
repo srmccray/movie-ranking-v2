@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0077 (Proposed)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
-- **TASK-0078 (Proposed)**: [`0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks`](proposed/0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks.md)
-- **TASK-0079 (Proposed)**: [`0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed`](proposed/0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed.md)
-- **TASK-0080 (Proposed)**: [`0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math`](proposed/0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math.md)
+- **TASK-0077 (Refined)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](refined/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
+- **TASK-0078 (Refined)**: [`0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks`](refined/0078-unify-drawer-shell-dialog-lifecycle-movie-inspector-and-vocabulary-hooks.md)
+- **TASK-0079 (Refined)**: [`0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed`](refined/0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed.md)
+- **TASK-0080 (Refined)**: [`0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math`](refined/0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math.md)
 - **TASK-0081 (Proposed)**: [`0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens`](proposed/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
 - **TASK-0082 (Proposed)**: [`0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets`](proposed/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
 - **TASK-0083 (Proposed)**: [`0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests`](proposed/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
