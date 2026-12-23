@@ -44,6 +44,8 @@ component: web
 - [`US-0069`: Render all 5 Ambient Backdrop modes visibly without body background occlusion or vignette double-dimming across Dark and Light themes](../../user_stories/accepted/us-0069-fix-ambient-backdrop-css-occlusion-and-distinct-mode-rendering.md)
 - [`US-0081`: Prune dead CSS selectors, fix broken motion targets, and complete design token scales](../../user_stories/accepted/us-0081-prune-dead-css-selectors-fix-broken-motion-targets-and-complete-design-token-scales.md)
 - [`US-0082`: Consolidate layered stylesheets into single-owner domain stylesheets under 300 lines](../../user_stories/accepted/us-0082-consolidate-layered-stylesheets-into-single-owner-domain-stylesheets-under-300-lines.md)
+- [`US-0092`: Trap Tab focus inside aria-modal dialogs, focus primary controls on LogWatchModal open, and preserve Analytics drilldown scroll and focus on Back/Escape](../../user_stories/accepted/us-0092-trap-keyboard-focus-in-modal-overlays-and-preserve-drilldown-back-navigation-state.md)
+- [`US-0097`: Separate Light Mode graphical Cinema Gold from dark-amber text gold and scope dark-theme interactive tokens inside Wrapped](../../user_stories/accepted/us-0097-fix-light-mode-cinema-gold-visual-tokens-and-wrapped-stage-button-contrast.md)
 
 ## Implementing Backlog Tasks
 
@@ -57,3 +59,5 @@ component: web
 - [`TASK-0069`: Fix Ambient Backdrop body background occlusion, vignette double-dimming, and Obsidian Minimal glow leak across Dark and Light modes](../../backlog/complete/0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode.md)
 - [`TASK-0081`: Prune 17 dead CSS selectors, fix 4 broken motion.css targets, and complete tokens.css scales](../../backlog/complete/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
 - [`TASK-0082`: Consolidate 17 layered Milestone 8-13 stylesheets into 12 single-owner domain stylesheets (<300 lines each)](../../backlog/complete/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
+- [`TASK-0092`: Add dialog focus trapping, LogWatchModal primary focus, and Analytics drilldown back-navigation state preservation](../../backlog/proposed/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
+- [`TASK-0097`: Split Light Mode Cinema Gold tokens and scope Wrapped dark-stage interactive tokens](../../backlog/proposed/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)

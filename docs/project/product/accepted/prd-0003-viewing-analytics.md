@@ -47,6 +47,7 @@ component: analytics
 - [`US-0063`: Eliminate Analytics Bento vertical whitespace gaps via balanced 2-column stacks and explore Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards](../../user_stories/accepted/us-0063-gap-free-analytics-bento-columns-viewing-companions-budget-scale-and-enriched-deep-dives.md)
 - [`US-0071`: Align Analytics horizontal bar rows with non-overlapping grid label tracks across Indie vs. Blockbuster, World Cinema, Venue Formats, and Runtime](../../user_stories/accepted/us-0071-fix-analytics-bar-row-label-overlap-across-budget-tiers-languages-and-formats.md)
 - [`US-0076`: Unify Analytics watch-sample projection, single SQL loader, shared dimension calculators, and retire legacy endpoints](../../user_stories/accepted/us-0076-unify-analytics-watch-sample-loader-shared-dimension-calculators-and-retire-legacy-endpoints.md)
+- [`US-0100`: Reflect active time scope in ActivityHeatmap, enable Director and Cast Open in Movies cross-links, reset scroll on tab change, and surface watch-feed load errors](../../user_stories/accepted/us-0100-fix-analytics-scope-labels-people-cross-links-tab-scroll-reset-and-feed-error-recovery.md)
 
 ## Implementing Backlog Tasks
 
@@ -67,3 +68,4 @@ component: analytics
 - [`TASK-0071`: Fix Analytics horizontal bar label overlap via --bar-label-col grid track sizing and stacked Indie vs. Blockbuster tier labels](../../backlog/complete/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - [`TASK-0072`: Re-tune 3-tier motion pacing (340ms full-slide flyouts, 450ms-540ms chart/KPI morphs) and add initial-load Analytics chart-draw & card stagger choreography](../../backlog/complete/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
 - [`TASK-0076`: Unify Analytics watch-sample projection, single SQL loader, shared calculators, declarative DTOs, and retire legacy analytics routes](../../backlog/complete/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
+- [`TASK-0100`: Fix ActivityHeatmap scope copy, People drilldown cross-links, tab scroll reset, and watch-feed error recovery](../../backlog/proposed/0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state.md)
