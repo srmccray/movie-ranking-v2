@@ -1,7 +1,7 @@
 ---
 id: '0083'
 title: "Unify backend test fixtures (LocalIssuer auth client, Python 3.13+ async BDD runner, Hypothesis strategies) and split 388L drilldown properties"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Dev
 target_bc: core

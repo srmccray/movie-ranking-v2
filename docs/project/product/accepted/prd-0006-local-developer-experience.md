@@ -44,4 +44,4 @@ component: core
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
 - [`TASK-0032`: Comprehensive README and Diataxis documentation refinement](../../backlog/complete/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
-- [`TASK-0087`: Fix scripts/build_docs.py table/list & Diataxis sidebar renderer and refresh README.md + docs/ through Milestone 13](../../backlog/proposed/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
+- [`TASK-0087`: Fix scripts/build_docs.py table/list & Diataxis sidebar renderer and refresh README.md + docs/ through Milestone 13](../../backlog/refined/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)

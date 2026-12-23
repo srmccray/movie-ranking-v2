@@ -2,11 +2,11 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0083 (Proposed)**: [`0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests`](proposed/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
-- **TASK-0084 (Proposed)**: [`0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests`](proposed/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
-- **TASK-0085 (Proposed)**: [`0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates`](proposed/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
-- **TASK-0086 (Proposed)**: [`0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests`](proposed/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
-- **TASK-0087 (Proposed)**: [`0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs`](proposed/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
+- **TASK-0083 (Refined)**: [`0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests`](refined/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
+- **TASK-0084 (Refined)**: [`0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests`](refined/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
+- **TASK-0085 (Refined)**: [`0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates`](refined/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
+- **TASK-0086 (Refined)**: [`0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests`](refined/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
+- **TASK-0087 (Refined)**: [`0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs`](refined/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
 - **TASK-0088 (Proposed)**: [`0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns`](proposed/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
 - **TASK-0082 (Complete)**: [`0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets`](complete/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
 - **TASK-0081 (Complete)**: [`0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens`](complete/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
