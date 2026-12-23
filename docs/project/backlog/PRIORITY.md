@@ -2,7 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0072 (Refined)**: [`0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography`](refined/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
+- **TASK-0072 (Complete)**: [`0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography`](complete/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
 - **TASK-0071 (Complete)**: [`0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives`](complete/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - **TASK-0070 (Complete)**: [`0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer`](complete/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
 - **TASK-0069 (Complete)**: [`0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode`](complete/0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode.md)
