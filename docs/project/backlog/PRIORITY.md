@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0093 (Proposed)**: [`0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection`](proposed/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
-- **TASK-0094 (Proposed)**: [`0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback`](proposed/0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback.md)
-- **TASK-0095 (Proposed)**: [`0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner`](proposed/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
-- **TASK-0096 (Proposed)**: [`0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops`](proposed/0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops.md)
+- **TASK-0093 (Refined)**: [`0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection`](refined/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
+- **TASK-0094 (Refined)**: [`0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback`](refined/0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback.md)
+- **TASK-0095 (Refined)**: [`0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner`](refined/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
+- **TASK-0096 (Refined)**: [`0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops`](refined/0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops.md)
 - **TASK-0097 (Proposed)**: [`0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens`](proposed/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)
 - **TASK-0098 (Proposed)**: [`0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift`](proposed/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)
 - **TASK-0099 (Proposed)**: [`0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar`](proposed/0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar.md)
