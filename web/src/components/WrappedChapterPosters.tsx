@@ -10,7 +10,10 @@ export function WrappedOpeningGallery({ report }: { report: WrappedResponse }) {
     <div className="wrapped-opening-gallery">
       {first && (
         <div className="wrapped-bookend-pair">
-          <div className="wrapped-bookend-card">
+          <div
+            className="wrapped-bookend-card"
+            style={{ "--stagger-idx": 0 } as React.CSSProperties}
+          >
             <span className="wrapped-bookend-tag">{isSingle ? "Spotlight Watch" : "First Watch"}</span>
             <PosterArtwork posterUrl={first.poster_url} title={first.title} size="sm" />
             <div className="wrapped-bookend-meta">
@@ -21,7 +24,10 @@ export function WrappedOpeningGallery({ report }: { report: WrappedResponse }) {
             </div>
           </div>
           {!isSingle && latest && (
-            <div className="wrapped-bookend-card">
+            <div
+              className="wrapped-bookend-card"
+              style={{ "--stagger-idx": 1 } as React.CSSProperties}
+            >
               <span className="wrapped-bookend-tag">Latest Watch</span>
               <PosterArtwork posterUrl={latest.poster_url} title={latest.title} size="sm" />
               <div className="wrapped-bookend-meta">
@@ -86,14 +92,20 @@ export function WrappedEraBookends({ era }: { era: WrappedResponse["era_span"] }
   if (!era) return null;
   return (
     <div className="wrapped-era-bookends">
-      <div className="wrapped-era-bookend">
+      <div
+        className="wrapped-era-bookend"
+        style={{ "--stagger-idx": 0 } as React.CSSProperties}
+      >
         <PosterArtwork posterUrl={era.oldest_poster_url} title={era.oldest_title} size="sm" />
         <div className="wrapped-bookend-meta">
           <span className="wrapped-bookend-tag">Oldest · {era.oldest_year}</span>
           <strong>{era.oldest_title}</strong>
         </div>
       </div>
-      <div className="wrapped-era-bookend">
+      <div
+        className="wrapped-era-bookend"
+        style={{ "--stagger-idx": 1 } as React.CSSProperties}
+      >
         <PosterArtwork posterUrl={era.newest_poster_url} title={era.newest_title} size="sm" />
         <div className="wrapped-bookend-meta">
           <span className="wrapped-bookend-tag">Newest · {era.newest_year}</span>

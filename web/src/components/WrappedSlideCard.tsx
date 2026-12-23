@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import type { WrappedResponse } from "../api/client";
+import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import {
@@ -33,27 +35,45 @@ export function WrappedSlideCard({
   downloaded,
   onDownload,
 }: Props) {
+  const heroTargets = useMemo(
+    () => ({
+      total_watches: report.total_watches,
+      total_hours: report.total_hours,
+      average_rating: report.average_rating,
+      longest_streak_days: report.longest_streak_days,
+    }),
+    [
+      report.total_watches,
+      report.total_hours,
+      report.average_rating,
+      report.longest_streak_days,
+    ],
+  );
+  const animatedHero = useAnimatedNumbers(heroTargets, 200);
+
   return (
     <div key={slideId} className="wrapped-slide-body wrapped-kinetic-enter">
       {slideId === "opening" && (
         <div className="wrapped-chapter-split">
           <div className="wrapped-chapter-col">
             <span className="wrapped-kicker">{periodLabel}</span>
-            <h3 className="wrapped-hero-stat wrapped-hero-giant">{report.total_watches} Films</h3>
+            <h3 className="wrapped-hero-stat wrapped-hero-giant">
+              {Math.round(animatedHero.total_watches)} Films
+            </h3>
             <p className="wrapped-lead">
-              {report.total_hours.toFixed(1)} hours watched across {report.unique_movies} unique
-              movies ({report.total_rewatches} rewatches).
+              {animatedHero.total_hours.toFixed(1)} hours watched across {report.unique_movies}{" "}
+              unique movies ({report.total_rewatches} rewatches).
             </p>
             <WrappedOpeningGallery report={report} />
           </div>
           <div className="wrapped-stat-grid">
             <div className="wrapped-stat-box">
               <span className="muted">Average Rating</span>
-              <strong>{report.average_rating.toFixed(2)} ★</strong>
+              <strong>{animatedHero.average_rating.toFixed(2)} ★</strong>
             </div>
             <div className="wrapped-stat-box">
               <span className="muted">Longest Streak</span>
-              <strong>{report.longest_streak_days} days</strong>
+              <strong>{Math.round(animatedHero.longest_streak_days)} days</strong>
             </div>
             {report.peak_month && (
               <div className="wrapped-stat-box wrapped-stat-wide">
@@ -80,7 +100,11 @@ export function WrappedSlideCard({
           </div>
           <ul className="wrapped-rank-list">
             {report.genres.map((g, idx) => (
-              <li key={g.genre_id} className="wrapped-rank-row">
+              <li
+                key={g.genre_id}
+                className="wrapped-rank-row"
+                style={{ "--stagger-idx": idx } as React.CSSProperties}
+              >
                 <div className="wrapped-genre-row-left">
                   {g.representative_title && (
                     <PosterArtwork
@@ -120,10 +144,14 @@ export function WrappedSlideCard({
               <div>
                 <h4 className="drawer-section-heading">Most Watched Cast</h4>
                 <div className="wrapped-cast-grid">
-                  {report.top_cast.map((actor) => {
+                  {report.top_cast.map((actor, idx) => {
                     const sample = actor.sample_movies[0];
                     return (
-                      <div key={actor.name} className="wrapped-cast-card">
+                      <div
+                        key={actor.name}
+                        className="wrapped-cast-card"
+                        style={{ "--stagger-idx": idx } as React.CSSProperties}
+                      >
                         {sample && (
                           <PosterArtwork
                             posterUrl={sample.poster_url}
@@ -150,7 +178,11 @@ export function WrappedSlideCard({
               <h4 className="drawer-section-heading">Top Directors</h4>
               <ul className="wrapped-rank-list">
                 {report.top_directors.map((d, idx) => (
-                  <li key={d.name} className="wrapped-rank-row wrapped-director-row">
+                  <li
+                    key={d.name}
+                    className="wrapped-rank-row wrapped-director-row"
+                    style={{ "--stagger-idx": idx } as React.CSSProperties}
+                  >
                     <div>
                       <strong>
                         {idx === 0 ? "★ " : ""}
