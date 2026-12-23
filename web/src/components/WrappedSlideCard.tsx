@@ -7,6 +7,7 @@ import {
   WrappedGenreTriptych,
   WrappedOpeningGallery,
 } from "./WrappedChapterPosters";
+import { WrappedExtraChapterSlide, WrappedWorldPassport } from "./WrappedExtraChapters";
 import {
   WrappedEraTimeline,
   WrappedGenreAuraSvg,
@@ -183,6 +184,16 @@ export function WrappedSlideCard({
           </div>
           <WrappedEraTimeline report={report} />
         </div>
+      )}
+
+      {(slideId === "rhythm" ||
+        slideId === "hits" ||
+        slideId === "duds" ||
+        slideId === "hot_takes" ||
+        slideId === "crew") && <WrappedExtraChapterSlide slideId={slideId} report={report} />}
+
+      {slideId === "eras" && report.world_passport && (
+        <WrappedWorldPassport passport={report.world_passport} />
       )}
 
       {slideId === "podium" && (

@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from analytics.wrapped_chapters import (
+        CrewChapter,
+        DudsChapter,
+        HitsChapter,
+        HotTakesChapter,
+        RhythmChapter,
+        WorldPassport,
+    )
 
 WrappedScope = Literal["year", "all"]
 
@@ -27,6 +37,11 @@ class WrappedWatchSample:
     vote_count: int | None = None
     watch_format: str | None = None
     is_favorite: bool = False
+    vote_average: float | None = None
+    original_language: str | None = None
+    would_not_rewatch: bool = False
+    watched_with: tuple[str, ...] = ()
+    tags: tuple[str, ...] = ()
 
     @property
     def watched_date(self) -> date:
@@ -169,3 +184,9 @@ class WrappedReport:
     latest_watch: WatchBookend | None = None
     opening_posters: tuple[PosterSample, ...] = ()
     top_genre_posters: tuple[PosterSample, ...] = ()
+    rhythm: RhythmChapter | None = None
+    hits: HitsChapter | None = None
+    duds: DudsChapter | None = None
+    hot_takes: HotTakesChapter | None = None
+    crew: CrewChapter | None = None
+    world_passport: WorldPassport | None = None

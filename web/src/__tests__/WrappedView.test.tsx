@@ -106,6 +106,12 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
           },
           opening_posters: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
           top_genre_posters: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
+          rhythm: null,
+          hits: { five_star_count: 1, hit_rate_pct: 33.3, movies: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }] },
+          duds: null,
+          hot_takes: null,
+          crew: null,
+          world_passport: null,
         });
       }
       return mockJsonResponse({ detail: "Unexpected" }, 404);
@@ -195,6 +201,12 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
       latest_watch: null,
       opening_posters: [],
       top_genre_posters: [],
+      rhythm: null,
+      hits: null,
+      duds: null,
+      hot_takes: null,
+      crew: null,
+      world_passport: null,
     });
 
     expect(calls).toBe(2);

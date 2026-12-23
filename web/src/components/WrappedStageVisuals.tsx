@@ -5,6 +5,26 @@ import { WatchFormatIcon } from "./WatchFormatIcon";
 
 function resolveSlidePoster(slideId: string, report: WrappedResponse): string | null {
   const podium = report.podium;
+  if (slideId === "rhythm") {
+    return report.rhythm?.longest_movie?.poster_url ?? podium[0]?.poster_url ?? null;
+  }
+  if (slideId === "hits") {
+    return report.hits?.movies[0]?.poster_url ?? podium[0]?.poster_url ?? null;
+  }
+  if (slideId === "duds") {
+    return report.duds?.movies[0]?.poster_url ?? podium[0]?.poster_url ?? null;
+  }
+  if (slideId === "hot_takes") {
+    return (
+      report.hot_takes?.underrated_gem?.poster_url ??
+      report.hot_takes?.hot_take?.poster_url ??
+      podium[0]?.poster_url ??
+      null
+    );
+  }
+  if (slideId === "crew") {
+    return report.crew?.top_companion?.sample_movies[0]?.poster_url ?? podium[0]?.poster_url ?? null;
+  }
   if (slideId === "genres") {
     return podium[1]?.poster_url ?? podium[0]?.poster_url ?? null;
   }

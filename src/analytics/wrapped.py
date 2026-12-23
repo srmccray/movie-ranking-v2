@@ -13,6 +13,14 @@ from analytics.domain import (
     compute_genre_breakdown,
     longest_streak,
 )
+from analytics.wrapped_chapters import (
+    compute_crew_chapter,
+    compute_duds_chapter,
+    compute_hits_chapter,
+    compute_hot_takes_chapter,
+    compute_rhythm_chapter,
+    compute_world_passport,
+)
 from analytics.wrapped_models import (
     CinephileArchetype,
     EraSpan,
@@ -278,13 +286,29 @@ def compute_wrapped_report(
         for fmt, count in sorted(fmt_counts.items(), key=lambda item: (-item[1], item[0]))
     )
     podium = _compute_podium(scoped)
+    rhythm = compute_rhythm_chapter(scoped)
+    hits = compute_hits_chapter(scoped)
+    duds = compute_duds_chapter(scoped)
+    hot_takes = compute_hot_takes_chapter(scoped)
+    crew = compute_crew_chapter(scoped)
+    world_passport = compute_world_passport(scoped)
 
     slides: list[str] = ["opening"]
+    if rhythm:
+        slides.append("rhythm")
     if genres:
         slides.append("genres")
+    if hits:
+        slides.append("hits")
+    if duds:
+        slides.append("duds")
+    if hot_takes:
+        slides.append("hot_takes")
     if top_directors or top_cast:
         slides.append("credits")
-    if era_span or blockbuster or hidden_gem or format_breakdown:
+    if crew:
+        slides.append("crew")
+    if era_span or blockbuster or hidden_gem or format_breakdown or world_passport:
         slides.append("eras")
     if podium:
         slides.append("podium")
@@ -315,4 +339,10 @@ def compute_wrapped_report(
         latest_watch=latest_watch,
         opening_posters=opening_posters,
         top_genre_posters=top_genre_posters,
+        rhythm=rhythm,
+        hits=hits,
+        duds=duds,
+        hot_takes=hot_takes,
+        crew=crew,
+        world_passport=world_passport,
     )

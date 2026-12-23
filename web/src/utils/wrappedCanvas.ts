@@ -167,6 +167,16 @@ function drawCardToCanvas(
     ctx.font = "22px system-ui, sans-serif";
     ctx.fillText(`Top Director: ${report.top_directors[0].name}`, 56, 1084);
   }
+  const extraAccent = report.crew?.top_companion
+    ? `Top Movie Buddy: ${report.crew.top_companion.name}`
+    : report.hits
+      ? `5★ Hit Rate: ${report.hits.hit_rate_pct.toFixed(0)}% (${report.hits.five_star_count})`
+      : null;
+  if (extraAccent) {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 20px system-ui, sans-serif";
+    ctx.fillText(extraAccent, 56, 1126);
+  }
 }
 
 export async function renderWrappedSummaryPng(report: WrappedResponse): Promise<string> {

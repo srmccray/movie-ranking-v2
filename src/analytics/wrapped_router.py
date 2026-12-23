@@ -37,6 +37,11 @@ async def _load_wrapped_samples(
             MovieModel.vote_count,
             WatchEventModel.watch_format,
             LibraryEntryModel.is_favorite,
+            MovieModel.vote_average,
+            MovieModel.original_language,
+            WatchEventModel.would_not_rewatch,
+            WatchEventModel.watched_with,
+            LibraryEntryModel.tags,
         )
         .join(LibraryEntryModel, LibraryEntryModel.id == WatchEventModel.library_entry_id)
         .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
@@ -59,6 +64,11 @@ async def _load_wrapped_samples(
             vote_count=row[11],
             watch_format=row[12],
             is_favorite=bool(row[13]),
+            vote_average=float(row[14]) if row[14] is not None else None,
+            original_language=str(row[15]) if row[15] is not None else None,
+            would_not_rewatch=bool(row[16]),
+            watched_with=tuple(str(w) for w in (row[17] or [])),
+            tags=tuple(str(t) for t in (row[18] or [])),
         )
         for row in rows
     ]

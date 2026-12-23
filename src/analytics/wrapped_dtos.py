@@ -6,7 +6,27 @@ from datetime import date
 
 from pydantic import BaseModel
 
-from analytics.wrapped_models import WrappedReport, WrappedScope
+from analytics.wrapped_chapter_dtos import (
+    CrewChapterDTO,
+    DudsChapterDTO,
+    HitsChapterDTO,
+    HotTakesChapterDTO,
+    MarathonDayDTO,
+    MovieHighlightDTO,
+    PersonStatDTO,
+    PosterSampleDTO,
+    RhythmChapterDTO,
+    WorldLanguageStatDTO,
+    WorldPassportDTO,
+    WrappedTagStatDTO,
+)
+from analytics.wrapped_models import (
+    MovieHighlight,
+    PersonStat,
+    PosterSample,
+    WrappedReport,
+    WrappedScope,
+)
 
 
 class PeakMonthDTO(BaseModel):
@@ -18,12 +38,6 @@ class PeakMonthDTO(BaseModel):
 class CinephileArchetypeDTO(BaseModel):
     title: str
     tagline: str
-
-
-class PosterSampleDTO(BaseModel):
-    movie_id: str
-    title: str
-    poster_url: str | None
 
 
 class WatchBookendDTO(BaseModel):
@@ -44,13 +58,6 @@ class WrappedGenreStatDTO(BaseModel):
     representative_poster_url: str | None
 
 
-class PersonStatDTO(BaseModel):
-    name: str
-    watch_count: int
-    average_rating: float
-    sample_movies: list[PosterSampleDTO]
-
-
 class EraSpanDTO(BaseModel):
     oldest_year: int
     oldest_title: str
@@ -58,14 +65,6 @@ class EraSpanDTO(BaseModel):
     newest_title: str
     oldest_poster_url: str | None
     newest_poster_url: str | None
-
-
-class MovieHighlightDTO(BaseModel):
-    movie_id: str
-    title: str
-    year: int | None
-    poster_url: str | None
-    metric_label: str
 
 
 class FormatCountDTO(BaseModel):
@@ -111,10 +110,50 @@ class WrappedResponseDTO(BaseModel):
     latest_watch: WatchBookendDTO | None
     opening_posters: list[PosterSampleDTO]
     top_genre_posters: list[PosterSampleDTO]
+    rhythm: RhythmChapterDTO | None
+    hits: HitsChapterDTO | None
+    duds: DudsChapterDTO | None
+    hot_takes: HotTakesChapterDTO | None
+    crew: CrewChapterDTO | None
+    world_passport: WorldPassportDTO | None
+
+
+def _posters_dto(items: tuple[PosterSample, ...]) -> list[PosterSampleDTO]:
+    return [
+        PosterSampleDTO(movie_id=m.movie_id, title=m.title, poster_url=m.poster_url)
+        for m in items
+    ]
+
+
+def _highlight_dto(h: MovieHighlight | None) -> MovieHighlightDTO | None:
+    if h is None:
+        return None
+    return MovieHighlightDTO(
+        movie_id=h.movie_id,
+        title=h.title,
+        year=h.year,
+        poster_url=h.poster_url,
+        metric_label=h.metric_label,
+    )
+
+
+def _person_dto(p: PersonStat) -> PersonStatDTO:
+    return PersonStatDTO(
+        name=p.name,
+        watch_count=p.watch_count,
+        average_rating=p.average_rating,
+        sample_movies=_posters_dto(p.sample_movies),
+    )
 
 
 def wrapped_report_to_dto(report: WrappedReport) -> WrappedResponseDTO:
     """Convert pure WrappedReport dataclass into WrappedResponseDTO."""
+    rhy = report.rhythm
+    hits = report.hits
+    duds = report.duds
+    ht = report.hot_takes
+    crew = report.crew
+    wp = report.world_passport
     return WrappedResponseDTO(
         selected_year=report.selected_year,
         scope=report.scope,
@@ -150,34 +189,8 @@ def wrapped_report_to_dto(report: WrappedReport) -> WrappedResponseDTO:
             title=report.archetype.title,
             tagline=report.archetype.tagline,
         ),
-        top_directors=[
-            PersonStatDTO(
-                name=p.name,
-                watch_count=p.watch_count,
-                average_rating=p.average_rating,
-                sample_movies=[
-                    PosterSampleDTO(
-                        movie_id=m.movie_id, title=m.title, poster_url=m.poster_url
-                    )
-                    for m in p.sample_movies
-                ],
-            )
-            for p in report.top_directors
-        ],
-        top_cast=[
-            PersonStatDTO(
-                name=p.name,
-                watch_count=p.watch_count,
-                average_rating=p.average_rating,
-                sample_movies=[
-                    PosterSampleDTO(
-                        movie_id=m.movie_id, title=m.title, poster_url=m.poster_url
-                    )
-                    for m in p.sample_movies
-                ],
-            )
-            for p in report.top_cast
-        ],
+        top_directors=[_person_dto(p) for p in report.top_directors],
+        top_cast=[_person_dto(p) for p in report.top_cast],
         era_span=(
             EraSpanDTO(
                 oldest_year=report.era_span.oldest_year,
@@ -190,28 +203,8 @@ def wrapped_report_to_dto(report: WrappedReport) -> WrappedResponseDTO:
             if report.era_span
             else None
         ),
-        biggest_blockbuster=(
-            MovieHighlightDTO(
-                movie_id=report.biggest_blockbuster.movie_id,
-                title=report.biggest_blockbuster.title,
-                year=report.biggest_blockbuster.year,
-                poster_url=report.biggest_blockbuster.poster_url,
-                metric_label=report.biggest_blockbuster.metric_label,
-            )
-            if report.biggest_blockbuster
-            else None
-        ),
-        hidden_gem=(
-            MovieHighlightDTO(
-                movie_id=report.hidden_gem.movie_id,
-                title=report.hidden_gem.title,
-                year=report.hidden_gem.year,
-                poster_url=report.hidden_gem.poster_url,
-                metric_label=report.hidden_gem.metric_label,
-            )
-            if report.hidden_gem
-            else None
-        ),
+        biggest_blockbuster=_highlight_dto(report.biggest_blockbuster),
+        hidden_gem=_highlight_dto(report.hidden_gem),
         format_breakdown=[
             FormatCountDTO(watch_format=f.watch_format, count=f.count)
             for f in report.format_breakdown
@@ -253,12 +246,88 @@ def wrapped_report_to_dto(report: WrappedReport) -> WrappedResponseDTO:
             if report.latest_watch
             else None
         ),
-        opening_posters=[
-            PosterSampleDTO(movie_id=m.movie_id, title=m.title, poster_url=m.poster_url)
-            for m in report.opening_posters
-        ],
-        top_genre_posters=[
-            PosterSampleDTO(movie_id=m.movie_id, title=m.title, poster_url=m.poster_url)
-            for m in report.top_genre_posters
-        ],
+        opening_posters=_posters_dto(report.opening_posters),
+        top_genre_posters=_posters_dto(report.top_genre_posters),
+        rhythm=(
+            RhythmChapterDTO(
+                signature_weekday=rhy.signature_weekday,
+                weekday_counts=list(rhy.weekday_counts),
+                marathon_day=(
+                    MarathonDayDTO(
+                        date=rhy.marathon_day.date,
+                        watch_count=rhy.marathon_day.watch_count,
+                        total_minutes=rhy.marathon_day.total_minutes,
+                        posters=_posters_dto(rhy.marathon_day.posters),
+                    )
+                    if rhy.marathon_day
+                    else None
+                ),
+                longest_movie=_highlight_dto(rhy.longest_movie),
+                shortest_movie=_highlight_dto(rhy.shortest_movie),
+            )
+            if rhy
+            else None
+        ),
+        hits=(
+            HitsChapterDTO(
+                five_star_count=hits.five_star_count,
+                hit_rate_pct=hits.hit_rate_pct,
+                movies=_posters_dto(hits.movies),
+            )
+            if hits
+            else None
+        ),
+        duds=(
+            DudsChapterDTO(
+                mode=duds.mode,
+                title=duds.title,
+                count=duds.count,
+                wasted_hours=duds.wasted_hours,
+                one_and_done_count=duds.one_and_done_count,
+                movies=_posters_dto(duds.movies),
+            )
+            if duds
+            else None
+        ),
+        hot_takes=(
+            HotTakesChapterDTO(
+                persona_title=ht.persona_title,
+                mean_delta=ht.mean_delta,
+                compared_count=ht.compared_count,
+                underrated_gem=_highlight_dto(ht.underrated_gem),
+                hot_take=_highlight_dto(ht.hot_take),
+            )
+            if ht
+            else None
+        ),
+        crew=(
+            CrewChapterDTO(
+                top_companion=_person_dto(crew.top_companion) if crew.top_companion else None,
+                companions=[_person_dto(c) for c in crew.companions],
+                solo_pct=crew.solo_pct,
+                crew_pct=crew.crew_pct,
+                top_tags=[
+                    WrappedTagStatDTO(tag=t.tag, watch_count=t.watch_count)
+                    for t in crew.top_tags
+                ],
+            )
+            if crew
+            else None
+        ),
+        world_passport=(
+            WorldPassportDTO(
+                language_count=wp.language_count,
+                non_english_pct=wp.non_english_pct,
+                top_languages=[
+                    WorldLanguageStatDTO(
+                        language=lang.language,
+                        watch_count=lang.watch_count,
+                        share_pct=lang.share_pct,
+                    )
+                    for lang in wp.top_languages
+                ],
+            )
+            if wp
+            else None
+        ),
     )

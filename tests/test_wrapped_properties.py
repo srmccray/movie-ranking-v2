@@ -236,7 +236,15 @@ def test_wrapped_exact_fields_and_edge_cases() -> None:
         ("home", 1),
     ]
     assert [p.title for p in rep.podium] == ["Indie Gem", "Mid Film", "Mega Blockbuster"]
-    assert rep.slides_available == ("opening", "genres", "credits", "eras", "podium")
+    assert rep.slides_available == (
+        "opening",
+        "rhythm",
+        "genres",
+        "hits",
+        "credits",
+        "eras",
+        "podium",
+    )
 
     # Small budget formatting (<$1M) when only Indie Gem is in scope
     small = compute_wrapped_report(
