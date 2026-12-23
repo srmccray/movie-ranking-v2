@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import type { MovieDetailResponse } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
+import { sortPillsAlphabetically } from "./WatchEnrichmentFields";
 
 type Props = {
   open: boolean;
@@ -231,7 +232,7 @@ export function MovieDetailDrawer({
                             One &amp; Done
                           </span>
                         )}
-                        {(w.watched_with ?? []).map((person) => (
+                        {sortPillsAlphabetically(w.watched_with).map((person) => (
                           <span
                             key={person}
                             className="badge companion-pill"

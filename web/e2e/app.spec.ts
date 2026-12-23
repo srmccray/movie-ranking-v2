@@ -112,13 +112,24 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // 4e. Inline companion/tag save renders immediately without reload + 1-tap filter pill + ♥ Favorites (US-0030, US-0049)
+  // 4e. Inline companion/tag save renders immediately sorted A-Z + 1-tap filter pill + ♥ Favorites (US-0030, US-0049, US-0057)
   await page.getByRole("button", { name: /\+ Details/i }).first().click();
-  await page.getByLabel("Watched with").fill("Alice");
-  await page.getByLabel("Tags").fill("Date Night");
+  await page.getByLabel("Watched with").fill("Zoe, Alice");
+  await page.getByLabel("Tags").fill("Thriller, Date Night");
   await page.getByRole("button", { name: /Save Details/i }).click();
   await expect(page.getByText("👤 Alice").first()).toBeVisible();
   await expect(page.getByText("#date-night").first()).toBeVisible();
+  const sortedPills = await page.evaluate(() => {
+    const card = document.querySelector("article.movie-card-visual");
+    return {
+      tags: Array.from(card?.querySelectorAll(".tag-pill") ?? []).map((e) => e.textContent?.trim()),
+      companions: Array.from(card?.querySelectorAll(".companion-pill") ?? []).map((e) =>
+        e.textContent?.trim(),
+      ),
+    };
+  });
+  expect(sortedPills.tags).toEqual(["#date-night", "#thriller"]);
+  expect(sortedPills.companions).toEqual(["👤 Alice", "👤 Zoe"]);
 
   await page.getByRole("button", { name: /^Filters$/i }).click();
   await page.getByRole("button", { name: /👤 Alice \(1\)/i }).click();
