@@ -88,7 +88,7 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
     [dashboard.rating_distribution],
   );
   const targetYs = useMemo(() => bellGeo.points.map((pt) => pt.y), [bellGeo.points]);
-  const animatedYs = useAnimatedNumberArray(targetYs, 260);
+  const animatedYs = useAnimatedNumberArray(targetYs, 540);
   const animatedPaths = useMemo(
     () =>
       buildBellCurvePaths(
@@ -136,8 +136,8 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
                 aria-hidden="true"
               >
                 <path className="bell-curve-area" d={animatedPaths.areaPath} />
-                <path className="bell-curve-halo" d={animatedPaths.linePath} />
-                <path className="bell-curve-line" d={animatedPaths.linePath} />
+                <path className="bell-curve-halo" pathLength={1} d={animatedPaths.linePath} />
+                <path className="bell-curve-line" pathLength={1} d={animatedPaths.linePath} />
               </svg>
             )}
             <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">

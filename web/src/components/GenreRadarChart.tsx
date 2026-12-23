@@ -34,7 +34,7 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
       }),
     [axes, metric, maxVal],
   );
-  const animatedRadii = useAnimatedNumberArray(targetRadii, 260);
+  const animatedRadii = useAnimatedNumberArray(targetRadii, 540);
 
   const sides = axes.length;
   const angleStep = 360 / sides;
