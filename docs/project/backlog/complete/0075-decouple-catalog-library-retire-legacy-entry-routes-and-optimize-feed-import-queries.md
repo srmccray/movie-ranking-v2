@@ -1,7 +1,8 @@
 ---
 id: '0075'
 title: "Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries"
-status: Refined
+status: Complete
+prs: ["#125"]
 created: 2026-12-22
 persona: Robin
 target_bc: library
