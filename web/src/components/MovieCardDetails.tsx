@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, type WatchTile } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { WatchFormatBadge } from "./WatchFormatIcon";
 import {
   WatchEnrichmentFields,
   parseTagsInput,
@@ -61,7 +62,7 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
   return (
     <div className="card-enrichment-block">
       <div className="header-actions">
-        {tile.watch_format && <span className="badge">{tile.watch_format}</span>}
+        <WatchFormatBadge format={tile.watch_format} />
         {tile.would_not_rewatch && <span className="badge one-done-pill">One &amp; Done</span>}
         {sortPillsAlphabetically(tile.tags).map((t) => (
           <span key={t} className="badge tag-pill">

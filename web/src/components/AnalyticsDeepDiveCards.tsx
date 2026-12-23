@@ -1,5 +1,6 @@
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
 import { PosterArtwork } from "./PosterArtwork";
+import { WatchFormatIcon } from "./WatchFormatIcon";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
@@ -101,8 +102,9 @@ export function AnalyticsDeepDiveCards({ dashboard, onInspectMovie, onDrilldown 
           <div className="weekday-bars" style={{ marginBottom: 12 }}>
             {dashboard.formats.map((f) => (
               <div key={f.watch_format} className="decade-row">
-                <span className="decade-label" style={{ textTransform: "capitalize" }}>
-                  {f.watch_format}
+                <span className="decade-label watch-format-inline" style={{ textTransform: "capitalize" }}>
+                  <WatchFormatIcon format={f.watch_format} />
+                  <span>{f.watch_format}</span>
                 </span>
                 <div className="bar-track">
                   <div className="bar-fill" style={{ width: `${Math.max(4, f.share_pct)}%` }} />

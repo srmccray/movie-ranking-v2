@@ -212,5 +212,83 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
     );
     expect(tagTexts).toEqual(["#action", "#date-night", "#thriller"]);
     expect(companionTexts).toEqual(["👤 Alice", "👤 bob", "👤 Zoe"]);
+    const homeBadge = screen.getByRole("img", { name: "Watched at Home" });
+    expect(homeBadge).toHaveAttribute("data-tooltip", "Home");
+    expect(homeBadge.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText(/^home$/)).not.toBeInTheDocument();
+  });
+
+  it("renders accessible SVG watch format badges on cards and icon+text labels in pickers (US-0058)", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({
+          page: 1,
+          page_size: 12,
+          total: 2,
+          items: [
+            {
+              watch_id: "w_t",
+              entry_id: "ent_t",
+              movie_id: "mov_t",
+              tmdb_id: 1,
+              title: "Theater Film",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Drama"],
+              rating: 5,
+              watched_at: "2026-12-02T12:00:00Z",
+              source: "manual",
+              watch_number: 1,
+              total_watches: 1,
+              watch_format: "theater",
+              is_favorite: false,
+              tags: [],
+            },
+            {
+              watch_id: "w_a",
+              entry_id: "ent_a",
+              movie_id: "mov_a",
+              tmdb_id: 2,
+              title: "Plane Film",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Comedy"],
+              rating: 3,
+              watched_at: "2026-12-01T12:00:00Z",
+              source: "manual",
+              watch_number: 1,
+              total_watches: 1,
+              watch_format: "airplane",
+              is_favorite: false,
+              tags: [],
+            },
+          ],
+        });
+      }
+      return mockJsonResponse({ tags: [], watched_with: [] });
+    });
+
+    render(<App />);
+    expect(await screen.findByRole("img", { name: "Watched in Theater" })).toHaveAttribute(
+      "data-tooltip",
+      "Theater",
+    );
+    expect(screen.getByRole("img", { name: "Watched on Airplane" })).toHaveAttribute(
+      "data-tooltip",
+      "Airplane",
+    );
+    expect(screen.queryByText(/^theater$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^airplane$/)).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("button", { name: /\+ Details/i })[0]);
+    for (const label of ["Theater", "Home", "Airplane"]) {
+      const chip = screen.getByRole("button", { name: label });
+      expect(chip.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    }
   });
 });

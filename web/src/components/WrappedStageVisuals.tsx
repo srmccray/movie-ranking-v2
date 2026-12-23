@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WrappedResponse } from "../api/client";
 import { PosterArtwork } from "./PosterArtwork";
+import { WatchFormatIcon } from "./WatchFormatIcon";
 
 function resolveSlidePoster(slideId: string, report: WrappedResponse): string | null {
   const podium = report.podium;
@@ -159,7 +160,10 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
               const pct = Math.round((f.count / formatTotal) * 100);
               return (
                 <div key={f.watch_format} className="wrapped-format-row">
-                  <span className="wrapped-format-name">{f.watch_format}</span>
+                  <span className="wrapped-format-name watch-format-inline">
+                    <WatchFormatIcon format={f.watch_format} />
+                    <span>{f.watch_format}</span>
+                  </span>
                   <div className="wrapped-format-track">
                     <div className="wrapped-format-fill" style={{ width: `${pct}%` }} />
                   </div>

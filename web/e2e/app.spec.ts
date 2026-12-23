@@ -76,6 +76,7 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.getByLabel("Watch Date", { exact: true }).fill("2026-12-20");
   await page.getByRole("button", { name: /Save Watch/i }).click();
   await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Watched at Home" }).first()).toBeVisible();
 
   // Recent puts Arrival first; Highest Rated puts Dune: Part Two (5 stars) first
   await expect(page.locator("article.movie-card-visual h3").first()).toHaveText("Arrival");

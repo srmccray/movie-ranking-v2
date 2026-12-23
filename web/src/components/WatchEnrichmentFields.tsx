@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type LibraryVocabulary } from "../api/client";
 import { TokenPillInput } from "./TokenPillInput";
+import { WatchFormatIcon } from "./WatchFormatIcon";
 
 export const WATCH_FORMATS: ReadonlyArray<{ value: string; label: string }> = [
   { value: "theater", label: "Theater" },
@@ -87,7 +88,8 @@ export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Pro
                   onChange({ ...draft, watchFormat: active ? "" : fmt.value })
                 }
               >
-                {fmt.label}
+                <WatchFormatIcon format={fmt.value} />
+                <span>{fmt.label}</span>
               </button>
             );
           })}
