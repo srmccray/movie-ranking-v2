@@ -1,7 +1,7 @@
 ---
 id: '0104'
 title: "Add AnimatedAccordion fold keyframes, flex-gap compensation, and remove lingering compact editor divider"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web

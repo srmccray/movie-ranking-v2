@@ -1,7 +1,7 @@
 ---
 id: '0103'
 title: "Fix CompactWatchRow saving spinner row wrap and enforce desktop single-line title truncation"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Sam
 target_bc: web
