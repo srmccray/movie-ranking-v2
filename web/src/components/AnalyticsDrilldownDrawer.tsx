@@ -42,6 +42,7 @@ export function AnalyticsDrilldownDrawer({
   const [movieDetail, setMovieDetail] = useState<MovieDetailResponse | null>(null);
   const [movieLoading, setMovieLoading] = useState(false);
   const [movieError, setMovieError] = useState<string | null>(null);
+  const [navDirection, setNavDirection] = useState<"idle" | "push" | "pop">("idle");
   const titleId = useId();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -51,6 +52,7 @@ export function AnalyticsDrilldownDrawer({
       setSelectedMovieId(null);
       setMovieDetail(null);
       setMovieError(null);
+      setNavDirection("idle");
     }
   }, [open]);
 
@@ -76,6 +78,7 @@ export function AnalyticsDrilldownDrawer({
   }, [open, selectedMovieId, onClose]);
 
   async function inspectFilm(movieId: string) {
+    setNavDirection("push");
     setSelectedMovieId(movieId);
     setMovieDetail(null);
     setMovieLoading(true);
@@ -101,7 +104,11 @@ export function AnalyticsDrilldownDrawer({
         error={movieError}
         returnFocusTo={returnFocusTo}
         backLabel={drilldown?.label ?? "List"}
-        onBack={() => setSelectedMovieId(null)}
+        panelClassName={navDirection === "push" ? "is-pushing" : undefined}
+        onBack={() => {
+          setNavDirection("pop");
+          setSelectedMovieId(null);
+        }}
         onClose={onClose}
       />
     );
@@ -124,7 +131,12 @@ export function AnalyticsDrilldownDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="drawer-panel" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div
+        className={`drawer-panel ${navDirection === "pop" ? "is-popping" : ""}`.trim()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
         <div className="drawer-header">
           <div>
             <h2 id={titleId} className="drawer-title">

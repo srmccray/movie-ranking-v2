@@ -15,6 +15,7 @@ import "./styles/wrapped_chapters.css";
 import "./styles/compact_list.css";
 import "./styles/backdrops.css";
 import "./styles/interactions.css";
+import "./styles/motion.css";
 import { App } from "./App";
 import { initBackdropBeforeRender } from "./hooks/useBackdropTheme";
 import { initThemeBeforeRender } from "./hooks/useTheme";

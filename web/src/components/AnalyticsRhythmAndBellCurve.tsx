@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
+import { useAnimatedNumberArray } from "../hooks/useAnimatedNumbers";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
@@ -56,10 +58,44 @@ export function buildBellCurveGeometry(
   return { maxCount, points, linePath, areaPath };
 }
 
+export function buildBellCurvePaths(
+  points: ReadonlyArray<{ x: number; y: number }>,
+): { linePath: string; areaPath: string } {
+  if (points.length === 0) {
+    return { linePath: "", areaPath: "" };
+  }
+
+  const first = points[0];
+  const last = points[points.length - 1];
+  let linePath = `M 0,100 C 25,100 25,${first.y.toFixed(2)} ${first.x},${first.y.toFixed(2)}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const cp1x = prev.x + 50;
+    const cp2x = curr.x - 50;
+    linePath += ` C ${cp1x},${prev.y.toFixed(2)} ${cp2x},${curr.y.toFixed(2)} ${curr.x},${curr.y.toFixed(2)}`;
+  }
+  linePath += ` C 475,${last.y.toFixed(2)} 475,100 500,100`;
+  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
+  return { linePath, areaPath };
+}
+
 export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
   const maxMonth = Math.max(1, ...dashboard.monthly_pace.map((m) => m.watches));
   const maxWeekday = Math.max(1, ...dashboard.weekday_cadence.map((w) => w.watches));
-  const bellGeo = buildBellCurveGeometry(dashboard.rating_distribution);
+  const bellGeo = useMemo(
+    () => buildBellCurveGeometry(dashboard.rating_distribution),
+    [dashboard.rating_distribution],
+  );
+  const targetYs = useMemo(() => bellGeo.points.map((pt) => pt.y), [bellGeo.points]);
+  const animatedYs = useAnimatedNumberArray(targetYs, 260);
+  const animatedPaths = useMemo(
+    () =>
+      buildBellCurvePaths(
+        bellGeo.points.map((pt, idx) => ({ x: pt.x, y: animatedYs[idx] ?? pt.y })),
+      ),
+    [bellGeo.points, animatedYs],
+  );
   const cal = dashboard.critic_calibration;
 
   const calLabel =
@@ -99,9 +135,9 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
-                <path className="bell-curve-area" d={bellGeo.areaPath} />
-                <path className="bell-curve-halo" d={bellGeo.linePath} />
-                <path className="bell-curve-line" d={bellGeo.linePath} />
+                <path className="bell-curve-area" d={animatedPaths.areaPath} />
+                <path className="bell-curve-halo" d={animatedPaths.linePath} />
+                <path className="bell-curve-line" d={animatedPaths.linePath} />
               </svg>
             )}
             <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">

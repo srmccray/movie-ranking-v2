@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   api,
   type AnalyticsDashboardResponse,
@@ -6,6 +6,7 @@ import {
   type DrilldownKind,
   type MovieDetailResponse,
 } from "../api/client";
+import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AnalyticsCompanionsAndScale } from "./AnalyticsCompanionsAndScale";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
@@ -104,6 +105,19 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
     };
   }, [query]);
 
+  const heroTargets = useMemo(
+    () => ({
+      total_watches: dashboard?.hero.total_watches ?? 0,
+      total_hours: dashboard?.hero.total_hours ?? 0,
+      average_rating: dashboard?.hero.average_rating ?? 0,
+      rewatch_rate: dashboard?.hero.rewatch_rate ?? 0,
+      longest_streak_days: dashboard?.hero.longest_streak_days ?? 0,
+      favorites_count: dashboard?.hero.favorites_count ?? 0,
+    }),
+    [dashboard],
+  );
+  const animatedHero = useAnimatedNumbers(heroTargets, 160);
+
   if (error) return <div className="error-banner" role="alert">{error}</div>;
   if (loading && !dashboard) {
     return (
@@ -160,34 +174,34 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
       <div className="analytics-kpi-grid" aria-label="Key viewing metrics">
         <div className="card analytics-kpi-card">
           <span className="muted">Watches</span>
-          <strong className="analytics-kpi-value">{hero.total_watches}</strong>
+          <strong className="analytics-kpi-value">{Math.round(animatedHero.total_watches)}</strong>
           <span className="muted">{hero.unique_movies} unique films</span>
         </div>
         <div className="card analytics-kpi-card">
           <span className="muted">Watch Time</span>
-          <strong className="analytics-kpi-value">{hero.total_hours.toFixed(1)}h</strong>
+          <strong className="analytics-kpi-value">{animatedHero.total_hours.toFixed(1)}h</strong>
           <span className="muted">{hero.average_runtime_minutes}m avg runtime</span>
         </div>
         <div className="card analytics-kpi-card">
           <span className="muted">Avg Rating</span>
-          <strong className="analytics-kpi-value">{hero.average_rating.toFixed(2)} ★</strong>
+          <strong className="analytics-kpi-value">{animatedHero.average_rating.toFixed(2)} ★</strong>
           <span className="muted">
             {hero.rating_mode !== null ? `Mode: ${hero.rating_mode} ★` : "No ratings yet"}
           </span>
         </div>
         <div className="card analytics-kpi-card">
           <span className="muted">Rewatch Rate</span>
-          <strong className="analytics-kpi-value">{hero.rewatch_rate.toFixed(1)}%</strong>
+          <strong className="analytics-kpi-value">{animatedHero.rewatch_rate.toFixed(1)}%</strong>
           <span className="muted">{hero.total_rewatches} rewatches</span>
         </div>
         <div className="card analytics-kpi-card">
           <span className="muted">Best Streak</span>
-          <strong className="analytics-kpi-value">{hero.longest_streak_days}d</strong>
+          <strong className="analytics-kpi-value">{Math.round(animatedHero.longest_streak_days)}d</strong>
           <span className="muted">{hero.current_streak_days}d current</span>
         </div>
         <div className="card analytics-kpi-card">
           <span className="muted">Favorites</span>
-          <strong className="analytics-kpi-value">{hero.favorites_count}</strong>
+          <strong className="analytics-kpi-value">{Math.round(animatedHero.favorites_count)}</strong>
           <span className="muted">Loved films</span>
         </div>
       </div>
