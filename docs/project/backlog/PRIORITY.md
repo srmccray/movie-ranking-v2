@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0073 (Proposed)**: [`0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses`](proposed/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
-- **TASK-0074 (Proposed)**: [`0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints`](proposed/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
+- **TASK-0073 (Refined)**: [`0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses`](refined/0073-fix-auth-bff-401-cookie-clearing-pool-httpx-clients-and-type-openapi-responses.md)
+- **TASK-0074 (Refined)**: [`0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints`](refined/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
 - **TASK-0075 (Proposed)**: [`0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries`](proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
 - **TASK-0076 (Proposed)**: [`0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos`](proposed/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
 - **TASK-0077 (Proposed)**: [`0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants`](proposed/0077-derive-frontend-client-types-from-openapi-schema-and-centralize-shared-constants.md)
