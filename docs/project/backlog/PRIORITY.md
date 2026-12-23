@@ -2,11 +2,6 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0089 (Refined)**: [`0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter`](refined/0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter.md)
-- **TASK-0090 (Refined)**: [`0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover`](refined/0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover.md)
-- **TASK-0091 (Refined)**: [`0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions`](refined/0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions.md)
-- **TASK-0092 (Refined)**: [`0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation`](refined/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
-- **TASK-0101 (Refined)**: [`0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll`](refined/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
 - **TASK-0093 (Proposed)**: [`0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection`](proposed/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
 - **TASK-0094 (Proposed)**: [`0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback`](proposed/0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback.md)
 - **TASK-0095 (Proposed)**: [`0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner`](proposed/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
@@ -15,6 +10,11 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0098 (Proposed)**: [`0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift`](proposed/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)
 - **TASK-0099 (Proposed)**: [`0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar`](proposed/0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar.md)
 - **TASK-0100 (Proposed)**: [`0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state`](proposed/0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state.md)
+- **TASK-0101 (Complete)**: [`0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll`](complete/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
+- **TASK-0092 (Complete)**: [`0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation`](complete/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
+- **TASK-0091 (Complete)**: [`0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions`](complete/0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions.md)
+- **TASK-0090 (Complete)**: [`0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover`](complete/0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover.md)
+- **TASK-0089 (Complete)**: [`0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter`](complete/0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter.md)
 - **TASK-0088 (Complete)**: [`0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns`](complete/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
 - **TASK-0087 (Complete)**: [`0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs`](complete/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
 - **TASK-0086 (Complete)**: [`0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests`](complete/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)

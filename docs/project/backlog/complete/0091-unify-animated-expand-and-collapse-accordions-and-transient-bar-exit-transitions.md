@@ -1,7 +1,9 @@
 ---
 id: '0091'
 title: "Unify animated expand/collapse accordions and transient bar exit transitions"
-status: Refined
+status: Complete
+prs:
+  - "#141"
 created: 2026-12-23
 persona: Quinn
 target_bc: web
