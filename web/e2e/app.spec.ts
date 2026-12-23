@@ -154,13 +154,27 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("group", { name: /Rolling year watch activity/i })).toBeVisible();
   await expect(page.getByText(/watch(?:es)? in the last year/i)).toBeVisible();
   await expect(page.locator(".bell-curve-line")).toBeVisible();
-  const bellFills = await page.evaluate(() =>
-    Array.from(document.querySelectorAll<HTMLElement>(".bell-fill:not(.is-zero)")).map(
-      (el) => window.getComputedStyle(el).backgroundImage,
-    ),
-  );
-  expect(bellFills.length).toBeGreaterThanOrEqual(2);
-  for (const bg of bellFills) {
+  await expect(page.locator(".bell-curve-halo")).toBeVisible();
+  const bellGeometry = await page.evaluate(() => {
+    const fills = Array.from(document.querySelectorAll<HTMLElement>(".bell-fill:not(.is-zero)"));
+    const counts = Array.from(document.querySelectorAll<HTMLElement>(".bell-count"));
+    const dots = Array.from(document.querySelectorAll<HTMLElement>(".bell-peak-dot"));
+    const maxCountBottom = Math.max(...counts.map((el) => el.getBoundingClientRect().bottom));
+    const minPlotTop = Math.min(
+      ...fills.map((el) => el.getBoundingClientRect().top),
+      ...dots.map((el) => el.getBoundingClientRect().top),
+    );
+    return {
+      backgrounds: fills.map((el) => window.getComputedStyle(el).backgroundImage),
+      dotCount: dots.length,
+      maxCountBottom,
+      minPlotTop,
+    };
+  });
+  expect(bellGeometry.backgrounds.length).toBeGreaterThanOrEqual(2);
+  expect(bellGeometry.dotCount).toBe(bellGeometry.backgrounds.length);
+  expect(bellGeometry.maxCountBottom).toBeLessThanOrEqual(bellGeometry.minPlotTop + 1);
+  for (const bg of bellGeometry.backgrounds) {
     expect(bg).not.toBe("none");
   }
   await expect(page.getByRole("heading", { name: "Genre Breakdown" })).toBeVisible();

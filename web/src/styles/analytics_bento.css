@@ -75,30 +75,58 @@
 }
 
 .bell-curve-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: var(--space-1);
+}
+
+.bell-counts-row,
+.bell-labels-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.bell-counts-row {
+  min-height: 24px;
+  align-items: end;
+}
+
+.bell-plot-stage {
   position: relative;
-  padding-top: var(--space-2);
+  height: 96px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .bell-curve-svg {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--space-2);
+  inset: 0;
   width: 100%;
-  height: 108px;
+  height: 96px;
   pointer-events: none;
   z-index: 2;
   overflow: visible;
 }
 
 .bell-curve-area {
-  fill: var(--radar-fill);
+  fill: var(--bell-area-fill);
+}
+
+.bell-curve-halo {
+  fill: none;
+  stroke: var(--bg-surface);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .bell-curve-line {
   fill: none;
-  stroke: var(--accent-primary);
-  stroke-width: 2.25;
+  stroke: var(--star-gold);
+  stroke-width: 2.75;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -107,6 +135,7 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-2);
   align-items: end;
+  height: 96px;
 }
 
 .bell-col,
@@ -119,13 +148,11 @@
 
 .bell-bar-zone {
   width: 100%;
-  height: 108px;
+  height: 96px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--border-subtle);
   padding: 0 6px;
   position: relative;
   z-index: 1;
@@ -142,18 +169,36 @@
 }
 
 .bell-fill {
+  position: relative;
   width: 100%;
   max-width: 56px;
-  background: linear-gradient(180deg, var(--accent-primary), var(--accent-solid));
+  background: linear-gradient(180deg, var(--bell-bar-top), var(--bell-bar-bottom));
+  border: 1px solid var(--bell-bar-border);
+  border-bottom: none;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
 .bell-fill.is-mode {
-  background: linear-gradient(180deg, var(--star-gold), var(--accent-primary));
+  background: linear-gradient(180deg, var(--bell-mode-top), var(--bell-mode-bottom));
+  border-color: var(--bell-mode-border);
 }
 
 .bell-fill.is-zero {
   height: 0;
+  border: none;
+}
+
+.bell-peak-dot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--star-gold);
+  border: 2px solid var(--bg-surface);
+  z-index: 3;
 }
 
 .pace-grid {

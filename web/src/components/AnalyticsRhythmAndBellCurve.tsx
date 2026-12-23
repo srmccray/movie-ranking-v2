@@ -26,7 +26,7 @@ export function buildBellCurveGeometry(
   const points: BellCurvePoint[] = buckets.map((b, idx) => {
     const heightPct = b.count > 0 ? Math.max(12, Math.round((b.count / maxCount) * 100)) : 0;
     const x = idx * 100 + 50;
-    const y = Number((100 - heightPct * 0.88).toFixed(2));
+    const y = Number((100 - heightPct).toFixed(2));
     return {
       rating: b.rating,
       count: b.count,
@@ -40,7 +40,9 @@ export function buildBellCurveGeometry(
     return { maxCount, points, linePath: "", areaPath: "" };
   }
 
-  let linePath = `M ${points[0].x},${points[0].y}`;
+  const first = points[0];
+  const last = points[points.length - 1];
+  let linePath = `M 0,100 C 25,100 25,${first.y} ${first.x},${first.y}`;
   for (let i = 1; i < points.length; i += 1) {
     const prev = points[i - 1];
     const curr = points[i];
@@ -48,9 +50,8 @@ export function buildBellCurveGeometry(
     const cp2x = curr.x - 50;
     linePath += ` C ${cp1x},${prev.y} ${cp2x},${curr.y} ${curr.x},${curr.y}`;
   }
-  const first = points[0];
-  const last = points[points.length - 1];
-  const areaPath = `${linePath} L ${last.x},100 L ${first.x},100 Z`;
+  linePath += ` C 475,${last.y} 475,100 500,100`;
+  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
   return { maxCount, points, linePath, areaPath };
 }
 
@@ -82,34 +83,54 @@ export function AnalyticsRhythmAndBellCurve({ dashboard }: Props) {
           </div>
         </div>
         <div className="bell-curve-stage">
-          {bellGeo.linePath && (
-            <svg
-              className="bell-curve-svg"
-              viewBox="0 0 500 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path className="bell-curve-area" d={bellGeo.areaPath} />
-              <path className="bell-curve-line" d={bellGeo.linePath} />
-            </svg>
-          )}
-          <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
-            {bellGeo.points.map((pt) => {
-              const isMode = dashboard.hero.rating_mode === pt.rating && pt.count > 0;
-              return (
-                <div key={pt.rating} role="listitem" className="bell-col">
-                  <div className="bell-bar-zone">
-                    <span className="bell-count">{pt.count}</span>
+          <div className="bell-counts-row" aria-hidden="true">
+            {bellGeo.points.map((pt) => (
+              <span key={pt.rating} className="bell-count">
+                {pt.count}
+              </span>
+            ))}
+          </div>
+          <div className="bell-plot-stage">
+            {bellGeo.linePath && (
+              <svg
+                className="bell-curve-svg"
+                viewBox="0 0 500 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path className="bell-curve-area" d={bellGeo.areaPath} />
+                <path className="bell-curve-halo" d={bellGeo.linePath} />
+                <path className="bell-curve-line" d={bellGeo.linePath} />
+              </svg>
+            )}
+            <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
+              {bellGeo.points.map((pt) => {
+                const isMode = dashboard.hero.rating_mode === pt.rating && pt.count > 0;
+                return (
+                  <div
+                    key={pt.rating}
+                    role="listitem"
+                    aria-label={`${pt.rating} stars: ${pt.count}`}
+                    className="bell-bar-zone"
+                  >
                     <div
                       className={`bell-fill ${isMode ? "is-mode" : ""} ${pt.count === 0 ? "is-zero" : ""}`}
                       data-rating={pt.rating}
                       style={{ height: `${pt.heightPct}%` }}
-                    />
+                    >
+                      {pt.count > 0 && <span className="bell-peak-dot" aria-hidden="true" />}
+                    </div>
                   </div>
-                  <span className="bell-label">{pt.rating} ★</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+          </div>
+          <div className="bell-labels-row" aria-hidden="true">
+            {bellGeo.points.map((pt) => (
+              <span key={pt.rating} className="bell-label">
+                {pt.rating} ★
+              </span>
+            ))}
           </div>
         </div>
       </div>
