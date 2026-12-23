@@ -123,16 +123,22 @@ describe("Ambient Background Theme System (TASK-0064)", () => {
     const group = screen.getByRole("group", { name: "Background atmosphere" });
     expect(group).toBeInTheDocument();
 
-    for (const [label, key] of [
-      ["Latest Watch", "latest_poster"],
-      ["Poster Mosaic", "poster_mosaic"],
-      ["Velvet Cinema", "velvet_cinema"],
-      ["Obsidian Minimal", "minimal"],
-      ["Genre Aura", "genre_aura"],
+    for (const [label, key, expectsVignette] of [
+      ["Latest Watch", "latest_poster", true],
+      ["Poster Mosaic", "poster_mosaic", true],
+      ["Velvet Cinema", "velvet_cinema", false],
+      ["Obsidian Minimal", "minimal", false],
+      ["Genre Aura", "genre_aura", false],
     ] as const) {
       await user.click(screen.getByRole("button", { name: label }));
       expect(window.localStorage.getItem(BACKDROP_STORAGE_KEY)).toBe(key);
       expect(document.documentElement.dataset.backdrop).toBe(key);
+      const vignette = document.querySelector(".ambient-vignette");
+      if (expectsVignette) {
+        expect(vignette).toBeInTheDocument();
+      } else {
+        expect(vignette).not.toBeInTheDocument();
+      }
     }
 
     await user.click(screen.getByRole("button", { name: "Sign Out" }));

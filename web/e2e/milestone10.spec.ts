@@ -23,6 +23,7 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
     const beforeStyle = window.getComputedStyle(document.body, "::before");
     return {
       theme: document.documentElement.getAttribute("data-theme"),
+      bodyBg: bodyStyle.backgroundColor,
       bodyMinH: parseFloat(bodyStyle.minHeight || "0"),
       viewportH: window.innerHeight,
       beforePos: beforeStyle.position,
@@ -30,16 +31,26 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
     };
   });
   expect(bgCheck.theme).toBe("dark");
+  expect(bgCheck.bodyBg).toBe("rgba(0, 0, 0, 0)");
   expect(bgCheck.bodyMinH).toBeGreaterThanOrEqual(bgCheck.viewportH);
   expect(bgCheck.beforePos).toBe("fixed");
   expect(bgCheck.beforeRepeat).toContain("no-repeat");
 
-  // Sign in and toggle Light mode inside Account menu
+  // Sign in and toggle Light mode + Backdrops inside Account menu
   await page.getByRole("link", { name: /continue with google/i }).click();
   await expect(page.getByRole("combobox", { name: /Search movies to add/i })).toBeVisible();
   await expectAccessible(page, "dark mode home");
 
   await page.getByRole("button", { name: /Account menu/i }).click();
+  await page.getByRole("button", { name: "Velvet Cinema" }).click();
+  expect(await page.evaluate(() => document.documentElement.getAttribute("data-backdrop"))).toBe(
+    "velvet_cinema",
+  );
+  await page.getByRole("button", { name: "Obsidian Minimal" }).click();
+  expect(await page.evaluate(() => document.documentElement.getAttribute("data-backdrop"))).toBe(
+    "minimal",
+  );
+  await page.getByRole("button", { name: "Genre Aura" }).click();
   await page.getByRole("button", { name: "Light" }).click();
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
     "light",

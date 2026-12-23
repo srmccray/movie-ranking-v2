@@ -150,7 +150,7 @@ body {
   overflow-x: clip;
   position: relative;
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
+  background-color: transparent;
   color: var(--text-primary);
   line-height: 1.5;
 }
@@ -165,6 +165,13 @@ body::before {
     radial-gradient(ellipse 80% 460px at 50% 0%, var(--ambient-glow-1) 0%, transparent 72%),
     radial-gradient(circle 420px at 88% 92%, var(--ambient-glow-2) 0%, transparent 70%);
   background-repeat: no-repeat;
+}
+
+:root[data-backdrop="minimal"] body::before,
+:root[data-backdrop="velvet_cinema"] body::before,
+:root[data-backdrop="latest_poster"] body::before,
+:root[data-backdrop="poster_mosaic"] body::before {
+  opacity: 0;
 }
 
 :focus-visible {
