@@ -3,6 +3,7 @@ import type { MovieDetailResponse } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { sortPillsAlphabetically } from "./WatchEnrichmentFields";
+import { WatchFormatBadge } from "./WatchFormatIcon";
 
 type Props = {
   open: boolean;
@@ -226,7 +227,7 @@ export function MovieDetailDrawer({
                     <div>
                       <div>
                         Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                        {w.watch_format && <span className="badge" style={{ marginLeft: 8 }}>{w.watch_format}</span>}
+                        <WatchFormatBadge format={w.watch_format} style={{ marginLeft: 8 }} />
                         {w.would_not_rewatch && (
                           <span className="badge one-done-pill" style={{ marginLeft: 6 }}>
                             One &amp; Done
