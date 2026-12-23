@@ -58,6 +58,12 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
         assert l_body["available_years"] == [2026, 2025]
         assert l_body["total_watches"] == 1
         assert l_body["era_span"] is None
+        assert l_body["first_watch"]["title"] == "Dune: Part Two"
+        assert l_body["latest_watch"]["title"] == "Dune: Part Two"
+        assert len(l_body["opening_posters"]) == 1
+        assert len(l_body["top_genre_posters"]) >= 1
+        assert l_body["genres"][0]["representative_title"] == "Dune: Part Two"
+        assert len(l_body["top_directors"][0]["sample_movies"]) >= 1
         assert l_body["format_breakdown"] == [{"watch_format": "theater", "count": 1}]
 
         # All-Time spans both 2016 (Arrival) and 2024 (Dune: Part Two)

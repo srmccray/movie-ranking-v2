@@ -713,10 +713,14 @@ export interface components {
         };
         /** EraSpanDTO */
         EraSpanDTO: {
+            /** Newest Poster Url */
+            newest_poster_url: string | null;
             /** Newest Title */
             newest_title: string;
             /** Newest Year */
             newest_year: number;
+            /** Oldest Poster Url */
+            oldest_poster_url: string | null;
             /** Oldest Title */
             oldest_title: string;
             /** Oldest Year */
@@ -1076,6 +1080,8 @@ export interface components {
             average_rating: number;
             /** Name */
             name: string;
+            /** Sample Movies */
+            sample_movies: components["schemas"]["PosterSampleDTO"][];
             /** Watch Count */
             watch_count: number;
         };
@@ -1095,6 +1101,15 @@ export interface components {
             watch_count: number;
             /** Year */
             year: number | null;
+        };
+        /** PosterSampleDTO */
+        PosterSampleDTO: {
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * RatingBucketDTO
@@ -1279,6 +1294,24 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** WatchBookendDTO */
+        WatchBookendDTO: {
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Rating */
+            rating: number;
+            /** Title */
+            title: string;
+            /**
+             * Watched Date
+             * Format: date
+             */
+            watched_date: string;
+            /** Year */
+            year: number | null;
+        };
         /**
          * WatchEventDTO
          * @description Serialized watch/rewatch event.
@@ -1393,6 +1426,21 @@ export interface components {
             /** Weekday Index */
             weekday_index: number;
         };
+        /** WrappedGenreStatDTO */
+        WrappedGenreStatDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Genre Id */
+            genre_id: number;
+            /** Genre Name */
+            genre_name: string;
+            /** Representative Poster Url */
+            representative_poster_url: string | null;
+            /** Representative Title */
+            representative_title: string | null;
+            /** Watch Count */
+            watch_count: number;
+        };
         /**
          * WrappedResponseDTO
          * @description Year-in-Review Wrapped payload.
@@ -1405,13 +1453,17 @@ export interface components {
             average_rating: number;
             biggest_blockbuster: components["schemas"]["MovieHighlightDTO"] | null;
             era_span: components["schemas"]["EraSpanDTO"] | null;
+            first_watch: components["schemas"]["WatchBookendDTO"] | null;
             /** Format Breakdown */
             format_breakdown: components["schemas"]["FormatCountDTO"][];
             /** Genres */
-            genres: components["schemas"]["GenreStatDTO"][];
+            genres: components["schemas"]["WrappedGenreStatDTO"][];
             hidden_gem: components["schemas"]["MovieHighlightDTO"] | null;
+            latest_watch: components["schemas"]["WatchBookendDTO"] | null;
             /** Longest Streak Days */
             longest_streak_days: number;
+            /** Opening Posters */
+            opening_posters: components["schemas"]["PosterSampleDTO"][];
             peak_month: components["schemas"]["PeakMonthDTO"] | null;
             /** Podium */
             podium: components["schemas"]["PodiumMovieDTO"][];
@@ -1428,6 +1480,8 @@ export interface components {
             top_cast: components["schemas"]["PersonStatDTO"][];
             /** Top Directors */
             top_directors: components["schemas"]["PersonStatDTO"][];
+            /** Top Genre Posters */
+            top_genre_posters: components["schemas"]["PosterSampleDTO"][];
             /** Total Hours */
             total_hours: number;
             /** Total Rewatches */

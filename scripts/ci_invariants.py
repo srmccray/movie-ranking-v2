@@ -78,6 +78,7 @@ def check_ddd_purity(root: Path) -> list[str]:
         root / "src" / "analytics" / "drilldown_matchers.py",
         root / "src" / "analytics" / "wrapped.py",
         root / "src" / "analytics" / "wrapped_models.py",
+        root / "src" / "analytics" / "wrapped_posters.py",
     ):
         if extra.is_file():
             candidates.append(extra)

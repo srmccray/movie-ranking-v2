@@ -48,14 +48,30 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
               genre_name: "Science Fiction",
               watch_count: 3,
               average_rating: 4.5,
+              representative_title: "Dune: Part Two",
+              representative_poster_url: null,
             },
           ],
           archetype: {
             title: "Science Fiction Connoisseur",
             tagline: "Sharp taste.",
           },
-          top_directors: [{ name: "Denis Villeneuve", watch_count: 3, average_rating: 4.5 }],
-          top_cast: [{ name: "Zendaya", watch_count: 2, average_rating: 4.5 }],
+          top_directors: [
+            {
+              name: "Denis Villeneuve",
+              watch_count: 3,
+              average_rating: 4.5,
+              sample_movies: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
+            },
+          ],
+          top_cast: [
+            {
+              name: "Zendaya",
+              watch_count: 2,
+              average_rating: 4.5,
+              sample_movies: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
+            },
+          ],
           era_span: null,
           biggest_blockbuster: null,
           hidden_gem: null,
@@ -72,6 +88,24 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
             },
           ],
           slides_available: ["opening", "genres", "podium"],
+          first_watch: {
+            movie_id: "m0",
+            title: "Arrival",
+            year: 2016,
+            poster_url: null,
+            watched_date: "2026-01-10",
+            rating: 4,
+          },
+          latest_watch: {
+            movie_id: "m1",
+            title: "Dune: Part Two",
+            year: 2024,
+            poster_url: null,
+            watched_date: "2026-12-01",
+            rating: 5,
+          },
+          opening_posters: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
+          top_genre_posters: [{ movie_id: "m1", title: "Dune: Part Two", poster_url: null }],
         });
       }
       return mockJsonResponse({ detail: "Unexpected" }, 404);
@@ -82,9 +116,12 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
     await user.click(wrappedBtn[0]);
 
     expect(await screen.findByText("3 Films")).toBeInTheDocument();
+    expect(screen.getByText("First Watch")).toBeInTheDocument();
+    expect(screen.getByText("Latest Watch")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Previous slide" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next slide" }));
     expect(screen.getByText("Science Fiction Connoisseur")).toBeInTheDocument();
+    expect(screen.getByText("Led by Dune: Part Two")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Top Rated Podium")).toBeInTheDocument();
@@ -154,6 +191,10 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
         },
       ],
       slides_available: ["opening", "podium"],
+      first_watch: null,
+      latest_watch: null,
+      opening_posters: [],
+      top_genre_posters: [],
     });
 
     expect(calls).toBe(2);

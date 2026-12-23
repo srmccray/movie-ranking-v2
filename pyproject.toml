@@ -80,6 +80,7 @@ only_mutate = [
     "src/analytics/drilldown.py",
     "src/analytics/drilldown_matchers.py",
     "src/analytics/wrapped.py",
+    "src/analytics/wrapped_posters.py",
     "src/imports/domain.py",
 ]
 also_copy = ["scripts"]
@@ -94,5 +95,6 @@ pytest_add_cli_args_test_selection = [
     "tests/test_analytics_companions_scale_properties.py",
     "tests/test_analytics_drilldown_properties.py",
     "tests/test_wrapped_properties.py",
+    "tests/test_wrapped_posters_properties.py",
     "tests/test_imports_properties.py",
 ]

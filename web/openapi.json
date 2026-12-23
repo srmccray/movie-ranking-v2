@@ -894,6 +894,17 @@
       },
       "EraSpanDTO": {
         "properties": {
+          "newest_poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest Poster Url"
+          },
           "newest_title": {
             "title": "Newest Title",
             "type": "string"
@@ -901,6 +912,17 @@
           "newest_year": {
             "title": "Newest Year",
             "type": "integer"
+          },
+          "oldest_poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Poster Url"
           },
           "oldest_title": {
             "title": "Oldest Title",
@@ -915,7 +937,9 @@
           "oldest_year",
           "oldest_title",
           "newest_year",
-          "newest_title"
+          "newest_title",
+          "oldest_poster_url",
+          "newest_poster_url"
         ],
         "title": "EraSpanDTO",
         "type": "object"
@@ -2016,6 +2040,13 @@
             "title": "Name",
             "type": "string"
           },
+          "sample_movies": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Sample Movies",
+            "type": "array"
+          },
           "watch_count": {
             "title": "Watch Count",
             "type": "integer"
@@ -2024,7 +2055,8 @@
         "required": [
           "name",
           "watch_count",
-          "average_rating"
+          "average_rating",
+          "sample_movies"
         ],
         "title": "PersonStatDTO",
         "type": "object"
@@ -2084,6 +2116,36 @@
           "watch_count"
         ],
         "title": "PodiumMovieDTO",
+        "type": "object"
+      },
+      "PosterSampleDTO": {
+        "properties": {
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "movie_id",
+          "title",
+          "poster_url"
+        ],
+        "title": "PosterSampleDTO",
         "type": "object"
       },
       "RatingBucketDTO": {
@@ -2544,6 +2606,59 @@
         "title": "VocabularyItemDTO",
         "type": "object"
       },
+      "WatchBookendDTO": {
+        "properties": {
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "watched_date": {
+            "format": "date",
+            "title": "Watched Date",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "movie_id",
+          "title",
+          "year",
+          "poster_url",
+          "watched_date",
+          "rating"
+        ],
+        "title": "WatchBookendDTO",
+        "type": "object"
+      },
       "WatchEventDTO": {
         "description": "Serialized watch/rewatch event.",
         "properties": {
@@ -2825,6 +2940,58 @@
         "title": "WeekdayPointDTO",
         "type": "object"
       },
+      "WrappedGenreStatDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "genre_id": {
+            "title": "Genre Id",
+            "type": "integer"
+          },
+          "genre_name": {
+            "title": "Genre Name",
+            "type": "string"
+          },
+          "representative_poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Poster Url"
+          },
+          "representative_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Title"
+          },
+          "watch_count": {
+            "title": "Watch Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "genre_id",
+          "genre_name",
+          "watch_count",
+          "average_rating",
+          "representative_title",
+          "representative_poster_url"
+        ],
+        "title": "WrappedGenreStatDTO",
+        "type": "object"
+      },
       "WrappedResponseDTO": {
         "description": "Year-in-Review Wrapped payload.",
         "properties": {
@@ -2862,6 +3029,16 @@
               }
             ]
           },
+          "first_watch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WatchBookendDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "format_breakdown": {
             "items": {
               "$ref": "#/components/schemas/FormatCountDTO"
@@ -2871,7 +3048,7 @@
           },
           "genres": {
             "items": {
-              "$ref": "#/components/schemas/GenreStatDTO"
+              "$ref": "#/components/schemas/WrappedGenreStatDTO"
             },
             "title": "Genres",
             "type": "array"
@@ -2886,9 +3063,26 @@
               }
             ]
           },
+          "latest_watch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WatchBookendDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "longest_streak_days": {
             "title": "Longest Streak Days",
             "type": "integer"
+          },
+          "opening_posters": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Opening Posters",
+            "type": "array"
           },
           "peak_month": {
             "anyOf": [
@@ -2947,6 +3141,13 @@
             "title": "Top Directors",
             "type": "array"
           },
+          "top_genre_posters": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Top Genre Posters",
+            "type": "array"
+          },
           "total_hours": {
             "title": "Total Hours",
             "type": "number"
@@ -2989,7 +3190,11 @@
           "hidden_gem",
           "format_breakdown",
           "podium",
-          "slides_available"
+          "slides_available",
+          "first_watch",
+          "latest_watch",
+          "opening_posters",
+          "top_genre_posters"
         ],
         "title": "WrappedResponseDTO",
         "type": "object"
