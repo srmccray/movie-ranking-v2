@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0097 (Proposed)**: [`0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens`](proposed/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)
-- **TASK-0098 (Proposed)**: [`0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift`](proposed/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)
+- **TASK-0097 (Refined)**: [`0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens`](refined/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)
+- **TASK-0098 (Refined)**: [`0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift`](refined/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)
 - **TASK-0099 (Proposed)**: [`0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar`](proposed/0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar.md)
 - **TASK-0100 (Proposed)**: [`0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state`](proposed/0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state.md)
 - **TASK-0096 (Complete)**: [`0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops`](complete/0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops.md)
