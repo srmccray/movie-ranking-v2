@@ -224,6 +224,121 @@
         "title": "BudgetTierStatDTO",
         "type": "object"
       },
+      "BulkEditWatchesRequestDTO": {
+        "description": "Payload for PATCH /api/v1/library/watches/bulk.",
+        "properties": {
+          "add_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Add Tags"
+          },
+          "add_watched_with": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Add Watched With"
+          },
+          "is_favorite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Favorite"
+          },
+          "watch_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "theater",
+                  "home",
+                  "airplane"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Format"
+          },
+          "watch_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Watch Ids",
+            "type": "array"
+          },
+          "would_not_rewatch": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Would Not Rewatch"
+          }
+        },
+        "required": [
+          "watch_ids"
+        ],
+        "title": "BulkEditWatchesRequestDTO",
+        "type": "object"
+      },
+      "BulkEditWatchesResponseDTO": {
+        "description": "Result of transactional bulk watch enrichment.",
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryEntryDTO"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "updated_count": {
+            "title": "Updated Count",
+            "type": "integer"
+          },
+          "updated_watch_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Updated Watch Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "updated_count",
+          "updated_watch_ids",
+          "entries"
+        ],
+        "title": "BulkEditWatchesResponseDTO",
+        "type": "object"
+      },
       "CalibrationHighlightDTO": {
         "properties": {
           "delta": {
@@ -4610,6 +4725,47 @@
           }
         },
         "summary": "Log Watch",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/watches/bulk": {
+      "patch": {
+        "operationId": "bulk_edit_watches_api_v1_library_watches_bulk_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkEditWatchesRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkEditWatchesResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bulk Edit Watches",
         "tags": [
           "library"
         ]

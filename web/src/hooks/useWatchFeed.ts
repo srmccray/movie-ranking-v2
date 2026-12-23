@@ -1,5 +1,11 @@
 import { useCallback, useRef, useState } from "react";
-import { api, type LibraryEntry, type WatchFeedPage, type WatchFilters } from "../api/client";
+import {
+  api,
+  type BulkEditWatchesPayload,
+  type LibraryEntry,
+  type WatchFeedPage,
+  type WatchFilters,
+} from "../api/client";
 import type { WatchSort } from "../components/LibraryView";
 
 function isAbortError(err: unknown): boolean {
@@ -211,6 +217,41 @@ export function useWatchFeed() {
     [updateFeed],
   );
 
+  const bulkPatchWatches = useCallback(
+    async (payload: BulkEditWatchesPayload) => {
+      const res = await api.bulkEditWatches(payload);
+      const latest = feedRef.current;
+      if (!latest) return;
+      const entriesById = new Map(res.entries.map((e) => [e.id, e]));
+      const watchesById = new Map(
+        res.entries.flatMap((e) => (e.watches ?? []).map((w) => [w.id, w] as const)),
+      );
+      const reconciledItems = latest.items.map((tile) => {
+        const entry = entriesById.get(tile.entry_id);
+        const w = watchesById.get(tile.watch_id);
+        if (!entry && !w) return tile;
+        return {
+          ...tile,
+          ...(entry
+            ? {
+                is_favorite: Boolean(entry.is_favorite),
+                tags: entry.tags ?? tile.tags,
+              }
+            : {}),
+          ...(w
+            ? {
+                watch_format: w.watch_format ?? null,
+                would_not_rewatch: Boolean(w.would_not_rewatch),
+                watched_with: w.watched_with ?? [],
+              }
+            : {}),
+        };
+      });
+      updateFeed({ ...latest, items: reconciledItems });
+    },
+    [updateFeed],
+  );
+
   const changeSort = useCallback(
     (nextSort: WatchSort) => {
       sortRef.current = nextSort;
@@ -284,6 +325,7 @@ export function useWatchFeed() {
     loadMore,
     refreshCurrent,
     patchWatchOptimistically,
+    bulkPatchWatches,
     changeSort,
     applyFilters,
     clearFilters,

@@ -14,6 +14,8 @@ import { WatchFormatIcon } from "./WatchFormatIcon";
 
 type Props = {
   tile: WatchTile;
+  selected?: boolean;
+  onToggleSelect?: (watchId: string, shiftKey: boolean) => void;
   onInspectMovie: (movieId: string, triggerEl: HTMLElement) => void;
   onPatchWatch?: (
     watchId: string,
@@ -34,7 +36,14 @@ function makeDraft(tile: WatchTile): WatchEnrichmentDraft {
   };
 }
 
-export function CompactWatchRow({ tile, onInspectMovie, onPatchWatch, onRefresh }: Props) {
+export function CompactWatchRow({
+  tile,
+  selected = false,
+  onToggleSelect,
+  onInspectMovie,
+  onPatchWatch,
+  onRefresh,
+}: Props) {
   const [dateVal, setDateVal] = useState(tile.watched_at.slice(0, 10));
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeDraft(tile));
@@ -112,6 +121,16 @@ export function CompactWatchRow({ tile, onInspectMovie, onPatchWatch, onRefresh 
     <article className="compact-watch-row card" aria-label={`Compact row for ${tile.title}`}>
       <div className="compact-row-main">
         <div className="compact-row-film">
+          {onToggleSelect && (
+            <input
+              type="checkbox"
+              className="compact-select-checkbox"
+              aria-label={`Select ${tile.title}`}
+              checked={selected}
+              onClick={(e) => onToggleSelect(tile.watch_id, e.shiftKey)}
+              onChange={() => {}}
+            />
+          )}
           <div className="compact-row-poster">
             <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="sm" />
           </div>

@@ -34,6 +34,8 @@ export type DrilldownKind =
 export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
+export type BulkEditWatchesPayload = components["schemas"]["BulkEditWatchesRequestDTO"];
+export type BulkEditWatchesResponse = components["schemas"]["BulkEditWatchesResponseDTO"];
 export type WatchFilters = {
   q?: string;
   rating?: number;
@@ -242,6 +244,19 @@ export const api = {
     drilldownCache.clear();
     vocabularyCache = null;
     return entry;
+  },
+  bulkEditWatches: async (payload: BulkEditWatchesPayload): Promise<BulkEditWatchesResponse> => {
+    const res = await apiFetch<BulkEditWatchesResponse>("/api/v1/library/watches/bulk", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    for (const entry of res.entries) {
+      movieDetailCache.delete(entry.movie_id);
+    }
+    drilldownCache.clear();
+    vocabularyCache = null;
+    return res;
   },
   deleteWatch: async (watchId: string) => {
     await apiFetch<void>(`/api/v1/library/watches/${watchId}`, { method: "DELETE" });
