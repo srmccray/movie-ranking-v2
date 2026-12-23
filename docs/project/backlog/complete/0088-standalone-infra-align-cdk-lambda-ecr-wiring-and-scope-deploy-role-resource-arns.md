@@ -1,7 +1,8 @@
 ---
 id: '0088'
 title: "Standalone Infra: Align CDK ApiFunction ECR image wiring and tighten deploy-role.ts resource ARNs"
-status: Refined
+status: Complete
+prs: ["#137"]
 created: 2026-12-22
 persona: Robin
 target_bc: infra
