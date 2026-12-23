@@ -62,4 +62,4 @@ component: library
 - [`TASK-0021`: Infinite scroll past movies feed](../../backlog/complete/0021-infinite-scroll-watch-feed.md)
 - [`TASK-0023`: Watched-library search, smart filters & random rewatch picker](../../backlog/complete/0023-watched-library-search-filters-and-rewatch-picker.md)
 - [`TASK-0024`: Rich movie detail drawer and chronological watch sheet](../../backlog/complete/0024-rich-movie-detail-drawer.md)
-- [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
+- [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/refined/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
