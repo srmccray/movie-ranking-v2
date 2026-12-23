@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, status
 from identity_client import WebhookVerificationError, verify_webhook_signature
 from pydantic import BaseModel
 from sqlalchemy import DateTime, String, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -74,13 +75,23 @@ def build_webhook_router(settings: Settings) -> APIRouter:
                 purged_rows=0,
             )
 
-        session.add(
-            ProcessedWebhookEventModel(
+        try:
+            async with session.begin_nested():
+                session.add(
+                    ProcessedWebhookEventModel(
+                        event_id=event.event_id,
+                        event_type=event.event_type,
+                        received_at=datetime.now(UTC),
+                    )
+                )
+                await session.flush()
+        except IntegrityError:
+            return WebhookReceiptDTO(
+                received=event.event_type,
                 event_id=event.event_id,
-                event_type=event.event_type,
-                received_at=datetime.now(UTC),
+                duplicate=True,
+                purged_rows=0,
             )
-        )
 
         purged_rows = 0
         if event.event_type == "user.deleted":
