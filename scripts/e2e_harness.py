@@ -13,16 +13,16 @@ from fastapi import FastAPI, Form, Query
 from fastapi.responses import RedirectResponse
 from identity_client.testing import LocalIssuer
 
-from alembic import command as alembic_command
-from scripts._ops_helpers import build_alembic_config
-
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _SRC_DIR = _REPO_ROOT / "src"
-if str(_SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(_SRC_DIR))
+for _path in (str(_SRC_DIR), str(_REPO_ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
+from alembic import command as alembic_command  # noqa: E402
 from composition.app import create_app  # noqa: E402
 from core.config import Settings  # noqa: E402
+from scripts._ops_helpers import build_alembic_config  # noqa: E402
 
 
 def _build_mock_oidc_app(issuer: LocalIssuer) -> FastAPI:
