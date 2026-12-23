@@ -3,10 +3,10 @@ import type { AnalyticsDrilldownResponse, DrilldownKind } from "../api/client";
 import { useDialogLifecycle, type ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { canDrilldownOpenInMovies } from "../utils/drilldownFilters";
+import { PosterCalloutButton } from "./AnalyticsPrimitives";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
-import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
   open: boolean;
@@ -132,29 +132,18 @@ export function AnalyticsDrilldownDrawer({
           ) : (
             <div className="calibration-grid">
               {drilldown.items.map((item) => (
-                <button
+                <PosterCalloutButton
                   key={item.movie_id}
-                  type="button"
-                  className="deep-dive-poster-btn"
-                  aria-label={`Inspect ${item.title}`}
-                  onClick={(e) => {
+                  posterUrl={item.poster_url}
+                  posterTitle={item.title}
+                  title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
+                  meta={`${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`}
+                  ariaLabel={`Inspect ${item.title}`}
+                  onClick={(el) => {
                     setNavDirection("push");
-                    void inspectMovie(item.movie_id, e.currentTarget);
+                    void inspectMovie(item.movie_id, el);
                   }}
-                >
-                  <PosterArtwork posterUrl={item.poster_url} title={item.title} size="sm" />
-                  <div className="deep-dive-poster-meta">
-                    <strong>
-                      {item.title}
-                      {item.year ? ` (${item.year})` : ""}
-                      {item.is_favorite ? " ♥" : ""}
-                    </strong>
-                    <span className="muted">
-                      {item.watches} {item.watches === 1 ? "watch" : "watches"} ·{" "}
-                      {item.average_rating.toFixed(1)} ★ · Last {item.last_watched_date}
-                    </span>
-                  </div>
-                </button>
+                />
               ))}
             </div>
           )}

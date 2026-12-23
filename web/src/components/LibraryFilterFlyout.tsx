@@ -3,23 +3,9 @@ import type { VocabularyItem, WatchFilters } from "../api/client";
 import { WATCH_FORMATS } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
+import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
 import { DrawerShell } from "./DrawerShell";
 import { WatchFormatIcon } from "./WatchFormatIcon";
-
-export const GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
-  { id: 28, name: "Action" },
-  { id: 12, name: "Adventure" },
-  { id: 16, name: "Animation" },
-  { id: 35, name: "Comedy" },
-  { id: 80, name: "Crime" },
-  { id: 18, name: "Drama" },
-  { id: 14, name: "Fantasy" },
-  { id: 27, name: "Horror" },
-  { id: 9648, name: "Mystery" },
-  { id: 10749, name: "Romance" },
-  { id: 878, name: "Science Fiction" },
-  { id: 53, name: "Thriller" },
-];
 
 const RATING_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
   { value: "all", label: "All Ratings" },
@@ -195,7 +181,7 @@ export function LibraryFilterFlyout({
           >
             All Genres
           </button>
-          {GENRE_OPTIONS.map((g) => {
+          {TMDB_GENRE_OPTIONS.map((g) => {
             const active = draft.genre_id === g.id;
             return (
               <button

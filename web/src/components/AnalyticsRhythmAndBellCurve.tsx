@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
 import { useAnimatedNumberArray } from "../hooks/useAnimatedNumbers";
+import { AnalyticsBarRow } from "./AnalyticsPrimitives";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
@@ -22,6 +23,29 @@ export type BellCurveGeometry = {
   areaPath: string;
 };
 
+export function buildBellCurvePaths(
+  points: ReadonlyArray<{ x: number; y: number }>,
+): { linePath: string; areaPath: string } {
+  if (points.length === 0) {
+    return { linePath: "", areaPath: "" };
+  }
+
+  const fmt = (y: number) => Number(y.toFixed(2));
+  const first = points[0];
+  const last = points[points.length - 1];
+  let linePath = `M 0,100 C 25,100 25,${fmt(first.y)} ${first.x},${fmt(first.y)}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const cp1x = prev.x + 50;
+    const cp2x = curr.x - 50;
+    linePath += ` C ${cp1x},${fmt(prev.y)} ${cp2x},${fmt(curr.y)} ${curr.x},${fmt(curr.y)}`;
+  }
+  linePath += ` C 475,${fmt(last.y)} 475,100 500,100`;
+  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
+  return { linePath, areaPath };
+}
+
 export function buildBellCurveGeometry(
   buckets: ReadonlyArray<{ rating: number; count: number }>,
 ): BellCurveGeometry {
@@ -30,54 +54,11 @@ export function buildBellCurveGeometry(
     const heightPct = b.count > 0 ? Math.max(12, Math.round((b.count / maxCount) * 100)) : 0;
     const x = idx * 100 + 50;
     const y = Number((100 - heightPct).toFixed(2));
-    return {
-      rating: b.rating,
-      count: b.count,
-      heightPct,
-      x,
-      y,
-    };
+    return { rating: b.rating, count: b.count, heightPct, x, y };
   });
 
-  if (points.length === 0) {
-    return { maxCount, points, linePath: "", areaPath: "" };
-  }
-
-  const first = points[0];
-  const last = points[points.length - 1];
-  let linePath = `M 0,100 C 25,100 25,${first.y} ${first.x},${first.y}`;
-  for (let i = 1; i < points.length; i += 1) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const cp1x = prev.x + 50;
-    const cp2x = curr.x - 50;
-    linePath += ` C ${cp1x},${prev.y} ${cp2x},${curr.y} ${curr.x},${curr.y}`;
-  }
-  linePath += ` C 475,${last.y} 475,100 500,100`;
-  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
+  const { linePath, areaPath } = buildBellCurvePaths(points);
   return { maxCount, points, linePath, areaPath };
-}
-
-export function buildBellCurvePaths(
-  points: ReadonlyArray<{ x: number; y: number }>,
-): { linePath: string; areaPath: string } {
-  if (points.length === 0) {
-    return { linePath: "", areaPath: "" };
-  }
-
-  const first = points[0];
-  const last = points[points.length - 1];
-  let linePath = `M 0,100 C 25,100 25,${first.y.toFixed(2)} ${first.x},${first.y.toFixed(2)}`;
-  for (let i = 1; i < points.length; i += 1) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const cp1x = prev.x + 50;
-    const cp2x = curr.x - 50;
-    linePath += ` C ${cp1x},${prev.y.toFixed(2)} ${cp2x},${curr.y.toFixed(2)} ${curr.x},${curr.y.toFixed(2)}`;
-  }
-  linePath += ` C 475,${last.y.toFixed(2)} 475,100 500,100`;
-  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
-  return { linePath, areaPath };
 }
 
 export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
@@ -226,35 +207,19 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
       <div className="card">
         <h2 className="card-title">Weekday Cadence</h2>
         <div className="weekday-bars">
-          {dashboard.weekday_cadence.map((w) => {
-            const barContent = (
-              <>
-                <span className="weekday-name">{w.label}</span>
-                <div className="bar-track">
-                  <div
-                    className="bar-fill"
-                    style={{ width: `${Math.round((w.watches / maxWeekday) * 100)}%` }}
-                  />
-                </div>
-                <span className="weekday-count">{w.watches}</span>
-              </>
-            );
-            return w.watches > 0 ? (
-              <button
-                key={w.weekday_index}
-                type="button"
-                className="bar-row bar-row-btn"
-                aria-label={`Inspect ${w.label} watches (${w.watches})`}
-                onClick={(e) => onDrilldown("weekday", String(w.weekday_index), e.currentTarget)}
-              >
-                {barContent}
-              </button>
-            ) : (
-              <div key={w.weekday_index} className="bar-row">
-                {barContent}
-              </div>
-            );
-          })}
+          {dashboard.weekday_cadence.map((w) => (
+            <AnalyticsBarRow
+              key={w.weekday_index}
+              variant="weekday"
+              label={w.label}
+              fillPct={Math.round((w.watches / maxWeekday) * 100)}
+              meta={w.watches}
+              ariaLabel={`Inspect ${w.label} watches (${w.watches})`}
+              onClick={
+                w.watches > 0 ? (el) => onDrilldown("weekday", String(w.weekday_index), el) : undefined
+              }
+            />
+          ))}
         </div>
       </div>
     </div>

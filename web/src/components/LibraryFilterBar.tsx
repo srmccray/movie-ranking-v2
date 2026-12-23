@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { WatchFilters } from "../api/client";
-import { GENRE_OPTIONS, LibraryFilterFlyout } from "./LibraryFilterFlyout";
+import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
+import { LibraryFilterFlyout } from "./LibraryFilterFlyout";
 
 type Props = {
   filters: WatchFilters;
@@ -87,7 +88,7 @@ export function LibraryFilterBar({
   }
   if (filters.genre_id !== undefined) {
     const genreName =
-      GENRE_OPTIONS.find((g) => g.id === filters.genre_id)?.name ?? `Genre ${filters.genre_id}`;
+      TMDB_GENRE_OPTIONS.find((g) => g.id === filters.genre_id)?.name ?? `Genre ${filters.genre_id}`;
     activePills.push({
       key: "genre",
       label: `Genre: ${genreName}`,

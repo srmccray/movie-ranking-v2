@@ -1,4 +1,5 @@
 import type { WrappedResponse } from "../api/client";
+import { formatWrappedPeriodLabel, orderPodiumDisplay } from "./wrappedHelpers";
 
 const FALLBACK_PNG_DATA_URI =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -70,10 +71,7 @@ function drawCardToCanvas(
   ctx.fillStyle = scrim;
   ctx.fillRect(0, 0, w, h);
 
-  const label =
-    report.scope === "all" || report.selected_year === null
-      ? "All-Time Wrapped"
-      : `${report.selected_year} Wrapped`;
+  const label = formatWrappedPeriodLabel(report);
 
   if (logoImg && allowBitmaps) {
     ctx.drawImage(logoImg, 56, 52, 42, 42);
@@ -119,21 +117,12 @@ function drawCardToCanvas(
   ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText("Top Podium", 56, 562);
 
-  const topThree = report.podium.slice(0, 3);
-  const podiumSlots =
-    topThree.length === 3
-      ? [
-          { movie: topThree[1], rank: 2, img: posterImages[1], x: 56, y: 632 },
-          { movie: topThree[0], rank: 1, img: posterImages[0], x: 266, y: 590 },
-          { movie: topThree[2], rank: 3, img: posterImages[2], x: 476, y: 644 },
-        ]
-      : topThree.map((movie, idx) => ({
-          movie,
-          rank: idx + 1,
-          img: posterImages[idx],
-          x: 56 + idx * 210,
-          y: 604,
-        }));
+  const staggered = orderPodiumDisplay(report.podium);
+  const podiumSlots = staggered.map(({ movie, rank, sourceIndex }, idx) => {
+    const x = 56 + idx * 210;
+    const y = staggered.length === 3 ? [632, 590, 644][idx] : 604;
+    return { movie, rank, img: posterImages[sourceIndex], x, y };
+  });
 
   podiumSlots.forEach(({ movie, rank, img, x, y }) => {
     const cardW = 188;

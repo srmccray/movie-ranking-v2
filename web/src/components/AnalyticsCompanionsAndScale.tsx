@@ -1,5 +1,5 @@
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
-import { PosterArtwork } from "./PosterArtwork";
+import { AnalyticsBarRow, PosterCalloutButton } from "./AnalyticsPrimitives";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
@@ -52,27 +52,16 @@ export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrill
             ) : (
               <div className="calibration-grid">
                 {comp.companions.map((person) => (
-                  <button
+                  <PosterCalloutButton
                     key={person.name}
-                    type="button"
-                    className="deep-dive-poster-btn"
-                    aria-label={`Inspect films watched with ${person.name}`}
-                    onClick={(e) => onDrilldown("companion", person.name, e.currentTarget)}
-                  >
-                    <PosterArtwork
-                      posterUrl={person.anchor_poster_url}
-                      title={person.anchor_title}
-                      size="sm"
-                    />
-                    <div className="deep-dive-poster-meta">
-                      <strong>{person.name}</strong>
-                      <span className="muted">
-                        {person.watches} {person.watches === 1 ? "watch" : "watches"} ·{" "}
-                        {person.average_rating.toFixed(1)} ★
-                      </span>
-                      <span className="muted">Top: {person.anchor_title}</span>
-                    </div>
-                  </button>
+                    posterUrl={person.anchor_poster_url}
+                    posterTitle={person.anchor_title}
+                    title={person.name}
+                    meta={`${person.watches} ${person.watches === 1 ? "watch" : "watches"} · ${person.average_rating.toFixed(1)} ★`}
+                    subMeta={`Top: ${person.anchor_title}`}
+                    ariaLabel={`Inspect films watched with ${person.name}`}
+                    onClick={(el) => onDrilldown("companion", person.name, el)}
+                  />
                 ))}
               </div>
             )}
@@ -91,94 +80,55 @@ export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrill
                 const match = /^(.+?)\s+\(([^)]+)\)$/.exec(tier.label);
                 const tierName = match ? match[1] : tier.label;
                 const tierRange = match ? match[2] : null;
-                const rowContent = (
-                  <>
-                    <span className="decade-label budget-tier-label">
-                      <span>{tierName}</span>
-                      {tierRange && <span className="budget-tier-range">{tierRange}</span>}
-                    </span>
-                    <div className="bar-track">
-                      <div
-                        className="bar-fill"
-                        style={{
-                          width: `${tier.watches > 0 ? Math.max(4, Math.round((tier.watches / maxTierWatches) * 100)) : 0}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="muted decade-meta">
-                      {tier.watches}
-                      {tier.watches > 0 ? ` · ${tier.average_rating.toFixed(1)} ★` : ""}
-                    </span>
-                  </>
-                );
-                return tier.watches > 0 ? (
-                  <button
+                return (
+                  <AnalyticsBarRow
                     key={tier.tier_key}
-                    type="button"
-                    className="decade-row decade-row-btn"
-                    aria-label={`Inspect ${tier.label} films`}
-                    onClick={(e) => onDrilldown("budget_tier", tier.tier_key, e.currentTarget)}
-                  >
-                    {rowContent}
-                  </button>
-                ) : (
-                  <div key={tier.tier_key} className="decade-row">
-                    {rowContent}
-                  </div>
+                    label={
+                      <>
+                        <span>{tierName}</span>
+                        {tierRange && <span className="budget-tier-range">{tierRange}</span>}
+                      </>
+                    }
+                    labelClassName="budget-tier-label"
+                    fillPct={
+                      tier.watches > 0
+                        ? Math.max(4, Math.round((tier.watches / maxTierWatches) * 100))
+                        : 0
+                    }
+                    meta={`${tier.watches}${tier.watches > 0 ? ` · ${tier.average_rating.toFixed(1)} ★` : ""}`}
+                    ariaLabel={`Inspect ${tier.label} films`}
+                    onClick={
+                      tier.watches > 0
+                        ? (el) => onDrilldown("budget_tier", tier.tier_key, el)
+                        : undefined
+                    }
+                  />
                 );
               })}
             </div>
             {(scale.lowest_budget_gem || scale.biggest_box_office) && (
               <div className="calibration-grid">
                 {scale.lowest_budget_gem && (
-                  <button
-                    type="button"
-                    className="deep-dive-poster-btn"
-                    aria-label={`Inspect lowest-budget gem ${scale.lowest_budget_gem.title}`}
-                    onClick={(e) =>
-                      onInspectMovie(scale.lowest_budget_gem!.movie_id, e.currentTarget)
-                    }
-                  >
-                    <PosterArtwork
-                      posterUrl={scale.lowest_budget_gem.poster_url}
-                      title={scale.lowest_budget_gem.title}
-                      size="sm"
-                    />
-                    <div className="deep-dive-poster-meta">
-                      <span className="badge">Lowest-Budget Gem</span>
-                      <strong>{scale.lowest_budget_gem.title}</strong>
-                      <span className="muted">
-                        {scale.lowest_budget_gem.average_rating.toFixed(1)} ★ ·{" "}
-                        {scale.lowest_budget_gem.watches}{" "}
-                        {scale.lowest_budget_gem.watches === 1 ? "watch" : "watches"}
-                      </span>
-                    </div>
-                  </button>
+                  <PosterCalloutButton
+                    posterUrl={scale.lowest_budget_gem.poster_url}
+                    posterTitle={scale.lowest_budget_gem.title}
+                    badge="Lowest-Budget Gem"
+                    title={scale.lowest_budget_gem.title}
+                    meta={`${scale.lowest_budget_gem.average_rating.toFixed(1)} ★ · ${scale.lowest_budget_gem.watches} ${scale.lowest_budget_gem.watches === 1 ? "watch" : "watches"}`}
+                    ariaLabel={`Inspect lowest-budget gem ${scale.lowest_budget_gem.title}`}
+                    onClick={(el) => onInspectMovie(scale.lowest_budget_gem!.movie_id, el)}
+                  />
                 )}
                 {scale.biggest_box_office && (
-                  <button
-                    type="button"
-                    className="deep-dive-poster-btn"
-                    aria-label={`Inspect biggest box office ${scale.biggest_box_office.title}`}
-                    onClick={(e) =>
-                      onInspectMovie(scale.biggest_box_office!.movie_id, e.currentTarget)
-                    }
-                  >
-                    <PosterArtwork
-                      posterUrl={scale.biggest_box_office.poster_url}
-                      title={scale.biggest_box_office.title}
-                      size="sm"
-                    />
-                    <div className="deep-dive-poster-meta">
-                      <span className="badge">Biggest Box Office</span>
-                      <strong>{scale.biggest_box_office.title}</strong>
-                      <span className="muted">
-                        {scale.biggest_box_office.average_rating.toFixed(1)} ★ ·{" "}
-                        {scale.biggest_box_office.watches}{" "}
-                        {scale.biggest_box_office.watches === 1 ? "watch" : "watches"}
-                      </span>
-                    </div>
-                  </button>
+                  <PosterCalloutButton
+                    posterUrl={scale.biggest_box_office.poster_url}
+                    posterTitle={scale.biggest_box_office.title}
+                    badge="Biggest Box Office"
+                    title={scale.biggest_box_office.title}
+                    meta={`${scale.biggest_box_office.average_rating.toFixed(1)} ★ · ${scale.biggest_box_office.watches} ${scale.biggest_box_office.watches === 1 ? "watch" : "watches"}`}
+                    ariaLabel={`Inspect biggest box office ${scale.biggest_box_office.title}`}
+                    onClick={(el) => onInspectMovie(scale.biggest_box_office!.movie_id, el)}
+                  />
                 )}
               </div>
             )}

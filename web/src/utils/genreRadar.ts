@@ -12,14 +12,23 @@ export const RADAR_CENTER = RADAR_SIZE / 2;
 export const RADAR_RADIUS = 102;
 export const MAX_RADAR_GENRES = 6;
 
-const DEFAULT_GENRES: ReadonlyArray<{ genre_id: number; genre_name: string }> = [
-  { genre_id: 28, genre_name: "Action" },
-  { genre_id: 35, genre_name: "Comedy" },
-  { genre_id: 18, genre_name: "Drama" },
-  { genre_id: 27, genre_name: "Horror" },
-  { genre_id: 10749, genre_name: "Romance" },
-  { genre_id: 878, genre_name: "Science Fiction" },
+export const TMDB_GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
+  { id: 28, name: "Action" },
+  { id: 12, name: "Adventure" },
+  { id: 16, name: "Animation" },
+  { id: 35, name: "Comedy" },
+  { id: 80, name: "Crime" },
+  { id: 18, name: "Drama" },
+  { id: 14, name: "Fantasy" },
+  { id: 27, name: "Horror" },
+  { id: 9648, name: "Mystery" },
+  { id: 10749, name: "Romance" },
+  { id: 878, name: "Science Fiction" },
+  { id: 53, name: "Thriller" },
 ];
+
+const DEFAULT_GENRE_IDS = new Set([28, 35, 18, 27, 10749, 878]);
+const DEFAULT_GENRES = TMDB_GENRE_OPTIONS.filter((g) => DEFAULT_GENRE_IDS.has(g.id));
 
 export function buildRadarAxes(genres: ReadonlyArray<GenreDatum>): GenreDatum[] {
   const top = genres.slice(0, MAX_RADAR_GENRES);
@@ -30,10 +39,10 @@ export function buildRadarAxes(genres: ReadonlyArray<GenreDatum>): GenreDatum[] 
   const padded = [...top];
   for (const fallback of DEFAULT_GENRES) {
     if (padded.length >= MAX_RADAR_GENRES) break;
-    if (!existing.has(fallback.genre_id)) {
+    if (!existing.has(fallback.id)) {
       padded.push({
-        genre_id: fallback.genre_id,
-        genre_name: fallback.genre_name,
+        genre_id: fallback.id,
+        genre_name: fallback.name,
         watch_count: 0,
         average_rating: 0,
       });
@@ -54,13 +63,23 @@ export function polarToCartesian(
   };
 }
 
+export function radiiToPolygonPoints(
+  radii: readonly number[],
+  center = RADAR_CENTER,
+): string {
+  if (radii.length === 0) return "";
+  const angleStep = 360 / radii.length;
+  return radii
+    .map((r, idx) => {
+      const { x, y } = polarToCartesian(idx * angleStep, r, center);
+      return `${x},${y}`;
+    })
+    .join(" ");
+}
+
 export function createGridPolygon(level: number, totalLevels: number, sides: number): string {
-  const angleStep = 360 / sides;
   const radius = (level / totalLevels) * RADAR_RADIUS;
-  return Array.from({ length: sides }, (_, idx) => {
-    const { x, y } = polarToCartesian(idx * angleStep, radius);
-    return `${x},${y}`;
-  }).join(" ");
+  return radiiToPolygonPoints(Array.from({ length: sides }, () => radius));
 }
 
 export function getMetricMax(axes: ReadonlyArray<GenreDatum>, metric: RadarMetric): number {
@@ -74,13 +93,9 @@ export function getMetricValue(axis: GenreDatum, metric: RadarMetric): number {
 
 export function createDataPolygon(axes: ReadonlyArray<GenreDatum>, metric: RadarMetric): string {
   const maxVal = getMetricMax(axes, metric);
-  const angleStep = 360 / axes.length;
-  return axes
-    .map((axis, idx) => {
-      const val = getMetricValue(axis, metric);
-      const r = (Math.max(0, Math.min(val, maxVal)) / maxVal) * RADAR_RADIUS;
-      const { x, y } = polarToCartesian(idx * angleStep, r);
-      return `${x},${y}`;
-    })
-    .join(" ");
+  const radii = axes.map((axis) => {
+    const val = getMetricValue(axis, metric);
+    return (Math.max(0, Math.min(val, maxVal)) / maxVal) * RADAR_RADIUS;
+  });
+  return radiiToPolygonPoints(radii);
 }

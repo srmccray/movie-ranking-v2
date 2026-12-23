@@ -215,7 +215,6 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
             onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
           />
           <AnalyticsPeopleCards
-            stacked
             dashboard={dashboard}
             onInspectMovie={inspectMovie}
             onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
