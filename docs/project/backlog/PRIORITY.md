@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0081 (Proposed)**: [`0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens`](proposed/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
-- **TASK-0082 (Proposed)**: [`0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets`](proposed/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
+- **TASK-0081 (Refined)**: [`0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens`](refined/0081-prune-dead-css-selectors-fix-broken-motion-selectors-and-complete-design-tokens.md)
+- **TASK-0082 (Refined)**: [`0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets`](refined/0082-consolidate-seventeen-layered-stylesheets-into-cohesive-domain-stylesheets.md)
 - **TASK-0083 (Proposed)**: [`0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests`](proposed/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
 - **TASK-0084 (Proposed)**: [`0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests`](proposed/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
 - **TASK-0085 (Proposed)**: [`0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates`](proposed/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
