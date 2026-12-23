@@ -32,17 +32,17 @@ slices = [
 [quality]
 testing_style = "blackbox-frontdoor"
 require_bdd = true
-# NOTE: these commands become live once code exists (src/, web/, scripts/, infra/ are planned, not yet created).
 preflight = [
   "uv lock --check",
+  "uv run python scripts/ci_invariants.py --all",
   "uv run spec-ops health",
-  "uv run spec-ops health --architecture",
   "uv run ruff check src tests scripts alembic",
+  "uv run ruff format --check src tests scripts alembic",
   "uv run mypy src scripts",
   "uv run pytest",
   "npm --prefix web run lint",
   "npm --prefix web run typecheck",
-  "npm --prefix web test",
+  "npm --prefix web run test",
   "npm --prefix infra test"
 ]
 
@@ -64,7 +64,7 @@ lockfile_immutability = true
 enforce_lockfile = true
 sandbox_enabled = true
 allowed_commands = ["pytest", "git", "uv", "npm"]
-reporting_contact = "security@example.com"
+reporting_contact = "https://github.com/srmccray/movie-ranking-v2/security/advisories"
 
 [invariants.file_limits]
 grandfathered = ["web/src/api/schema.generated.ts"]

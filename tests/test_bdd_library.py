@@ -123,9 +123,7 @@ def then_search_reflects_library(ctx: dict[str, Any]) -> None:
     client = ctx["client"]
     headers = ctx["sam_headers"]
     assert isinstance(client, httpx.AsyncClient) and isinstance(headers, dict)
-    resp = ctx["run"](
-        client.get("/api/v1/movies/search", params={"q": "Dune"}, headers=headers)
-    )
+    resp = ctx["run"](client.get("/api/v1/movies/search", params={"q": "Dune"}, headers=headers))
     assert resp.status_code == 200
     first = resp.json()["results"][0]
     assert first["watch_count"] == 2
@@ -216,9 +214,7 @@ def when_delete_sam(iso_ctx: dict[str, Any]) -> None:
         {"user_id": "usr_sam"},
         event_id="evt_purge_sam",
     )
-    resp = iso_ctx["run"](
-        client.post("/api/v1/webhooks/identity", content=body, headers=headers)
-    )
+    resp = iso_ctx["run"](client.post("/api/v1/webhooks/identity", content=body, headers=headers))
     assert resp.status_code == 200
     assert resp.json()["purged_rows"] == 6
 

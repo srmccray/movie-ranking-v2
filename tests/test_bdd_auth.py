@@ -112,9 +112,7 @@ def then_login_redirect(auth_ctx: dict[str, Any]) -> None:
 def given_started_login(bff_ctx: dict[str, Any]) -> dict[str, Any]:
     client = bff_ctx["client"]
     assert isinstance(client, httpx.AsyncClient)
-    login_resp = bff_ctx["run"](
-        client.get("/api/v1/auth/login", params={"return_to": "/library"})
-    )
+    login_resp = bff_ctx["run"](client.get("/api/v1/auth/login", params={"return_to": "/library"}))
     qs = parse_qs(urlsplit(login_resp.headers["location"]).query)
     bff_ctx["oidc_state"] = qs["state"][0]
     return bff_ctx

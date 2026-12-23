@@ -12,7 +12,16 @@
     "ddd": "4783941fcec98dc77099bc965a4147f0cd919521b0bdd936200565729180ec98",
     "security": "0caaea4dd851c5af3659cbf3a9296ba0cc0d2b53a1ef9aa367795b4c830d58a6"
   },
-  "bounded_contexts": [],
+  "bounded_contexts": [
+    "core",
+    "composition",
+    "catalog",
+    "library",
+    "analytics",
+    "imports",
+    "web",
+    "infra"
+  ],
   "ci_provider": "github",
   "created_paths": [
     "specops.toml",

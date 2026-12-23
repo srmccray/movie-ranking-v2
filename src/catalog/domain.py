@@ -65,9 +65,7 @@ class CatalogMovie:
 def merge_catalog_metadata(existing: CatalogMovie, incoming: CatalogMovie) -> CatalogMovie:
     """Merge incoming metadata onto existing without overwriting non-null values with None."""
     if existing.tmdb_id != incoming.tmdb_id:
-        raise ValueError(
-            f"Cannot merge different movies: {existing.tmdb_id} != {incoming.tmdb_id}"
-        )
+        raise ValueError(f"Cannot merge different movies: {existing.tmdb_id} != {incoming.tmdb_id}")
     return CatalogMovie(
         tmdb_id=incoming.tmdb_id,
         title=incoming.title.strip() or existing.title,

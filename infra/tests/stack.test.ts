@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { MovieRankingOidcRoleStack } from "../lib/deploy-role";
@@ -94,14 +96,19 @@ test("S3 bucket is private and CloudFront configures SPA rewrite + uncached /api
   const dist = Object.values(distributions)[0];
   assert.ok(dist, "Expected CloudFront distribution");
   const behaviors = dist.Properties?.DistributionConfig?.CacheBehaviors ?? [];
-  const apiBehavior = behaviors.find(
-    (b: { PathPattern?: string }) => b.PathPattern === "/api/*",
-  );
-  assert.ok(apiBehavior, "Expected /api/* cache behavior");
-  assert.equal(
-    apiBehavior.CachePolicyId,
-    "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
-  );
+  for (const pattern of ["/api/*", "/healthz"]) {
+    const behavior = behaviors.find(
+      (b: { PathPattern?: string }) => b.PathPattern === pattern,
+    );
+    assert.ok(behavior, `Expected ${pattern} cache behavior`);
+    assert.equal(
+      behavior.CachePolicyId,
+      "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+    );
+  }
+  template.hasResourceProperties("AWS::ApiGatewayV2::Route", {
+    RouteKey: "GET /healthz",
+  });
 });
 
 test("Custom domain provisions ACM certificate, CloudFront alias, and Route53 A/AAAA records", () => {
@@ -141,4 +148,30 @@ test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranki
   assert.equal(Object.keys(roles).length, 2);
   const serialized = JSON.stringify(roles);
   assert.ok(serialized.includes("repo:srmccray/movie-ranking-v2:*"));
+
+  const simSource = fs.readFileSync(
+    path.resolve(__dirname, "../../scripts/simulate_deploy_iam.py"),
+    "utf-8",
+  );
+  const blockMatch = simSource.match(
+    /REQUIRED_DEPLOY_ACTIONS[^=]*=\s*\(([\s\S]*?)\)/,
+  );
+  assert.ok(blockMatch, "Expected REQUIRED_DEPLOY_ACTIONS in simulate_deploy_iam.py");
+  const requiredActions = Array.from(
+    blockMatch[1].matchAll(/"([^"]+)"/g),
+    (m) => m[1],
+  );
+  assert.ok(requiredActions.length >= 20);
+  const policies = roleTemplate.findResources("AWS::IAM::Policy");
+  const deployPolicyText = JSON.stringify(
+    Object.values(policies).filter((p) =>
+      JSON.stringify(p.Properties?.Roles ?? []).includes("GitHubActionsDeployRole"),
+    ),
+  );
+  for (const action of requiredActions) {
+    assert.ok(
+      deployPolicyText.includes(`"${action}"`),
+      `GitHubActionsDeployRole must grant REQUIRED_DEPLOY_ACTION ${action}`,
+    );
+  }
 });

@@ -122,9 +122,7 @@ def test_drilldown_matching_boundaries_aggregation_and_sorting() -> None:
 
     no_cast = _drill(samples, "cast", "Nobody", scope="year", year=2026)
     assert (
-        no_cast.label == "Nobody"
-        and no_cast.selected_year == 2026
-        and no_cast.total_watches == 0
+        no_cast.label == "Nobody" and no_cast.selected_year == 2026 and no_cast.total_watches == 0
     )
 
     tag_rep = _drill(samples, "tag", " #SCI-FI ", scope="year", year=2026)

@@ -149,8 +149,7 @@ def test_dashboard_edge_cases_calibration_streaks_and_rolling() -> None:
     assert all_rep.critic_calibration.hot_take.delta == -3.5
 
     decade_rows = [
-        (d.decade, d.label, d.watches, d.unique_movies, d.average_rating)
-        for d in all_rep.decades
+        (d.decade, d.label, d.watches, d.unique_movies, d.average_rating) for d in all_rep.decades
     ]
     assert decade_rows == [
         (1990, "1990s", 2, 1, 4.5),
@@ -168,17 +167,13 @@ def test_dashboard_edge_cases_calibration_streaks_and_rolling() -> None:
     assert [(c.name, c.watches) for c in all_rep.top_cast] == [("Actor One", 3), ("Actor Two", 1)]
     assert [m.movie_id for m in all_rep.top_rewatched] == ["m1"]
 
-    fmt_rows = [
-        (f.watch_format, f.watches, f.share_pct, f.average_rating) for f in all_rep.formats
-    ]
+    fmt_rows = [(f.watch_format, f.watches, f.share_pct, f.average_rating) for f in all_rep.formats]
     assert fmt_rows == [
         ("airplane", 1, 33.3, 4.0),
         ("home", 1, 33.3, 1.0),
         ("theater", 1, 33.3, 5.0),
     ]
-    rt_rows = [
-        (r.label, r.watches, r.share_pct, r.average_rating) for r in all_rep.runtime_buckets
-    ]
+    rt_rows = [(r.label, r.watches, r.share_pct, r.average_rating) for r in all_rep.runtime_buckets]
     assert rt_rows == [
         ("<90m", 2, 66.7, 4.5),
         ("90-119m", 0, 0.0, 0.0),

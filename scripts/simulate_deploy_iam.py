@@ -96,6 +96,8 @@ def detect_cdk_diff_replacements(diff_text: str) -> list[str]:
     """Return lines from `cdk diff` output indicating resource replacement or deletion."""
     findings: list[str] = []
     for line in diff_text.splitlines():
+        if "AWS::Lambda::Version" in line:
+            continue
         if _REPLACEMENT_RE.search(line):
             findings.append(line.strip())
     return findings

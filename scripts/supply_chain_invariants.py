@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 
 _ACTION_SHA_RE = re.compile(r"@[0-9a-f]{40}(?:\s|$|#)")
@@ -21,6 +22,12 @@ _DOCKER_RUN_IMG_RE = re.compile(
 _UVX_RE = re.compile(r"(?<![A-Za-z0-9_/-])uvx\s+")
 _CDN_SCRIPT_RE = re.compile(r"<script\b[^>]*\bsrc=['\"]https?://", re.IGNORECASE)
 _CDN_LINK_RE = re.compile(r"<link\b[^>]*\bhref=['\"]https?://", re.IGNORECASE)
+_SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+_DOCKER_GIT_SHA_RE = re.compile(r"identity-service\.git@([0-9a-f]{40})")
+_LOCK_GIT_SHA_RE = re.compile(
+    r'name\s*=\s*"identity-client".*?source\s*=\s*\{\s*git\s*=\s*"[^"]*?rev=([0-9a-f]{40})',
+    re.DOTALL,
+)
 
 
 def is_sha_pinned_action(action_ref: str) -> bool:
@@ -44,13 +51,22 @@ def is_exact_npm_version(spec: str) -> bool:
     return bool(re.match(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$", val))
 
 
-def find_unpinned_github_actions(repo_root: Path) -> list[str]:
-    """Check all .github/workflows/*.yml files for SHA-pinned uses and no version: latest."""
-    violations: list[str] = []
+def _workflow_and_action_yaml_files(repo_root: Path) -> list[Path]:
+    files: list[Path] = []
     wf_dir = repo_root / ".github" / "workflows"
-    if not wf_dir.is_dir():
-        return violations
-    for wf in sorted(wf_dir.glob("*.yml")):
+    if wf_dir.is_dir():
+        files.extend(sorted(wf_dir.glob("*.yml")))
+    actions_dir = repo_root / ".github" / "actions"
+    if actions_dir.is_dir():
+        files.extend(sorted(actions_dir.rglob("*.yml")))
+        files.extend(sorted(actions_dir.rglob("*.yaml")))
+    return files
+
+
+def find_unpinned_github_actions(repo_root: Path) -> list[str]:
+    """Check all workflow & composite action YAML files for SHA-pinned uses."""
+    violations: list[str] = []
+    for wf in _workflow_and_action_yaml_files(repo_root):
         rel = wf.relative_to(repo_root)
         for line_no, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
             if line.lstrip().startswith("#"):
@@ -58,9 +74,7 @@ def find_unpinned_github_actions(repo_root: Path) -> list[str]:
             m_uses = _USES_RE.match(line)
             if m_uses and not is_sha_pinned_action(m_uses.group(1)):
                 ref = m_uses.group(1)
-                violations.append(
-                    f"{rel}:{line_no}: unpinned Action '{ref}' (need 40-char SHA)"
-                )
+                violations.append(f"{rel}:{line_no}: unpinned Action '{ref}' (need 40-char SHA)")
             if _VERSION_LATEST_RE.match(line):
                 violations.append(f"{rel}:{line_no}: floating version 'latest' is forbidden")
     return violations
@@ -90,8 +104,18 @@ def find_unpinned_docker_images(repo_root: Path) -> list[str]:
                     violations.append(f"Dockerfile:{line_no}: unpinned COPY --from '{src}'")
         if "--no-hashes" in text:
             violations.append("Dockerfile: '--no-hashes' is forbidden; keep wheel hashes")
-        if "uv pip install" in text and "--require-hashes" not in text:
-            violations.append("Dockerfile: 'uv pip install' must pass '--require-hashes'")
+        joined = text.replace("\\\n", " ")
+        for cmd in re.split(r"&&|;", joined):
+            if "uv pip install" not in cmd:
+                continue
+            if "git+https://" in cmd:
+                if not _DOCKER_GIT_SHA_RE.search(cmd) or "--no-deps" not in cmd:
+                    violations.append(
+                        "Dockerfile: git 'uv pip install' must pin a 40-char SHA "
+                        "and pass '--no-deps'"
+                    )
+            elif "--require-hashes" not in cmd:
+                violations.append("Dockerfile: PyPI 'uv pip install' must pass '--require-hashes'")
 
     wf_dir = repo_root / ".github" / "workflows"
     if wf_dir.is_dir():
@@ -118,6 +142,37 @@ def find_unpinned_docker_images(repo_root: Path) -> list[str]:
             if m_img and not is_digest_pinned_image(m_img.group(1)):
                 violations.append(f"{rel}:{line_no}: unpinned compose '{m_img.group(1)}'")
     return violations
+
+
+def find_identity_client_sha_drift(repo_root: Path) -> list[str]:
+    """Verify identity-client 40-char SHA matches across Dockerfile, pyproject.toml, uv.lock."""
+    dockerfile = repo_root / "Dockerfile"
+    pyproject = repo_root / "pyproject.toml"
+    uv_lock = repo_root / "uv.lock"
+    if not (dockerfile.is_file() and pyproject.is_file() and uv_lock.is_file()):
+        return []
+    m_docker = _DOCKER_GIT_SHA_RE.search(dockerfile.read_text(encoding="utf-8"))
+    docker_sha = m_docker.group(1) if m_docker else ""
+
+    py_data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    py_sha = str(
+        py_data.get("tool", {})
+        .get("uv", {})
+        .get("sources", {})
+        .get("identity-client", {})
+        .get("rev", "")
+    )
+
+    m_lock = _LOCK_GIT_SHA_RE.search(uv_lock.read_text(encoding="utf-8"))
+    lock_sha = m_lock.group(1) if m_lock else ""
+
+    shas = {"Dockerfile": docker_sha, "pyproject.toml": py_sha, "uv.lock": lock_sha}
+    missing = [name for name, val in shas.items() if not _SHA40_RE.match(val)]
+    if missing:
+        return [f"identity-client missing 40-char git SHA in: {', '.join(missing)}"]
+    if len(set(shas.values())) != 1:
+        return [f"identity-client SHA drift detected: {shas}"]
+    return []
 
 
 def find_unpinned_node_deps(repo_root: Path) -> list[str]:
@@ -152,12 +207,9 @@ def find_unpinned_node_deps(repo_root: Path) -> list[str]:
 
 
 def find_unpinned_uvx_calls(repo_root: Path) -> list[str]:
-    """Verify zero bare uvx invocations exist in workflows, hooks, or specops.toml."""
+    """Verify zero bare uvx invocations exist in workflows, actions, hooks, or specops.toml."""
     violations: list[str] = []
-    targets: list[Path] = []
-    wf_dir = repo_root / ".github" / "workflows"
-    if wf_dir.is_dir():
-        targets.extend(sorted(wf_dir.glob("*.yml")))
+    targets: list[Path] = _workflow_and_action_yaml_files(repo_root)
     hooks_dir = repo_root / "scripts" / "hooks"
     if hooks_dir.is_dir():
         targets.extend(p for p in sorted(hooks_dir.iterdir()) if p.is_file())
@@ -192,6 +244,7 @@ def find_supply_chain_violations(repo_root: Path) -> list[str]:
     return [
         *find_unpinned_github_actions(repo_root),
         *find_unpinned_docker_images(repo_root),
+        *find_identity_client_sha_drift(repo_root),
         *find_unpinned_node_deps(repo_root),
         *find_unpinned_uvx_calls(repo_root),
         *find_external_web_cdn_assets(repo_root),

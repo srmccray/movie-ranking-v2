@@ -119,6 +119,12 @@ def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: P
     diff_file = tmp_path / "diff.txt"
     diff_file.write_text("[-] AWS::S3::Bucket SiteBucket destroy and recreate\n", encoding="utf-8")
     assert len(detect_cdk_diff_replacements(diff_file.read_text(encoding="utf-8"))) == 1
+    assert (
+        detect_cdk_diff_replacements(
+            "[-] AWS::Lambda::Version ApiFunctionCurrentVersion123 destroy\n"
+        )
+        == []
+    )
     assert simulate_main(["--check-diff-file", str(diff_file), "--fail-on-replacement"]) == 1
 
     report = evaluate_simulation_results(

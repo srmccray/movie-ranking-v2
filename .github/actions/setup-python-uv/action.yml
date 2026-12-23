@@ -1,0 +1,26 @@
+name: Set up Python 3.13 & uv
+description: Install pinned uv 0.9.26 with cache, set up Python 3.13, and optionally run uv sync --locked.
+inputs:
+  sync:
+    description: Run uv sync --locked after setup
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.9.26"
+        enable-cache: true
+
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: "3.13"
+
+    - name: Install Python dependencies
+      if: inputs.sync == 'true'
+      shell: bash
+      run: uv sync --locked

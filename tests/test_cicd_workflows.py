@@ -44,9 +44,14 @@ def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
     assert docs_gate_state["supply_chain_errors"] == []
     assert "paths:" in deploy
     assert "'docs/**'" not in deploy
+    assert "--fail-on-replacement" in deploy
     assert "test-and-verify:" not in deploy
     assert "name: SpecOps Invariant & Health Check" in ci
     assert "dorny/paths-filter@" in ci
+    assert "'ruff.toml'" in ci
+    assert "ruff format --check" in ci
+    assert "./.github/actions/setup-python-uv" in ci
+    assert "./.github/actions/setup-python-uv" in deploy
     assert "scripts/specops_guard.py --verify-pr" in ci
 
 

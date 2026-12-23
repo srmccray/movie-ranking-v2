@@ -44,9 +44,7 @@ def build_webhook_router(settings: Settings) -> APIRouter:
     """Create the signed webhook receiver router."""
     router = APIRouter(prefix="/api/v1/webhooks", tags=["webhooks"])
 
-    @router.post(
-        "/identity", status_code=status.HTTP_200_OK, response_model=WebhookReceiptDTO
-    )
+    @router.post("/identity", status_code=status.HTTP_200_OK, response_model=WebhookReceiptDTO)
     async def receive_identity_webhook(
         request: Request,
         session: AsyncSession = Depends(get_db_session),

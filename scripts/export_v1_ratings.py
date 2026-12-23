@@ -42,8 +42,7 @@ async def _resolve_v1_user(
         row = (
             await conn.execute(
                 text(
-                    "SELECT CAST(id AS TEXT), email FROM users "
-                    "WHERE lower(email) = lower(:email)"
+                    "SELECT CAST(id AS TEXT), email FROM users WHERE lower(email) = lower(:email)"
                 ),
                 {"email": email.strip()},
             )
@@ -78,6 +77,8 @@ def _parse_rated_at(raw: object) -> datetime:
     if isinstance(raw, str):
         return datetime.fromisoformat(raw)
     raise ValueError(f"Unsupported rated_at value: {raw!r}")
+
+
 def _format_release_date(raw: object) -> str | None:
     if isinstance(raw, datetime):
         return raw.date().isoformat()

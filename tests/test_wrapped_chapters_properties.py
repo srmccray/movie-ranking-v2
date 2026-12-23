@@ -165,14 +165,31 @@ def test_wrapped_extra_chapters_deterministic() -> None:
     assert opt is not None and opt.persona_title == "Generous Optimist"
     crit = compute_hot_takes_chapter([s2])
     assert crit is not None and crit.persona_title == "Sharp-Eyed Critic"
-    assert compute_hot_takes_chapter([WrappedWatchSample(
-        movie_id="m3", title="Mid", year=2020, poster_url=None,
-        watched_at=datetime(2026, 1, 1, tzinfo=UTC), rating=4, vote_average=8.0,
-    )]) is None
+    assert (
+        compute_hot_takes_chapter(
+            [
+                WrappedWatchSample(
+                    movie_id="m3",
+                    title="Mid",
+                    year=2020,
+                    poster_url=None,
+                    watched_at=datetime(2026, 1, 1, tzinfo=UTC),
+                    rating=4,
+                    vote_average=8.0,
+                )
+            ]
+        )
+        is None
+    )
 
     one_star = WrappedWatchSample(
-        movie_id="m_bad", title="Bad", year=2021, poster_url=None,
-        watched_at=datetime(2026, 3, 1, tzinfo=UTC), rating=1, runtime_minutes=90,
+        movie_id="m_bad",
+        title="Bad",
+        year=2021,
+        poster_url=None,
+        watched_at=datetime(2026, 3, 1, tzinfo=UTC),
+        rating=1,
+        runtime_minutes=90,
     )
     duds_1 = compute_duds_chapter([one_star, s2])
     assert duds_1 is not None and duds_1.mode == "one_star" and duds_1.title == "One-Star Duds"
@@ -184,8 +201,13 @@ def test_wrapped_extra_chapters_deterministic() -> None:
     # 7 distinct 5-star watches -> capped at 6 in HitsChapter
     seven_hits = [
         WrappedWatchSample(
-            movie_id=f"mh{i}", title=f"Hit {i}", year=2020, poster_url=None,
-            watched_at=datetime(2026, 4, 1 + i, tzinfo=UTC), rating=5, runtime_minutes=100,
+            movie_id=f"mh{i}",
+            title=f"Hit {i}",
+            year=2020,
+            poster_url=None,
+            watched_at=datetime(2026, 4, 1 + i, tzinfo=UTC),
+            rating=5,
+            runtime_minutes=100,
         )
         for i in range(7)
     ]
@@ -200,12 +222,22 @@ def test_wrapped_extra_chapters_deterministic() -> None:
     same_movie_rhy = compute_wrapped_report(
         [
             WrappedWatchSample(
-                movie_id="m_same", title="Same", year=2020, poster_url=None,
-                watched_at=datetime(2026, 4, 1, tzinfo=UTC), rating=5, runtime_minutes=100,
+                movie_id="m_same",
+                title="Same",
+                year=2020,
+                poster_url=None,
+                watched_at=datetime(2026, 4, 1, tzinfo=UTC),
+                rating=5,
+                runtime_minutes=100,
             ),
             WrappedWatchSample(
-                movie_id="m_same", title="Same", year=2020, poster_url=None,
-                watched_at=datetime(2026, 4, 2, tzinfo=UTC), rating=5, runtime_minutes=100,
+                movie_id="m_same",
+                title="Same",
+                year=2020,
+                poster_url=None,
+                watched_at=datetime(2026, 4, 2, tzinfo=UTC),
+                rating=5,
+                runtime_minutes=100,
             ),
         ],
         requested_year=2026,
@@ -218,13 +250,23 @@ def test_wrapped_extra_chapters_deterministic() -> None:
     no_runtime = compute_wrapped_report(
         [
             WrappedWatchSample(
-                movie_id="mx1", title="X1", year=2020, poster_url=None,
-                watched_at=datetime(2026, 4, 1, tzinfo=UTC), rating=5, runtime_minutes=None,
+                movie_id="mx1",
+                title="X1",
+                year=2020,
+                poster_url=None,
+                watched_at=datetime(2026, 4, 1, tzinfo=UTC),
+                rating=5,
+                runtime_minutes=None,
                 is_favorite=False,
             ),
             WrappedWatchSample(
-                movie_id="mx2", title="X2", year=2020, poster_url=None,
-                watched_at=datetime(2026, 4, 2, tzinfo=UTC), rating=5, runtime_minutes=0,
+                movie_id="mx2",
+                title="X2",
+                year=2020,
+                poster_url=None,
+                watched_at=datetime(2026, 4, 2, tzinfo=UTC),
+                rating=5,
+                runtime_minutes=0,
                 is_favorite=True,
             ),
         ],

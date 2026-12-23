@@ -155,9 +155,7 @@ def compute_dashboard_report(
         most_rewatched_movie=rewatched_list[0] if rewatched_list else None,
     )
 
-    activity_days = tuple(
-        compute_activity_days(scoped, start_date=act_start, end_date=act_end)
-    )
+    activity_days = tuple(compute_activity_days(scoped, start_date=act_start, end_date=act_end))
     genres = tuple(compute_genre_breakdown(scoped, genre_names_map))
     raw_dist = compute_rating_distribution(scoped)
     rating_distribution = tuple(
@@ -171,9 +169,7 @@ def compute_dashboard_report(
 
     weekday_counts = Counter(s.watched_date.weekday() for s in scoped)
     weekday_cadence = tuple(
-        WeekdayPoint(
-            weekday_index=idx, label=WEEKDAY_ABBR[idx], watches=weekday_counts.get(idx, 0)
-        )
+        WeekdayPoint(weekday_index=idx, label=WEEKDAY_ABBR[idx], watches=weekday_counts.get(idx, 0))
         for idx in range(7)
     )
     decades, golden_decade = compute_decades(scoped)

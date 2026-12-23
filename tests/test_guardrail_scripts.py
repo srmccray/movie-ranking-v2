@@ -12,7 +12,9 @@ from scripts.build_docs import build_static_site
 from scripts.lambda_smoke import verify_lambda_handler
 from scripts.smoke_check import run_smoke_checks
 from scripts.supply_chain_invariants import (
+    find_identity_client_sha_drift,
     find_supply_chain_violations,
+    find_unpinned_docker_images,
     is_digest_pinned_image,
     is_exact_npm_version,
     is_sha_pinned_action,
@@ -73,6 +75,32 @@ def test_branch_protection_payload_and_cli_evaluation() -> None:
         ),
     )
     assert rc == 0
+
+
+def test_supply_chain_dockerfile_hash_and_sha_parity(tmp_path: Path) -> None:
+    sha_a = "a" * 40
+    sha_b = "b" * 40
+    base = "public.ecr.aws/lambda/python:3.13@sha256:" + ("0" * 64)
+    repo_url = "https://github.com/srmccray/identity-service.git"
+    (tmp_path / "Dockerfile").write_text(
+        f"FROM {base}\n"
+        "RUN uv pip install --require-hashes -r requirements.txt \\\n"
+        "    && uv pip install httpx \\\n"
+        '    && uv pip install --no-deps "identity-client @ git+'
+        f'{repo_url}@{sha_a}#subdirectory=packages/identity-client"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "pyproject.toml").write_text(
+        f'[tool.uv.sources]\nidentity-client = {{ git = "{repo_url}", rev = "{sha_b}" }}\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "uv.lock").write_text(
+        '[[package]]\nname = "identity-client"\n'
+        f'source = {{ git = "{repo_url}?rev={sha_a}#{sha_a}" }}\n',
+        encoding="utf-8",
+    )
+    assert any("--require-hashes" in e for e in find_unpinned_docker_images(tmp_path))
+    assert any("SHA drift" in e for e in find_identity_client_sha_drift(tmp_path))
 
 
 def test_build_static_site(tmp_path: Path) -> None:

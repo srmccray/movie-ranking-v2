@@ -147,9 +147,7 @@ def test_aggregate_preservation_and_error_paths() -> None:
         watched_with=("Alice",),
     )
     assert (
-        w1.notes == "Great sound"
-        and w1.would_not_rewatch is True
-        and w1.watch_format == "theater"
+        w1.notes == "Great sound" and w1.would_not_rewatch is True and w1.watch_format == "theater"
     )
 
     with pytest.raises(ValueError):

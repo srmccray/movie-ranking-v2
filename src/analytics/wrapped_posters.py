@@ -59,8 +59,7 @@ def select_opening_posters(
     """Select up to `limit` distinct watched film posters for the Opening mosaic."""
     ranked = _ranked_unique_movies(scoped)[:limit]
     return tuple(
-        PosterSample(movie_id=s.movie_id, title=s.title, poster_url=s.poster_url)
-        for s in ranked
+        PosterSample(movie_id=s.movie_id, title=s.title, poster_url=s.poster_url) for s in ranked
     )
 
 
@@ -70,8 +69,7 @@ def select_person_sample_movies(
     """Select up to `limit` distinct top-rated watched film posters for a person."""
     ranked = _ranked_unique_movies(samples)[:limit]
     return tuple(
-        PosterSample(movie_id=s.movie_id, title=s.title, poster_url=s.poster_url)
-        for s in ranked
+        PosterSample(movie_id=s.movie_id, title=s.title, poster_url=s.poster_url) for s in ranked
     )
 
 
