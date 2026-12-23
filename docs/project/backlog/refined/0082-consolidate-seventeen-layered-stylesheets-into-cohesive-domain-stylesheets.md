@@ -1,7 +1,7 @@
 ---
 id: '0082'
 title: "Consolidate 17 layered Milestone 8-13 stylesheets into 12 single-owner domain stylesheets (<300 lines each)"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web
