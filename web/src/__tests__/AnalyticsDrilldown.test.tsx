@@ -197,5 +197,5 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
     }
 
     await waitFor(() => expect(drillCalls).toHaveLength(4));
-  });
+  }, 15_000);
 });

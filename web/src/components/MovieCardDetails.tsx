@@ -5,6 +5,7 @@ import {
   WatchEnrichmentFields,
   parseTagsInput,
   parseWatchedWithInput,
+  sortPillsAlphabetically,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 
@@ -62,12 +63,12 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
       <div className="header-actions">
         {tile.watch_format && <span className="badge">{tile.watch_format}</span>}
         {tile.would_not_rewatch && <span className="badge one-done-pill">One &amp; Done</span>}
-        {(tile.tags ?? []).map((t) => (
+        {sortPillsAlphabetically(tile.tags).map((t) => (
           <span key={t} className="badge tag-pill">
             #{t}
           </span>
         ))}
-        {(tile.watched_with ?? []).map((person) => (
+        {sortPillsAlphabetically(tile.watched_with).map((person) => (
           <span key={person} className="badge companion-pill">
             👤 {person}
           </span>

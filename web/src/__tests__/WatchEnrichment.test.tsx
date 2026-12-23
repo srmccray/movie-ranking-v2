@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { sortPillsAlphabetically } from "../components/WatchEnrichmentFields";
 
 function mockJsonResponse(data: unknown, status = 200) {
   return Promise.resolve(
@@ -150,5 +151,66 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
       watched_with: ["Alice", "Bob"],
       notes: "Mind-bending ending.",
     });
+  });
+
+  it("sorts tag and companion pills alphabetically without mutating inputs (US-0057)", async () => {
+    const rawCompanions = ["Zoe", "Alice", "bob"];
+    const rawTags = ["thriller", "action", "date-night"];
+    expect(sortPillsAlphabetically(rawCompanions)).toEqual(["Alice", "bob", "Zoe"]);
+    expect(sortPillsAlphabetically(rawTags)).toEqual(["action", "date-night", "thriller"]);
+    expect(rawCompanions).toEqual(["Zoe", "Alice", "bob"]);
+    expect(rawTags).toEqual(["thriller", "action", "date-night"]);
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({
+          page: 1,
+          page_size: 12,
+          total: 1,
+          items: [
+            {
+              watch_id: "w_sort",
+              entry_id: "ent_sort",
+              movie_id: "mov_sort",
+              tmdb_id: 693134,
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Science Fiction"],
+              runtime_minutes: 166,
+              director: "Denis Villeneuve",
+              rating: 5,
+              watched_at: "2026-12-01T12:00:00Z",
+              source: "manual",
+              watch_number: 1,
+              total_watches: 1,
+              notes: null,
+              would_not_rewatch: false,
+              watch_format: "home",
+              watched_with: ["Zoe", "Alice", "bob"],
+              is_favorite: false,
+              tags: ["thriller", "action", "date-night"],
+            },
+          ],
+        });
+      }
+      return mockJsonResponse({});
+    });
+
+    render(<App />);
+    await screen.findByRole("heading", { name: "Dune: Part Two" });
+    const card = document.querySelector("article.movie-card-visual");
+    const tagTexts = Array.from(card?.querySelectorAll(".tag-pill") ?? []).map(
+      (el) => el.textContent?.trim(),
+    );
+    const companionTexts = Array.from(card?.querySelectorAll(".companion-pill") ?? []).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(tagTexts).toEqual(["#action", "#date-night", "#thriller"]);
+    expect(companionTexts).toEqual(["👤 Alice", "👤 bob", "👤 Zoe"]);
   });
 });

@@ -23,6 +23,12 @@ type Props = {
   onChange: (next: WatchEnrichmentDraft) => void;
 };
 
+export function sortPillsAlphabetically(values: readonly string[] | undefined): string[] {
+  return [...(values ?? [])].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" }),
+  );
+}
+
 export function parseTagsInput(tagsText: string): string[] {
   return tagsText
     .split(",")
