@@ -1,7 +1,8 @@
 ---
 id: '0072'
 title: "Re-tune 3-tier motion pacing (340ms full-slide flyouts, 450ms-540ms chart/KPI morphs) and add initial-load Analytics chart-draw & card stagger choreography"
-status: Refined
+status: Complete
+prs: ["#118"]
 created: 2026-12-22
 persona: Quinn
 target_bc: web
