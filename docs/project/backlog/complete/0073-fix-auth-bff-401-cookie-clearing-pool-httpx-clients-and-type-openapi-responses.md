@@ -1,7 +1,8 @@
 ---
 id: '0073'
 title: "Fix Auth BFF 401 cookie clearing, pool outbound httpx clients, add RFC 7807 ValidationProblem, and type all OpenAPI responses"
-status: Refined
+status: Complete
+prs: ["#122"]
 created: 2026-12-22
 persona: Robin
 target_bc: composition

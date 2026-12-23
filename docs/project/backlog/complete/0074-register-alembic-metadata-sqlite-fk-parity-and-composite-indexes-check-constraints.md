@@ -1,7 +1,8 @@
 ---
 id: '0074'
 title: "Register Alembic ORM metadata, enforce SQLite FK parity, add composite DB indexes & CHECK constraints, and harden concurrent upserts"
-status: Refined
+status: Complete
+prs: ["#122"]
 created: 2026-12-22
 persona: Dev
 target_bc: core
