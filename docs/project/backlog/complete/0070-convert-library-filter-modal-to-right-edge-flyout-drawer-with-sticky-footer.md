@@ -1,7 +1,9 @@
 ---
 id: '0070'
 title: "Convert LibraryFilterModal from centered dialog to full-height right-edge slide-over flyout drawer with sticky Reset/Show Results footer"
-status: Refined
+status: Complete
+prs:
+  - "#114"
 created: 2026-12-22
 persona: Sam
 target_bc: web
