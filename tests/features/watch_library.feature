@@ -12,7 +12,7 @@ Feature: Movie Catalog Search, Watch Log, Rewatches, and Owner Isolation (US-000
 
   Scenario: Library pagination, owner isolation, delete, and user.deleted purge
     Given Sam has logged 3 movies and another user Bob has logged 1 movie
-    When Sam lists GET /api/v1/library with page_size 2
+    When Sam lists GET /api/v1/library/watches with page_size 2
     Then page 1 returns 2 items, page 2 returns 1 item, and Bob's movie is excluded
     When Sam queries GET /api/v1/library/vocabulary
     Then Sam sees only Sam's tags and companions ordered by frequency

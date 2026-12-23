@@ -5,17 +5,13 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
-from catalog.models import MovieModel
 from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_schemas import BulkEditWatchesRequestDTO, BulkEditWatchesResponseDTO
-from library.domain import merge_entry_tags, merge_watched_with, normalize_watch_format
-from library.models import LibraryEntryModel, WatchEventModel
+from library.repository import bulk_update_watches_in_library
 from library.schemas import serialize_entry
 
 
@@ -33,64 +29,31 @@ def build_bulk_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> A
         if not unique_ids:
             raise ValidationProblem("watch_ids must contain at least one non-empty ID.")
 
-        watch_rows = list(
-            (
-                await session.scalars(
-                    select(WatchEventModel)
-                    .where(
-                        WatchEventModel.owner_id == owner_id.value,
-                        WatchEventModel.id.in_(unique_ids),
-                    )
-                )
-            ).all()
-        )
-        if len(watch_rows) != len(unique_ids):
-            raise NotFoundProblem("One or more watch events were not found.")
-
-        entry_ids = list(dict.fromkeys(w.library_entry_id for w in watch_rows))
-        entry_pairs = (
-            await session.execute(
-                select(LibraryEntryModel, MovieModel)
-                .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
-                .options(selectinload(LibraryEntryModel.watches))
-                .where(
-                    LibraryEntryModel.owner_id == owner_id.value,
-                    LibraryEntryModel.id.in_(entry_ids),
-                )
-            )
-        ).all()
-        entry_rows = [pair[0] for pair in entry_pairs]
-        movies_by_entry = {pair[0].id: pair[1] for pair in entry_pairs}
-        entries_by_id = {e.id: e for e in entry_rows}
-
-        has_format = "watch_format" in body.model_fields_set
         try:
-            next_fmt = normalize_watch_format(body.watch_format) if has_format else None
-            for w in watch_rows:
-                if has_format:
-                    w.watch_format = next_fmt
-                if body.would_not_rewatch is not None:
-                    w.would_not_rewatch = body.would_not_rewatch
-                if body.add_watched_with:
-                    w.watched_with = list(merge_watched_with(w.watched_with, body.add_watched_with))
-
-            for entry in entries_by_id.values():
-                if body.is_favorite is not None:
-                    entry.is_favorite = body.is_favorite
-                if body.add_tags:
-                    entry.tags = list(merge_entry_tags(entry.tags, body.add_tags))
+            result = await bulk_update_watches_in_library(
+                session,
+                owner_id=owner_id,
+                watch_ids=unique_ids,
+                watch_format=body.watch_format,
+                watch_format_provided="watch_format" in body.model_fields_set,
+                would_not_rewatch=body.would_not_rewatch,
+                add_watched_with=body.add_watched_with,
+                is_favorite=body.is_favorite,
+                add_tags=body.add_tags,
+            )
         except ValueError as exc:
             await session.rollback()
             raise ValidationProblem(str(exc)) from exc
 
-        await session.commit()
-        for entry in entries_by_id.values():
-            await session.refresh(entry)
+        if result is None:
+            raise NotFoundProblem("One or more watch events were not found.")
 
+        updated_ids, entry_pairs = result
+        await session.commit()
         return BulkEditWatchesResponseDTO(
-            updated_count=len(watch_rows),
-            updated_watch_ids=[w.id for w in watch_rows],
-            entries=[serialize_entry(e, movies_by_entry[e.id]) for e in entry_rows],
+            updated_count=len(updated_ids),
+            updated_watch_ids=updated_ids,
+            entries=[serialize_entry(entry, movie) for entry, movie in entry_pairs],
         )
 
     return router

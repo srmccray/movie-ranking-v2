@@ -74,6 +74,7 @@ def check_ddd_purity(root: Path) -> list[str]:
         root / "src" / "core" / "owner.py",
         root / "src" / "core" / "pkce.py",
         root / "src" / "analytics" / "dashboard_companions_scale.py",
+        root / "src" / "analytics" / "dimensions.py",
         root / "src" / "analytics" / "drilldown.py",
         root / "src" / "analytics" / "drilldown_matchers.py",
         root / "src" / "analytics" / "wrapped.py",
@@ -99,8 +100,18 @@ def check_ddd_purity(root: Path) -> list[str]:
     return errors
 
 
+_ALLOWED_BC_DEPS: dict[str, frozenset[str]] = {
+    "core": frozenset(),
+    "catalog": frozenset({"core"}),
+    "library": frozenset({"core", "catalog"}),
+    "imports": frozenset({"core", "catalog", "library"}),
+    "analytics": frozenset({"core", "catalog", "library"}),
+    "composition": frozenset({"core", "catalog", "library", "imports", "analytics"}),
+}
+
+
 def check_bounded_context_dag(root: Path) -> list[str]:
-    """Ensure core imports zero sibling BCs and domain BCs never import composition."""
+    """Ensure bounded contexts strictly follow the acyclic dependency DAG."""
     errors: list[str] = []
     src_dir = root / "src"
     if not src_dir.is_dir():
@@ -110,6 +121,7 @@ def check_bounded_context_dag(root: Path) -> list[str]:
         bc = rel.parts[0]
         if bc not in _BC_NAMES:
             continue
+        allowed = _ALLOWED_BC_DEPS[bc]
         tree = ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
         for node in ast.walk(tree):
             targets: list[str] = []
@@ -118,10 +130,8 @@ def check_bounded_context_dag(root: Path) -> list[str]:
             elif isinstance(node, ast.ImportFrom) and node.module:
                 targets = [node.module.split(".", 1)[0]]
             for target in targets:
-                if bc == "core" and target in (_BC_NAMES - {"core"}):
-                    errors.append(f"Cycle risk: src/{rel} imports '{target}'")
-                if bc not in ("core", "composition") and target == "composition":
-                    errors.append(f"Layer violation: src/{rel} imports 'composition'")
+                if target in _BC_NAMES and target != bc and target not in allowed:
+                    errors.append(f"DAG violation: src/{rel} ('{bc}') imports '{target}'")
     return errors
 
 

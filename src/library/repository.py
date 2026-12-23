@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Literal, cast
+from typing import cast
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -16,15 +17,14 @@ from library.domain import (
     LibraryEntryAggregate,
     WatchRecord,
     WatchSource,
+    merge_entry_tags,
+    merge_watched_with,
     normalize_entry_tags,
     normalize_watch_format,
-    normalize_watch_notes,
     normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
-from library.queries import WatchFilterParams, WatchSortMode, query_watch_events
-
-SortMode = Literal["recent", "rating", "title"]
+from library.queries import get_entry_by_id, get_entry_by_movie_id
 
 
 def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
@@ -52,39 +52,6 @@ def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
     )
 
 
-async def get_entry_by_id(
-    session: AsyncSession,
-    owner_id: OwnerId,
-    entry_id: str,
-) -> tuple[LibraryEntryModel, MovieModel] | None:
-    """Fetch an owner-scoped LibraryEntryModel joined with MovieModel."""
-    stmt = (
-        select(LibraryEntryModel, MovieModel)
-        .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
-        .options(selectinload(LibraryEntryModel.watches))
-        .where(LibraryEntryModel.id == entry_id, LibraryEntryModel.owner_id == owner_id.value)
-    )
-    row = (await session.execute(stmt)).first()
-    return (row[0], row[1]) if row else None
-
-
-async def get_entry_by_movie_id(
-    session: AsyncSession,
-    owner_id: OwnerId,
-    movie_id: str,
-) -> LibraryEntryModel | None:
-    """Fetch an owner-scoped LibraryEntryModel by movie_id."""
-    stmt = (
-        select(LibraryEntryModel)
-        .options(selectinload(LibraryEntryModel.watches))
-        .where(
-            LibraryEntryModel.owner_id == owner_id.value,
-            LibraryEntryModel.movie_id == movie_id,
-        )
-    )
-    return await session.scalar(stmt)
-
-
 async def add_watch_to_library(
     session: AsyncSession,
     *,
@@ -100,10 +67,16 @@ async def add_watch_to_library(
     watched_with: list[str] | None = None,
     is_favorite: bool | None = None,
     tags: list[str] | None = None,
+    existing_entry: LibraryEntryModel | None = None,
+    existing_entry_loaded: bool = False,
 ) -> LibraryEntryModel:
     """Create a LibraryEntryModel or append a rewatch WatchEventModel."""
     now = datetime.now(UTC)
-    existing = await get_entry_by_movie_id(session, owner_id, movie.id)
+    existing = (
+        existing_entry
+        if existing_entry_loaded
+        else await get_entry_by_movie_id(session, owner_id, movie.id)
+    )
     new_watch = WatchRecord(
         id=str(uuid.uuid4()),
         watched_at=watched_at,
@@ -189,65 +162,6 @@ async def add_watch_to_library(
     return existing
 
 
-async def list_library_entries(
-    session: AsyncSession,
-    *,
-    owner_id: OwnerId,
-    page: int,
-    page_size: int,
-    sort: SortMode,
-) -> tuple[list[tuple[LibraryEntryModel, MovieModel]], int]:
-    """Return deterministically paginated library entries with total count."""
-    total = int(
-        await session.scalar(
-            select(func.count(LibraryEntryModel.id)).where(
-                LibraryEntryModel.owner_id == owner_id.value
-            )
-        )
-        or 0
-    )
-    order_cols = {
-        "recent": (LibraryEntryModel.last_watched_at.desc(), LibraryEntryModel.id.desc()),
-        "rating": (
-            LibraryEntryModel.current_rating.desc(),
-            LibraryEntryModel.last_watched_at.desc(),
-            LibraryEntryModel.id.desc(),
-        ),
-        "title": (MovieModel.title.asc(), LibraryEntryModel.id.asc()),
-    }[sort]
-    stmt = (
-        select(LibraryEntryModel, MovieModel)
-        .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
-        .options(selectinload(LibraryEntryModel.watches))
-        .where(LibraryEntryModel.owner_id == owner_id.value)
-        .order_by(*order_cols)
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    )
-    rows = (await session.execute(stmt)).all()
-    return [(r[0], r[1]) for r in rows], total
-
-
-async def list_watch_events(
-    session: AsyncSession,
-    *,
-    owner_id: OwnerId,
-    page: int,
-    page_size: int,
-    sort: WatchSortMode,
-    filters: WatchFilterParams | None = None,
-) -> tuple[list[tuple[WatchEventModel, LibraryEntryModel, MovieModel, int]], int]:
-    """Return deterministically paginated per-watch feed tiles with watch numbers."""
-    return await query_watch_events(
-        session,
-        owner_id=owner_id,
-        page=page,
-        page_size=page_size,
-        sort=sort,
-        filters=filters,
-    )
-
-
 async def update_watch_in_library(
     session: AsyncSession,
     *,
@@ -277,36 +191,99 @@ async def update_watch_in_library(
     if pair is None:
         return None
     entry_model, movie_model = pair
-    agg = _to_aggregate(entry_model).edit_watch(watch_id, watched_at=watched_at, rating=rating)
+    agg = _to_aggregate(entry_model).edit_watch(
+        watch_id,
+        watched_at=watched_at,
+        rating=rating,
+        notes=notes,
+        notes_provided=notes_provided,
+        would_not_rewatch=would_not_rewatch,
+        watch_format=watch_format,
+        watch_format_provided=watch_format_provided,
+        watched_with=watched_with,
+        is_favorite=is_favorite,
+        tags=tags,
+    )
 
     now = datetime.now(UTC)
+    updated_rec = next(w for w in agg.watches if w.id == watch_id)
     for w_model in entry_model.watches:
         if w_model.id == watch_id:
-            if rating is not None:
-                w_model.rating = rating
-            if watched_at is not None:
-                w_model.watched_at = agg.watches[
-                    [w.id for w in agg.watches].index(watch_id)
-                ].watched_at
-            if notes_provided:
-                w_model.notes = normalize_watch_notes(notes)
-            if would_not_rewatch is not None:
-                w_model.would_not_rewatch = would_not_rewatch
-            if watch_format_provided:
-                w_model.watch_format = normalize_watch_format(watch_format)
-            if watched_with is not None:
-                w_model.watched_with = list(normalize_watched_with(watched_with))
+            w_model.rating = updated_rec.rating
+            w_model.watched_at = updated_rec.watched_at
+            w_model.notes = updated_rec.notes
+            w_model.would_not_rewatch = updated_rec.would_not_rewatch
+            w_model.watch_format = updated_rec.watch_format
+            w_model.watched_with = list(updated_rec.watched_with)
             w_model.updated_at = now
-    if is_favorite is not None:
-        entry_model.is_favorite = is_favorite
-    if tags is not None:
-        entry_model.tags = list(normalize_entry_tags(tags))
+    entry_model.is_favorite = agg.is_favorite
+    entry_model.tags = list(agg.tags)
     entry_model.current_rating = agg.current_rating
     entry_model.first_watched_at = agg.first_watched_at
     entry_model.last_watched_at = agg.last_watched_at
     entry_model.updated_at = now
     await session.flush()
     return entry_model, movie_model
+
+
+async def bulk_update_watches_in_library(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    watch_ids: Sequence[str],
+    watch_format: str | None = None,
+    watch_format_provided: bool = False,
+    would_not_rewatch: bool | None = None,
+    add_watched_with: Sequence[str] | None = None,
+    is_favorite: bool | None = None,
+    add_tags: Sequence[str] | None = None,
+) -> tuple[list[str], list[tuple[LibraryEntryModel, MovieModel]]] | None:
+    """Transactionally update multiple watches and parent entries in one repository call."""
+    watch_rows = list(
+        (
+            await session.scalars(
+                select(WatchEventModel).where(
+                    WatchEventModel.owner_id == owner_id.value,
+                    WatchEventModel.id.in_(list(watch_ids)),
+                )
+            )
+        ).all()
+    )
+    if len(watch_rows) != len(watch_ids):
+        return None
+
+    entry_ids = list(dict.fromkeys(w.library_entry_id for w in watch_rows))
+    entry_pairs = (
+        await session.execute(
+            select(LibraryEntryModel, MovieModel)
+            .join(MovieModel, MovieModel.id == LibraryEntryModel.movie_id)
+            .options(selectinload(LibraryEntryModel.watches))
+            .where(
+                LibraryEntryModel.owner_id == owner_id.value,
+                LibraryEntryModel.id.in_(entry_ids),
+            )
+        )
+    ).all()
+    now = datetime.now(UTC)
+    next_fmt = normalize_watch_format(watch_format) if watch_format_provided else None
+    for w in watch_rows:
+        if watch_format_provided:
+            w.watch_format = next_fmt
+        if would_not_rewatch is not None:
+            w.would_not_rewatch = would_not_rewatch
+        if add_watched_with:
+            w.watched_with = list(merge_watched_with(w.watched_with, add_watched_with))
+        w.updated_at = now
+
+    for entry, _ in entry_pairs:
+        if is_favorite is not None:
+            entry.is_favorite = is_favorite
+        if add_tags:
+            entry.tags = list(merge_entry_tags(entry.tags, add_tags))
+        entry.updated_at = now
+
+    await session.flush()
+    return [w.id for w in watch_rows], [(pair[0], pair[1]) for pair in entry_pairs]
 
 
 async def delete_watch_from_library(
@@ -340,3 +317,16 @@ async def delete_watch_from_library(
         entry_model.updated_at = datetime.now(UTC)
     await session.flush()
     return True
+
+
+async def purge_owner_library(session: AsyncSession, owner_id: OwnerId) -> int:
+    """Delete all watch_events and library_entries for owner_id on user.deleted."""
+    res_watches = await session.execute(
+        delete(WatchEventModel).where(WatchEventModel.owner_id == owner_id.value)
+    )
+    res_entries = await session.execute(
+        delete(LibraryEntryModel).where(LibraryEntryModel.owner_id == owner_id.value)
+    )
+    w_count = int(getattr(res_watches, "rowcount", 0) or 0)
+    e_count = int(getattr(res_entries, "rowcount", 0) or 0)
+    return w_count + e_count

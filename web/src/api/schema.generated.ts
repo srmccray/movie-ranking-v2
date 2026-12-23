@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/analytics/activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Activity */
-        get: operations["get_activity_api_v1_analytics_activity_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/analytics/dashboard": {
         parameters: {
             query?: never;
@@ -47,57 +30,6 @@ export interface paths {
         };
         /** Get Analytics Drilldown */
         get: operations["get_analytics_drilldown_api_v1_analytics_drilldown_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/genres": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Genres */
-        get: operations["get_genres_api_v1_analytics_genres_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/ratings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ratings */
-        get: operations["get_ratings_api_v1_analytics_ratings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Stats */
-        get: operations["get_stats_api_v1_analytics_stats_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -242,23 +174,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/library": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Library */
-        get: operations["list_library_api_v1_library_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/library/movies/{movie_id}": {
         parameters: {
             query?: never;
@@ -363,24 +278,6 @@ export interface paths {
         patch: operations["edit_watch_api_v1_library_watches__watch_id__patch"];
         trace?: never;
     };
-    "/api/v1/library/{entry_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Library Entry */
-        get: operations["get_library_entry_api_v1_library__entry_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Library Entry */
-        delete: operations["delete_library_entry_api_v1_library__entry_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/movies/search": {
         parameters: {
             query?: never;
@@ -436,10 +333,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * ActivityDayDTO
-         * @description Single day count in the rolling-year activity heatmap.
-         */
+        /** ActivityDayDTO */
         ActivityDayDTO: {
             /** Count */
             count: number;
@@ -448,24 +342,6 @@ export interface components {
              * Format: date
              */
             date: string;
-        };
-        /**
-         * ActivityResponseDTO
-         * @description Rolling-year daily watch activity payload.
-         */
-        ActivityResponseDTO: {
-            /** Activity */
-            activity: components["schemas"]["ActivityDayDTO"][];
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
         };
         /** AnchoredMovieDTO */
         AnchoredMovieDTO: {
@@ -831,18 +707,7 @@ export interface components {
             /** Watch Format */
             watch_format: string;
         };
-        /**
-         * GenreResponseDTO
-         * @description Genre breakdown payload.
-         */
-        GenreResponseDTO: {
-            /** Genres */
-            genres: components["schemas"]["GenreStatDTO"][];
-        };
-        /**
-         * GenreStatDTO
-         * @description Per-genre watch count and average rating.
-         */
+        /** GenreStatDTO */
         GenreStatDTO: {
             /** Average Rating */
             average_rating: number;
@@ -992,20 +857,6 @@ export interface components {
             watches: components["schemas"]["WatchEventDTO"][];
             /** Year */
             year: number | null;
-        };
-        /**
-         * LibraryPageDTO
-         * @description Paginated library response.
-         */
-        LibraryPageDTO: {
-            /** Items */
-            items: components["schemas"]["LibraryEntryDTO"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total */
-            total: number;
         };
         /**
          * LibraryVocabularyDTO
@@ -1246,16 +1097,6 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * RatingBucketDTO
-         * @description Single 1..5 rating bucket.
-         */
-        RatingBucketDTO: {
-            /** Count */
-            count: number;
-            /** Rating */
-            rating: number;
-        };
         /** RatingDistPointDTO */
         RatingDistPointDTO: {
             /** Count */
@@ -1264,14 +1105,6 @@ export interface components {
             rating: number;
             /** Share Pct */
             share_pct: number;
-        };
-        /**
-         * RatingDistributionResponseDTO
-         * @description Rating distribution payload across ratings 1..5.
-         */
-        RatingDistributionResponseDTO: {
-            /** Distribution */
-            distribution: components["schemas"]["RatingBucketDTO"][];
         };
         /** RhythmChapterDTO */
         RhythmChapterDTO: {
@@ -1293,24 +1126,6 @@ export interface components {
             share_pct: number;
             /** Watches */
             watches: number;
-        };
-        /**
-         * StatsResponseDTO
-         * @description Overall viewing summary payload.
-         */
-        StatsResponseDTO: {
-            /** Average Rating */
-            average_rating: number;
-            /** Longest Streak Days */
-            longest_streak_days: number;
-            /** Total Rewatches */
-            total_rewatches: number;
-            /** Total Runtime Minutes */
-            total_runtime_minutes: number;
-            /** Total Watches */
-            total_watches: number;
-            /** Unique Movies */
-            unique_movies: number;
         };
         /** TagCountDTO */
         TagCountDTO: {
@@ -1472,7 +1287,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "manual" | "prime_import" | "v1_migration";
+            source: "manual" | "v1_migration";
             /**
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
@@ -1535,7 +1350,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "manual" | "prime_import" | "v1_migration";
+            source: "manual" | "v1_migration";
             /** Tags */
             tags?: string[];
             /** Title */
@@ -1698,37 +1513,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_activity_api_v1_analytics_activity_get: {
-        parameters: {
-            query?: {
-                today?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityResponseDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_dashboard_api_v1_analytics_dashboard_get: {
         parameters: {
             query?: {
@@ -1797,71 +1581,12 @@ export interface operations {
             };
         };
     };
-    get_genres_api_v1_analytics_genres_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenreResponseDTO"];
-                };
-            };
-        };
-    };
-    get_ratings_api_v1_analytics_ratings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RatingDistributionResponseDTO"];
-                };
-            };
-        };
-    };
-    get_stats_api_v1_analytics_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StatsResponseDTO"];
-                };
-            };
-        };
-    };
     get_wrapped_api_v1_analytics_wrapped_get: {
         parameters: {
             query?: {
                 year?: number | null;
                 scope?: "year" | "all";
+                today?: string | null;
             };
             header?: never;
             path?: never;
@@ -2057,39 +1782,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V1MigrationVerifyDTO"];
-                };
-            };
-        };
-    };
-    list_library_api_v1_library_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                sort?: "recent" | "rating" | "title";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryPageDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2337,66 +2029,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LibraryEntryDTO"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_library_entry_api_v1_library__entry_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryEntryDTO"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_library_entry_api_v1_library__entry_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -26,6 +27,11 @@ TMDB_GENRE_NAMES: dict[int, str] = {
     10752: "War",
     37: "Western",
 }
+
+
+def resolve_genre_names(genre_ids: Iterable[int]) -> list[str]:
+    """Map TMDB genre IDs to human-readable genre names."""
+    return [TMDB_GENRE_NAMES.get(gid, f"Genre {gid}") for gid in genre_ids]
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +59,7 @@ class CatalogMovie:
 
     def genre_names(self) -> tuple[str, ...]:
         """Map TMDB genre IDs to human-readable genre names."""
-        return tuple(TMDB_GENRE_NAMES.get(gid, f"Genre {gid}") for gid in self.genre_ids)
+        return tuple(resolve_genre_names(self.genre_ids))
 
 
 def merge_catalog_metadata(existing: CatalogMovie, incoming: CatalogMovie) -> CatalogMovie:

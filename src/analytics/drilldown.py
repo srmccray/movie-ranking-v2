@@ -7,8 +7,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from analytics.dashboard import filter_scope
 from analytics.dashboard_models import DashboardScope, DashboardWatchSample
+from analytics.dimensions import resolve_time_scope
 from analytics.drilldown_matchers import DrilldownKind, match_drilldown_samples
 
 
@@ -53,7 +53,7 @@ def compute_drilldown_report(
     genre_names_map: dict[int, str],
 ) -> DrilldownReport:
     """Compute time-scoped film drill-down breakdown in one deterministic pure pass."""
-    scoped, selected_year, _, _ = filter_scope(
+    scoped, selected_year, _, _, _ = resolve_time_scope(
         samples,
         scope=scope,
         requested_year=requested_year,

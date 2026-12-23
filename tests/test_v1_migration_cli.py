@@ -132,11 +132,20 @@ def test_migrate_v1_to_v2_dry_run_and_apply_with_live_enrichment(
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://testserver"
         ) as client:
-            lib = (
-                await client.get("/api/v1/library", headers={"Authorization": f"Bearer {token}"})
+            watches = (
+                await client.get(
+                    "/api/v1/library/watches", headers={"Authorization": f"Bearer {token}"}
+                )
             ).json()
-        assert lib["items"][0]["director"] == "Francis Ford Coppola"
-        assert lib["items"][0]["budget"] == 6_000_000
+            movie_id = watches["items"][0]["movie_id"]
+            detail = (
+                await client.get(
+                    f"/api/v1/library/movies/{movie_id}",
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+            ).json()
+        assert detail["director"] == "Francis Ford Coppola"
+        assert detail["budget"] == 6_000_000
 
     try:
         asyncio.run(_run())

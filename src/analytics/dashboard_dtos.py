@@ -2,17 +2,38 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from analytics.dashboard_models import DashboardReport, DashboardScope
-from analytics.router import ActivityDayDTO, GenreStatDTO
 
 
-class AnchoredMovieDTO(BaseModel):
+class _AnalyticsDTO(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ActivityDayDTO(_AnalyticsDTO):
+    date: date
+    count: int
+
+    @model_validator(mode="before")
+    @classmethod
+    def _from_pair(cls, value: object) -> object:
+        if isinstance(value, tuple) and len(value) == 2:
+            return {"date": value[0], "count": value[1]}
+        return value
+
+
+class GenreStatDTO(_AnalyticsDTO):
+    genre_id: int
+    genre_name: str
+    watch_count: int
+    average_rating: float
+
+
+class AnchoredMovieDTO(_AnalyticsDTO):
     movie_id: str
     title: str
     year: int | None
@@ -21,7 +42,7 @@ class AnchoredMovieDTO(BaseModel):
     average_rating: float
 
 
-class AnchoredPersonDTO(BaseModel):
+class AnchoredPersonDTO(_AnalyticsDTO):
     name: str
     watches: int
     average_rating: float
@@ -30,7 +51,7 @@ class AnchoredPersonDTO(BaseModel):
     anchor_poster_url: str | None
 
 
-class HeroSummaryDTO(BaseModel):
+class HeroSummaryDTO(_AnalyticsDTO):
     total_watches: int
     unique_movies: int
     total_hours: float
@@ -45,7 +66,7 @@ class HeroSummaryDTO(BaseModel):
     most_rewatched_movie: AnchoredMovieDTO | None
 
 
-class DecadeStatDTO(BaseModel):
+class DecadeStatDTO(_AnalyticsDTO):
     decade: int
     label: str
     watches: int
@@ -53,7 +74,7 @@ class DecadeStatDTO(BaseModel):
     average_rating: float
 
 
-class CalibrationHighlightDTO(BaseModel):
+class CalibrationHighlightDTO(_AnalyticsDTO):
     movie_id: str
     title: str
     year: int | None
@@ -63,7 +84,7 @@ class CalibrationHighlightDTO(BaseModel):
     delta: float
 
 
-class CriticCalibrationDTO(BaseModel):
+class CriticCalibrationDTO(_AnalyticsDTO):
     mean_delta: float | None
     compared_count: int
     higher_pct: float
@@ -74,51 +95,51 @@ class CriticCalibrationDTO(BaseModel):
     consensus_favorite: CalibrationHighlightDTO | None
 
 
-class MonthlyPaceDTO(BaseModel):
+class MonthlyPaceDTO(_AnalyticsDTO):
     month_key: str
     label: str
     watches: int
 
 
-class WeekdayPointDTO(BaseModel):
+class WeekdayPointDTO(_AnalyticsDTO):
     weekday_index: int
     label: str
     watches: int
 
 
-class RatingDistPointDTO(BaseModel):
+class RatingDistPointDTO(_AnalyticsDTO):
     rating: int
     count: int
     share_pct: float
 
 
-class FormatBreakdownDTO(BaseModel):
+class FormatBreakdownDTO(_AnalyticsDTO):
     watch_format: str
     watches: int
     share_pct: float
     average_rating: float
 
 
-class RuntimeBucketDTO(BaseModel):
+class RuntimeBucketDTO(_AnalyticsDTO):
     label: str
     watches: int
     share_pct: float
     average_rating: float
 
 
-class LanguagePointDTO(BaseModel):
+class LanguagePointDTO(_AnalyticsDTO):
     language: str
     watches: int
     share_pct: float
     average_rating: float
 
 
-class TagCountDTO(BaseModel):
+class TagCountDTO(_AnalyticsDTO):
     tag: str
     watches: int
 
 
-class CompanionAnalyticsDTO(BaseModel):
+class CompanionAnalyticsDTO(_AnalyticsDTO):
     solo_watches: int
     crew_watches: int
     solo_pct: float
@@ -128,7 +149,7 @@ class CompanionAnalyticsDTO(BaseModel):
     companions: list[AnchoredPersonDTO]
 
 
-class BudgetTierStatDTO(BaseModel):
+class BudgetTierStatDTO(_AnalyticsDTO):
     tier_key: Literal["indie", "mid", "tentpole", "mega"]
     label: str
     watches: int
@@ -136,13 +157,13 @@ class BudgetTierStatDTO(BaseModel):
     average_rating: float
 
 
-class BudgetScaleAnalyticsDTO(BaseModel):
+class BudgetScaleAnalyticsDTO(_AnalyticsDTO):
     tiers: list[BudgetTierStatDTO]
     lowest_budget_gem: AnchoredMovieDTO | None
     biggest_box_office: AnchoredMovieDTO | None
 
 
-class DashboardResponseDTO(BaseModel):
+class DashboardResponseDTO(_AnalyticsDTO):
     """Consolidated M1-M7 Bento analytics payload."""
 
     scope: DashboardScope
@@ -172,97 +193,4 @@ class DashboardResponseDTO(BaseModel):
 
 def report_to_dto(report: DashboardReport) -> DashboardResponseDTO:
     """Convert pure DashboardReport dataclass into DashboardResponseDTO."""
-    cal = report.critic_calibration
-    comp = report.companions
-    scale = report.budget_scale
-    return DashboardResponseDTO(
-        scope=report.scope,
-        selected_year=report.selected_year,
-        available_years=list(report.available_years),
-        hero=HeroSummaryDTO(
-            total_watches=report.hero.total_watches,
-            unique_movies=report.hero.unique_movies,
-            total_hours=report.hero.total_hours,
-            average_runtime_minutes=report.hero.average_runtime_minutes,
-            average_rating=report.hero.average_rating,
-            rating_mode=report.hero.rating_mode,
-            total_rewatches=report.hero.total_rewatches,
-            rewatch_rate=report.hero.rewatch_rate,
-            current_streak_days=report.hero.current_streak_days,
-            longest_streak_days=report.hero.longest_streak_days,
-            favorites_count=report.hero.favorites_count,
-            most_rewatched_movie=(
-                AnchoredMovieDTO(**asdict(report.hero.most_rewatched_movie))
-                if report.hero.most_rewatched_movie
-                else None
-            ),
-        ),
-        activity_start_date=report.activity_start_date,
-        activity_end_date=report.activity_end_date,
-        activity_days=[ActivityDayDTO(date=d, count=c) for d, c in report.activity_days],
-        monthly_pace=[MonthlyPaceDTO(**asdict(p)) for p in report.monthly_pace],
-        weekday_cadence=[WeekdayPointDTO(**asdict(w)) for w in report.weekday_cadence],
-        genres=[
-            GenreStatDTO(
-                genre_id=g.genre_id,
-                genre_name=g.genre_name,
-                watch_count=g.watch_count,
-                average_rating=g.average_rating,
-            )
-            for g in report.genres
-        ],
-        rating_distribution=[
-            RatingDistPointDTO(**asdict(r)) for r in report.rating_distribution
-        ],
-        decades=[DecadeStatDTO(**asdict(d)) for d in report.decades],
-        golden_decade=(
-            DecadeStatDTO(**asdict(report.golden_decade)) if report.golden_decade else None
-        ),
-        critic_calibration=CriticCalibrationDTO(
-            mean_delta=cal.mean_delta,
-            compared_count=cal.compared_count,
-            higher_pct=cal.higher_pct,
-            aligned_pct=cal.aligned_pct,
-            lower_pct=cal.lower_pct,
-            underrated_gem=(
-                CalibrationHighlightDTO(**asdict(cal.underrated_gem))
-                if cal.underrated_gem
-                else None
-            ),
-            hot_take=CalibrationHighlightDTO(**asdict(cal.hot_take)) if cal.hot_take else None,
-            consensus_favorite=(
-                CalibrationHighlightDTO(**asdict(cal.consensus_favorite))
-                if cal.consensus_favorite
-                else None
-            ),
-        ),
-        top_directors=[AnchoredPersonDTO(**asdict(p)) for p in report.top_directors],
-        top_cast=[AnchoredPersonDTO(**asdict(p)) for p in report.top_cast],
-        top_rewatched=[AnchoredMovieDTO(**asdict(m)) for m in report.top_rewatched],
-        formats=[FormatBreakdownDTO(**asdict(f)) for f in report.formats],
-        runtime_buckets=[RuntimeBucketDTO(**asdict(r)) for r in report.runtime_buckets],
-        languages=[LanguagePointDTO(**asdict(lang)) for lang in report.languages],
-        top_tags=[TagCountDTO(**asdict(t)) for t in report.top_tags],
-        companions=CompanionAnalyticsDTO(
-            solo_watches=comp.solo_watches,
-            crew_watches=comp.crew_watches,
-            solo_pct=comp.solo_pct,
-            crew_pct=comp.crew_pct,
-            solo_avg_rating=comp.solo_avg_rating,
-            crew_avg_rating=comp.crew_avg_rating,
-            companions=[AnchoredPersonDTO(**asdict(p)) for p in comp.companions],
-        ),
-        budget_scale=BudgetScaleAnalyticsDTO(
-            tiers=[BudgetTierStatDTO(**asdict(t)) for t in scale.tiers],
-            lowest_budget_gem=(
-                AnchoredMovieDTO(**asdict(scale.lowest_budget_gem))
-                if scale.lowest_budget_gem
-                else None
-            ),
-            biggest_box_office=(
-                AnchoredMovieDTO(**asdict(scale.biggest_box_office))
-                if scale.biggest_box_office
-                else None
-            ),
-        ),
-    )
+    return DashboardResponseDTO.model_validate(report)

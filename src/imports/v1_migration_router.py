@@ -10,9 +10,10 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from catalog.domain import CatalogMovie, merge_catalog_metadata
-from catalog.models import MovieModel, upsert_from_catalog
+from catalog.models import MovieModel, upsert_many_from_catalog
 from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
 from core.errors import ProblemException
@@ -126,7 +127,7 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
                 return await port.get_movie(tmdb_id)
 
         live_results = await asyncio.gather(*(_fetch_live(m.tmdb_id) for m in bundle.movies))
-        movie_models: dict[int, MovieModel] = {}
+        catalog_batch: list[CatalogMovie] = []
         enriched_count = 0
         for m, live_vo in zip(bundle.movies, live_results, strict=True):
             fallback_vo = _v1_movie_to_catalog(m)
@@ -135,7 +136,23 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
                 enriched_count += 1
             else:
                 catalog_vo = fallback_vo
-            movie_models[m.tmdb_id] = await upsert_from_catalog(session, catalog_vo)
+            catalog_batch.append(catalog_vo)
+        movie_models = await upsert_many_from_catalog(session, catalog_batch)
+
+        movie_ids_list = [m.id for m in movie_models.values()]
+        entries_by_movie_id: dict[str, LibraryEntryModel] = {}
+        if movie_ids_list:
+            existing_entries = (
+                await session.scalars(
+                    select(LibraryEntryModel)
+                    .options(selectinload(LibraryEntryModel.watches))
+                    .where(
+                        LibraryEntryModel.owner_id == owner_id.value,
+                        LibraryEntryModel.movie_id.in_(movie_ids_list),
+                    )
+                )
+            ).all()
+            entries_by_movie_id = {e.movie_id: e for e in existing_entries}
 
         existing_keys = set(
             (
@@ -158,7 +175,7 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
             if ext_key in existing_keys:
                 duplicates += 1
                 continue
-            await add_watch_to_library(
+            entry = await add_watch_to_library(
                 session,
                 owner_id=owner_id,
                 movie=movie_model,
@@ -166,7 +183,10 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
                 watched_at=r.rated_at,
                 source="v1_migration",
                 external_key=ext_key,
+                existing_entry=entries_by_movie_id.get(movie_model.id),
+                existing_entry_loaded=True,
             )
+            entries_by_movie_id[movie_model.id] = entry
             existing_keys.add(ext_key)
             created += 1
 

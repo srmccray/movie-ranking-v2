@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict
 from datetime import UTC, date, datetime
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from analytics.dashboard_models import DashboardScope
-from analytics.dashboard_router import load_dashboard_samples
 from analytics.drilldown import DrilldownKind, compute_drilldown_report
+from analytics.loader import load_owner_watch_samples
 from catalog.domain import TMDB_GENRE_NAMES
 from core.database import get_db_session
 from core.owner import OwnerId
@@ -20,6 +19,8 @@ from core.owner import OwnerId
 
 class DrilldownMovieItemDTO(BaseModel):
     """Single watched film row in an analytics drill-down flyout."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     movie_id: str
     title: str
@@ -34,6 +35,8 @@ class DrilldownMovieItemDTO(BaseModel):
 
 class DrilldownResponseDTO(BaseModel):
     """Time-scoped analytics drill-down payload."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     kind: DrilldownKind
     value: str
@@ -61,7 +64,7 @@ def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
         session: AsyncSession = Depends(get_db_session),
     ) -> DrilldownResponseDTO:
         ref_date = today or datetime.now(UTC).date()
-        samples = await load_dashboard_samples(session, owner_id)
+        samples = await load_owner_watch_samples(session, owner_id)
         report = compute_drilldown_report(
             samples,
             kind=kind,
@@ -71,16 +74,6 @@ def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
             reference_date=ref_date,
             genre_names_map=TMDB_GENRE_NAMES,
         )
-        return DrilldownResponseDTO(
-            kind=report.kind,
-            value=report.value,
-            label=report.label,
-            scope=report.scope,
-            selected_year=report.selected_year,
-            total_watches=report.total_watches,
-            unique_movies=report.unique_movies,
-            average_rating=report.average_rating,
-            items=[DrilldownMovieItemDTO(**asdict(item)) for item in report.items],
-        )
+        return DrilldownResponseDTO.model_validate(report)
 
     return router

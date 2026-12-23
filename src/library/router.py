@@ -19,23 +19,19 @@ from library.detail_router import build_movie_detail_router
 from library.domain import WatchFormat
 from library.queries import (
     WatchFilterParams,
+    WatchSortMode,
     pick_random_rewatch_candidate,
     query_owner_vocabulary,
+    query_watch_events,
 )
 from library.repository import (
-    SortMode,
-    WatchSortMode,
     add_watch_to_library,
     delete_watch_from_library,
-    get_entry_by_id,
-    list_library_entries,
-    list_watch_events,
     update_watch_in_library,
 )
 from library.schemas import (
     EditWatchRequestDTO,
     LibraryEntryDTO,
-    LibraryPageDTO,
     LibraryVocabularyDTO,
     LogWatchRequestDTO,
     VocabularyItemDTO,
@@ -98,27 +94,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         except ValueError as exc:
             raise ValidationProblem(str(exc)) from exc
         await session.commit()
-        pair = await get_entry_by_id(session, owner_id, entry.id)
-        assert pair is not None
-        return serialize_entry(pair[0], pair[1])
-
-    @router.get("", response_model=LibraryPageDTO)
-    async def list_library(
-        page: int = Query(default=1, ge=1),
-        page_size: int = Query(default=20, ge=1, le=100),
-        sort: SortMode = Query(default="recent"),
-        owner_id: OwnerId = Depends(current_owner_dep),
-        session: AsyncSession = Depends(get_db_session),
-    ) -> LibraryPageDTO:
-        rows, total = await list_library_entries(
-            session, owner_id=owner_id, page=page, page_size=page_size, sort=sort
-        )
-        return LibraryPageDTO(
-            page=page,
-            page_size=page_size,
-            total=total,
-            items=[serialize_entry(entry, movie) for entry, movie in rows],
-        )
+        return serialize_entry(entry, movie_model)
 
     @router.get("/watches", response_model=WatchFeedPageDTO)
     async def list_watches_feed(
@@ -138,7 +114,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> WatchFeedPageDTO:
-        rows, total = await list_watch_events(
+        rows, total = await query_watch_events(
             session,
             owner_id=owner_id,
             page=page,
@@ -191,17 +167,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             watched_with=[VocabularyItemDTO(value=v, count=c) for v, c in watched_with],
         )
 
-    @router.get("/{entry_id}", response_model=LibraryEntryDTO)
-    async def get_library_entry(
-        entry_id: str,
-        owner_id: OwnerId = Depends(current_owner_dep),
-        session: AsyncSession = Depends(get_db_session),
-    ) -> LibraryEntryDTO:
-        pair = await get_entry_by_id(session, owner_id, entry_id)
-        if pair is None:
-            raise NotFoundProblem(f"Library entry '{entry_id}' not found.")
-        return serialize_entry(pair[0], pair[1])
-
     @router.patch("/watches/{watch_id}", response_model=LibraryEntryDTO)
     async def edit_watch(
         watch_id: str,
@@ -230,9 +195,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         if pair is None:
             raise NotFoundProblem(f"Watch '{watch_id}' not found.")
         await session.commit()
-        refreshed = await get_entry_by_id(session, owner_id, pair[0].id)
-        assert refreshed is not None
-        return serialize_entry(refreshed[0], refreshed[1])
+        return serialize_entry(pair[0], pair[1])
 
     @router.delete("/watches/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)
     async def delete_watch(
@@ -243,18 +206,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         deleted = await delete_watch_from_library(session, owner_id=owner_id, watch_id=watch_id)
         if not deleted:
             raise NotFoundProblem(f"Watch '{watch_id}' not found.")
-        await session.commit()
-
-    @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
-    async def delete_library_entry(
-        entry_id: str,
-        owner_id: OwnerId = Depends(current_owner_dep),
-        session: AsyncSession = Depends(get_db_session),
-    ) -> None:
-        pair = await get_entry_by_id(session, owner_id, entry_id)
-        if pair is None:
-            raise NotFoundProblem(f"Library entry '{entry_id}' not found.")
-        await session.delete(pair[0])
         await session.commit()
 
     return router

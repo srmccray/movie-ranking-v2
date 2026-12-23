@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated, cast
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from catalog.domain import TMDB_GENRE_NAMES
+from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
 from core.time import normalize_utc
 from library.domain import WatchFormat, WatchSource, normalize_watch_format
@@ -97,15 +98,6 @@ class LibraryEntryDTO(BaseModel):
     watches: list[WatchEventDTO]
 
 
-class LibraryPageDTO(BaseModel):
-    """Paginated library response."""
-
-    page: int
-    page_size: int
-    total: int
-    items: list[LibraryEntryDTO]
-
-
 class VocabularyItemDTO(BaseModel):
     """Single owner-scoped tag or companion vocabulary entry with usage count."""
 
@@ -190,6 +182,25 @@ class MovieDetailResponseDTO(BaseModel):
     watches: list[WatchEventDTO]
 
 
+def _serialize_watches(watches: Sequence[WatchEventModel]) -> list[WatchEventDTO]:
+    ordered_watches = sorted(
+        watches, key=lambda w: (normalize_utc(w.watched_at), w.id), reverse=True
+    )
+    return [
+        WatchEventDTO(
+            id=w.id,
+            watched_at=normalize_utc(w.watched_at),
+            rating=w.rating,
+            source=cast(WatchSource, w.source),
+            notes=w.notes,
+            would_not_rewatch=bool(w.would_not_rewatch),
+            watch_format=cast(WatchFormat | None, w.watch_format),
+            watched_with=list(w.watched_with or []),
+        )
+        for w in ordered_watches
+    ]
+
+
 def serialize_watch_tile(
     watch: WatchEventModel,
     entry: LibraryEntryModel,
@@ -205,7 +216,7 @@ def serialize_watch_tile(
         title=movie.title,
         year=movie.year,
         poster_url=movie.poster_url,
-        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
+        genre_names=resolve_genre_names(movie.genre_ids),
         runtime_minutes=movie.runtime_minutes,
         director=movie.director,
         rating=watch.rating,
@@ -224,9 +235,6 @@ def serialize_watch_tile(
 
 def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntryDTO:
     """Serialize a LibraryEntryModel + MovieModel into LibraryEntryDTO."""
-    ordered_watches = sorted(
-        entry.watches, key=lambda w: (normalize_utc(w.watched_at), w.id), reverse=True
-    )
     return LibraryEntryDTO(
         id=entry.id,
         movie_id=movie.id,
@@ -234,7 +242,7 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
         title=movie.title,
         year=movie.year,
         poster_url=movie.poster_url,
-        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
+        genre_names=resolve_genre_names(movie.genre_ids),
         runtime_minutes=movie.runtime_minutes,
         director=movie.director,
         top_cast=list(movie.top_cast or []),
@@ -250,27 +258,12 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
         last_watched_at=normalize_utc(entry.last_watched_at),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
-        watches=[
-            WatchEventDTO(
-                id=w.id,
-                watched_at=normalize_utc(w.watched_at),
-                rating=w.rating,
-                source=cast(WatchSource, w.source),
-                notes=w.notes,
-                would_not_rewatch=bool(w.would_not_rewatch),
-                watch_format=cast(WatchFormat | None, w.watch_format),
-                watched_with=list(w.watched_with or []),
-            )
-            for w in ordered_watches
-        ],
+        watches=_serialize_watches(entry.watches),
     )
 
 
 def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> MovieDetailResponseDTO:
     """Serialize rich cached MovieModel metadata + owner watches for the detail drawer."""
-    ordered_watches = sorted(
-        entry.watches, key=lambda w: (normalize_utc(w.watched_at), w.id), reverse=True
-    )
     imdb_url = f"https://www.imdb.com/title/{movie.imdb_id}/" if movie.imdb_id else None
     return MovieDetailResponseDTO(
         movie_id=movie.id,
@@ -283,7 +276,7 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
         backdrop_url=movie.backdrop_url,
         tagline=movie.tagline,
         overview=movie.overview,
-        genre_names=[TMDB_GENRE_NAMES.get(g, f"Genre {g}") for g in movie.genre_ids],
+        genre_names=resolve_genre_names(movie.genre_ids),
         runtime_minutes=movie.runtime_minutes,
         director=movie.director,
         top_cast=list(movie.top_cast or []),
@@ -300,17 +293,5 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
         last_watched_at=normalize_utc(entry.last_watched_at),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
-        watches=[
-            WatchEventDTO(
-                id=w.id,
-                watched_at=normalize_utc(w.watched_at),
-                rating=w.rating,
-                source=cast(WatchSource, w.source),
-                notes=w.notes,
-                would_not_rewatch=bool(w.would_not_rewatch),
-                watch_format=cast(WatchFormat | None, w.watch_format),
-                watched_with=list(w.watched_with or []),
-            )
-            for w in ordered_watches
-        ],
+        watches=_serialize_watches(entry.watches),
     )
