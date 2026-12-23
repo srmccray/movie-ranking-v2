@@ -1,9 +1,9 @@
-type NavTab = "movies" | "analytics" | "wrapped";
+import type { NavTabKey } from "../constants";
 
 type Props = {
-  tab: NavTab;
+  tab: NavTabKey;
   showWrapped?: boolean;
-  onSelectTab: (tab: NavTab) => void;
+  onSelectTab: (tab: NavTabKey) => void;
   onQuickLog: () => void;
 };
 

@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
   type BulkEditWatchesPayload,
+  type EditWatchPayload,
   type LibraryEntry,
   type MovieDetailResponse,
   type WatchFeedPage,
   type WatchFilters,
+  type WatchSort,
 } from "../api/client";
+import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
 import { CompactWatchList } from "./CompactWatchList";
 import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -14,7 +17,7 @@ import { MovieCard } from "./MovieCard";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { PosterWallGrid } from "./PosterWallGrid";
 
-export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
+export type { WatchSort };
 export type LibraryViewMode = "feed" | "list" | "wall";
 
 type Props = {
@@ -35,7 +38,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onBulkPatchWatches?: (payload: BulkEditWatchesPayload) => Promise<void>;
   onRefresh: () => Promise<void>;
@@ -158,14 +161,10 @@ export function LibraryView({
     );
   }
 
-  const showBackToTop = pageData.items.length > 12 || pageData.page > 1;
+  const showBackToTop = pageData.items.length > WATCH_FEED_PAGE_SIZE || pageData.page > 1;
 
   function scrollToTop() {
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   return (

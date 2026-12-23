@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
+import type { NavTabKey } from "./constants";
 import { AmbientBackdrop } from "./components/AmbientBackdrop";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
@@ -13,12 +14,10 @@ import { useBackdropTheme } from "./hooks/useBackdropTheme";
 import { useTheme } from "./hooks/useTheme";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
-type TabKey = "movies" | "analytics" | "wrapped";
-
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [me, setMe] = useState<MeResponse | null>(null);
-  const [tab, setTab] = useState<TabKey>("movies");
+  const [tab, setTab] = useState<NavTabKey>("movies");
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);

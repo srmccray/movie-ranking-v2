@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { BulkEditWatchesPayload } from "../api/client";
-import { WATCH_FORMATS } from "./WatchEnrichmentFields";
+import { WATCH_FORMATS } from "../constants";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
 type Props = {
@@ -42,9 +42,7 @@ export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Pr
               type="button"
               className="btn btn-chip"
               disabled={busy}
-              onClick={() =>
-                void onApply({ watch_format: fmt.value as "theater" | "home" | "airplane" })
-              }
+              onClick={() => void onApply({ watch_format: fmt.value })}
             >
               <WatchFormatIcon format={fmt.value} />
               <span>{fmt.label}</span>

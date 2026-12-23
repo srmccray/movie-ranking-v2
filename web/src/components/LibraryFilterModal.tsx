@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { api, type LibraryVocabulary, type WatchFilters } from "../api/client";
-import { WATCH_FORMATS } from "./WatchEnrichmentFields";
+import { WATCH_FORMATS } from "../constants";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
 export const GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
@@ -220,9 +220,7 @@ export function LibraryFilterModal({
                   onClick={() =>
                     setDraft({
                       ...draft,
-                      watch_format: active
-                        ? undefined
-                        : (fmt.value as WatchFilters["watch_format"]),
+                      watch_format: active ? undefined : fmt.value,
                     })
                   }
                 >

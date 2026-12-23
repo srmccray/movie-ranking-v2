@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { api, type WatchTile } from "../api/client";
+import { api, type EditWatchPayload, type WatchTile } from "../api/client";
+import { WATCH_FORMATS } from "../constants";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 import {
-  WATCH_FORMATS,
   WatchEnrichmentFields,
   parseTagsInput,
   parseWatchedWithInput,
@@ -20,7 +20,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onRefresh: () => Promise<void>;
 };
@@ -65,7 +65,7 @@ export function CompactWatchRow({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [confirmDelete]);
 
-  async function patch(payload: Parameters<typeof api.editWatch>[1]) {
+  async function patch(payload: EditWatchPayload) {
     setBusy(true);
     setError(null);
     try {

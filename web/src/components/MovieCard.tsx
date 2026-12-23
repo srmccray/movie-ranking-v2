@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, type WatchTile } from "../api/client";
+import { api, type EditWatchPayload, type WatchTile } from "../api/client";
+import { formatRuntime } from "../constants";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCardDetails } from "./MovieCardDetails";
 import { PosterArtwork } from "./PosterArtwork";
@@ -11,18 +12,11 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onDelete: (watchId: string) => Promise<void>;
   onInspectMovie?: (movieId: string, triggerEl: HTMLElement) => void;
 };
-
-function formatRuntime(minutes: number | null | undefined): string | null {
-  if (!minutes || minutes <= 0) return null;
-  const hrs = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
-}
 
 export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMovie }: Props) {
   const isoDate = tile.watched_at.slice(0, 10);
@@ -50,7 +44,7 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
     runtimeLabel,
   ].filter(Boolean);
 
-  async function applyPatch(payload: Parameters<typeof api.editWatch>[1], fallbackMsg: string) {
+  async function applyPatch(payload: EditWatchPayload, fallbackMsg: string) {
     setSaving(true);
     setError(null);
     try {

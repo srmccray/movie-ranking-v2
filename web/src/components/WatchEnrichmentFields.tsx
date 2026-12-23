@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
 import { api, type LibraryVocabulary } from "../api/client";
+import { WATCH_FORMATS, type WatchFormatKey } from "../constants";
 import { TokenPillInput } from "./TokenPillInput";
 import { WatchFormatIcon } from "./WatchFormatIcon";
-
-export const WATCH_FORMATS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: "theater", label: "Theater" },
-  { value: "home", label: "Home" },
-  { value: "airplane", label: "Airplane" },
-];
 
 export type WatchEnrichmentDraft = {
   notes: string;
   wouldNotRewatch: boolean;
-  watchFormat: string;
+  watchFormat: WatchFormatKey | "";
   isFavorite: boolean;
   tagsText: string;
   watchedWithText: string;

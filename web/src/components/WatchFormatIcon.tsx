@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
+import type { WatchFormatKey } from "../constants";
 
-export type WatchFormatKey = "home" | "theater" | "airplane";
+export type { WatchFormatKey };
 
 type FormatMeta = {
   key: WatchFormatKey;

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { api, type MovieSearchResult } from "../api/client";
+import { api, type LogWatchPayload, type MovieSearchResult } from "../api/client";
 import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import {
@@ -68,7 +68,7 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const payload: Parameters<typeof api.logWatch>[0] = {
+      const payload: LogWatchPayload = {
         tmdb_id: selected.tmdb_id,
         rating,
         watched_at: `${watchDate}T12:00:00Z`,

@@ -2,16 +2,13 @@ import { useCallback, useRef, useState } from "react";
 import {
   api,
   type BulkEditWatchesPayload,
+  type EditWatchPayload,
   type LibraryEntry,
   type WatchFeedPage,
   type WatchFilters,
-  type WatchTile,
+  type WatchSort,
 } from "../api/client";
-import type { WatchSort } from "../components/LibraryView";
-
-function isAbortError(err: unknown): boolean {
-  return err instanceof DOMException && err.name === "AbortError";
-}
+import { isAbortError, WATCH_FEED_PAGE_SIZE } from "../constants";
 
 export function hasAnyWatchFilter(filters: WatchFilters): boolean {
   return Boolean(
@@ -51,7 +48,7 @@ export function useWatchFeed() {
   }, []);
 
   const loadWatches = useCallback(
-    async (page = 1, sortMode?: WatchSort, pageSize = 12) => {
+    async (page = 1, sortMode?: WatchSort, pageSize = WATCH_FEED_PAGE_SIZE) => {
       const activeSort = sortMode ?? sortRef.current;
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -89,7 +86,7 @@ export function useWatchFeed() {
     if (!current || loadingMoreRef.current || current.items.length >= current.total) {
       return;
     }
-    const nextPage = Math.floor(current.items.length / 12) + 1;
+    const nextPage = Math.floor(current.items.length / WATCH_FEED_PAGE_SIZE) + 1;
     const controller = new AbortController();
     abortRef.current = controller;
     const reqId = reqSeqRef.current;
@@ -98,7 +95,7 @@ export function useWatchFeed() {
     try {
       const data = await api.listWatches(
         nextPage,
-        12,
+        WATCH_FEED_PAGE_SIZE,
         sortRef.current,
         controller.signal,
         filtersRef.current,
@@ -108,7 +105,7 @@ export function useWatchFeed() {
         const appended = data.items.filter((item) => !seen.has(item.watch_id));
         updateFeed({
           page: data.page,
-          page_size: 12,
+          page_size: WATCH_FEED_PAGE_SIZE,
           total: data.total,
           items: [...current.items, ...appended],
         });
@@ -126,8 +123,8 @@ export function useWatchFeed() {
   }, [updateFeed]);
 
   const refreshCurrent = useCallback(async () => {
-    const loadedCount = feedRef.current?.items.length ?? 12;
-    const preserveSize = Math.min(100, Math.max(12, loadedCount));
+    const loadedCount = feedRef.current?.items.length ?? WATCH_FEED_PAGE_SIZE;
+    const preserveSize = Math.min(100, Math.max(WATCH_FEED_PAGE_SIZE, loadedCount));
     await loadWatches(1, sortRef.current, preserveSize);
   }, [loadWatches]);
 
@@ -135,7 +132,7 @@ export function useWatchFeed() {
     async (
       watchId: string,
       entryId: string,
-      payload: Parameters<typeof api.editWatch>[1],
+      payload: EditWatchPayload,
     ) => {
       const prev = feedRef.current;
       if (prev) {
@@ -145,27 +142,27 @@ export function useWatchFeed() {
           if (!sameWatch && !sameEntry) return tile;
           return {
             ...tile,
-            rating: sameWatch && payload.rating !== undefined ? payload.rating : tile.rating,
+            rating: sameWatch && payload.rating != null ? payload.rating : tile.rating,
             watched_at:
-              sameWatch && payload.watched_at !== undefined ? payload.watched_at : tile.watched_at,
+              sameWatch && payload.watched_at != null ? payload.watched_at : tile.watched_at,
             notes: sameWatch && payload.notes !== undefined ? payload.notes : tile.notes,
             would_not_rewatch:
-              sameWatch && payload.would_not_rewatch !== undefined
+              sameWatch && payload.would_not_rewatch != null
                 ? payload.would_not_rewatch
                 : tile.would_not_rewatch,
             watch_format:
               sameWatch && payload.watch_format !== undefined
-                ? (payload.watch_format as WatchTile["watch_format"])
+                ? payload.watch_format
                 : tile.watch_format,
             watched_with:
-              sameWatch && payload.watched_with !== undefined
+              sameWatch && payload.watched_with != null
                 ? payload.watched_with
                 : tile.watched_with,
             is_favorite:
-              sameEntry && payload.is_favorite !== undefined
+              sameEntry && payload.is_favorite != null
                 ? payload.is_favorite
                 : tile.is_favorite,
-            tags: sameEntry && payload.tags !== undefined ? payload.tags : tile.tags,
+            tags: sameEntry && payload.tags != null ? payload.tags : tile.tags,
           };
         });
         updateFeed({ ...prev, items: nextItems });
@@ -257,7 +254,7 @@ export function useWatchFeed() {
     (nextSort: WatchSort) => {
       sortRef.current = nextSort;
       setSort(nextSort);
-      void loadWatches(1, nextSort, 12);
+      void loadWatches(1, nextSort, WATCH_FEED_PAGE_SIZE);
     },
     [loadWatches],
   );
@@ -266,7 +263,7 @@ export function useWatchFeed() {
     (nextFilters: WatchFilters) => {
       filtersRef.current = nextFilters;
       setFilters(nextFilters);
-      void loadWatches(1, sortRef.current, 12);
+      void loadWatches(1, sortRef.current, WATCH_FEED_PAGE_SIZE);
     },
     [loadWatches],
   );

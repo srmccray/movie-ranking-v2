@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import type { MovieDetailResponse } from "../api/client";
+import { formatRuntime } from "../constants";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 import { sortPillsAlphabetically } from "./WatchEnrichmentFields";
@@ -24,13 +25,6 @@ function formatCurrency(amount: number | null | undefined): string | null {
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(amount);
-}
-
-function formatRuntime(minutes: number | null | undefined): string | null {
-  if (!minutes || minutes <= 0) return null;
-  const hrs = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
 }
 
 export function MovieDetailDrawer({

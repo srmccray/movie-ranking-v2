@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, type WatchTile } from "../api/client";
+import { api, type EditWatchPayload, type WatchTile } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { WatchFormatBadge } from "./WatchFormatIcon";
 import {
@@ -17,7 +17,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onError: (msg: string) => void;
 };
@@ -37,7 +37,7 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
   async function handleSave() {
     setSubmitting(true);
     try {
-      const payload = {
+      const payload: EditWatchPayload = {
         notes: draft.notes.trim() || null,
         would_not_rewatch: draft.wouldNotRewatch,
         watch_format: draft.watchFormat || null,

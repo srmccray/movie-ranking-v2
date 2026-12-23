@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { NAV_TABS, type NavTabKey } from "../constants";
 import {
   BACKDROP_OPTIONS,
   type BackdropPreference,
@@ -6,8 +7,6 @@ import {
 import type { ThemePreference } from "../hooks/useTheme";
 import { BrandLogo } from "./BrandLogo";
 import { LoadingSpinner } from "./LoadingSpinner";
-
-export type NavTabKey = "movies" | "analytics" | "wrapped";
 
 type Props = {
   tab: NavTabKey;
@@ -78,9 +77,8 @@ export function TopNavBar({
       </button>
 
       <nav className="tab-nav top-nav-tabs" aria-label="Primary sections">
-        {(["movies", "analytics", "wrapped"] as NavTabKey[]).map((key) => {
+        {NAV_TABS.map(({ key, label }) => {
           const active = tab === key;
-          const label = key === "movies" ? "Movies" : key === "analytics" ? "Analytics" : "Wrapped";
           return (
             <button
               key={key}

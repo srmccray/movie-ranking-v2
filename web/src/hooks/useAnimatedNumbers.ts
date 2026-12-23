@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { prefersReducedMotion } from "../constants";
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);

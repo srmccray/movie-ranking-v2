@@ -3,6 +3,7 @@ import {
   api,
   type AnalyticsDashboardResponse,
   type AnalyticsDrilldownResponse,
+  type AnalyticsScope,
   type DrilldownKind,
   type MovieDetailResponse,
 } from "../api/client";
@@ -22,7 +23,7 @@ type Props = {
 };
 
 type ScopeQuery = {
-  scope: "all" | "rolling_12m" | "year";
+  scope: AnalyticsScope;
   year?: number;
 };
 

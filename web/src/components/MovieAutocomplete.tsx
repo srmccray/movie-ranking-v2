@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { api, type MovieSearchResult } from "../api/client";
+import { isAbortError } from "../constants";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
 
@@ -47,7 +48,7 @@ export function MovieAutocomplete({ onSelect }: Props) {
           setHighlightedIndex(-1);
         })
         .catch((err: unknown) => {
-          if (err instanceof DOMException && err.name === "AbortError") return;
+          if (isAbortError(err)) return;
           setError(err instanceof Error ? err.message : "Failed to search movies");
           setResults([]);
           setHasSearched(true);
