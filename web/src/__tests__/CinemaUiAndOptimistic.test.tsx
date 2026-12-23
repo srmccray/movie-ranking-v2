@@ -110,8 +110,15 @@ describe("Responsive Cinema UI, View Modes & Optimistic Updates (US-0031)", () =
       "true",
     );
 
-    // Idle Delete button uses quiet muted ghost-danger style (US-0035)
-    expect(screen.getByRole("button", { name: /^Delete$/i })).toHaveClass("btn-ghost-danger");
+    // Idle Delete button uses quiet muted ghost-danger style (US-0035) and Escape cancels Confirm Delete (US-0065)
+    const deleteBtn = screen.getByRole("button", { name: /^Delete$/i });
+    expect(deleteBtn).toHaveClass("btn-ghost-danger");
+    await user.click(deleteBtn);
+    expect(screen.getByRole("button", { name: /Confirm Delete/i })).toHaveClass("btn-danger");
+    expect(screen.getByRole("button", { name: /^Cancel$/i })).toHaveClass("btn");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: /Confirm Delete/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Delete$/i })).toBeInTheDocument();
   });
 
   it("opens Log-Watch Modal on movie select and closes cleanly on Escape (US-0035)", async () => {

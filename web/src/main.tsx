@@ -9,6 +9,7 @@ import "./styles/cinema.css";
 import "./styles/modals.css";
 import "./styles/wrapped.css";
 import "./styles/wrapped_stage.css";
+import "./styles/interactions.css";
 import { App } from "./App";
 import { initThemeBeforeRender } from "./hooks/useTheme";
 

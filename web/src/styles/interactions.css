@@ -1,0 +1,109 @@
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover,
+  .btn-link:not(:disabled):hover,
+  .input:not(:disabled):hover,
+  .top-bar-brand-btn:hover,
+  .bottom-nav-btn:not(:disabled):hover,
+  .filter-pill-remove:hover,
+  .wrapped-progress-seg:hover {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .btn:not(:disabled):hover {
+    background: var(--btn-hover-bg);
+    border-color: var(--btn-hover-border);
+  }
+
+  .btn-active:not(:disabled):hover {
+    background: var(--btn-active-hover-bg);
+    border-color: var(--star-gold);
+    box-shadow: 0 0 0 1px var(--active-ring);
+  }
+
+  .btn-primary:not(:disabled):hover {
+    background: var(--accent-solid-hover);
+    border-color: var(--accent-primary);
+  }
+
+  .btn-ghost-danger:not(:disabled):hover,
+  .btn-ghost-danger:not(:disabled):focus-visible {
+    background: var(--danger-ghost-hover-bg);
+    border-color: var(--danger-ghost-hover-border);
+    color: var(--danger-ghost-hover-text);
+  }
+
+  .btn-danger:not(:disabled):hover,
+  .btn-danger:not(:disabled):focus-visible {
+    background: var(--danger-hover-bg);
+    border-color: var(--danger-hover-border);
+    color: var(--danger-text);
+  }
+
+  .btn-link:not(:disabled):hover {
+    color: var(--accent-link-hover);
+    text-underline-offset: 3px;
+  }
+
+  .filter-pill-remove:hover {
+    color: var(--text-primary);
+  }
+
+  .top-bar-brand-btn:hover {
+    background: var(--bg-elevated);
+  }
+
+  .bottom-nav-btn:not(:disabled):hover {
+    background: var(--btn-hover-bg);
+    border-color: var(--btn-hover-border);
+  }
+
+  .bottom-nav-btn.is-accent:not(:disabled):hover {
+    background: var(--accent-solid-hover);
+    border-color: var(--accent-primary);
+  }
+
+  .wrapped-progress-seg:hover {
+    background: var(--star-gold);
+  }
+
+  .heatmap-cell:not(.heatmap-empty):hover {
+    outline: 1px solid var(--star-gold);
+    outline-offset: 1px;
+  }
+
+  .input:not(:disabled):hover {
+    border-color: var(--input-hover-border);
+  }
+}
+
+.btn:not(:disabled):active {
+  background: var(--btn-active-hover-bg);
+  border-color: var(--btn-hover-border);
+}
+
+.btn-primary:not(:disabled):active {
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-primary);
+}
+
+.btn-ghost-danger:not(:disabled):active {
+  background: var(--danger-ghost-hover-bg);
+  border-color: var(--danger-ghost-hover-border);
+  color: var(--danger-ghost-hover-text);
+}
+
+.btn-danger:not(:disabled):active {
+  background: var(--danger-hover-bg);
+  border-color: var(--danger-hover-border);
+}
+
+.btn-link:not(:disabled):active {
+  color: var(--accent-link-hover);
+}
+
+.bottom-nav-btn:not(:disabled):active {
+  background: var(--btn-active-hover-bg);
+}
