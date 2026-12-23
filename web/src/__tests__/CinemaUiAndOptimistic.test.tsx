@@ -2,19 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 
 describe("Responsive Cinema UI, View Modes & Optimistic Updates (US-0031)", () => {
   beforeEach(() => {
-    document.cookie = "csrf_token=csrf_test_123; path=/";
+    setTestCsrfCookie();
   });
 
   afterEach(() => {

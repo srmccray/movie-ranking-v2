@@ -2,15 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse } from "./testHelpers";
 
 describe("Compact List Multi-Select & Sticky Bulk Action Bar (TASK-0056)", () => {
   afterEach(() => {

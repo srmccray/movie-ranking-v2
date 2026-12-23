@@ -3,19 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { api } from "../api/client";
-
-function mockJsonResponse(data: unknown, status = 200) {
-  return Promise.resolve(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
+import { mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 
 describe("Single-Flight Token Refresh & Session-Expiry Recovery (TASK-0039)", () => {
   beforeEach(() => {
-    document.cookie = "csrf_token=csrf_test_123; path=/";
+    setTestCsrfCookie();
   });
 
   afterEach(() => {

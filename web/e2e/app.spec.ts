@@ -1,15 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-
-async function expectAccessible(page: import("@playwright/test").Page, label: string) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa"])
-    .analyze();
-  const severe = results.violations.filter(
-    (v) => v.impact === "serious" || v.impact === "critical",
-  );
-  expect(severe, `WCAG AA violations on ${label}: ${JSON.stringify(severe)}`).toEqual([]);
-}
+import { expectAccessible, logMovieWatch, signInWithGoogle } from "./helpers";
 
 test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityHeatmap, and WCAG AA", async ({
   page,
@@ -18,9 +8,7 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expectAccessible(page, "signed-out landing");
 
   // 1. Cookie BFF login -> home page with inline search
-  await page.getByRole("link", { name: /continue with google/i }).click();
-  const searchInput = page.getByRole("combobox", { name: /Search movies to add/i });
-  await expect(searchInput).toBeVisible();
+  const searchInput = await signInWithGoogle(page);
   await expectAccessible(page, "empty home with inline composer");
 
   // 2. Log initial watch via debounced autocomplete -> Option A Log-Watch Modal
@@ -40,11 +28,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("button", { name: /Log Rewatch/i })).toHaveCount(0);
 
   // 3. Search & log same movie again -> creates a second tile (Rewatch #2)
-  await searchInput.fill("Dune");
-  await page.getByRole("option", { name: /Dune: Part Two/i }).click();
-  await page.getByRole("radiogroup", { name: "Your rating" }).getByRole("radio", { name: "4 stars" }).click();
-  await page.getByLabel("Watch Date", { exact: true }).fill("2026-12-19");
-  await page.getByRole("button", { name: /Save Watch/i }).click();
+  await logMovieWatch(page, {
+    query: "Dune",
+    optionPattern: /Dune: Part Two/i,
+    stars: 4,
+    watchDate: "2026-12-19",
+  });
 
   await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(2);
   await expect(page.getByText("Rewatch #2")).toBeVisible();
@@ -67,14 +56,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(1);
 
   // 4b. Log Arrival (lower rating, older year, alphabetically first) and verify sort persists
-  await searchInput.fill("Arrival");
-  await page.getByRole("option", { name: /Arrival/i }).click();
-  await page
-    .getByRole("radiogroup", { name: "Your rating" })
-    .getByRole("radio", { name: "4 stars" })
-    .click();
-  await page.getByLabel("Watch Date", { exact: true }).fill("2026-12-20");
-  await page.getByRole("button", { name: /Save Watch/i }).click();
+  await logMovieWatch(page, {
+    query: "Arrival",
+    optionPattern: /Arrival/i,
+    stars: 4,
+    watchDate: "2026-12-20",
+  });
   await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Watched at Home" }).first()).toBeVisible();
 
