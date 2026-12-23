@@ -69,3 +69,4 @@
 | `US-0066` | Filter the watched library by Theater, Home, or Airplane watch format using SVG icon chips and jump from Analytics Venue Format flyouts into filtered Movies | Accepted | Sam | FEAT-LIBR-66 | `PRD-0010` |
 | `US-0067` | Keep the active Wrapped progress bar segment visually distinct during forward/backward navigation and decouple tab-visibility freeze from manual pause | Accepted | Quinn | FEAT-WEB-67 | `PRD-0012` |
 | `US-0068` | Scale and balance all 10 Wrapped chapters with viewport-locked vertical centering, editorial poster sizing, hybrid centered showcase layouts, and active chapter atmospheres | Accepted | Quinn | FEAT-WEB-68 | `PRD-0012` |
+| `US-0069` | Render all 5 Ambient Backdrop modes visibly without body background occlusion or vignette double-dimming across Dark and Light themes | Accepted | Quinn | FEAT-WEB-69 | `PRD-0009` |
