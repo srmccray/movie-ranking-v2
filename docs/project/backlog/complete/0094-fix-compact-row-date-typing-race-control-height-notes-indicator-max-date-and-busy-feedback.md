@@ -1,7 +1,9 @@
 ---
 id: '0094'
 title: "Fix CompactWatchRow date typing race, control height, notes indicator, max-date guard, and busy feedback"
-status: Refined
+status: Complete
+prs:
+  - "#144"
 created: 2026-12-23
 persona: Sam
 target_bc: web

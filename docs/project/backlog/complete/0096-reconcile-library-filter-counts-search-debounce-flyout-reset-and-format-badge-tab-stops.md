@@ -1,7 +1,9 @@
 ---
 id: '0096'
 title: "Reconcile LibraryFilterBar counts, search debounce, flyout Reset, and WatchFormatBadge tab stops"
-status: Refined
+status: Complete
+prs:
+  - "#144"
 created: 2026-12-23
 persona: Sam
 target_bc: web
