@@ -37,6 +37,7 @@ export function WrappedDeckControls({
             type="button"
             className="wrapped-tap-zone wrapped-tap-prev"
             aria-label="Edge tap previous"
+            tabIndex={-1}
             disabled={safeIdx === 0}
             onClick={() => {
               if (consumeHoldSuppression()) return;
@@ -47,6 +48,7 @@ export function WrappedDeckControls({
             type="button"
             className="wrapped-tap-zone wrapped-tap-next"
             aria-label="Edge tap next"
+            tabIndex={-1}
             disabled={safeIdx >= slides.length - 1}
             onClick={() => {
               if (consumeHoldSuppression()) return;

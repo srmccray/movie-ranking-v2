@@ -22,7 +22,9 @@
   --error-border: #dc2626;
   --error-text: #fecaca;
   --star-gold: #fbbf24;
+  --star-gold-text: #fbbf24;
   --star-empty: #64748b;
+  --scrollbar-w: 0px;
   --active-ring: rgba(251, 191, 36, 0.35);
   --ambient-glow-1: rgba(139, 92, 246, 0.16);
   --ambient-glow-2: rgba(91, 33, 182, 0.09);
@@ -120,9 +122,10 @@
   --error-bg: #fef2f2;
   --error-border: #dc2626;
   --error-text: #991b1b;
-  --star-gold: #92400e;
+  --star-gold: #d97706;
+  --star-gold-text: #92400e;
   --star-empty: #5c5475;
-  --active-ring: rgba(146, 64, 14, 0.35);
+  --active-ring: rgba(217, 119, 6, 0.35);
   --ambient-glow-1: rgba(124, 58, 237, 0.09);
   --ambient-glow-2: rgba(139, 92, 246, 0.05);
   --backdrop-scrim: rgba(20, 17, 34, 0.55);
@@ -141,10 +144,10 @@
   --bell-bar-top: rgba(124, 58, 237, 0.36);
   --bell-bar-bottom: rgba(109, 40, 217, 0.22);
   --bell-bar-border: rgba(109, 40, 217, 0.45);
-  --bell-mode-top: rgba(146, 64, 14, 0.32);
+  --bell-mode-top: rgba(217, 119, 6, 0.36);
   --bell-mode-bottom: rgba(124, 58, 237, 0.26);
-  --bell-mode-border: rgba(146, 64, 14, 0.65);
-  --bell-area-fill: rgba(146, 64, 14, 0.12);
+  --bell-mode-border: rgba(217, 119, 6, 0.72);
+  --bell-area-fill: rgba(217, 119, 6, 0.14);
   --btn-hover-bg: #e5defa;
   --btn-hover-border: #8b5cf6;
   --btn-active-hover-bg: #ddd3f8;

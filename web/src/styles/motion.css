@@ -29,7 +29,7 @@
 @keyframes mr-curve-draw { to { stroke-dashoffset: 0; } }
 @keyframes mr-heatmap-ripple { from { transform: scale(0.75); } to { transform: scale(1); } }
 
-@keyframes wrapped-reveal { from { transform: translateY(8px); } to { transform: translateY(0); } }
+@keyframes wrapped-reveal { from { transform: translateY(8px); } to { transform: none; } }
 @keyframes wrapped-ken-burns { from { transform: scale(1.02); } to { transform: scale(1.08); } }
 @keyframes wrapped-stagger-rise { from { transform: translateY(10px); } to { transform: translateY(0); } }
 @keyframes wrapped-fan { from { transform: rotate(0deg) translate(0, 0); } to { transform: var(--fan-end-transform); } }

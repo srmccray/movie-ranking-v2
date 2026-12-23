@@ -20,6 +20,19 @@ export function YearInReviewView() {
   const [downloaded, setDownloaded] = useState(false);
 
   useEffect(() => {
+    function syncScrollbarWidth() {
+      const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.style.setProperty("--scrollbar-w", `${sbw}px`);
+    }
+    syncScrollbarWidth();
+    window.addEventListener("resize", syncScrollbarWidth);
+    return () => {
+      window.removeEventListener("resize", syncScrollbarWidth);
+      document.documentElement.style.setProperty("--scrollbar-w", "0px");
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
