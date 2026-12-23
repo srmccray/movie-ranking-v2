@@ -1,7 +1,8 @@
 ---
 id: '0102'
 title: "Convert LogWatchModal to unified DrawerShell flyout, in-drawer rewatch push, and mobile visualViewport sheet"
-status: Refined
+status: Complete
+prs: ["#154"]
 created: 2026-12-23
 persona: Quinn
 target_bc: web
