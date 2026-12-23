@@ -52,7 +52,8 @@ export function WrappedSlideCard({
   const animatedHero = useAnimatedNumbers(heroTargets, 200);
 
   return (
-    <div key={slideId} className="wrapped-slide-body wrapped-kinetic-enter">
+    <>
+      <div key={slideId} className="wrapped-slide-body wrapped-kinetic-enter">
       {slideId === "opening" && (
         <div className="wrapped-chapter-split">
           <div className="wrapped-chapter-col">
@@ -237,28 +238,29 @@ export function WrappedSlideCard({
           <WrappedPodiumCollage podium={report.podium} />
         </div>
       )}
-
-      {isFinalSlide && (
-        <div className="wrapped-share-bar">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={exporting}
-            onClick={() => void onDownload()}
-          >
-            {exporting ? (
-              <LoadingSpinner size="sm" label="Rendering PNG..." inline />
-            ) : (
-              "Download Summary Card"
-            )}
-          </button>
-          {downloaded && (
-            <span className="badge" role="status">
-              Summary card downloaded
-            </span>
-          )}
-        </div>
-      )}
     </div>
+
+    {isFinalSlide && (
+      <div className="wrapped-share-bar">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={exporting}
+          onClick={() => void onDownload()}
+        >
+          {exporting ? (
+            <LoadingSpinner size="sm" label="Rendering PNG..." inline />
+          ) : (
+            "Download Summary Card"
+          )}
+        </button>
+        {downloaded && (
+          <span className="badge" role="status">
+            Summary card downloaded
+          </span>
+        )}
+      </div>
+    )}
+    </>
   );
 }

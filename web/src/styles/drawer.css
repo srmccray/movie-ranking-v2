@@ -44,7 +44,7 @@
 .drawer-backdrop-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .drawer-hero { display: flex; gap: var(--space-4); align-items: flex-start; }
 .drawer-hero-meta { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.drawer-tagline { margin: 0; font-style: italic; color: var(--star-gold); font-size: 0.94rem; }
+.drawer-tagline { margin: 0; font-style: italic; color: var(--star-gold-text); font-size: 0.94rem; }
 
 .drawer-section-heading {
   margin: 0 0 var(--space-2);

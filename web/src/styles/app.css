@@ -45,7 +45,7 @@
 .card-title { margin: 0; font-size: 1.05rem; }
 .muted { color: var(--text-secondary); font-size: 0.88rem; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: 0.8rem; color: var(--text-secondary); }
-.rating-pill { color: var(--star-gold); font-weight: 700; }
+.rating-pill { color: var(--star-gold-text); font-weight: 700; }
 .one-done-pill { border-color: var(--one-done-border); color: var(--one-done-text); }
 .tag-pill { border-color: var(--tag-border); color: var(--tag-text); }
 .companion-pill { border-color: var(--accent-solid-border); color: var(--accent-text); }
@@ -113,7 +113,7 @@
 .movie-card-top { display: flex; flex-direction: column; gap: 4px; }
 .movie-card-actions { margin-top: auto; padding-top: var(--space-2); }
 .card-inspect-btn { background: transparent; border: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.card-inspect-btn:hover { color: var(--star-gold); }
+.card-inspect-btn:hover { color: var(--star-gold-text); }
 .rewatch-pick-banner { border-color: var(--star-gold); background: var(--bg-elevated); }
 .enrichment-panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-canvas); }
 .enrichment-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

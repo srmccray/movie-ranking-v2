@@ -242,5 +242,14 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   expect(firstBox!.y).toBeLessThan(secondBox!.y);
   await page.getByRole("button", { name: /Download Summary Card/i }).click();
   await expect(page.getByText("Summary card downloaded")).toBeVisible();
+  await page.getByRole("button", { name: /Replay/i }).hover();
   await expectAccessible(page, "wrapped year in review");
+
+  // 6b. Wrapped mobile 390x844 edge-tap zone stacking & tabIndex=-1 (US-0098)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: /Replay/i }).click();
+  await expect(page.getByRole("button", { name: "Previous slide" })).toHaveCount(0);
+  await expect(page.locator(".wrapped-tap-next")).toHaveAttribute("tabindex", "-1");
+  await page.locator(".wrapped-tap-next").click();
+  await expect(page.getByRole("button", { name: "Previous slide" })).toBeVisible();
 });

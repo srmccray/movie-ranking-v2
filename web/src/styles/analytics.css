@@ -63,7 +63,7 @@
 .genre-radar-label.is-interactive:hover { background: var(--bg-elevated); }
 .genre-radar-label-name { color: var(--text-primary); font-weight: 600; }
 .genre-radar-label.is-empty .genre-radar-label-name { color: var(--text-secondary); opacity: 0.75; }
-.genre-radar-label-value { color: var(--star-gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.genre-radar-label-value { color: var(--star-gold-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .bell-curve-stage { display: flex; flex-direction: column; gap: 6px; padding-top: var(--space-1); }
 .bell-counts-row,
