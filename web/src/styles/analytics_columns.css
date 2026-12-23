@@ -69,6 +69,7 @@
 }
 
 .world-lang-bars {
+  --bar-label-col: 112px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -76,8 +77,29 @@
 }
 
 .world-lang-label {
-  width: 104px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.format-bars {
+  --bar-label-col: 96px;
+}
+
+.budget-tier-bars {
+  --bar-label-col: minmax(124px, 144px);
+}
+
+.budget-tier-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.budget-tier-range {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }

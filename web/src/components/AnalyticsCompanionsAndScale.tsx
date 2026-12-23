@@ -86,12 +86,16 @@ export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrill
           <p className="muted">No production budget metadata cached in this scope yet.</p>
         ) : (
           <>
-            <div className="weekday-bars" style={{ marginBottom: 12 }}>
+            <div className="weekday-bars budget-tier-bars" style={{ marginBottom: 12 }}>
               {scale.tiers.map((tier) => {
+                const match = /^(.+?)\s+\(([^)]+)\)$/.exec(tier.label);
+                const tierName = match ? match[1] : tier.label;
+                const tierRange = match ? match[2] : null;
                 const rowContent = (
                   <>
-                    <span className="decade-label" style={{ width: 148 }}>
-                      {tier.label}
+                    <span className="decade-label budget-tier-label">
+                      <span>{tierName}</span>
+                      {tierRange && <span className="budget-tier-range">{tierRange}</span>}
                     </span>
                     <div className="bar-track">
                       <div
