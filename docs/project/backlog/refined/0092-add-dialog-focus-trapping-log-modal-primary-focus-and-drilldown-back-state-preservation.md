@@ -1,7 +1,7 @@
 ---
 id: '0092'
 title: "Add dialog focus trapping, LogWatchModal primary focus, and Analytics drilldown back-navigation state preservation"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web
