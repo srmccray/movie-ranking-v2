@@ -26,6 +26,7 @@ type Props = {
   enrichment: WatchEnrichmentDraft;
   saving: boolean;
   error: string | null;
+  allowSwitchMovie?: boolean;
   returnFocusTo?: ReturnFocusTarget;
   onRatingChange: (rating: number) => void;
   onWatchDateChange: (date: string) => void;
@@ -45,6 +46,7 @@ export function LogWatchModal({
   enrichment,
   saving,
   error,
+  allowSwitchMovie = true,
   returnFocusTo,
   onRatingChange,
   onWatchDateChange,
@@ -111,14 +113,16 @@ export function LogWatchModal({
                   {activeMovie.watch_count === 1 ? "time" : "times"}
                 </span>
               )}
-              <button
-                type="button"
-                className="btn-link"
-                disabled={saving}
-                onClick={onClose}
-              >
-                Choose different movie
-              </button>
+              {allowSwitchMovie && (
+                <button
+                  type="button"
+                  className="btn-link"
+                  disabled={saving}
+                  onClick={onClose}
+                >
+                  Choose different movie
+                </button>
+              )}
             </div>
           </div>
           <button

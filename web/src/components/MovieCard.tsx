@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, type EditWatchPayload, type WatchTile } from "../api/client";
-import { formatRuntime } from "../constants";
+import { formatRuntime, todayDateInput } from "../constants";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCardDetails } from "./MovieCardDetails";
@@ -158,6 +158,7 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
                 className="input"
                 aria-label={`Watch date for ${tile.title}`}
                 value={draftDate}
+                max={todayDateInput()}
                 onChange={(e) => setDraftDate(e.target.value)}
                 disabled={saving}
               />

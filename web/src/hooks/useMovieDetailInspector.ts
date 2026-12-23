@@ -49,6 +49,11 @@ export function useMovieDetailInspector() {
     setLoading(false);
   }, []);
 
+  const refreshMovie = useCallback(async (movieId: string) => {
+    const data = await api.getMovieDetail(movieId, true);
+    setDetail(data);
+  }, []);
+
   return {
     open,
     selectedMovieId,
@@ -57,6 +62,7 @@ export function useMovieDetailInspector() {
     error,
     triggerEl,
     inspectMovie,
+    refreshMovie,
     clearSelection,
     closeInspector,
   };

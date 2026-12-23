@@ -1,9 +1,11 @@
-import { useRef, type RefObject } from "react";
-import type { MovieDetailResponse } from "../api/client";
+import { useCallback, useRef, useState, type RefObject } from "react";
+import { api, type MovieDetailResponse } from "../api/client";
 import { formatRuntime } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
+import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { LogWatchModal } from "./LogWatchModal";
 import { PosterArtwork } from "./PosterArtwork";
 import { WatchPillsRow } from "./WatchPillsRow";
 
@@ -18,6 +20,8 @@ type Props = {
   panelRef?: RefObject<HTMLDivElement>;
   onBack?: () => void;
   onEscape?: () => void;
+  onRefreshMovie?: (movieId: string) => Promise<void>;
+  onLibraryMutated?: () => Promise<void> | void;
   onClose: () => void;
 };
 
@@ -41,8 +45,12 @@ export function MovieDetailDrawer({
   panelRef,
   onBack,
   onEscape,
+  onRefreshMovie,
+  onLibraryMutated,
   onClose,
 }: Props) {
+  const [favBusy, setFavBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const lastDetailRef = useRef<MovieDetailResponse | null>(null);
   if (detail) {
     lastDetailRef.current = detail;
@@ -52,7 +60,34 @@ export function MovieDetailDrawer({
   const revenueLabel = formatCurrency(activeDetail?.revenue);
   const runtimeLabel = formatRuntime(activeDetail?.runtime_minutes);
 
+  const handleRewatchSaved = useCallback(
+    async (savedMovieId: string) => {
+      await onRefreshMovie?.(savedMovieId);
+      await onLibraryMutated?.();
+    },
+    [onRefreshMovie, onLibraryMutated],
+  );
+  const rewatchComposer = useLogWatchComposer(handleRewatchSaved);
+
+  async function handleToggleFavorite() {
+    if (!activeDetail || activeDetail.watches.length === 0 || favBusy) return;
+    setFavBusy(true);
+    setActionError(null);
+    try {
+      await api.editWatch(activeDetail.watches[0].id, {
+        is_favorite: !activeDetail.is_favorite,
+      });
+      await onRefreshMovie?.(activeDetail.movie_id);
+      await onLibraryMutated?.();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to update favorite");
+    } finally {
+      setFavBusy(false);
+    }
+  }
+
   return (
+    <>
     <DrawerShell
       open={open}
       title={
@@ -106,7 +141,40 @@ export function MovieDetailDrawer({
               <div className="drawer-hero-meta">
                 {activeDetail.tagline && <p className="drawer-tagline">“{activeDetail.tagline}”</p>}
                 <div className="header-actions">
-                  {activeDetail.is_favorite && <span className="badge rating-pill">♥ Favorite</span>}
+                  {activeDetail.watches.length > 0 && (
+                    <button
+                      type="button"
+                      className={`btn btn-chip ${activeDetail.is_favorite ? "btn-active" : ""}`}
+                      aria-label={
+                        activeDetail.is_favorite
+                          ? `Unfavorite ${activeDetail.title}`
+                          : `Favorite ${activeDetail.title}`
+                      }
+                      aria-pressed={activeDetail.is_favorite}
+                      disabled={favBusy}
+                      onClick={() => void handleToggleFavorite()}
+                    >
+                      {activeDetail.is_favorite ? "♥ Favorite" : "♡ Favorite"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-chip btn-primary"
+                    onClick={(e) =>
+                      rewatchComposer.openForMovie(
+                        {
+                          tmdb_id: activeDetail.tmdb_id,
+                          title: activeDetail.title,
+                          year: activeDetail.year ?? null,
+                          poster_url: activeDetail.poster_url ?? null,
+                          watch_count: activeDetail.watch_count,
+                        },
+                        e.currentTarget,
+                      )
+                    }
+                  >
+                    + Log Rewatch
+                  </button>
                   {activeDetail.genre_names.map((g) => (
                     <span key={g} className="badge">
                       {g}
@@ -140,6 +208,11 @@ export function MovieDetailDrawer({
                   >
                     View on IMDb
                   </a>
+                )}
+                {actionError && (
+                  <div className="error-banner" role="alert">
+                    {actionError}
+                  </div>
                 )}
               </div>
             </div>
@@ -209,5 +282,7 @@ export function MovieDetailDrawer({
           </div>
         )}
     </DrawerShell>
+    <LogWatchModal {...rewatchComposer.modalProps} allowSwitchMovie={false} />
+  </>
   );
 }

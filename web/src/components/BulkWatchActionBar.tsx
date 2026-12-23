@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { BulkEditWatchesPayload } from "../api/client";
 import { WATCH_FORMATS } from "../constants";
 import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
 type Props = {
@@ -49,6 +50,7 @@ export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Pr
     >
       <div className="bulk-bar-row">
         <strong className="bulk-bar-count">{displayCount} selected</strong>
+        {busy && <LoadingSpinner size="sm" label="Applying..." inline />}
 
         <div className="bulk-bar-group" role="group" aria-label="Bulk set viewing format">
           {WATCH_FORMATS.map((fmt) => (

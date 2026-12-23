@@ -9,11 +9,13 @@ import {
   type WatchSort,
 } from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
+import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { CompactWatchList } from "./CompactWatchList";
 import { LibraryFilterBar } from "./LibraryFilterBar";
 import { LibraryEmptyState, LibraryToolbar, RewatchPickBanner, type LibraryViewMode } from "./LibraryToolbar";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { LogWatchModal } from "./LogWatchModal";
 import { MovieCard } from "./MovieCard";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { PosterWallGrid } from "./PosterWallGrid";
@@ -74,8 +76,10 @@ export function LibraryView({
     error: detailError,
     triggerEl: drawerTrigger,
     inspectMovie,
+    refreshMovie,
     closeInspector: closeDrawer,
   } = useMovieDetailInspector();
+  const rewatchComposer = useLogWatchComposer(onRefresh);
 
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
 
@@ -152,6 +156,18 @@ export function LibraryView({
         rewatchPick={rewatchPick}
         rewatchPickError={rewatchPickError}
         onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+        onLogRewatch={(pick, triggerEl) =>
+          rewatchComposer.openForMovie(
+            {
+              tmdb_id: pick.tmdb_id,
+              title: pick.title,
+              year: pick.year ?? null,
+              poster_url: pick.poster_url ?? null,
+              watch_count: pick.watch_count,
+            },
+            triggerEl,
+          )
+        }
         onDismiss={onDismissRewatchPick}
       />
 
@@ -230,8 +246,11 @@ export function LibraryView({
         loading={detailLoading}
         error={detailError}
         returnFocusTo={drawerTrigger}
+        onRefreshMovie={refreshMovie}
+        onLibraryMutated={onRefresh}
         onClose={closeDrawer}
       />
+      <LogWatchModal {...rewatchComposer.modalProps} allowSwitchMovie={false} />
     </section>
   );
 }

@@ -88,9 +88,9 @@
 .watch-format-badge[data-tooltip]:focus-visible::after {
   content: attr(data-tooltip);
   position: absolute;
-  left: 50%;
+  left: 0;
   bottom: calc(100% + 6px);
-  transform: translateX(-50%);
+  transform: none;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
   background: var(--pill-overlay-bg);

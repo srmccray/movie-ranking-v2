@@ -37,6 +37,7 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
   const [drilldownLoading, setDrilldownLoading] = useState(false);
   const [drilldownError, setDrilldownError] = useState<string | null>(null);
   const [drilldownReturnEl, setDrilldownReturnEl] = useState<HTMLElement | null>(null);
+  const [reloadSeq, setReloadSeq] = useState(0);
   const movieInspector = useMovieDetailInspector();
 
   function inspectMovie(movieId: string, triggerEl: HTMLElement | null) {
@@ -89,7 +90,7 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
     return () => {
       active = false;
     };
-  }, [query]);
+  }, [query, reloadSeq]);
 
   const heroTargets = useMemo(
     () => ({
@@ -246,6 +247,7 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         error={drilldownError}
         returnFocusTo={drilldownReturnEl}
         onOpenInMovies={onOpenInMovies}
+        onLibraryMutated={() => setReloadSeq((prev) => prev + 1)}
         onClose={() => setDrilldownOpen(false)}
       />
 
@@ -255,6 +257,8 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         loading={movieInspector.loading}
         error={movieInspector.error}
         returnFocusTo={movieInspector.triggerEl}
+        onRefreshMovie={movieInspector.refreshMovie}
+        onLibraryMutated={() => setReloadSeq((prev) => prev + 1)}
         onClose={movieInspector.closeInspector}
       />
     </section>

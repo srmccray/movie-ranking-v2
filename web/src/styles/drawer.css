@@ -119,8 +119,13 @@
 .token-pill-box { position: relative; }
 
 .token-suggestions-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: var(--z-popover);
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 4px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -149,7 +154,8 @@
   font-size: 0.86rem;
   text-align: left;
 }
-.token-suggestion-btn:hover { background: var(--bg-elevated); }
+.token-suggestion-btn:hover,
+.token-suggestion-btn.highlighted { background: var(--bg-elevated); }
 
 @media (max-width: 640px) {
   .drawer-backdrop { align-items: flex-end; }

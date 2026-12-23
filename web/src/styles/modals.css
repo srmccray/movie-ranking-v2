@@ -5,7 +5,22 @@
 .autocomplete-input { width: 100%; }
 .autocomplete-status { font-size: 0.85rem; white-space: nowrap; }
 .autocomplete-empty { margin: var(--space-2) 0 0; }
-.autocomplete-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); max-height: 360px; overflow-y: auto; }
+.autocomplete-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: var(--z-popover);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  max-height: 360px;
+  overflow-y: auto;
+}
 .autocomplete-option { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); cursor: pointer; border-bottom: 1px solid var(--border-subtle); }
 .autocomplete-option:last-child { border-bottom: none; }
 .autocomplete-option.highlighted, .autocomplete-option:hover { background: var(--bg-elevated); }

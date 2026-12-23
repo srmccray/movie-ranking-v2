@@ -71,7 +71,10 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
         >
           {editing
             ? "Close details"
-            : tile.notes || tile.tags?.length || tile.watched_with?.length
+            : tile.notes ||
+                tile.would_not_rewatch ||
+                tile.tags?.length ||
+                tile.watched_with?.length
               ? "Edit details"
               : "+ Details"}
         </button>

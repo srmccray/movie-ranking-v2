@@ -15,6 +15,7 @@ type Props = {
   error: string | null;
   returnFocusTo: ReturnFocusTarget;
   onOpenInMovies?: (kind: DrilldownKind, value: string) => void;
+  onLibraryMutated?: () => Promise<void> | void;
   onClose: () => void;
 };
 
@@ -35,6 +36,7 @@ export function AnalyticsDrilldownDrawer({
   error,
   returnFocusTo,
   onOpenInMovies,
+  onLibraryMutated,
   onClose,
 }: Props) {
   const [navDirection, setNavDirection] = useState<"idle" | "push" | "pop">("idle");
@@ -55,6 +57,7 @@ export function AnalyticsDrilldownDrawer({
     loading: movieLoading,
     error: movieError,
     inspectMovie,
+    refreshMovie,
     clearSelection,
     closeInspector,
   } = useMovieDetailInspector();
@@ -103,6 +106,8 @@ export function AnalyticsDrilldownDrawer({
         panelClassName={navDirection === "push" ? "is-pushing" : undefined}
         onBack={handlePopBack}
         onEscape={handlePopBack}
+        onRefreshMovie={refreshMovie}
+        onLibraryMutated={onLibraryMutated}
         onClose={onClose}
       />
     );

@@ -26,6 +26,10 @@ export function LibraryFilterBar({
   const [queryText, setQueryText] = useState(filters.q ?? "");
   const [modalOpen, setModalOpen] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement | null>(null);
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
+  const onFiltersChangeRef = useRef(onFiltersChange);
+  onFiltersChangeRef.current = onFiltersChange;
 
   useEffect(() => {
     setQueryText(filters.q ?? "");
@@ -33,16 +37,16 @@ export function LibraryFilterBar({
 
   useEffect(() => {
     const trimmed = queryText.trim();
-    const current = (filters.q ?? "").trim();
+    const current = (filtersRef.current.q ?? "").trim();
     if (trimmed === current) return;
     const timer = window.setTimeout(() => {
-      onFiltersChange({ ...filters, q: trimmed || undefined });
+      onFiltersChangeRef.current({ ...filtersRef.current, q: trimmed || undefined });
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [queryText, filters, onFiltersChange]);
+  }, [queryText]);
 
   const advancedCount = [
-    filters.rating !== undefined || (filters.min_rating !== undefined && filters.min_rating !== 4),
+    filters.rating !== undefined || filters.min_rating !== undefined,
     filters.genre_id !== undefined,
     Boolean(filters.rewatches_only),
     Boolean(filters.exclude_would_not_rewatch),
@@ -161,6 +165,7 @@ export function LibraryFilterBar({
             onClick={() =>
               onFiltersChange({
                 ...filters,
+                q: queryText.trim() || undefined,
                 favorites_only: filters.favorites_only ? undefined : true,
               })
             }
@@ -175,6 +180,7 @@ export function LibraryFilterBar({
             onClick={() =>
               onFiltersChange({
                 ...filters,
+                q: queryText.trim() || undefined,
                 rating: undefined,
                 min_rating: filters.min_rating === 4 ? undefined : 4,
               })
