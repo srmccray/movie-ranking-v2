@@ -116,24 +116,36 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
             const { x, y } = polarToCartesian(idx * angleStep, r);
             const clickable = Boolean(onSelectGenre && axis.watch_count > 0);
             return (
-              <circle
-                key={axis.genre_id}
-                cx={x}
-                cy={y}
-                r={clickable ? 5 : 4}
-                className="genre-radar-point"
-                style={clickable ? { cursor: "pointer" } : undefined}
-                onClick={
-                  clickable
-                    ? () => onSelectGenre?.(axis.genre_id, labelBtnRefs.current.get(axis.genre_id) ?? null)
-                    : undefined
-                }
-              >
-                <title>
-                  {axis.genre_name}:{" "}
-                  {metric === "count" ? `${axis.watch_count} watches` : `${axis.average_rating.toFixed(1)} ★`}
-                </title>
-              </circle>
+              <g key={axis.genre_id}>
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={clickable ? 5 : 4}
+                  className="genre-radar-point"
+                  style={clickable ? { cursor: "pointer" } : undefined}
+                  onClick={
+                    clickable
+                      ? () => onSelectGenre?.(axis.genre_id, labelBtnRefs.current.get(axis.genre_id) ?? null)
+                      : undefined
+                  }
+                >
+                  <title>
+                    {axis.genre_name}:{" "}
+                    {metric === "count" ? `${axis.watch_count} watches` : `${axis.average_rating.toFixed(1)} ★`}
+                  </title>
+                </circle>
+                {clickable && (
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={12}
+                    fill="transparent"
+                    data-testid={`radar-hit-${axis.genre_id}`}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onSelectGenre?.(axis.genre_id, labelBtnRefs.current.get(axis.genre_id) ?? null)}
+                  />
+                )}
+              </g>
             );
           })}
         </svg>

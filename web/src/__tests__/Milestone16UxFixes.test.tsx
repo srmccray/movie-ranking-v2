@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompactWatchRow } from "../components/CompactWatchRow";
+import { GenreRadarChart } from "../components/GenreRadarChart";
 import { LogWatchModal } from "../components/LogWatchModal";
 import { MovieDetailDrawer } from "../components/MovieDetailDrawer";
+import { TopNavBar } from "../components/TopNavBar";
 import type { WatchTile } from "../api/client";
 import { makeMovieDetail, mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 
@@ -147,5 +149,70 @@ describe("Milestone 16 Wave 1 UX Fixes (US-0102..US-0104)", () => {
 
     resolvePatch();
     await waitFor(() => expect(filmArea.querySelector('[role="status"]')).toBeNull());
+  });
+});
+
+describe("Milestone 16 Wave 2 UX Fixes (US-0105..US-0106)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("holds Account popover mounted in data-state=closing for 160ms on close (US-0105)", () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <TopNavBar
+        tab="movies"
+        identityLabel="sam@example.com"
+        signingOut={false}
+        onSelectTab={vi.fn()}
+        onSignOut={vi.fn(async () => {})}
+      />,
+    );
+
+    const accountBtn = screen.getByRole("button", { name: /Account menu/i });
+    fireEvent.click(accountBtn);
+    const popover = container.querySelector(".account-popover");
+    expect(popover).toHaveAttribute("data-state", "open");
+
+    fireEvent.click(accountBtn);
+    expect(container.querySelector(".account-popover")).toHaveAttribute("data-state", "closing");
+
+    act(() => {
+      vi.advanceTimersByTime(159);
+    });
+    expect(container.querySelector(".account-popover")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(2);
+    });
+    expect(container.querySelector(".account-popover")).toBeNull();
+  });
+
+  it("renders r=12 radar hit targets and triggers onSelectGenre from both label and hit circle (US-0106)", () => {
+    const onSelectGenre = vi.fn();
+    const { container } = render(
+      <GenreRadarChart
+        genres={[
+          { genre_id: 878, genre_name: "Sci-Fi", watch_count: 5, average_rating: 4.5 },
+          { genre_id: 18, genre_name: "Drama", watch_count: 3, average_rating: 4.0 },
+          { genre_id: 35, genre_name: "Comedy", watch_count: 2, average_rating: 3.5 },
+          { genre_id: 28, genre_name: "Action", watch_count: 1, average_rating: 3.0 },
+          { genre_id: 27, genre_name: "Horror", watch_count: 0, average_rating: 0 },
+        ]}
+        totalWatches={11}
+        onSelectGenre={onSelectGenre}
+      />,
+    );
+
+    const hitCircle = screen.getByTestId("radar-hit-878");
+    expect(hitCircle).toHaveAttribute("r", "12");
+    fireEvent.click(hitCircle);
+    expect(onSelectGenre).toHaveBeenCalledWith(878, expect.any(HTMLElement));
+
+    const dramaLabelBtn = container.querySelector(
+      '.genre-radar-labels button[aria-label="Inspect Drama films"]',
+    )!;
+    fireEvent.click(dramaLabelBtn);
+    expect(onSelectGenre).toHaveBeenCalledWith(18, expect.any(HTMLElement));
   });
 });

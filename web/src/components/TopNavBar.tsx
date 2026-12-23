@@ -45,7 +45,7 @@ export function TopNavBar({
     mounted: popoverMounted,
     phase: popoverPhase,
     isClosing: popoverClosing,
-  } = useExitPresence(menuOpen, 150);
+  } = useExitPresence(menuOpen, 160);
 
   useEffect(() => {
     if (!menuOpen) return;
