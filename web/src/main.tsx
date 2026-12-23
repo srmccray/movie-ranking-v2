@@ -12,6 +12,7 @@ import "./styles/wrapped.css";
 import "./styles/wrapped_stage.css";
 import "./styles/wrapped_posters.css";
 import "./styles/wrapped_chapters.css";
+import "./styles/compact_list.css";
 import "./styles/interactions.css";
 import { App } from "./App";
 import { initThemeBeforeRender } from "./hooks/useTheme";
