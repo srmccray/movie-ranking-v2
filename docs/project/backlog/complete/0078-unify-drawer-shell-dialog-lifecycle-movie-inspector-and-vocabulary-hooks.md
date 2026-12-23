@@ -1,7 +1,8 @@
 ---
 id: '0078'
 title: "Unify <DrawerShell>, useDialogLifecycle, useMovieDetailInspector, and useLibraryVocabulary across flyouts and LogWatchModal"
-status: Refined
+status: Complete
+prs: ["#128"]
 created: 2026-12-22
 persona: Quinn
 target_bc: web
