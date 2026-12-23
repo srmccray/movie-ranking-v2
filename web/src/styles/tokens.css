@@ -46,6 +46,16 @@
   --bell-mode-bottom: rgba(168, 85, 247, 0.38);
   --bell-mode-border: rgba(251, 191, 36, 0.72);
   --bell-area-fill: rgba(251, 191, 36, 0.14);
+  --btn-hover-bg: #27223a;
+  --btn-hover-border: #6d5cae;
+  --btn-active-hover-bg: #2f2848;
+  --danger-ghost-hover-bg: rgba(185, 28, 28, 0.22);
+  --danger-ghost-hover-border: #ef4444;
+  --danger-ghost-hover-text: #fecaca;
+  --danger-hover-bg: #b91c1c;
+  --danger-hover-border: #ef4444;
+  --accent-link-hover: #ddd6fe;
+  --input-hover-border: #52487a;
   --control-height: 40px;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -106,6 +116,16 @@
   --bell-mode-bottom: rgba(124, 58, 237, 0.26);
   --bell-mode-border: rgba(146, 64, 14, 0.65);
   --bell-area-fill: rgba(146, 64, 14, 0.12);
+  --btn-hover-bg: #e5defa;
+  --btn-hover-border: #8b5cf6;
+  --btn-active-hover-bg: #ddd3f8;
+  --danger-ghost-hover-bg: #fee2e2;
+  --danger-ghost-hover-border: #dc2626;
+  --danger-ghost-hover-text: #991b1b;
+  --danger-hover-bg: #991b1b;
+  --danger-hover-border: #7f1d1d;
+  --accent-link-hover: #4c1d95;
+  --input-hover-border: #9a8ed0;
 }
 
 * {

@@ -58,6 +58,11 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByText("3 / 5")).toBeVisible();
 
   await page.getByRole("button", { name: /^Delete$/i }).first().click();
+  await expect(page.getByRole("button", { name: /Confirm Delete/i })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /Confirm Delete/i })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Delete$/i }).first().click();
   await page.getByRole("button", { name: /Confirm Delete/i }).click();
   await expect(page.getByRole("heading", { name: "Dune: Part Two" })).toHaveCount(1);
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type WatchTile } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCardDetails } from "./MovieCardDetails";
@@ -31,6 +31,17 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!confirmDelete || saving) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setConfirmDelete(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmDelete, saving]);
 
   const runtimeLabel = formatRuntime(tile.runtime_minutes);
   const metaParts = [

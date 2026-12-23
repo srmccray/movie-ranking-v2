@@ -13,13 +13,6 @@
   color: var(--text-secondary);
 }
 
-.btn-ghost-danger:hover,
-.btn-ghost-danger:focus-visible {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  color: var(--danger-text);
-}
-
 .inline-composer-bar {
   gap: var(--space-3);
 }
