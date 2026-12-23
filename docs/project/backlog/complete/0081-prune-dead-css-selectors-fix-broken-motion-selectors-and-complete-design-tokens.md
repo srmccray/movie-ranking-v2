@@ -1,7 +1,8 @@
 ---
 id: '0081'
 title: "Prune 17 dead CSS selectors, fix 4 broken motion.css targets, and complete tokens.css scales"
-status: Refined
+status: Complete
+prs: ["#131"]
 created: 2026-12-22
 persona: Quinn
 target_bc: web
