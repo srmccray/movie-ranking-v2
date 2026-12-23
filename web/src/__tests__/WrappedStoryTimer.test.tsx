@@ -172,15 +172,57 @@ describe("Wrapped Adaptive Story Timer & 4-Beat Choreography (US-0061)", () => {
     expect(screen.getByText("5 Films")).toBeInTheDocument();
   });
 
-  it("auto-pauses on document visibilitychange and defaults to paused under prefers-reduced-motion", async () => {
+  it("lights active segment on Slide 1 and Slide 2 with aria-current and resets progress synchronously", async () => {
     vi.useFakeTimers();
     await renderLoadedWrapped();
+
+    const seg1 = screen.getByRole("button", { name: "Slide 1 of 3" });
+    expect(seg1).toHaveAttribute("aria-current", "step");
+    expect(seg1).toHaveClass("is-active");
+    expect(seg1.style.getPropertyValue("--story-progress")).toBe("0.1000");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause story timer" }));
+    expect(seg1.style.getPropertyValue("--story-progress")).toBe("1.0000");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+    const seg2 = screen.getByRole("button", { name: "Slide 2 of 3" });
+    expect(seg1).toHaveClass("is-filled");
+    expect(seg2).toHaveAttribute("aria-current", "step");
+    expect(seg2).toHaveClass("is-active");
+    expect(seg2.style.getPropertyValue("--story-progress")).toBe("1.0000");
+  });
+
+  it("freezes non-destructively on document visibilitychange and defaults to paused under prefers-reduced-motion", async () => {
+    vi.useFakeTimers();
+    await renderLoadedWrapped();
+
+    const stage = screen.getByRole("region", { name: "Year in review story deck" });
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
 
     Object.defineProperty(document, "hidden", { value: true, configurable: true });
     act(() => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    expect(screen.getByRole("button", { name: "Play story timer" })).toBeInTheDocument();
+    expect(stage).toHaveAttribute("data-story-paused", "true");
+    expect(screen.getByRole("button", { name: "Pause story timer" })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(screen.getByText("5 Films")).toBeInTheDocument();
+
+    Object.defineProperty(document, "hidden", { value: false, configurable: true });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(stage).toHaveAttribute("data-story-paused", "false");
+
+    act(() => {
+      vi.advanceTimersByTime(3600);
+    });
+    expect(screen.getByText("Sci-Fi Explorer")).toBeInTheDocument();
 
     vi.stubGlobal(
       "matchMedia",

@@ -215,6 +215,8 @@ export function YearInReviewView() {
                 {slides.map((sId, idx) => {
                   const isFilled = idx < safeIdx || (idx === safeIdx && durationMs === null);
                   const isActive = idx === safeIdx && durationMs !== null;
+                  const activeProgress =
+                    isPaused && progress === 0 ? "1.0000" : Math.max(0.1, progress).toFixed(4);
                   return (
                     <button
                       key={sId}
@@ -222,9 +224,10 @@ export function YearInReviewView() {
                       className={`wrapped-progress-seg ${isFilled ? "is-filled" : ""} ${isActive ? "is-active" : ""}`.trim()}
                       style={
                         isActive
-                          ? ({ "--story-progress": progress.toFixed(4) } as React.CSSProperties)
+                          ? ({ "--story-progress": activeProgress } as React.CSSProperties)
                           : undefined
                       }
+                      aria-current={idx === safeIdx ? "step" : undefined}
                       aria-label={`Slide ${idx + 1} of ${slides.length}`}
                       onClick={() => setSlideIdx(idx)}
                     />

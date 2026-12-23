@@ -76,6 +76,8 @@
 .wrapped-progress-seg.is-active {
   position: relative;
   overflow: hidden;
+  background: rgba(251, 191, 36, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65);
 }
 
 .wrapped-progress-seg.is-active::after {
