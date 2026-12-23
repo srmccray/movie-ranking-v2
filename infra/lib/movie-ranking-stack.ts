@@ -1,9 +1,7 @@
-import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as ecr from "aws-cdk-lib/aws-ecr";
-import * as ecrAssets from "aws-cdk-lib/aws-ecr-assets";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
@@ -14,43 +12,12 @@ import { createEdgeRouting } from "./edge-routing";
 export interface MovieRankingStackProps extends cdk.StackProps {
   stage?: string;
   ssmParameterPrefix: string;
+  imageTagOrDigest?: string;
   domainName?: string;
   hostedZoneName?: string;
   certificateArn?: string;
   hostedZoneId?: string;
 }
-
-const DOCKER_ASSET_EXCLUDES = [
-  "web",
-  "web/**",
-  "infra",
-  "infra/**",
-  "tests",
-  "tests/**",
-  "docs",
-  "docs/**",
-  "site",
-  "site/**",
-  "node_modules",
-  "node_modules/**",
-  ".venv",
-  ".venv/**",
-  ".worktrees",
-  ".worktrees/**",
-  ".git",
-  ".git/**",
-  ".pytest_cache",
-  ".pytest_cache/**",
-  ".hypothesis",
-  ".hypothesis/**",
-  ".mutmut-cache",
-  ".mutmut-cache/**",
-  ".cdk.out",
-  ".cdk.out/**",
-  ".env*",
-  "**/__pycache__",
-  "**/__pycache__/**",
-];
 
 export class MovieRankingStack extends cdk.Stack {
   public readonly apiRepository: ecr.Repository;
@@ -91,6 +58,12 @@ export class MovieRankingStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
+    const imageTagOrDigest =
+      (
+        props.imageTagOrDigest ||
+        String(this.node.tryGetContext("imageTagOrDigest") || "latest")
+      ).trim() || "latest";
+
     this.apiFunction = new lambda.DockerImageFunction(this, "ApiFunction", {
       functionName: `movie-ranking-v2-api${nameSuffix}`,
       architecture: lambda.Architecture.ARM_64,
@@ -98,13 +71,12 @@ export class MovieRankingStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(15),
       tracing: lambda.Tracing.ACTIVE,
       logGroup,
-      code: lambda.DockerImageCode.fromImageAsset(
-        path.resolve(__dirname, "../.."),
-        {
-          platform: ecrAssets.Platform.LINUX_ARM64,
-          exclude: DOCKER_ASSET_EXCLUDES,
-        },
-      ),
+      code: lambda.DockerImageCode.fromEcr(this.apiRepository, {
+        tagOrDigest: imageTagOrDigest,
+      }),
+      currentVersionOptions: {
+        removalPolicy: cdk.RemovalPolicy.RETAIN,
+      },
       environment: {
         APP_ENV: "production",
         SSM_PARAMETER_PREFIX: props.ssmParameterPrefix,

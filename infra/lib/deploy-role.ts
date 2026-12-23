@@ -6,6 +6,9 @@ export interface MovieRankingOidcRoleStackProps extends cdk.StackProps {
   githubRepo: string;
   stackNamePrefix: string;
   cleanSsmPrefix: string;
+  siteBucketName?: string;
+  distributionId?: string;
+  cdkQualifier?: string;
 }
 
 export class MovieRankingOidcRoleStack extends cdk.Stack {
@@ -42,12 +45,18 @@ export class MovieRankingOidcRoleStack extends cdk.Stack {
       ),
     });
 
+    const qualifier = (props.cdkQualifier || "hnb659fds").trim() || "hnb659fds";
+    const bucketPattern = (
+      props.siteBucketName || `${props.stackNamePrefix.toLowerCase()}-*`
+    ).trim();
+    const distPattern = (props.distributionId || "*").trim();
+
     this.deployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
         resources: [
-          `arn:aws:s3:::movierankingv2stack-*`,
-          `arn:aws:s3:::movierankingv2stack-*/*`,
+          `arn:aws:s3:::${bucketPattern}`,
+          `arn:aws:s3:::${bucketPattern}/*`,
         ],
       }),
     );
@@ -78,7 +87,9 @@ export class MovieRankingOidcRoleStack extends cdk.Stack {
     this.deployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["cloudfront:CreateInvalidation"],
-        resources: [`arn:aws:cloudfront::${this.account}:distribution/*`],
+        resources: [
+          `arn:aws:cloudfront::${this.account}:distribution/${distPattern}`,
+        ],
       }),
     );
     this.deployRole.addToPolicy(
@@ -109,7 +120,9 @@ export class MovieRankingOidcRoleStack extends cdk.Stack {
     this.deployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["sts:AssumeRole"],
-        resources: [`arn:aws:iam::${this.account}:role/cdk-*`],
+        resources: [
+          `arn:aws:iam::${this.account}:role/cdk-${qualifier}-*-role-${this.account}-${this.region}`,
+        ],
       }),
     );
     this.deployRole.addToPolicy(
@@ -151,26 +164,33 @@ export class MovieRankingOidcRoleStack extends cdk.Stack {
           "iam:GetRolePolicy",
           "iam:ListRolePolicies",
           "iam:ListAttachedRolePolicies",
-          "iam:GetPolicy",
-          "iam:GetPolicyVersion",
         ],
         resources: [
           `arn:aws:iam::${this.account}:role/movie-ranking-v2-deploy*`,
-          `arn:aws:iam::${this.account}:policy/*`,
+        ],
+      }),
+    );
+    this.preflightRole.addToPolicy(
+      new iam.PolicyStatement({
+        actions: ["iam:GetPolicy", "iam:GetPolicyVersion"],
+        resources: [
+          `arn:aws:iam::${this.account}:policy/movie-ranking-v2-*`,
         ],
       }),
     );
     this.preflightRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["sts:AssumeRole"],
-        resources: [`arn:aws:iam::${this.account}:role/cdk-*-lookup-role-*`],
+        resources: [
+          `arn:aws:iam::${this.account}:role/cdk-${qualifier}-lookup-role-${this.account}-${this.region}`,
+        ],
       }),
     );
     this.preflightRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ["ssm:GetParameter"],
         resources: [
-          `arn:aws:ssm:${this.region}:${this.account}:parameter/cdk-bootstrap/*`,
+          `arn:aws:ssm:${this.region}:${this.account}:parameter/cdk-bootstrap/${qualifier}/*`,
         ],
       }),
     );
