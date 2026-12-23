@@ -49,6 +49,7 @@ component: library
 - [`US-0026`: Infinite scroll past movies feed](../../user_stories/accepted/us-0026-infinite-scroll-past-movies-feed.md)
 - [`US-0028`: Search, filter and pick a random rewatch](../../user_stories/accepted/us-0028-search-filter-and-pick-random-rewatch.md)
 - [`US-0029`: Inspect rich movie detail drawer](../../user_stories/accepted/us-0029-inspect-rich-movie-detail-drawer.md)
+- [`US-0075`: Decouple catalog-library boundary, retire legacy entry routes, unify write repository, and optimize feed and import queries](../../user_stories/accepted/us-0075-decouple-catalog-library-boundary-retire-legacy-entry-routes-and-optimize-library-queries.md)
 
 ## Implementing Backlog Tasks
 
@@ -61,3 +62,4 @@ component: library
 - [`TASK-0021`: Infinite scroll past movies feed](../../backlog/complete/0021-infinite-scroll-watch-feed.md)
 - [`TASK-0023`: Watched-library search, smart filters & random rewatch picker](../../backlog/complete/0023-watched-library-search-filters-and-rewatch-picker.md)
 - [`TASK-0024`: Rich movie detail drawer and chronological watch sheet](../../backlog/complete/0024-rich-movie-detail-drawer.md)
+- [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/proposed/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)

@@ -39,6 +39,11 @@ component: core
 - [`US-0020`: Enforce pre-deploy and supply-chain guardrails](../../user_stories/accepted/us-0020-enforce-pre-deploy-and-supply-chain-guardrails.md)
 - [`US-0024`: Enforce active refined SpecOps task on code PRs](../../user_stories/accepted/us-0024-enforce-active-refined-specops-task-on-code-prs.md)
 - [`US-0040`: Optimize CI/CD path filtering, native ARM64 builds, parallel caching, and canary DB wakeups](../../user_stories/accepted/us-0040-optimize-cicd-path-filtering-parallelism-and-canary-cost.md)
+- [`US-0074`: Register Alembic ORM metadata, enforce SQLite foreign keys, and add composite DB indexes and CHECK constraints](../../user_stories/accepted/us-0074-register-alembic-orm-metadata-enforce-sqlite-foreign-keys-and-add-composite-db-constraints.md)
+- [`US-0083`: Unify backend auth, BDD, and Hypothesis test fixtures and split near-limit drilldown property suite](../../user_stories/accepted/us-0083-unify-backend-auth-bdd-and-hypothesis-test-fixtures-and-split-near-limit-property-suite.md)
+- [`US-0084`: Unify frontend Vitest and Playwright factories and decompose near-limit test suites](../../user_stories/accepted/us-0084-unify-frontend-vitest-and-playwright-factories-and-decompose-near-limit-test-suites.md)
+- [`US-0085`: Synchronize DDD purity and mutmut domain scopes, score suspicious mutants, and expand local CI gates](../../user_stories/accepted/us-0085-synchronize-ddd-purity-and-mutmut-domain-scopes-score-suspicious-mutants-and-expand-local-gates.md)
+- [`US-0086`: Enforce CDK replacement preflight, add .dockerignore, harden Dockerfile SHA parity, and deduplicate workflows](../../user_stories/accepted/us-0086-enforce-cdk-replacement-preflight-dockerignore-dockerfile-sha-parity-and-workflow-deduplication.md)
 
 ## Implementing Backlog Tasks
 
@@ -48,3 +53,8 @@ component: core
 - [`TASK-0014`: Guardrails, SQLite VARCHAR parity & supply-chain pinning](../../backlog/complete/0014-guardrails-sqlite-parity-and-supply-chain-pinning.md)
 - [`TASK-0019`: Mechanical SpecOps active-task & relational graph enforcement](../../backlog/complete/0019-mechanical-specops-active-task-and-graph-enforcement.md)
 - [`TASK-0037`: Optimize CI/CD path gating, native ARM64 builds, parallel caching & canary cost](../../backlog/complete/0037-optimize-cicd-path-gating-arm64-runners-caching-and-canary.md)
+- [`TASK-0074`: Register Alembic ORM metadata, enforce SQLite FK parity, add composite DB indexes & CHECK constraints, and harden concurrent upserts](../../backlog/proposed/0074-register-alembic-metadata-sqlite-fk-parity-and-composite-indexes-check-constraints.md)
+- [`TASK-0083`: Unify backend test fixtures (LocalIssuer auth client, Python 3.13+ async BDD runner, Hypothesis strategies) and split 388L drilldown properties](../../backlog/proposed/0083-unify-backend-test-fixtures-async-bdd-runner-hypothesis-strategies-and-split-drilldown-tests.md)
+- [`TASK-0084`: Unify frontend Vitest & Playwright factories/helpers and decompose App.test.tsx (381L) & AnalyticsDrilldown.test.tsx (364L)](../../backlog/proposed/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
+- [`TASK-0085`: Sync DDD purity & mutmut scopes (dashboard_sections.py), score suspicious mutants, and expand local CI gates](../../backlog/proposed/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
+- [`TASK-0086`: Harden CI/CD (--fail-on-replacement), add .dockerignore, enforce Dockerfile hash/SHA parity, and expand CDK stack.test.ts](../../backlog/proposed/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)

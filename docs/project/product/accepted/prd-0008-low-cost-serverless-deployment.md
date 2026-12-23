@@ -38,9 +38,11 @@ component: infra
 - [`US-0010`: Deploy cheaply and reproducibly](../../user_stories/accepted/us-0010-deploy-cheaply-and-reproducibly.md)
 - [`US-0021`: Launch at movies-2 custom domain with alias rollback](../../user_stories/accepted/us-0021-launch-at-movies-2-custom-domain-with-alias-rollback.md)
 - [`US-0023`: Cut over to movies.stephenmccray.com and retire v1](../../user_stories/accepted/us-0023-cut-over-to-movies-domain-and-retire-v1.md)
+- [`US-0088`: Align CDK Lambda ECR image reference and scope deploy-role IAM resource ARNs](../../user_stories/accepted/us-0088-align-cdk-lambda-ecr-image-reference-and-scope-deploy-role-iam-resource-arns.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0009`: Low-cost AWS CDK, Lambda, CloudFront & Neon deploy, Mutmut & Docs](../../backlog/complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - [`TASK-0016`: CDK ECR stack, movies-2.stephenmccray.com domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
+- [`TASK-0088`: Standalone Infra: Align CDK ApiFunction ECR image wiring and tighten deploy-role.ts resource ARNs](../../backlog/proposed/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
