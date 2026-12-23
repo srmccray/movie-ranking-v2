@@ -1,0 +1,161 @@
+/* Wrapped 4-beat chapter choreography & adaptive story progress fill (TASK-0061).
+ * Keeps foreground text at opacity: 1 for contrast-safe Axe WCAG AA audits. */
+
+@keyframes wrapped-ken-burns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes wrapped-stagger-rise {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wrapped-fan-left {
+  from {
+    transform: rotate(0deg) translateX(0);
+  }
+  to {
+    transform: rotate(-7deg) translateX(-4px);
+  }
+}
+
+@keyframes wrapped-fan-center {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes wrapped-fan-right {
+  from {
+    transform: rotate(0deg) translateX(0);
+  }
+  to {
+    transform: rotate(7deg) translateX(4px);
+  }
+}
+
+@keyframes wrapped-aura-bloom {
+  from {
+    transform: scale(0.25);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes wrapped-sweep-x {
+  from {
+    transform: scaleX(0.2);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes wrapped-podium-rise {
+  from {
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wrapped-progress-seg.is-active {
+  position: relative;
+  overflow: hidden;
+}
+
+.wrapped-progress-seg.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--star-gold);
+  transform-origin: left center;
+  transform: scaleX(var(--story-progress));
+}
+
+.wrapped-poster-wash {
+  animation: wrapped-ken-burns 8s ease-out forwards;
+}
+
+.wrapped-story-card[data-story-paused="true"] .wrapped-poster-wash {
+  animation-play-state: paused;
+}
+
+.wrapped-hero-stat,
+.wrapped-stat-box strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-mosaic-tile,
+.wrapped-bookend-card,
+.wrapped-era-bookend,
+.wrapped-rank-row,
+.wrapped-cast-card {
+  animation: wrapped-stagger-rise 260ms var(--ease-out-ui) both;
+  animation-delay: calc(100ms + var(--stagger-idx) * 45ms);
+}
+
+.wrapped-triptych-card.is-pos-0,
+.wrapped-mini-stack-item.is-pos-0 {
+  animation: wrapped-fan-left 320ms var(--ease-out-ui) 140ms both;
+}
+
+.wrapped-triptych-card.is-pos-1,
+.wrapped-mini-stack-item.is-pos-1 {
+  animation: wrapped-fan-center 320ms var(--ease-out-ui) 160ms both;
+}
+
+.wrapped-triptych-card.is-pos-2,
+.wrapped-mini-stack-item.is-pos-2 {
+  animation: wrapped-fan-right 320ms var(--ease-out-ui) 180ms both;
+}
+
+.wrapped-genre-aura-svg {
+  transform-origin: center;
+  animation: wrapped-aura-bloom 320ms var(--ease-out-ui) 160ms both;
+}
+
+.wrapped-era-stack svg {
+  transform-origin: left center;
+  animation: wrapped-sweep-x 320ms var(--ease-out-ui) 180ms both;
+}
+
+.wrapped-format-fill {
+  transform-origin: left center;
+  animation: wrapped-sweep-x 320ms var(--ease-out-ui) 200ms both;
+}
+
+.wrapped-podium-col {
+  transform-origin: bottom center;
+  animation: wrapped-podium-rise 320ms var(--ease-out-ui) both;
+}
+
+.wrapped-podium-col.is-third {
+  animation-delay: 80ms;
+}
+
+.wrapped-podium-col.is-second {
+  animation-delay: 190ms;
+}
+
+.wrapped-podium-col.is-first {
+  animation-delay: 340ms;
+}
+
+.wrapped-podium-slot.is-first {
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.24);
+}

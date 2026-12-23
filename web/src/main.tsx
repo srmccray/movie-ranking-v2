@@ -12,6 +12,7 @@ import "./styles/wrapped.css";
 import "./styles/wrapped_stage.css";
 import "./styles/wrapped_posters.css";
 import "./styles/wrapped_chapters.css";
+import "./styles/wrapped_motion.css";
 import "./styles/compact_list.css";
 import "./styles/backdrops.css";
 import "./styles/interactions.css";

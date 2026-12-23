@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type WrappedResponse } from "../api/client";
+import { useWrappedStoryTimer } from "../hooks/useWrappedStoryTimer";
 import { downloadWrappedSummaryCard } from "../utils/wrappedCanvas";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { WrappedSlideCard } from "./WrappedSlideCard";
@@ -43,6 +44,8 @@ export function YearInReviewView() {
 
   const slides = report?.slides_available ?? [];
   const safeIdx = Math.min(slideIdx, Math.max(0, slides.length - 1));
+  const activeSlideId = slides[safeIdx];
+  const slideKey = `${report?.scope ?? "year"}-${report?.selected_year ?? "all"}-${safeIdx}`;
 
   const goPrev = useCallback(() => {
     setSlideIdx((prev) => Math.max(0, prev - 1));
@@ -52,6 +55,23 @@ export function YearInReviewView() {
     setSlideIdx((prev) => Math.min(Math.max(0, slides.length - 1), prev + 1));
   }, [slides.length]);
 
+  const {
+    isPaused,
+    isEffectivelyPaused,
+    progress,
+    durationMs,
+    togglePause,
+    replayReset,
+    onStagePointerDown,
+    onStagePointerUp,
+    consumeHoldSuppression,
+  } = useWrappedStoryTimer({
+    slideId: activeSlideId,
+    slideKey,
+    canAdvance: slides.length > 1 && safeIdx < slides.length - 1,
+    onAdvance: goNext,
+  });
+
   useEffect(() => {
     if (slides.length <= 1) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -59,11 +79,19 @@ export function YearInReviewView() {
         goPrev();
       } else if (e.key === "ArrowRight") {
         goNext();
+      } else if (e.key === " " || e.code === "Space") {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName ?? "";
+        if (tag === "BUTTON" || tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "A") {
+          return;
+        }
+        e.preventDefault();
+        togglePause();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [slides.length, goPrev, goNext]);
+  }, [slides.length, goPrev, goNext, togglePause]);
 
   async function handleDownload() {
     if (!report) return;
@@ -113,7 +141,10 @@ export function YearInReviewView() {
                 type="button"
                 className={`btn btn-chip ${active ? "btn-active" : ""}`}
                 aria-pressed={active}
-                onClick={() => setQuery({ year: yr, scope: "year" })}
+                onClick={() => {
+                  setQuery({ year: yr, scope: "year" });
+                  replayReset();
+                }}
               >
                 {yr}
               </button>
@@ -123,7 +154,10 @@ export function YearInReviewView() {
             type="button"
             className={`btn btn-chip ${report.scope === "all" ? "btn-active" : ""}`}
             aria-pressed={report.scope === "all"}
-            onClick={() => setQuery({ scope: "all" })}
+            onClick={() => {
+              setQuery({ scope: "all" });
+              replayReset();
+            }}
           >
             All-Time
           </button>
@@ -142,8 +176,12 @@ export function YearInReviewView() {
           <div
             className="wrapped-story-card"
             data-slide={slides[safeIdx]}
+            data-story-paused={isEffectivelyPaused ? "true" : "false"}
             role="region"
             aria-label="Year in review story deck"
+            onPointerDown={onStagePointerDown}
+            onPointerUp={onStagePointerUp}
+            onPointerCancel={onStagePointerUp}
           >
             <WrappedBackdropWash slideId={slides[safeIdx]} report={report} />
 
@@ -154,29 +192,44 @@ export function YearInReviewView() {
                   className="wrapped-tap-zone wrapped-tap-prev"
                   aria-label="Edge tap previous"
                   disabled={safeIdx === 0}
-                  onClick={goPrev}
+                  onClick={() => {
+                    if (consumeHoldSuppression()) return;
+                    goPrev();
+                  }}
                 />
                 <button
                   type="button"
                   className="wrapped-tap-zone wrapped-tap-next"
                   aria-label="Edge tap next"
                   disabled={safeIdx >= slides.length - 1}
-                  onClick={goNext}
+                  onClick={() => {
+                    if (consumeHoldSuppression()) return;
+                    goNext();
+                  }}
                 />
               </>
             )}
 
             <div className="wrapped-stage-inner">
               <div className="wrapped-progress" role="group" aria-label="Story progress">
-                {slides.map((sId, idx) => (
-                  <button
-                    key={sId}
-                    type="button"
-                    className={`wrapped-progress-seg ${idx <= safeIdx ? "is-filled" : ""}`}
-                    aria-label={`Slide ${idx + 1} of ${slides.length}`}
-                    onClick={() => setSlideIdx(idx)}
-                  />
-                ))}
+                {slides.map((sId, idx) => {
+                  const isFilled = idx < safeIdx || (idx === safeIdx && durationMs === null);
+                  const isActive = idx === safeIdx && durationMs !== null;
+                  return (
+                    <button
+                      key={sId}
+                      type="button"
+                      className={`wrapped-progress-seg ${isFilled ? "is-filled" : ""} ${isActive ? "is-active" : ""}`.trim()}
+                      style={
+                        isActive
+                          ? ({ "--story-progress": progress.toFixed(4) } as React.CSSProperties)
+                          : undefined
+                      }
+                      aria-label={`Slide ${idx + 1} of ${slides.length}`}
+                      onClick={() => setSlideIdx(idx)}
+                    />
+                  );
+                })}
               </div>
 
               <WrappedSlideCard
@@ -197,9 +250,22 @@ export function YearInReviewView() {
                 ) : (
                   <span className="wrapped-nav-spacer" aria-hidden="true" />
                 )}
-                <span className="muted">
-                  {safeIdx + 1} / {slides.length}
-                </span>
+                <div className="header-actions">
+                  <span className="muted">
+                    {safeIdx + 1} / {slides.length}
+                  </span>
+                  {slides.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn-chip"
+                      aria-label={isPaused ? "Play story timer" : "Pause story timer"}
+                      aria-pressed={isPaused}
+                      onClick={togglePause}
+                    >
+                      {isPaused ? "▶ Play" : "⏸ Pause"}
+                    </button>
+                  )}
+                </div>
                 {safeIdx < slides.length - 1 ? (
                   <button type="button" className="btn btn-primary" onClick={goNext}>
                     Next slide
@@ -208,7 +274,10 @@ export function YearInReviewView() {
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => setSlideIdx(0)}
+                    onClick={() => {
+                      setSlideIdx(0);
+                      replayReset();
+                    }}
                   >
                     ↺ Replay
                   </button>
