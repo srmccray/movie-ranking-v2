@@ -10,6 +10,8 @@ export function canDrilldownOpenInMovies(
     kind === "tag" ||
     kind === "rating" ||
     kind === "format" ||
+    kind === "director" ||
+    kind === "cast" ||
     (kind === "companion" && value !== "__solo__")
   );
 }
@@ -30,6 +32,9 @@ export function applyDrilldownToWatchFilters(
   }
   if (kind === "rating") {
     return { ...filters, rating: Number(value), min_rating: undefined };
+  }
+  if (kind === "director" || kind === "cast") {
+    return { ...filters, q: value };
   }
   if (kind === "companion" && value !== "__solo__") {
     return { ...filters, watched_with: value };

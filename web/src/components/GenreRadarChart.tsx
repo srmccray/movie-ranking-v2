@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useAnimatedNumberArray } from "../hooks/useAnimatedNumbers";
 import {
   RADAR_CENTER,
@@ -23,6 +23,7 @@ type Props = {
 
 export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) {
   const [metric, setMetric] = useState<RadarMetric>("count");
+  const labelBtnRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const titleId = useId();
   const descId = useId();
 
@@ -122,7 +123,11 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
                 r={clickable ? 5 : 4}
                 className="genre-radar-point"
                 style={clickable ? { cursor: "pointer" } : undefined}
-                onClick={clickable ? () => onSelectGenre?.(axis.genre_id, null) : undefined}
+                onClick={
+                  clickable
+                    ? () => onSelectGenre?.(axis.genre_id, labelBtnRefs.current.get(axis.genre_id) ?? null)
+                    : undefined
+                }
               >
                 <title>
                   {axis.genre_name}:{" "}
@@ -147,6 +152,13 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
               return (
                 <button
                   key={axis.genre_id}
+                  ref={(el) => {
+                    if (el) {
+                      labelBtnRefs.current.set(axis.genre_id, el);
+                    } else {
+                      labelBtnRefs.current.delete(axis.genre_id);
+                    }
+                  }}
                   type="button"
                   className="genre-radar-label is-interactive"
                   style={style}

@@ -23,6 +23,7 @@ export function useWatchFeed() {
   const [sort, setSort] = useState<WatchSort>("recent");
   const [filters, setFilters] = useState<WatchFilters>({});
   const [feedPage, setFeedPage] = useState<WatchFeedPage | null>(null);
+  const [feedError, setFeedError] = useState<string | null>(null);
   const [loadingLib, setLoadingLib] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [rewatchPick, setRewatchPick] = useState<LibraryEntry | null>(null);
@@ -48,6 +49,7 @@ export function useWatchFeed() {
       const controller = new AbortController();
       abortRef.current = controller;
       const reqId = ++reqSeqRef.current;
+      setFeedError(null);
       setLoadingLib(true);
       setLoadingMore(false);
       loadingMoreRef.current = false;
@@ -64,7 +66,7 @@ export function useWatchFeed() {
         }
       } catch (err) {
         if (!isAbortError(err) && reqId === reqSeqRef.current) {
-          throw err;
+          setFeedError(err instanceof Error ? err.message : "Failed to load watches");
         }
       } finally {
         if (reqId === reqSeqRef.current) {
@@ -85,6 +87,7 @@ export function useWatchFeed() {
     abortRef.current = controller;
     const reqId = ++reqSeqRef.current;
     loadingMoreRef.current = true;
+    setFeedError(null);
     setLoadingMore(true);
     try {
       const data = await api.listWatches(
@@ -99,7 +102,7 @@ export function useWatchFeed() {
       }
     } catch (err) {
       if (!isAbortError(err) && reqId === reqSeqRef.current) {
-        throw err;
+        setFeedError(err instanceof Error ? err.message : "Failed to load more watches");
       }
     } finally {
       if (reqId === reqSeqRef.current) {
@@ -193,6 +196,7 @@ export function useWatchFeed() {
     loadingMoreRef.current = false;
     setSort("recent");
     setFilters({});
+    setFeedError(null);
     updateFeed(null);
     setLoadingLib(false);
     setLoadingMore(false);
@@ -201,7 +205,7 @@ export function useWatchFeed() {
   }, [updateFeed]);
 
   return {
-    sort, filters, hasActiveFilters: hasAnyWatchFilter(filters), feedPage, loadingLib, loadingMore,
+    sort, filters, hasActiveFilters: hasAnyWatchFilter(filters), feedPage, feedError, loadingLib, loadingMore,
     rewatchPick, rewatchPickError, pickingRewatch, setLoadingLib, loadWatches, loadMore,
     refreshCurrent, patchWatchOptimistically, bulkPatchWatches, changeSort, applyFilters,
     clearFilters, triggerRewatchPick, dismissRewatchPick, resetFeed,

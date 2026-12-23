@@ -197,6 +197,8 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         activity={dashboard.activity_days}
         startDate={dashboard.activity_start_date}
         endDate={dashboard.activity_end_date}
+        scope={dashboard.scope}
+        selectedYear={dashboard.selected_year}
         onSelectDay={(dateStr, el) => void openDrilldown("day", dateStr, el)}
       />
 

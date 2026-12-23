@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import type { ActivityDay } from "../api/client";
+import type { ActivityDay, AnalyticsScope } from "../api/client";
 
 type Props = {
   activity: ActivityDay[];
   startDate: string;
   endDate: string;
+  scope?: AnalyticsScope;
+  selectedYear?: number | null;
   onSelectDay?: (dateStr: string, triggerEl: HTMLElement | null) => void;
 };
 
@@ -28,7 +30,14 @@ function formatDay(dateStr: string): string {
   });
 }
 
-export function ActivityHeatmap({ activity, startDate, endDate, onSelectDay }: Props) {
+export function ActivityHeatmap({
+  activity,
+  startDate,
+  endDate,
+  scope = "all",
+  selectedYear = null,
+  onSelectDay,
+}: Props) {
   const [activeDay, setActiveDay] = useState<{ date: string; count: number } | null>(null);
 
   const countMap = useMemo(() => {
@@ -89,12 +98,19 @@ export function ActivityHeatmap({ activity, startDate, endDate, onSelectDay }: P
     return { weeks: builtWeeks, monthLabels: filteredMonths, totalWatches: total };
   }, [activity, countMap, startDate, endDate]);
 
+  const scopeLabel =
+    scope === "year" && selectedYear !== null && selectedYear !== undefined
+      ? `in ${selectedYear}`
+      : scope === "rolling_12m"
+        ? "in the last 12 months"
+        : "in the last year";
+
   return (
     <section className="card heatmap-card" aria-label="Viewing activity heatmap">
       <div className="inline-composer-header">
         <h2 className="card-title">Activity</h2>
         <span className="muted">
-          {totalWatches} {totalWatches === 1 ? "watch" : "watches"} in the last year
+          {totalWatches} {totalWatches === 1 ? "watch" : "watches"} {scopeLabel}
         </span>
       </div>
 
