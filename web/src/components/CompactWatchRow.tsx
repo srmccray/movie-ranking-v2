@@ -154,6 +154,7 @@ export function CompactWatchRow({
               {tile.watch_number > 1 ? ` · Rewatch #${tile.watch_number}` : ""}
             </span>
           </div>
+          {busy && <LoadingSpinner size="sm" label="Saving..." inline hideLabel />}
         </div>
 
         <div className="compact-row-controls">
@@ -192,7 +193,6 @@ export function CompactWatchRow({
             onChange={(e) => handleDateChange(e.target.value)}
             onBlur={commitDateOrRevert}
           />
-          {busy && <LoadingSpinner size="sm" label="Saving..." inline />}
           <div className="compact-format-group" role="group" aria-label={`Format for ${tile.title}`}>
             {WATCH_FORMATS.map((fmt) => {
               const active = tile.watch_format === fmt.value;

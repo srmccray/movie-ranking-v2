@@ -18,7 +18,14 @@
 @keyframes mr-sticky-bar-exit { from { transform: translateY(0); } to { transform: translateY(20px); } }
 @keyframes mr-menu-unfurl { from { transform: scaleY(0.96) translateY(-4px); } to { transform: scaleY(1) translateY(0); } }
 @keyframes mr-menu-fold { from { transform: scaleY(1) translateY(0); } to { transform: scaleY(0.92) translateY(-6px); } }
-@keyframes mr-accordion-unfold { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes mr-accordion-unfold {
+  from { grid-template-rows: 0fr; margin-top: calc(-1 * var(--accordion-gap)); opacity: 0; }
+  to { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+}
+@keyframes mr-accordion-fold {
+  from { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+  to { grid-template-rows: 0fr; margin-top: calc(-1 * var(--accordion-gap)); opacity: 0; }
+}
 @keyframes mr-pop-in { 0% { transform: scale(1); } 50% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @keyframes mr-pill-pop { from { transform: scale(0.92); } to { transform: scale(1); } }
 @keyframes mr-card-cascade { from { transform: translateY(12px); } to { transform: translateY(0); } }
@@ -44,23 +51,17 @@
 .genre-radar-toggle .btn,
 .analytics-scope-bar .btn-chip { transition: transform var(--duration-micro) var(--ease-out-ui); }
 
-.drawer-backdrop[data-state="open"],
-.log-watch-backdrop[data-state="open"] { animation: mr-backdrop-in 200ms var(--ease-out-ui) both; }
-.drawer-backdrop[data-state="closing"],
-.log-watch-backdrop[data-state="closing"] { animation: mr-backdrop-out 240ms var(--ease-out-ui) both; }
+.drawer-backdrop[data-state="open"] { animation: mr-backdrop-in 200ms var(--ease-out-ui) both; }
+.drawer-backdrop[data-state="closing"] { animation: mr-backdrop-out 240ms var(--ease-out-ui) both; }
 
 .drawer-panel { animation: mr-drawer-in-right 340ms var(--ease-out-ui) both; }
 .drawer-panel[data-state="closing"] { animation: mr-drawer-out-right 240ms var(--ease-out-ui) both; }
 .drawer-panel.is-pushing { animation: mr-drawer-push 280ms var(--ease-out-ui) both; }
 .drawer-panel.is-popping { animation: mr-drawer-pop 280ms var(--ease-out-ui) both; }
-.log-watch-modal { animation: mr-modal-enter var(--duration-ui) var(--ease-out-ui) both; }
-.log-watch-modal[data-state="closing"] { animation: mr-modal-exit 240ms var(--ease-out-ui) both; }
 
 @media (max-width: 767px) {
-  .drawer-panel,
-  .log-watch-modal { animation: mr-drawer-in-bottom 340ms var(--ease-out-ui) both; }
-  .drawer-panel[data-state="closing"],
-  .log-watch-modal[data-state="closing"] { animation: mr-drawer-out-bottom 240ms var(--ease-out-ui) both; }
+  .drawer-panel { animation: mr-drawer-in-bottom 340ms var(--ease-out-ui) both; }
+  .drawer-panel[data-state="closing"] { animation: mr-drawer-out-bottom 240ms var(--ease-out-ui) both; }
 }
 
 .account-popover { transform-origin: top right; animation: mr-popover-enter var(--duration-micro) var(--ease-out-ui) both; }
@@ -69,8 +70,9 @@
 .bulk-action-bar[data-state="closing"] { animation: mr-sticky-bar-exit 180ms var(--ease-out-ui) both; }
 .rewatch-pick-banner[data-state="closing"] { animation: mr-menu-fold 180ms var(--ease-out-ui) both; }
 
-.accordion-shell { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--ease-out-ui); }
-.accordion-shell.is-open { grid-template-rows: 1fr; animation: mr-accordion-unfold 260ms var(--ease-out-ui) both; }
+.accordion-shell { display: grid; grid-template-rows: 0fr; }
+.accordion-shell[data-state="open"] { animation: mr-accordion-unfold 220ms var(--ease-out-ui) both; }
+.accordion-shell[data-state="closing"] { animation: mr-accordion-fold 220ms var(--ease-out-ui) both; }
 .accordion-inner { overflow: hidden; min-height: 0; }
 
 .autocomplete-list,

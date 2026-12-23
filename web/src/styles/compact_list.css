@@ -99,8 +99,13 @@
 }
 
 .compact-row-editor {
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
+  padding-top: 2px;
+}
+
+@media (min-width: 860px) {
+  .compact-row-main { flex-wrap: nowrap; }
+  .compact-row-film { flex: 1 1 0%; min-width: 120px; }
+  .compact-row-controls { flex-shrink: 0; }
 }
 
 @media (max-width: 767px) {
@@ -114,6 +119,10 @@
   .compact-fmt-btn,
   .compact-date-input {
     min-height: 44px;
+  }
+  .compact-date-input,
+  .bulk-bar-input {
+    font-size: 1rem;
   }
 }
 

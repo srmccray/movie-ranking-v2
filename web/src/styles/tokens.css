@@ -25,6 +25,9 @@
   --star-gold-text: #fbbf24;
   --star-empty: #64748b;
   --scrollbar-w: 0px;
+  --vv-height: 100dvh;
+  --vv-top: 0px;
+  --accordion-gap: 8px;
   --active-ring: rgba(251, 191, 36, 0.35);
   --ambient-glow-1: rgba(139, 92, 246, 0.16);
   --ambient-glow-2: rgba(91, 33, 182, 0.09);
