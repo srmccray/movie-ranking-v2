@@ -36,7 +36,7 @@ function objectsEqual<T extends Record<string, number>>(a: T, b: T): boolean {
  */
 export function useAnimatedNumberArray(
   targets: readonly number[],
-  durationMs = 260,
+  durationMs = 540,
 ): number[] {
   const [current, setCurrent] = useState<number[]>(() => [...targets]);
   const currentRef = useRef<number[]>(current);
@@ -101,7 +101,7 @@ export function useAnimatedNumberArray(
  */
 export function useAnimatedNumbers<T extends Record<string, number>>(
   targets: T,
-  durationMs = 260,
+  durationMs = 540,
 ): T {
   const [current, setCurrent] = useState<T>(() => ({ ...targets }));
   const currentRef = useRef<T>(current);

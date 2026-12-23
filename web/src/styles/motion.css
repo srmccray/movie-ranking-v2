@@ -1,10 +1,10 @@
-/* App-wide 60fps contrast-safe motion system (TASK-0060).
+/* App-wide 60fps 3-tier contrast-safe motion system (TASK-0060 / TASK-0072).
  * Foreground text stays at opacity: 1 and resting elements never transition
  * background-color or color so Axe WCAG AA checks never catch mid-transition fades. */
 
 @keyframes mr-stage-settle {
   from {
-    transform: translateY(6px);
+    transform: translateY(14px);
   }
   to {
     transform: translateY(0);
@@ -13,7 +13,7 @@
 
 @keyframes mr-drawer-in-right {
   from {
-    transform: translateX(24px);
+    transform: translateX(100%);
   }
   to {
     transform: translateX(0);
@@ -22,7 +22,7 @@
 
 @keyframes mr-drawer-in-bottom {
   from {
-    transform: translateY(24px);
+    transform: translateY(100%);
   }
   to {
     transform: translateY(0);
@@ -31,7 +31,7 @@
 
 @keyframes mr-drawer-push {
   from {
-    transform: translateX(14px);
+    transform: translateX(28px);
   }
   to {
     transform: translateX(0);
@@ -40,7 +40,7 @@
 
 @keyframes mr-drawer-pop {
   from {
-    transform: translateX(-14px);
+    transform: translateX(-28px);
   }
   to {
     transform: translateX(0);
@@ -49,7 +49,7 @@
 
 @keyframes mr-modal-enter {
   from {
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.96) translateY(10px);
   }
   to {
     transform: scale(1) translateY(0);
@@ -58,7 +58,7 @@
 
 @keyframes mr-popover-enter {
   from {
-    transform: scale(0.96) translateY(-4px);
+    transform: scale(0.95) translateY(-4px);
   }
   to {
     transform: scale(1) translateY(0);
@@ -67,7 +67,7 @@
 
 @keyframes mr-sticky-bar-enter {
   from {
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     transform: translateY(0);
@@ -113,6 +113,66 @@
   }
 }
 
+@keyframes mr-card-cascade {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mr-kpi-glide {
+  from {
+    transform: translateX(12px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes mr-radar-bloom {
+  from {
+    transform: scale(0.22);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes mr-bar-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mr-bar-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes mr-curve-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mr-heatmap-ripple {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 .view-stage,
 .library-feed-stage {
   animation: mr-stage-settle var(--duration-ui) var(--ease-out-ui) both;
@@ -126,20 +186,20 @@
 }
 
 .drawer-panel {
-  animation: mr-drawer-in-right 220ms var(--ease-out-ui) both;
+  animation: mr-drawer-in-right 340ms var(--ease-out-ui) both;
 }
 
 .drawer-panel.is-pushing {
-  animation: mr-drawer-push var(--duration-ui) var(--ease-out-ui) both;
+  animation: mr-drawer-push 280ms var(--ease-out-ui) both;
 }
 
 .drawer-panel.is-popping {
-  animation: mr-drawer-pop var(--duration-ui) var(--ease-out-ui) both;
+  animation: mr-drawer-pop 280ms var(--ease-out-ui) both;
 }
 
 @media (max-width: 640px) {
   .drawer-panel {
-    animation: mr-drawer-in-bottom 220ms var(--ease-out-ui) both;
+    animation: mr-drawer-in-bottom 340ms var(--ease-out-ui) both;
   }
 }
 
@@ -159,12 +219,12 @@
 .accordion-shell {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 200ms var(--ease-out-ui);
+  transition: grid-template-rows 260ms var(--ease-out-ui);
 }
 
 .accordion-shell.is-open {
   grid-template-rows: 1fr;
-  animation: mr-accordion-unfold 200ms var(--ease-out-ui) both;
+  animation: mr-accordion-unfold 260ms var(--ease-out-ui) both;
 }
 
 .accordion-inner {
@@ -184,12 +244,49 @@
 .pace-fill,
 .wrapped-format-fill {
   transition:
-    width var(--duration-chart) var(--ease-out-ui),
-    height var(--duration-chart) var(--ease-out-ui);
+    width var(--duration-chart) var(--ease-chart),
+    height var(--duration-chart) var(--ease-chart);
+}
+
+.analytics-kpi-card {
+  animation: mr-kpi-glide 360ms var(--ease-out-ui) both;
+  animation-delay: calc(var(--stagger-idx) * 35ms);
+}
+
+.analytics-bento-col > .card {
+  animation: mr-card-cascade 360ms var(--ease-out-ui) both;
+  animation-delay: calc(var(--stagger-idx) * 35ms);
+}
+
+.genre-radar-data {
+  transform-origin: 150px 150px;
+  animation: mr-radar-bloom 580ms var(--ease-chart) both;
+}
+
+.analytics-bento-stack .bar-fill,
+.analytics-bento-stack .agreement-seg {
+  transform-origin: left center;
+  animation: mr-bar-grow-x 560ms var(--ease-chart) both;
+  animation-delay: calc(80ms + var(--stagger-idx) * 35ms);
+}
+
+.analytics-bento-stack .bell-fill,
+.analytics-bento-stack .pace-fill {
+  transform-origin: bottom center;
+  animation: mr-bar-grow-y 560ms var(--ease-chart) both;
+  animation-delay: calc(80ms + var(--stagger-idx) * 30ms);
+}
+
+.bell-curve-line,
+.bell-curve-halo {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mr-curve-draw 680ms var(--ease-chart) 100ms forwards;
 }
 
 .heatmap-cell {
-  transition: transform var(--duration-micro) var(--ease-out-ui);
+  animation: mr-heatmap-ripple 320ms var(--ease-out-ui) both;
+  transition: transform var(--duration-micro) var(--ease-spring);
 }
 
 .heatmap-cell:hover,
@@ -204,7 +301,7 @@ button:not(:disabled):active {
 }
 
 .star-btn {
-  transition: transform var(--duration-micro) var(--ease-out-ui);
+  transition: transform var(--duration-micro) var(--ease-spring);
 }
 
 .star-btn:hover {
@@ -213,17 +310,17 @@ button:not(:disabled):active {
 
 .star-btn.is-active,
 .star-btn[aria-checked="true"] {
-  animation: mr-pop-in var(--duration-ui) var(--ease-out-ui);
+  animation: mr-pop-in 260ms var(--ease-spring);
 }
 
 .fav-toggle-btn[aria-pressed="true"] {
-  animation: mr-pop-in var(--duration-ui) var(--ease-out-ui);
+  animation: mr-pop-in 260ms var(--ease-spring);
 }
 
 .chip,
 .pill,
 .token-pill {
-  animation: mr-pill-pop var(--duration-micro) var(--ease-out-ui) both;
+  animation: mr-pill-pop var(--duration-micro) var(--ease-spring) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
