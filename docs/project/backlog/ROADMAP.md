@@ -92,5 +92,10 @@
 - **Theme Contrast & Wrapped Mobile/Stage Fixes**: Split Light Mode graphical vs. text gold tokens and scope dark-stage interactive tokens on `.wrapped-story-card` (`TASK-0097`); unblock Wrapped mobile/tablet edge-tap navigation without extra Tab stops and eliminate `100vw` scrollbar shift (`TASK-0098`).
 - **Mobile Layout Polish & Analytics/Feed Recovery**: Fix sticky `BulkWatchActionBar` offset, unify `767px` `dvh` bottom sheets, and wrap `LibraryToolbar` cleanly (`TASK-0099`); make `ActivityHeatmap` scope-aware, add Director/Cast `Open in Movies` cross-links, reset scroll on tab change, and surface watch-feed error recovery (`TASK-0100`).
 
+## Milestone 16 (Proposed — Candidate Backlog): Mobile Composer Flyout, Motion Physics & Ambient Backdrop Polish (`PRD-0003`, `PRD-0009`–`PRD-0012`, `US-0102`–`US-0108`, `TASK-0102`–`TASK-0108`)
+- **Mobile Composer & Unified Flyout (`TASK-0102`)**: Convert `LogWatchModal` to `<DrawerShell>`, push `+ Log Rewatch` in-place inside `MovieDetailDrawer`, sync mobile form sheets to `window.visualViewport`, use container-only scroll math, blur `MovieAutocomplete` on select, and enforce `16px` mobile inputs.
+- **Compact List & Exit/Press Motion Physics (`TASK-0103`–`TASK-0106`)**: Prevent `CompactWatchRow` saving-spinner & delete-confirm wrapping (`TASK-0103`), animate `<AnimatedAccordion>` collapse cleanly without lingering row dividers (`TASK-0104`), fade out Account popover & transient bars with `--ease-in-ui` (`TASK-0105`), and preserve `GenreRadarChart` centering on `:active` press (`TASK-0106`).
+- **Anchored Entrances & Ambient Cinema Motion (`TASK-0107`, `TASK-0108`)**: Replace naked vertical scooting on Wrapped & Analytics entrances with anchored opacity fades (`TASK-0107`), and add slow GPU-composited drift across `Genre Aura`, `Velvet Cinema`, `Latest Watch`, and `Poster Mosaic` (`TASK-0108`).
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.

@@ -56,6 +56,9 @@ component: web
 - [`US-0096`: Synchronize LibraryFilterBar active counts and search debounce with LibraryFilterFlyout Reset and remove redundant format-badge tab stops](../../user_stories/accepted/us-0096-reconcile-library-filter-counts-search-debounce-reset-and-format-badge-tab-stops.md)
 - [`US-0099`: Pin BulkWatchActionBar flush to top viewport spacing, unify 767px mobile bottom-sheet dvh/safe-area rules, and wrap LibraryToolbar cleanly on narrow screens](../../user_stories/accepted/us-0099-align-sticky-bulk-bar-offset-mobile-bottom-sheet-breakpoints-and-toolbar-wrapping.md)
 - [`US-0101`: Pin LogWatchModal header and Save Watch footer around an independently scrollable body with compact mobile header and keyboard-safe scrolling](../../user_stories/accepted/us-0101-pin-log-watch-modal-header-and-footer-and-optimize-mobile-keyboard-ergonomics.md)
+- [`US-0102`: Convert LogWatchModal to unified DrawerShell flyout with in-drawer rewatch push and mobile visualViewport sheet](../../user_stories/accepted/us-0102-unify-log-watch-flyout-drawer-in-drawer-rewatch-and-mobile-visual-viewport-sheet.md)
+- [`US-0104`: Animate AnimatedAccordion collapse smoothly with flex-gap compensation and remove lingering CompactWatchRow divider](../../user_stories/accepted/us-0104-animate-accordion-collapse-eliminate-flex-gap-snap-and-remove-lingering-row-divider.md)
+- [`US-0105`: Fade out Account popover and transient bars smoothly using an accelerating exit curve](../../user_stories/accepted/us-0105-fade-and-accelerate-account-popover-and-transient-bar-exit-transitions.md)
 
 ## Implementing Backlog Tasks
 
@@ -77,3 +80,6 @@ component: web
 - [`TASK-0096`: Reconcile LibraryFilterBar counts, search debounce, flyout Reset, and WatchFormatBadge tab stops](../../backlog/complete/0096-reconcile-library-filter-counts-search-debounce-flyout-reset-and-format-badge-tab-stops.md)
 - [`TASK-0099`: Fix sticky BulkWatchActionBar offset, unify 767px mobile bottom sheets with dvh, and wrap LibraryToolbar](../../backlog/complete/0099-fix-sticky-bulk-bar-top-offset-unify-767px-mobile-sheets-with-dvh-and-wrap-library-toolbar.md)
 - [`TASK-0101`: Pin LogWatchModal header/footer, compact mobile header lockup, and keyboard-safe scroll](../../backlog/complete/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
+- [`TASK-0102`: Convert LogWatchModal to unified DrawerShell flyout, in-drawer rewatch push, and mobile visualViewport sheet](../../backlog/proposed/0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet.md)
+- [`TASK-0104`: Add AnimatedAccordion fold keyframes, flex-gap compensation, and remove lingering compact editor divider](../../backlog/proposed/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
+- [`TASK-0105`: Add opacity fade and ease-in exit curve to Account popover and transient bars](../../backlog/proposed/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)

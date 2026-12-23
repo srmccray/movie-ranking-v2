@@ -102,3 +102,10 @@
 | `US-0099` | Pin BulkWatchActionBar flush to top viewport spacing, unify 767px mobile bottom-sheet dvh/safe-area rules, and wrap LibraryToolbar cleanly on narrow screens | Accepted | Quinn | FEAT-WEB-99 | `PRD-0011` |
 | `US-0100` | Reflect active time scope in ActivityHeatmap, enable Director and Cast Open in Movies cross-links, reset scroll on tab change, and surface watch-feed load errors | Accepted | Sam | FEAT-ANAL-100 | `PRD-0003` |
 | `US-0101` | Pin LogWatchModal header and Save Watch footer around an independently scrollable body with compact mobile header and keyboard-safe scrolling | Accepted | Quinn | FEAT-WEB-101 | `PRD-0011` |
+| `US-0102` | Convert LogWatchModal to unified DrawerShell flyout with in-drawer rewatch push and mobile visualViewport sheet | Accepted | Quinn | FEAT-WEB-102 | `PRD-0011` |
+| `US-0103` | Prevent CompactWatchRow saving spinner and Delete confirmation from wrapping controls onto a second row | Accepted | Sam | FEAT-WEB-103 | `PRD-0010` |
+| `US-0104` | Animate AnimatedAccordion collapse smoothly with flex-gap compensation and remove lingering CompactWatchRow divider | Accepted | Quinn | FEAT-WEB-104 | `PRD-0011` |
+| `US-0105` | Fade out Account popover and transient bars smoothly using an accelerating exit curve | Accepted | Quinn | FEAT-WEB-105 | `PRD-0011` |
+| `US-0106` | Preserve GenreRadarChart label centering on press so clicks reliably open the genre drilldown flyout | Accepted | Sam | FEAT-ANAL-106 | `PRD-0003` |
+| `US-0107` | Anchor Wrapped and Analytics card positions with clean opacity fades and data-only motion | Accepted | Quinn | FEAT-WRAP-107 | `PRD-0012` |
+| `US-0108` | Add slow GPU-composited ambient backdrop motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic | Accepted | Quinn | FEAT-WEB-108 | `PRD-0009` |

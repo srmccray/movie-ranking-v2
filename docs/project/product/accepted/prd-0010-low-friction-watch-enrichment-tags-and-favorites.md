@@ -48,6 +48,7 @@ component: library
 - [`US-0066`: Filter the watched library by Theater, Home, or Airplane watch format using SVG icon chips and jump from Analytics Venue Format flyouts into filtered Movies](../../user_stories/accepted/us-0066-filter-watched-library-by-watch-format-with-svg-icons-and-flyout-cross-link.md)
 - [`US-0079`: Preserve collapsed add-watch details, unify enrichment/delete/pill primitives, and split LibraryView and useWatchFeed](../../user_stories/accepted/us-0079-preserve-collapsed-add-watch-details-and-unify-enrichment-delete-and-pill-components.md)
 - [`US-0094`: Prevent mid-keystroke date PATCH races in CompactWatchRow, align control sizing and max-date guards, surface watch notes, and show inline busy feedback](../../user_stories/accepted/us-0094-fix-compact-watch-row-date-typing-race-control-sizing-notes-preview-and-busy-guards.md)
+- [`US-0103`: Prevent CompactWatchRow saving spinner and Delete confirmation from wrapping controls onto a second row](../../user_stories/accepted/us-0103-prevent-compact-watch-row-saving-spinner-and-delete-confirm-row-wrapping.md)
 
 ## Implementing Backlog Tasks
 
@@ -62,3 +63,4 @@ component: library
 - [`TASK-0066`: Add watch_format filtering to GET /api/v1/library/watches, SVG format filter chips in LibraryFilterModal, active filter pills, and flyout cross-linking](../../backlog/complete/0066-library-watch-format-filter-svg-filter-chips-and-flyout-cross-link.md)
 - [`TASK-0079`: Fix InlineAddMoviePanel collapsed-details drop, unify enrichment/delete/pill primitives, and split LibraryView (355L) & useWatchFeed (336L)](../../backlog/complete/0079-fix-collapsed-add-watch-detail-drop-unify-enrichment-delete-pills-and-split-library-feed.md)
 - [`TASK-0094`: Fix CompactWatchRow date typing race, control height, notes indicator, max-date guard, and busy feedback](../../backlog/complete/0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback.md)
+- [`TASK-0103`: Fix CompactWatchRow saving spinner row wrap and enforce desktop single-line title truncation](../../backlog/proposed/0103-fix-compact-watch-row-saving-spinner-wrap-and-enforce-desktop-nowrap-truncation.md)
