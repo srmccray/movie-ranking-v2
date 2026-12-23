@@ -1,7 +1,7 @@
 ---
 id: '0099'
 title: "Fix sticky BulkWatchActionBar offset, unify 767px mobile bottom sheets with dvh, and wrap LibraryToolbar"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web

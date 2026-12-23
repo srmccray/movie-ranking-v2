@@ -1,7 +1,7 @@
 ---
 id: '0100'
 title: "Fix ActivityHeatmap scope copy, People drilldown cross-links, tab scroll reset, and watch-feed error recovery"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Sam
 target_bc: web
