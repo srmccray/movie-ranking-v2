@@ -1,7 +1,9 @@
 ---
 id: '0060'
 title: "Implement zero-dependency app-wide motion system across navigation/views, flyouts/modals/push-pop, 0fr->1fr inline accordions & search menus, 60fps SVG chart morphing, and tactile micro-interactions"
-status: Refined
+status: Complete
+prs:
+  - "#101"
 created: 2026-12-22
 persona: Quinn
 target_bc: web
