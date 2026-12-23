@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api, type LibraryVocabulary, type WatchFilters } from "../api/client";
 import { WATCH_FORMATS } from "./WatchEnrichmentFields";
 import { WatchFormatIcon } from "./WatchFormatIcon";
@@ -31,15 +31,34 @@ const RATING_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
 type Props = {
   open: boolean;
   filters: WatchFilters;
+  returnFocusTo?: HTMLElement | null;
   onApply: (next: WatchFilters) => void;
   onClose: () => void;
 };
 
-export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
+export function LibraryFilterModal({
+  open,
+  filters,
+  returnFocusTo = null,
+  onApply,
+  onClose,
+}: Props) {
   const [draft, setDraft] = useState<WatchFilters>(filters);
   const [tagDraft, setTagDraft] = useState(filters.tag ?? "");
   const [watchedWithDraft, setWatchedWithDraft] = useState(filters.watched_with ?? "");
   const [vocab, setVocab] = useState<LibraryVocabulary>({ tags: [], watched_with: [] });
+  const titleId = useId();
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      closeBtnRef.current?.focus();
+    } else if (!open && wasOpenRef.current) {
+      returnFocusTo?.focus();
+    }
+    wasOpenRef.current = open;
+  }, [open, returnFocusTo]);
 
   useEffect(() => {
     if (!open) return;
@@ -94,20 +113,24 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
 
   return (
     <div
-      className="log-watch-backdrop"
+      className="drawer-backdrop"
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="log-watch-modal"
+        className="drawer-panel filter-flyout-panel"
         role="dialog"
         aria-modal="true"
         aria-label="Advanced library filters"
       >
-        <div className="log-watch-header">
-          <h2 className="log-watch-title">Filter Watched Library</h2>
+        <div className="drawer-header">
+          <h2 id={titleId} className="drawer-title">
+            Filter Watched Library
+          </h2>
           <button
+            ref={closeBtnRef}
             type="button"
             className="btn log-watch-close"
             aria-label="Close filters"
@@ -116,6 +139,8 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
             ✕
           </button>
         </div>
+
+        <div className="filter-flyout-body">
 
         <div className="filter-modal-section">
           <span className="muted">Rating</span>
@@ -302,7 +327,9 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
           )}
         </div>
 
-        <div className="log-watch-footer">
+        </div>
+
+        <div className="filter-flyout-footer">
           <button type="button" className="btn" onClick={resetDraft}>
             Reset
           </button>
