@@ -36,6 +36,7 @@ class WatchFilterParams:
     favorites_only: bool = False
     tag: str | None = None
     watched_with: str | None = None
+    watch_format: str | None = None
     exclude_would_not_rewatch: bool = False
 
 
@@ -104,6 +105,8 @@ async def query_watch_events(
         predicates.append(LibraryEntryModel.watch_count > 1)
     if active.favorites_only:
         predicates.append(LibraryEntryModel.is_favorite.is_(True))
+    if active.watch_format is not None:
+        predicates.append(WatchEventModel.watch_format == active.watch_format)
     if active.exclude_would_not_rewatch:
         predicates.append(WatchEventModel.would_not_rewatch.is_(False))
 

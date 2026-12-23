@@ -16,6 +16,7 @@ export function hasAnyWatchFilter(filters: WatchFilters): boolean {
       filters.favorites_only ||
       filters.tag?.trim() ||
       filters.watched_with?.trim() ||
+      filters.watch_format ||
       filters.exclude_would_not_rewatch,
   );
 }

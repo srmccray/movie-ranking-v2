@@ -111,6 +111,17 @@ async def test_watch_enrichment_filters_and_would_not_rewatch_exclusion(
         assert by_companion.json()["items"][0]["title"] == "Dune: Part Two"
         assert by_companion.json()["items"][0]["watched_with"] == ["Alice", "Bob"]
 
+        by_format = await client.get(
+            "/api/v1/library/watches", params={"watch_format": "theater"}, headers=sam_headers
+        )
+        assert by_format.status_code == 200
+        assert by_format.json()["total"] == 1
+        assert by_format.json()["items"][0]["title"] == "Arrival"
+        bad_format = await client.get(
+            "/api/v1/library/watches", params={"watch_format": "imax"}, headers=sam_headers
+        )
+        assert bad_format.status_code == 422
+
         # 6. Owner vocabulary returns tags & companions ordered by frequency descending
         vocab = await client.get("/api/v1/library/vocabulary", headers=sam_headers)
         assert vocab.status_code == 200

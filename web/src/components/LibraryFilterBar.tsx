@@ -46,6 +46,7 @@ export function LibraryFilterBar({
     Boolean(filters.exclude_would_not_rewatch),
     Boolean(filters.tag),
     Boolean(filters.watched_with),
+    Boolean(filters.watch_format),
   ].filter(Boolean).length;
 
   const activePills: ActivePill[] = [];
@@ -123,6 +124,16 @@ export function LibraryFilterBar({
       label: `With: ${filters.watched_with}`,
       removeLabel: `Remove ${filters.watched_with} companion filter`,
       onRemove: () => onFiltersChange({ ...filters, watched_with: undefined }),
+    });
+  }
+  if (filters.watch_format) {
+    const label =
+      filters.watch_format.charAt(0).toUpperCase() + filters.watch_format.slice(1);
+    activePills.push({
+      key: "watch_format",
+      label: `Format: ${label}`,
+      removeLabel: `Remove ${label} format filter`,
+      onRemove: () => onFiltersChange({ ...filters, watch_format: undefined }),
     });
   }
 

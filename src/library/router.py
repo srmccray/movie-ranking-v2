@@ -15,6 +15,7 @@ from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
 from library.detail_router import build_movie_detail_router
+from library.domain import WatchFormat
 from library.queries import (
     WatchFilterParams,
     pick_random_rewatch_candidate,
@@ -132,6 +133,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         favorites_only: bool = Query(default=False),
         tag: str | None = Query(default=None, max_length=64),
         watched_with: str | None = Query(default=None, max_length=64),
+        watch_format: WatchFormat | None = Query(default=None),
         exclude_would_not_rewatch: bool = Query(default=False),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
@@ -151,6 +153,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 favorites_only=favorites_only,
                 tag=tag,
                 watched_with=watched_with,
+                watch_format=watch_format,
                 exclude_would_not_rewatch=exclude_would_not_rewatch,
             ),
         )

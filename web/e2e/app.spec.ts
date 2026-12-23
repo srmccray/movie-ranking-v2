@@ -134,7 +134,9 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
 
   await page.getByRole("button", { name: /^Filters$/i }).click();
   await page.getByRole("button", { name: /👤 Alice \(1\)/i }).click();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
   await page.getByRole("button", { name: /Show Results/i }).click();
+  await expect(page.getByText("Format: Home")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Arrival" })).toBeVisible();
   await page.getByRole("button", { name: /Clear filters/i }).click();
 

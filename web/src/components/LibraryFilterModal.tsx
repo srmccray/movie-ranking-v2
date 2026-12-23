@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type LibraryVocabulary, type WatchFilters } from "../api/client";
+import { WATCH_FORMATS } from "./WatchEnrichmentFields";
+import { WatchFormatIcon } from "./WatchFormatIcon";
 
 export const GENRE_OPTIONS: ReadonlyArray<{ id: number; name: string }> = [
   { id: 28, name: "Action" },
@@ -165,6 +167,42 @@ export function LibraryFilterModal({ open, filters, onApply, onClose }: Props) {
                   onClick={() => setDraft({ ...draft, genre_id: active ? undefined : g.id })}
                 >
                   {g.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="filter-modal-section">
+          <span className="muted">Viewing Format</span>
+          <div className="filter-pill-grid" role="group" aria-label="Filter by viewing format">
+            <button
+              type="button"
+              className={`btn btn-chip ${draft.watch_format === undefined ? "btn-active" : ""}`}
+              aria-pressed={draft.watch_format === undefined}
+              onClick={() => setDraft({ ...draft, watch_format: undefined })}
+            >
+              All Formats
+            </button>
+            {WATCH_FORMATS.map((fmt) => {
+              const active = draft.watch_format === fmt.value;
+              return (
+                <button
+                  key={fmt.value}
+                  type="button"
+                  className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      watch_format: active
+                        ? undefined
+                        : (fmt.value as WatchFilters["watch_format"]),
+                    })
+                  }
+                >
+                  <WatchFormatIcon format={fmt.value} />
+                  <span>{fmt.label}</span>
                 </button>
               );
             })}
