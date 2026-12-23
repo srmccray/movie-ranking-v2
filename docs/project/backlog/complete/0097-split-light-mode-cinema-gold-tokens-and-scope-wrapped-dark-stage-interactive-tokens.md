@@ -1,7 +1,9 @@
 ---
 id: '0097'
 title: "Split Light Mode Cinema Gold tokens and scope Wrapped dark-stage interactive tokens"
-status: Refined
+status: Complete
+prs:
+  - "#147"
 created: 2026-12-23
 persona: Quinn
 target_bc: web

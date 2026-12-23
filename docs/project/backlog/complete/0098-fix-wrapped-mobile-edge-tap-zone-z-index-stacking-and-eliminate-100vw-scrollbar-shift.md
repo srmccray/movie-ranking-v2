@@ -1,7 +1,9 @@
 ---
 id: '0098'
 title: "Fix Wrapped mobile edge-tap zone z-index stacking and eliminate 100vw scrollbar horizontal shift"
-status: Refined
+status: Complete
+prs:
+  - "#147"
 created: 2026-12-23
 persona: Quinn
 target_bc: web
