@@ -1,7 +1,7 @@
 ---
 id: '0056'
 title: "Add transactional PATCH /api/v1/library/watches/bulk endpoint, Compact List row checkboxes, and sticky Bulk Action Bar"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: library

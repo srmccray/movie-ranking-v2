@@ -1,7 +1,10 @@
 ---
 id: '0053'
 title: "Improve Rating Bell Curve line distinction with Option A translucent glass bars, Cinema Gold (--star-gold) dual-stroke halo curve, circular peak dots, and exact 1:1 bar-top alignment"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#84"
 created: 2026-12-22
 persona: Quinn
 target_bc: web

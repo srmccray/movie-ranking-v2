@@ -1,7 +1,10 @@
 ---
 id: '0058'
 title: "Replace raw watch format text badges with accessible House/Ticket/Airplane SVG icon badges and pair icons with labels in pickers, Analytics, and Wrapped"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#87"
 created: 2026-12-22
 persona: Quinn
 target_bc: web

@@ -1,7 +1,7 @@
 ---
 id: '0064'
 title: "Add selectable viewport-fixed ambient background themes (Genre Aura default, Latest Watch Glow, Poster Wall Mosaic, Velvet Cinema, Obsidian Minimal) in the Account menu"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web

@@ -1,7 +1,10 @@
 ---
 id: '0065'
 title: "Add WCAG-compliant hover/active tokens across all button variants & interactive controls and differentiate Step-1 Delete vs Step-2 Confirm Delete with Escape dismiss"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#85"
 created: 2026-12-22
 persona: Quinn
 target_bc: web
