@@ -1,7 +1,9 @@
 ---
 id: '0068'
 title: "Overhaul Wrapped 10-slide stage proportions, viewport-fit centering, hybrid showcase layouts, enlarged poster/typography scale, and chapter atmospheres"
-status: Refined
+status: Complete
+prs:
+  - "#109"
 created: 2026-12-22
 persona: Quinn
 target_bc: web
