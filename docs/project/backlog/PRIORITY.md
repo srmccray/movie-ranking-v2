@@ -3,6 +3,7 @@
 Strict sequential order of execution for engineering tasks.
 
 - **TASK-0067 (Proposed)**: [`0067-fix-wrapped-progress-tracker-active-segment-fill-and-tab-visibility-pause`](proposed/0067-fix-wrapped-progress-tracker-active-segment-fill-and-tab-visibility-pause.md)
+- **TASK-0068 (Proposed)**: [`0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing`](proposed/0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing.md)
 - **TASK-0061 (Complete)**: [`0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer`](complete/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
 - **TASK-0060 (Complete)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](complete/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - **TASK-0064 (Complete)**: [`0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema`](complete/0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema.md)

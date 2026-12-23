@@ -68,3 +68,4 @@
 | `US-0065` | Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation | Accepted | Quinn | FEAT-WEB-65 | `PRD-0011` |
 | `US-0066` | Filter the watched library by Theater, Home, or Airplane watch format using SVG icon chips and jump from Analytics Venue Format flyouts into filtered Movies | Accepted | Sam | FEAT-LIBR-66 | `PRD-0010` |
 | `US-0067` | Keep the active Wrapped progress bar segment visually distinct during forward/backward navigation and decouple tab-visibility freeze from manual pause | Accepted | Quinn | FEAT-WEB-67 | `PRD-0012` |
+| `US-0068` | Scale and balance all 10 Wrapped chapters with viewport-locked vertical centering, editorial poster sizing, hybrid centered showcase layouts, and active chapter atmospheres | Accepted | Quinn | FEAT-WEB-68 | `PRD-0012` |

@@ -70,8 +70,9 @@
 - **Rapid Library Editing**: Deliver Pattern A Compact Quick-Edit List (`TASK-0055`) and transactional multi-select Bulk Watch Editing (`TASK-0056`).
 - **Ambient Backdrops & 60fps Motion**: Add 5 selectable viewport-fixed ambient backgrounds (`Genre Aura` default, `Latest Watch Glow`, `Poster Wall Mosaic`, `Velvet Cinema`, `Obsidian Minimal`) in the Account menu (`TASK-0064`) and a cohesive app-wide 60fps motion & SVG chart morphing system (`TASK-0060`).
 
-## Milestone 13 (Proposed — Candidate Backlog): Post-Release Polish & Bug Fixes (`PRD-0012`, `US-0067`, `TASK-0067`)
+## Milestone 13 (Proposed — Candidate Backlog): Post-Release Polish & Bug Fixes (`PRD-0012`, `US-0067`–`US-0068`, `TASK-0067`–`TASK-0068`)
 - **Wrapped Progress Tracker**: Fix off-by-one active segment fill, synchronous `slideKey` progress reset, and non-destructive tab-visibility freeze (`TASK-0067`).
+- **Wrapped Stage Scale & Proportions**: Overhaul 10-slide viewport fit, vertical centering, hybrid centered showcase layouts (`Hits`, `Duds`, `Hot Takes`), enlarged posters/typography, and active chapter radial atmospheres (`TASK-0068`).
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
