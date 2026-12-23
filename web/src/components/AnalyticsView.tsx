@@ -7,6 +7,7 @@ import {
   type MovieDetailResponse,
 } from "../api/client";
 import { ActivityHeatmap } from "./ActivityHeatmap";
+import { AnalyticsCompanionsAndScale } from "./AnalyticsCompanionsAndScale";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
 import { AnalyticsDrilldownDrawer } from "./AnalyticsDrilldownDrawer";
 import { AnalyticsPeopleCards } from "./AnalyticsPeopleCards";
@@ -198,30 +199,46 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         onSelectDay={(dateStr, el) => void openDrilldown("day", dateStr, el)}
       />
 
-      <div className="analytics-bento-grid">
-        <GenreRadarChart
-          genres={dashboard.genres}
-          totalWatches={hero.total_watches}
-          onSelectGenre={(genreId, triggerEl) =>
-            void openDrilldown("genre", String(genreId), triggerEl)
-          }
-        />
-        <AnalyticsRhythmAndBellCurve
-          dashboard={dashboard}
-          onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
-        />
+      <div className="analytics-bento-columns">
+        <div className="analytics-bento-col">
+          <GenreRadarChart
+            genres={dashboard.genres}
+            totalWatches={hero.total_watches}
+            onSelectGenre={(genreId, triggerEl) =>
+              void openDrilldown("genre", String(genreId), triggerEl)
+            }
+          />
+          <AnalyticsDeepDiveCards
+            section="left"
+            dashboard={dashboard}
+            onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+          <AnalyticsPeopleCards
+            stacked
+            dashboard={dashboard}
+            onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+        </div>
+        <div className="analytics-bento-col">
+          <AnalyticsRhythmAndBellCurve
+            dashboard={dashboard}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+          <AnalyticsDeepDiveCards
+            section="right"
+            dashboard={dashboard}
+            onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+          <AnalyticsCompanionsAndScale
+            dashboard={dashboard}
+            onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+        </div>
       </div>
-
-      <AnalyticsDeepDiveCards
-        dashboard={dashboard}
-        onInspectMovie={inspectMovie}
-        onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
-      />
-      <AnalyticsPeopleCards
-        dashboard={dashboard}
-        onInspectMovie={inspectMovie}
-        onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
-      />
 
       <AnalyticsDrilldownDrawer
         open={drilldownOpen}

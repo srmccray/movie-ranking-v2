@@ -113,7 +113,8 @@ export function AnalyticsDrilldownDrawer({
     (drilldown?.kind === "genre" ||
       drilldown?.kind === "tag" ||
       drilldown?.kind === "rating" ||
-      drilldown?.kind === "format");
+      drilldown?.kind === "format" ||
+      (drilldown?.kind === "companion" && drilldown.value !== "__solo__"));
 
   return (
     <div

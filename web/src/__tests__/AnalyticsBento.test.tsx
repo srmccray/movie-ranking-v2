@@ -84,6 +84,9 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
           critic_calibration: {
             mean_delta: 0.4,
             compared_count: 5,
+            higher_pct: 60,
+            aligned_pct: 40,
+            lower_pct: 0,
             underrated_gem: {
               movie_id: "m1",
               title: "Dune: Part Two",
@@ -94,6 +97,7 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
               delta: 0.9,
             },
             hot_take: null,
+            consensus_favorite: null,
           },
           top_directors: [
             {
@@ -109,8 +113,22 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
           top_rewatched: [],
           formats: [{ watch_format: "home", watches: 5, share_pct: 100, average_rating: 4.6 }],
           runtime_buckets: [{ label: "150m+", watches: 5, share_pct: 100, average_rating: 4.6 }],
-          languages: [{ language: "en", watches: 5, share_pct: 100 }],
+          languages: [{ language: "en", watches: 5, share_pct: 100, average_rating: 4.6 }],
           top_tags: [{ tag: "sci-fi", watches: 4 }],
+          companions: {
+            solo_watches: 2,
+            crew_watches: 3,
+            solo_pct: 40,
+            crew_pct: 60,
+            solo_avg_rating: 4.0,
+            crew_avg_rating: 4.5,
+            companions: [],
+          },
+          budget_scale: {
+            tiers: [],
+            lowest_budget_gem: null,
+            biggest_box_office: null,
+          },
         });
       }
       if (url.startsWith("/api/v1/analytics/drilldown?")) {

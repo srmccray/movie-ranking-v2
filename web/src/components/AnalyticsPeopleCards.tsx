@@ -5,11 +5,17 @@ type Props = {
   dashboard: AnalyticsDashboardResponse;
   onInspectMovie: (movieId: string, triggerEl: HTMLElement | null) => void;
   onDrilldown: (kind: DrilldownKind, value: string, triggerEl: HTMLElement | null) => void;
+  stacked?: boolean;
 };
 
-export function AnalyticsPeopleCards({ dashboard, onInspectMovie, onDrilldown }: Props) {
+export function AnalyticsPeopleCards({
+  dashboard,
+  onInspectMovie,
+  onDrilldown,
+  stacked = false,
+}: Props) {
   return (
-    <div className="analytics-bento-grid">
+    <div className={stacked ? "analytics-bento-col" : "analytics-bento-grid"}>
       <div className="card">
         <h2 className="card-title">Top Directors</h2>
         {dashboard.top_directors.length === 0 ? (

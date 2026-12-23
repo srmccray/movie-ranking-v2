@@ -4,6 +4,7 @@ import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/analytics.css";
 import "./styles/analytics_bento.css";
+import "./styles/analytics_columns.css";
 import "./styles/drawer.css";
 import "./styles/cinema.css";
 import "./styles/modals.css";
