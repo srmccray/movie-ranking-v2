@@ -497,6 +497,16 @@ export interface components {
             /** Watches */
             watches: number;
         };
+        /**
+         * AuthMeResponseDTO
+         * @description Typed response for GET /api/v1/auth/me.
+         */
+        AuthMeResponseDTO: {
+            /** Email */
+            email?: string | null;
+            /** Owner Id */
+            owner_id: string;
+        };
         /** BudgetScaleAnalyticsDTO */
         BudgetScaleAnalyticsDTO: {
             biggest_box_office: components["schemas"]["AnchoredMovieDTO"] | null;
@@ -780,7 +790,7 @@ export interface components {
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
              */
-            watch_format?: string | null;
+            watch_format?: ("theater" | "home" | "airplane") | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -847,6 +857,23 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HealthResponseDTO
+         * @description Typed response for GET /healthz.
+         */
+        HealthResponseDTO: {
+            /** Db Checked */
+            db_checked: boolean;
+            /** Env */
+            env: string;
+            /** Service */
+            service: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "ok";
         };
         /** HeroSummaryDTO */
         HeroSummaryDTO: {
@@ -1009,7 +1036,7 @@ export interface components {
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
              */
-            watch_format?: string | null;
+            watch_format?: ("theater" | "home" | "airplane") | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -1441,13 +1468,16 @@ export interface components {
             notes?: string | null;
             /** Rating */
             rating: number;
-            /** Source */
-            source: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "manual" | "prime_import" | "v1_migration";
             /**
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
              */
-            watch_format?: string | null;
+            watch_format?: ("theater" | "home" | "airplane") | null;
             /**
              * Watched At
              * Format: date-time
@@ -1501,8 +1531,11 @@ export interface components {
             rating: number;
             /** Runtime Minutes */
             runtime_minutes?: number | null;
-            /** Source */
-            source: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "manual" | "prime_import" | "v1_migration";
             /** Tags */
             tags?: string[];
             /** Title */
@@ -1515,7 +1548,7 @@ export interface components {
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
              */
-            watch_format?: string | null;
+            watch_format?: ("theater" | "home" | "airplane") | null;
             /** Watch Id */
             watch_id: string;
             /** Watch Number */
@@ -1534,6 +1567,20 @@ export interface components {
             would_not_rewatch: boolean;
             /** Year */
             year: number | null;
+        };
+        /**
+         * WebhookReceiptDTO
+         * @description Typed response for POST /api/v1/webhooks/identity.
+         */
+        WebhookReceiptDTO: {
+            /** Duplicate */
+            duplicate: boolean;
+            /** Event Id */
+            event_id: string;
+            /** Purged Rows */
+            purged_rows: number;
+            /** Received */
+            received: string;
         };
         /** WeekdayPointDTO */
         WeekdayPointDTO: {
@@ -1938,9 +1985,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AuthMeResponseDTO"];
                 };
             };
         };
@@ -2411,9 +2456,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["WebhookReceiptDTO"];
                 };
             };
         };
@@ -2435,9 +2478,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["HealthResponseDTO"];
                 };
             };
             /** @description Validation Error */

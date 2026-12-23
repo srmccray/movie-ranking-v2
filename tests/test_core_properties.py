@@ -99,3 +99,29 @@ def test_sqlite_session_rejects_oversized_varchar_string() -> None:
 
     with pytest.raises(ValueError, match="exceeds VARCHAR\\(255\\)"):
         asyncio.run(_attempt_overflow())
+
+
+@given(
+    dt=st.datetimes(
+        min_value=__import__("datetime").datetime(1970, 1, 1),
+        max_value=__import__("datetime").datetime(2100, 1, 1),
+    ),
+    offset_hours=st.integers(min_value=-12, max_value=14),
+)
+def test_normalize_utc_and_utc_date_invariants(
+    dt: __import__("datetime").datetime, offset_hours: int
+) -> None:
+    from datetime import UTC, timedelta, timezone
+
+    from core.time import normalize_utc, utc_date
+
+    naive_norm = normalize_utc(dt)
+    assert naive_norm.tzinfo == UTC
+    assert naive_norm.replace(tzinfo=None) == dt
+    assert utc_date(dt) == dt.date()
+
+    aware = dt.replace(tzinfo=timezone(timedelta(hours=offset_hours)))
+    aware_norm = normalize_utc(aware)
+    assert aware_norm.tzinfo == UTC
+    assert aware_norm == aware.astimezone(UTC)
+    assert utc_date(aware) == aware_norm.date()

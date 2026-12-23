@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from typing import Literal
 
 from analytics.domain import GenreStat
+from core.time import utc_date
 
 DashboardScope = Literal["all", "rolling_12m", "year"]
 
@@ -37,9 +38,7 @@ class DashboardWatchSample:
     @property
     def watched_date(self) -> date:
         """Return UTC calendar date of the watch."""
-        dt = self.watched_at
-        utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
-        return utc_dt.date()
+        return utc_date(self.watched_at)
 
 
 @dataclass(frozen=True, slots=True)

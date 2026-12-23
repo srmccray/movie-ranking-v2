@@ -5,14 +5,14 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from catalog.models import MovieModel, upsert_from_catalog
 from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
-from core.errors import NotFoundProblem
+from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_router import build_bulk_router
 from library.detail_router import build_movie_detail_router
@@ -96,9 +96,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 tags=body.tags,
             )
         except ValueError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
-            ) from exc
+            raise ValidationProblem(str(exc)) from exc
         await session.commit()
         pair = await get_entry_by_id(session, owner_id, entry.id)
         assert pair is not None
@@ -228,9 +226,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 tags=body.tags,
             )
         except ValueError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
-            ) from exc
+            raise ValidationProblem(str(exc)) from exc
         if pair is None:
             raise NotFoundProblem(f"Watch '{watch_id}' not found.")
         await session.commit()

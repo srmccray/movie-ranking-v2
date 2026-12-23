@@ -3,13 +3,24 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated, cast
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from catalog.domain import TMDB_GENRE_NAMES
 from catalog.models import MovieModel
-from library.domain import normalize_utc
+from core.time import normalize_utc
+from library.domain import WatchFormat, WatchSource, normalize_watch_format
 from library.models import LibraryEntryModel, WatchEventModel
+
+
+def _validate_watch_format(value: object) -> WatchFormat | None:
+    if value is None or isinstance(value, str):
+        return normalize_watch_format(value)
+    raise ValueError("watch_format must be a string or null.")
+
+
+NormalizedWatchFormat = Annotated[WatchFormat | None, BeforeValidator(_validate_watch_format)]
 
 
 class LogWatchRequestDTO(BaseModel):
@@ -20,7 +31,7 @@ class LogWatchRequestDTO(BaseModel):
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = Field(
+    watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
     watched_with: list[str] | None = None
@@ -35,7 +46,7 @@ class EditWatchRequestDTO(BaseModel):
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool | None = None
-    watch_format: str | None = Field(
+    watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
     watched_with: list[str] | None = None
@@ -49,10 +60,10 @@ class WatchEventDTO(BaseModel):
     id: str
     watched_at: datetime
     rating: int
-    source: str
+    source: WatchSource
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = Field(
+    watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
     watched_with: list[str] = Field(default_factory=list)
@@ -124,12 +135,12 @@ class WatchTileDTO(BaseModel):
     director: str | None = None
     rating: int
     watched_at: datetime
-    source: str
+    source: WatchSource
     watch_number: int
     total_watches: int
     notes: str | None = None
     would_not_rewatch: bool = False
-    watch_format: str | None = Field(
+    watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
     watched_with: list[str] = Field(default_factory=list)
@@ -199,12 +210,12 @@ def serialize_watch_tile(
         director=movie.director,
         rating=watch.rating,
         watched_at=normalize_utc(watch.watched_at),
-        source=watch.source,
+        source=cast(WatchSource, watch.source),
         watch_number=watch_number,
         total_watches=entry.watch_count,
         notes=watch.notes,
         would_not_rewatch=bool(watch.would_not_rewatch),
-        watch_format=watch.watch_format,
+        watch_format=cast(WatchFormat | None, watch.watch_format),
         watched_with=list(watch.watched_with or []),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
@@ -244,10 +255,10 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
                 id=w.id,
                 watched_at=normalize_utc(w.watched_at),
                 rating=w.rating,
-                source=w.source,
+                source=cast(WatchSource, w.source),
                 notes=w.notes,
                 would_not_rewatch=bool(w.would_not_rewatch),
-                watch_format=w.watch_format,
+                watch_format=cast(WatchFormat | None, w.watch_format),
                 watched_with=list(w.watched_with or []),
             )
             for w in ordered_watches
@@ -294,10 +305,10 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
                 id=w.id,
                 watched_at=normalize_utc(w.watched_at),
                 rating=w.rating,
-                source=w.source,
+                source=cast(WatchSource, w.source),
                 notes=w.notes,
                 would_not_rewatch=bool(w.would_not_rewatch),
-                watch_format=w.watch_format,
+                watch_format=cast(WatchFormat | None, w.watch_format),
                 watched_with=list(w.watched_with or []),
             )
             for w in ordered_watches

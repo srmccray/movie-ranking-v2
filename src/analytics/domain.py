@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
+
+from core.time import utc_date
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,9 +23,7 @@ class WatchAnalyticsSample:
     @property
     def watched_date(self) -> date:
         """Return UTC calendar date of the watch."""
-        dt = self.watched_at
-        utc_dt = dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
-        return utc_dt.date()
+        return utc_date(self.watched_at)
 
 
 @dataclass(frozen=True, slots=True)

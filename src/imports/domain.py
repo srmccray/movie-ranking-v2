@@ -5,8 +5,10 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from difflib import SequenceMatcher
+
+from core.time import normalize_utc as normalize_utc_dt
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,13 +30,6 @@ class V1RankingRecord:
     tmdb_id: int
     rating: int
     rated_at: datetime
-
-
-def normalize_utc_dt(value: datetime) -> datetime:
-    """Normalize a datetime into timezone-aware UTC."""
-    if value.tzinfo is None:
-        return value.replace(tzinfo=UTC)
-    return value.astimezone(UTC)
 
 
 def score_title_match(query_title: str, candidate_title: str) -> float:

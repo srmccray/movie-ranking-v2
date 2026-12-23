@@ -5,10 +5,12 @@ from __future__ import annotations
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, Query, Request, Response
 from identity_client import JWKSClient, JWTVerifier
+from pydantic import BaseModel
 
 from analytics.router import build_analytics_router
 from catalog.fake_adapter import FakeMovieMetadataAdapter
@@ -24,6 +26,15 @@ from core.errors import ServiceUnavailableProblem, register_problem_handlers
 from imports.v1_migration_router import build_v1_migration_router
 from library.models import purge_owner_library
 from library.router import build_library_router
+
+
+class HealthResponseDTO(BaseModel):
+    """Typed response for GET /healthz."""
+
+    status: Literal["ok"]
+    service: str
+    env: str
+    db_checked: bool
 
 
 def _build_metadata_port(
@@ -57,12 +68,21 @@ def create_app(
         transport=identity_http_transport,
     )
     current_principal, current_owner_id = create_auth_dependencies(jwt_verifier)
+    identity_http_client = httpx.AsyncClient(
+        transport=identity_http_transport,
+        base_url=runtime_settings.identity_issuer.rstrip("/"),
+        timeout=10.0,
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         try:
             yield
         finally:
+            aclose = getattr(app.state.movie_metadata_port, "aclose", None)
+            if callable(aclose):
+                await aclose()
+            await identity_http_client.aclose()
             await engine.dispose()
 
     app = FastAPI(
@@ -74,6 +94,7 @@ def create_app(
     app.state.engine = engine
     app.state.sessionmaker = session_factory
     app.state.identity_http_transport = identity_http_transport
+    app.state.identity_http_client = identity_http_client
     app.state.movie_metadata_port = _build_metadata_port(runtime_settings, movie_metadata_port)
     app.state.current_principal_dep = current_principal
     app.state.current_owner_id_dep = current_owner_id
@@ -93,21 +114,21 @@ def create_app(
         response.headers["X-Request-ID"] = req_id
         return response
 
-    @app.get("/healthz", tags=["system"])
+    @app.get("/healthz", tags=["system"], response_model=HealthResponseDTO)
     async def healthz(
         request: Request,
         check_db: bool = Query(default=False),
-    ) -> dict[str, object]:
+    ) -> HealthResponseDTO:
         if check_db:
             async with request.app.state.sessionmaker() as session:
                 if not await check_db_ready(session):
                     raise ServiceUnavailableProblem("Database readiness probe failed.")
-        return {
-            "status": "ok",
-            "service": "movie-ranking-v2",
-            "env": runtime_settings.app_env,
-            "db_checked": check_db,
-        }
+        return HealthResponseDTO(
+            status="ok",
+            service="movie-ranking-v2",
+            env=runtime_settings.app_env,
+            db_checked=check_db,
+        )
 
     app.include_router(build_auth_bff_router(runtime_settings, jwt_verifier, current_principal))
     app.include_router(build_webhook_router(runtime_settings))
