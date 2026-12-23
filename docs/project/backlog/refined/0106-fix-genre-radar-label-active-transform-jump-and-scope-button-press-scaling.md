@@ -1,7 +1,7 @@
 ---
 id: '0106'
 title: "Fix GenreRadarChart label active transform jump and scope global button press scaling"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Sam
 target_bc: web

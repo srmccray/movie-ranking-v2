@@ -82,4 +82,4 @@ component: web
 - [`TASK-0101`: Pin LogWatchModal header/footer, compact mobile header lockup, and keyboard-safe scroll](../../backlog/complete/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
 - [`TASK-0102`: Convert LogWatchModal to unified DrawerShell flyout, in-drawer rewatch push, and mobile visualViewport sheet](../../backlog/complete/0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet.md)
 - [`TASK-0104`: Add AnimatedAccordion fold keyframes, flex-gap compensation, and remove lingering compact editor divider](../../backlog/complete/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
-- [`TASK-0105`: Add opacity fade and ease-in exit curve to Account popover and transient bars](../../backlog/proposed/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
+- [`TASK-0105`: Add opacity fade and ease-in exit curve to Account popover and transient bars](../../backlog/refined/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
