@@ -40,7 +40,7 @@ REQUIRED_DEPLOY_ACTIONS: tuple[str, ...] = (
 )
 
 _REPLACEMENT_RE = re.compile(
-    r"requires replacement|\[-\].*AWS::|destroy and recreate",
+    r"requires replacement|^\s*\[-\]\s+AWS::|destroy and recreate",
     re.IGNORECASE,
 )
 

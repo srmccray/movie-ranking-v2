@@ -122,6 +122,7 @@ def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: P
     assert (
         detect_cdk_diff_replacements(
             "[-] AWS::Lambda::Version ApiFunctionCurrentVersion123 destroy\n"
+            "│ ├─ [-] 939189546140.dkr.ecr.us-east-1.${AWS::URLSuffix}/repo:tag\n"
         )
         == []
     )
