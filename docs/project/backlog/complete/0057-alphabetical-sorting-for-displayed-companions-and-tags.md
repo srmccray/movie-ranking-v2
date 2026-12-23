@@ -1,7 +1,10 @@
 ---
 id: '0057'
 title: "Sort displayed tags and Watched with companion pills alphabetically on Detailed Feed cards (and consistently across Compact List & MovieDetailDrawer)"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#86"
 created: 2026-12-22
 persona: Sam
 target_bc: web

@@ -1,7 +1,10 @@
 ---
 id: '0054'
 title: "Expand Analytics drill-down flyout to Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#89"
 created: 2026-12-22
 persona: Sam
 target_bc: analytics

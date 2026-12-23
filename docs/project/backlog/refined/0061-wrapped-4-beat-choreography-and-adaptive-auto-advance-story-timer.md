@@ -1,7 +1,7 @@
 ---
 id: '0061'
 title: "Add Wrapped 4-beat chapter choreography (backdrop drift, hero count-up, fanning posters, #3->#2->#1 podium rise) and WCAG 2.2.2 adaptive auto-advance story timer"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web

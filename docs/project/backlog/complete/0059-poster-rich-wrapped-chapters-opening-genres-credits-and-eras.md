@@ -1,7 +1,10 @@
 ---
 id: '0059'
 title: "Add poster storytelling across Wrapped Slides 1–4 (First/Latest bookends & mosaic, genre poster fan & row thumbnails, director/cast filmography posters, and Era/Superlative poster cards)"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#91"
 created: 2026-12-22
 persona: Quinn
 target_bc: analytics

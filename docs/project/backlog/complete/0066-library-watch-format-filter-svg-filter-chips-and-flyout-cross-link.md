@@ -1,7 +1,10 @@
 ---
 id: '0066'
 title: "Add watch_format filtering to GET /api/v1/library/watches, SVG format filter chips in LibraryFilterModal, active filter pills, and flyout cross-linking"
-status: Refined
+status: Complete
+completed: 2026-12-22
+prs:
+  - "#88"
 created: 2026-12-22
 persona: Sam
 target_bc: library
