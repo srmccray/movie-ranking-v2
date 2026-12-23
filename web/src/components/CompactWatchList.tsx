@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { api, BulkEditWatchesPayload, WatchTile } from "../api/client";
+import type { BulkEditWatchesPayload, EditWatchPayload, WatchTile } from "../api/client";
 import { BulkWatchActionBar } from "./BulkWatchActionBar";
 import { CompactWatchRow } from "./CompactWatchRow";
 
@@ -10,7 +10,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onBulkPatchWatches?: (payload: BulkEditWatchesPayload) => Promise<void>;
   onRefresh: () => Promise<void>;

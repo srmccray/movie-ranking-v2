@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
+import type { NavTabKey } from "./constants";
+import { applyDrilldownToWatchFilters } from "./utils/drilldownFilters";
 import { AmbientBackdrop } from "./components/AmbientBackdrop";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
@@ -13,15 +15,14 @@ import { useBackdropTheme } from "./hooks/useBackdropTheme";
 import { useTheme } from "./hooks/useTheme";
 import { useWatchFeed } from "./hooks/useWatchFeed";
 
-type TabKey = "movies" | "analytics" | "wrapped";
-
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [me, setMe] = useState<MeResponse | null>(null);
-  const [tab, setTab] = useState<TabKey>("movies");
+  const [tab, setTab] = useState<NavTabKey>("movies");
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const { preference: themePreference, setTheme } = useTheme();
 
   const {
@@ -184,7 +185,10 @@ export function App() {
         <div key={tab} className="view-stage">
           {tab === "movies" && (
             <div className="movies-page-stack">
-              <InlineAddMoviePanel onSaved={() => refreshCurrent()} />
+              <InlineAddMoviePanel
+                searchInputRef={searchInputRef}
+                onSaved={() => refreshCurrent()}
+              />
               <LibraryView
                 pageData={feedPage}
                 loading={loadingLib}
@@ -210,24 +214,9 @@ export function App() {
           {tab === "analytics" && (
             <AnalyticsView
               onOpenInMovies={(kind, value) => {
-                const kindKey: string = kind;
-                if (kindKey === "genre") {
-                  applyFilters({ ...filters, genre_id: Number(value) });
-                  setTab("movies");
-                } else if (kindKey === "tag") {
-                  applyFilters({ ...filters, tag: value });
-                  setTab("movies");
-                } else if (kindKey === "format") {
-                  applyFilters({
-                    ...filters,
-                    watch_format: value as "theater" | "home" | "airplane",
-                  });
-                  setTab("movies");
-                } else if (kindKey === "rating") {
-                  applyFilters({ ...filters, rating: Number(value), min_rating: undefined });
-                  setTab("movies");
-                } else if (kindKey === "companion" && value !== "__solo__") {
-                  applyFilters({ ...filters, watched_with: value });
+                const next = applyDrilldownToWatchFilters(filters, kind, value);
+                if (next) {
+                  applyFilters(next);
                   setTab("movies");
                 }
               }}
@@ -239,14 +228,12 @@ export function App() {
 
       <BottomNav
         tab={tab}
-        showWrapped
         onSelectTab={setTab}
         onQuickLog={() => {
           setTab("movies");
           window.setTimeout(() => {
-            const combo = document.querySelector<HTMLInputElement>('input[role="combobox"]');
-            combo?.focus();
-            combo?.scrollIntoView({ behavior: "smooth", block: "center" });
+            searchInputRef.current?.focus();
+            searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
           }, 0);
         }}
       />

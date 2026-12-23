@@ -1,18 +1,13 @@
-import { useEffect, useState } from "react";
-import { api, type LibraryVocabulary } from "../api/client";
+import type { EditWatchPayload, LogWatchPayload, WatchTile } from "../api/client";
+import { WATCH_FORMATS, type WatchFormatKey } from "../constants";
+import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TokenPillInput } from "./TokenPillInput";
 import { WatchFormatIcon } from "./WatchFormatIcon";
-
-export const WATCH_FORMATS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: "theater", label: "Theater" },
-  { value: "home", label: "Home" },
-  { value: "airplane", label: "Airplane" },
-];
 
 export type WatchEnrichmentDraft = {
   notes: string;
   wouldNotRewatch: boolean;
-  watchFormat: string;
+  watchFormat: WatchFormatKey | "";
   isFavorite: boolean;
   tagsText: string;
   watchedWithText: string;
@@ -52,23 +47,46 @@ export function parseWatchedWithInput(watchedWithText: string): string[] {
   return out;
 }
 
-export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Props) {
-  const [vocab, setVocab] = useState<LibraryVocabulary>({ tags: [], watched_with: [] });
+export function makeEnrichmentDraft(tile: WatchTile): WatchEnrichmentDraft {
+  return {
+    notes: tile.notes ?? "",
+    wouldNotRewatch: Boolean(tile.would_not_rewatch),
+    watchFormat: tile.watch_format ?? "",
+    isFavorite: Boolean(tile.is_favorite),
+    tagsText: sortPillsAlphabetically(tile.tags).join(", "),
+    watchedWithText: sortPillsAlphabetically(tile.watched_with).join(", "),
+  };
+}
 
-  useEffect(() => {
-    let active = true;
-    api
-      .getVocabulary()
-      .then((data) => {
-        if (active) setVocab(data);
-      })
-      .catch(() => {
-        // Non-blocking: freeform entry still works if vocabulary fetch fails
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+export function draftToWatchPayload(draft: WatchEnrichmentDraft): EditWatchPayload {
+  return {
+    notes: draft.notes.trim() || null,
+    would_not_rewatch: draft.wouldNotRewatch,
+    watch_format: draft.watchFormat || null,
+    is_favorite: draft.isFavorite,
+    tags: parseTagsInput(draft.tagsText),
+    watched_with: parseWatchedWithInput(draft.watchedWithText),
+  };
+}
+
+export function applyDraftToLogWatchPayload(
+  base: { tmdb_id: number; rating: number; watched_at: string },
+  draft: WatchEnrichmentDraft,
+): LogWatchPayload {
+  const payload: LogWatchPayload = { ...base };
+  if (draft.watchFormat) payload.watch_format = draft.watchFormat;
+  if (draft.notes.trim()) payload.notes = draft.notes.trim();
+  if (draft.wouldNotRewatch) payload.would_not_rewatch = true;
+  if (draft.isFavorite) payload.is_favorite = true;
+  const parsedTags = parseTagsInput(draft.tagsText);
+  if (parsedTags.length > 0) payload.tags = parsedTags;
+  const parsedWatchedWith = parseWatchedWithInput(draft.watchedWithText);
+  if (parsedWatchedWith.length > 0) payload.watched_with = parsedWatchedWith;
+  return payload;
+}
+
+export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Props) {
+  const vocab = useLibraryVocabulary();
 
   return (
     <div className="enrichment-panel">

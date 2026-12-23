@@ -90,7 +90,7 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
 
   // 4c. Filter watched library, Pattern A Filters modal & Pick a Rewatch
   await page.getByRole("button", { name: /^Filters$/i }).click();
-  await expect(page.getByRole("dialog", { name: /Advanced library filters/i })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /Filter Watched Library/i })).toBeVisible();
   await expectAccessible(page, "advanced library filters modal open");
   await page.getByRole("button", { name: "Close filters" }).click();
 

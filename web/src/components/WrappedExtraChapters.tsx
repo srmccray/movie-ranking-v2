@@ -1,5 +1,7 @@
 import type { WrappedResponse } from "../api/client";
+import { wrappedShowcaseCountClass } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
+import { WrappedMovieSpotlight } from "./WrappedStageVisuals";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -64,42 +66,26 @@ export function WrappedExtraChapterSlide({
         </div>
         <div className="wrapped-era-stack">
           {rhy.marathon_day && (
-            <div className="wrapped-spotlight-card">
-              <div className="wrapped-bookend-meta">
-                <span className="wrapped-bookend-tag">Marathon Day · {rhy.marathon_day.date}</span>
-                <strong>
-                  {rhy.marathon_day.watch_count} films ({rhy.marathon_day.total_minutes}m)
-                </strong>
-              </div>
-            </div>
+            <WrappedMovieSpotlight
+              tag={`Marathon Day · ${rhy.marathon_day.date}`}
+              title={`${rhy.marathon_day.watch_count} films (${rhy.marathon_day.total_minutes}m)`}
+            />
           )}
           {rhy.longest_movie && (
-            <div className="wrapped-spotlight-card">
-              <PosterArtwork
-                posterUrl={rhy.longest_movie.poster_url}
-                title={rhy.longest_movie.title}
-                size="sm"
-              />
-              <div className="wrapped-bookend-meta">
-                <span className="wrapped-bookend-tag">Longest Watch</span>
-                <strong>{rhy.longest_movie.title}</strong>
-                <span className="muted">{rhy.longest_movie.metric_label}</span>
-              </div>
-            </div>
+            <WrappedMovieSpotlight
+              tag="Longest Watch"
+              title={rhy.longest_movie.title}
+              meta={rhy.longest_movie.metric_label}
+              posterUrl={rhy.longest_movie.poster_url}
+            />
           )}
           {rhy.shortest_movie && (
-            <div className="wrapped-spotlight-card">
-              <PosterArtwork
-                posterUrl={rhy.shortest_movie.poster_url}
-                title={rhy.shortest_movie.title}
-                size="sm"
-              />
-              <div className="wrapped-bookend-meta">
-                <span className="wrapped-bookend-tag">Quickest Watch</span>
-                <strong>{rhy.shortest_movie.title}</strong>
-                <span className="muted">{rhy.shortest_movie.metric_label}</span>
-              </div>
-            </div>
+            <WrappedMovieSpotlight
+              tag="Quickest Watch"
+              title={rhy.shortest_movie.title}
+              meta={rhy.shortest_movie.metric_label}
+              posterUrl={rhy.shortest_movie.poster_url}
+            />
           )}
         </div>
       </div>
@@ -108,12 +94,7 @@ export function WrappedExtraChapterSlide({
 
   if (slideId === "hits" && report.hits) {
     const hits = report.hits;
-    const countCls =
-      hits.movies.length <= 2
-        ? "is-count-sm"
-        : hits.movies.length <= 4
-          ? "is-count-md"
-          : "is-count-lg";
+    const countCls = wrappedShowcaseCountClass(hits.movies.length);
     return (
       <div className="wrapped-showcase-center">
         <div className="wrapped-showcase-head">
@@ -137,12 +118,7 @@ export function WrappedExtraChapterSlide({
 
   if (slideId === "duds" && report.duds) {
     const duds = report.duds;
-    const countCls =
-      duds.movies.length <= 2
-        ? "is-count-sm"
-        : duds.movies.length <= 4
-          ? "is-count-md"
-          : "is-count-lg";
+    const countCls = wrappedShowcaseCountClass(duds.movies.length);
     return (
       <div className="wrapped-showcase-center">
         <div className="wrapped-showcase-head">
@@ -180,32 +156,22 @@ export function WrappedExtraChapterSlide({
         </div>
         <div className="wrapped-versus-grid">
           {ht.underrated_gem && (
-            <div className="wrapped-versus-card">
-              <PosterArtwork
-                posterUrl={ht.underrated_gem.poster_url}
-                title={ht.underrated_gem.title}
-                size="md"
-              />
-              <div className="wrapped-bookend-meta">
-                <span className="wrapped-bookend-tag">Biggest Champion</span>
-                <strong>{ht.underrated_gem.title}</strong>
-                <span className="muted">{ht.underrated_gem.metric_label}</span>
-              </div>
-            </div>
+            <WrappedMovieSpotlight
+              variant="versus"
+              tag="Biggest Champion"
+              title={ht.underrated_gem.title}
+              meta={ht.underrated_gem.metric_label}
+              posterUrl={ht.underrated_gem.poster_url}
+            />
           )}
           {ht.hot_take && (
-            <div className="wrapped-versus-card">
-              <PosterArtwork
-                posterUrl={ht.hot_take.poster_url}
-                title={ht.hot_take.title}
-                size="md"
-              />
-              <div className="wrapped-bookend-meta">
-                <span className="wrapped-bookend-tag">Toughest Hot Take</span>
-                <strong>{ht.hot_take.title}</strong>
-                <span className="muted">{ht.hot_take.metric_label}</span>
-              </div>
-            </div>
+            <WrappedMovieSpotlight
+              variant="versus"
+              tag="Toughest Hot Take"
+              title={ht.hot_take.title}
+              meta={ht.hot_take.metric_label}
+              posterUrl={ht.hot_take.poster_url}
+            />
           )}
         </div>
       </div>

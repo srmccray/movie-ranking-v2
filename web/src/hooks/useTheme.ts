@@ -44,7 +44,7 @@ export function useTheme() {
     getStoredThemePreference(),
   );
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme(getStoredThemePreference()),
+    resolveTheme(preference),
   );
 
   const setTheme = useCallback((next: ThemePreference) => {

@@ -291,4 +291,75 @@ describe("Low-Friction Watch Enrichment, Tags & Favorites (US-0030)", () => {
       expect(chip.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
   });
+
+  it("preserves entered details when collapsing the details accordion before Save Watch (TASK-0079)", async () => {
+    const user = userEvent.setup();
+    let postedBody: Record<string, unknown> | null = null;
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/auth/me")) {
+        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      }
+      if (url.startsWith("/api/v1/movies/search?")) {
+        return mockJsonResponse({
+          results: [
+            {
+              tmdb_id: 693134,
+              title: "Dune: Part Two",
+              year: 2024,
+              poster_url: null,
+              genre_names: ["Science Fiction"],
+              watch_count: 0,
+            },
+          ],
+        });
+      }
+      if (url === "/api/v1/library/watches" && init?.method === "POST") {
+        postedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return mockJsonResponse({
+          id: "ent_1",
+          movie_id: "mov_1",
+          tmdb_id: 693134,
+          title: "Dune: Part Two",
+          year: 2024,
+          current_rating: 5,
+          watch_count: 1,
+          is_favorite: true,
+          tags: ["imax-night"],
+          watches: [],
+        });
+      }
+      if (url.startsWith("/api/v1/library/watches?")) {
+        return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });
+      }
+      return mockJsonResponse({ tags: [], watched_with: [] });
+    });
+
+    render(<App />);
+    const search = await screen.findByRole("combobox", { name: /Search movies to add/i });
+    await user.type(search, "Dune");
+    await user.click(await screen.findByRole("option", { name: /Dune: Part Two/i }));
+    await user.click(screen.getByRole("radio", { name: "5 stars" }));
+    await user.click(screen.getByRole("button", { name: /\+ Add details/i }));
+    await user.click(screen.getByRole("button", { name: /Mark Favorite/i }));
+    await user.click(screen.getByRole("checkbox", { name: /One & Done/i }));
+    await user.type(screen.getByLabelText(/Watched with/i), "Alice");
+    await user.type(screen.getByLabelText(/^Tags/i), "imax-night");
+    await user.type(screen.getByPlaceholderText(/Optional thoughts/i), "Great sound");
+    await user.click(screen.getByRole("button", { name: /Hide details/i }));
+    await user.click(screen.getByRole("button", { name: /Save Watch/i }));
+
+    await waitFor(() => expect(postedBody).not.toBeNull());
+    expect(postedBody).toMatchObject({
+      tmdb_id: 693134,
+      rating: 5,
+      watch_format: "home",
+      is_favorite: true,
+      would_not_rewatch: true,
+      watched_with: ["Alice"],
+      tags: ["imax-night"],
+      notes: "Great sound",
+    });
+  });
 });

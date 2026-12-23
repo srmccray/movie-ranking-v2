@@ -1,14 +1,13 @@
-import { useState } from "react";
-import { api, type WatchTile } from "../api/client";
+import { useEffect, useState } from "react";
+import { api, type EditWatchPayload, type WatchTile } from "../api/client";
 import { LoadingSpinner } from "./LoadingSpinner";
-import { WatchFormatBadge } from "./WatchFormatIcon";
 import {
   WatchEnrichmentFields,
-  parseTagsInput,
-  parseWatchedWithInput,
-  sortPillsAlphabetically,
+  draftToWatchPayload,
+  makeEnrichmentDraft,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
+import { WatchPillsRow } from "./WatchPillsRow";
 
 type Props = {
   tile: WatchTile;
@@ -17,7 +16,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onError: (msg: string) => void;
 };
@@ -25,26 +24,18 @@ type Props = {
 export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onError }: Props) {
   const [editing, setEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => ({
-    notes: tile.notes ?? "",
-    wouldNotRewatch: Boolean(tile.would_not_rewatch),
-    watchFormat: tile.watch_format ?? "",
-    isFavorite: Boolean(tile.is_favorite),
-    tagsText: (tile.tags ?? []).join(", "),
-    watchedWithText: (tile.watched_with ?? []).join(", "),
-  }));
+  const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeEnrichmentDraft(tile));
+
+  useEffect(() => {
+    if (!editing) {
+      setDraft(makeEnrichmentDraft(tile));
+    }
+  }, [tile, editing]);
 
   async function handleSave() {
     setSubmitting(true);
     try {
-      const payload = {
-        notes: draft.notes.trim() || null,
-        would_not_rewatch: draft.wouldNotRewatch,
-        watch_format: draft.watchFormat || null,
-        is_favorite: draft.isFavorite,
-        tags: parseTagsInput(draft.tagsText),
-        watched_with: parseWatchedWithInput(draft.watchedWithText),
-      };
+      const payload = draftToWatchPayload(draft);
       if (onPatchWatch) {
         await onPatchWatch(tile.watch_id, tile.entry_id, payload);
       } else {
@@ -62,31 +53,18 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
   return (
     <div className="card-enrichment-block">
       <div className="header-actions">
-        <WatchFormatBadge format={tile.watch_format} />
-        {tile.would_not_rewatch && <span className="badge one-done-pill">One &amp; Done</span>}
-        {sortPillsAlphabetically(tile.tags).map((t) => (
-          <span key={t} className="badge tag-pill">
-            #{t}
-          </span>
-        ))}
-        {sortPillsAlphabetically(tile.watched_with).map((person) => (
-          <span key={person} className="badge companion-pill">
-            👤 {person}
-          </span>
-        ))}
+        <WatchPillsRow
+          watchFormat={tile.watch_format}
+          wouldNotRewatch={tile.would_not_rewatch}
+          tags={tile.tags}
+          watchedWith={tile.watched_with}
+        />
         <button
           type="button"
           className="btn-link"
           disabled={saving || submitting}
           onClick={() => {
-            setDraft({
-              notes: tile.notes ?? "",
-              wouldNotRewatch: Boolean(tile.would_not_rewatch),
-              watchFormat: tile.watch_format ?? "",
-              isFavorite: Boolean(tile.is_favorite),
-              tagsText: (tile.tags ?? []).join(", "),
-              watchedWithText: (tile.watched_with ?? []).join(", "),
-            });
+            setDraft(makeEnrichmentDraft(tile));
             setEditing((prev) => !prev);
           }}
         >

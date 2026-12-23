@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "../constants";
 
 const OPENING_DURATION_MS = 6000;
 const CHAPTER_DURATION_MS = 7500;
 const HOLD_THRESHOLD_MS = 200;
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /**
  * Adaptive chapter duration in milliseconds.

@@ -1,0 +1,39 @@
+import type { components } from "./api/schema.generated";
+
+export type NavTabKey = "movies" | "analytics" | "wrapped";
+
+export const NAV_TABS: ReadonlyArray<{ key: NavTabKey; label: string }> = [
+  { key: "movies", label: "Movies" },
+  { key: "analytics", label: "Analytics" },
+  { key: "wrapped", label: "Wrapped" },
+];
+
+export type WatchFormatKey = NonNullable<
+  components["schemas"]["EditWatchRequestDTO"]["watch_format"]
+>;
+
+export const WATCH_FORMATS: ReadonlyArray<{ value: WatchFormatKey; label: string }> = [
+  { value: "theater", label: "Theater" },
+  { value: "home", label: "Home" },
+  { value: "airplane", label: "Airplane" },
+];
+
+export const WATCH_FEED_PAGE_SIZE = 12;
+
+export function formatRuntime(minutes: number | null | undefined): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+}
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "AbortError";
+}

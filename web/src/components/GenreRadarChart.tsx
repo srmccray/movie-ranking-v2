@@ -9,9 +9,11 @@ import {
   getMetricMax,
   getMetricValue,
   polarToCartesian,
+  radiiToPolygonPoints,
   type GenreDatum,
   type RadarMetric,
 } from "../utils/genreRadar";
+import { AnalyticsBarRow } from "./AnalyticsPrimitives";
 
 type Props = {
   genres: GenreDatum[];
@@ -39,14 +41,8 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
   const sides = axes.length;
   const angleStep = 360 / sides;
   const dataPoints = useMemo(
-    () =>
-      axes
-        .map((_, idx) => {
-          const { x, y } = polarToCartesian(idx * angleStep, animatedRadii[idx] ?? 0);
-          return `${x},${y}`;
-        })
-        .join(" "),
-    [axes, angleStep, animatedRadii],
+    () => radiiToPolygonPoints(axes.map((_, idx) => animatedRadii[idx] ?? 0)),
+    [axes, animatedRadii],
   );
   const metricLabel = metric === "count" ? "Watch Count" : "Average Rating";
 
@@ -202,35 +198,16 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
         <div className="genre-bars-list" role="group" aria-label="Genres ordered by watch count">
           {genres.slice(0, 6).map((g) => {
             const pct = totalWatches > 0 ? Math.round((g.watch_count / totalWatches) * 100) : 0;
-            if (onSelectGenre) {
-              return (
-                <button
-                  key={g.genre_id}
-                  type="button"
-                  className="genre-bar-btn"
-                  aria-label={`Inspect ${g.genre_name} films`}
-                  onClick={(e) => onSelectGenre(g.genre_id, e.currentTarget)}
-                >
-                  <span>{g.genre_name}</span>
-                  <div className="bar-track">
-                    <div className="bar-fill" style={{ width: `${Math.max(6, pct)}%` }} />
-                  </div>
-                  <span className="muted">
-                    {g.watch_count} · {g.average_rating.toFixed(1)} ★
-                  </span>
-                </button>
-              );
-            }
             return (
-              <div key={g.genre_id} className="genre-bar-btn">
-                <span>{g.genre_name}</span>
-                <div className="bar-track">
-                  <div className="bar-fill" style={{ width: `${Math.max(6, pct)}%` }} />
-                </div>
-                <span className="muted">
-                  {g.watch_count} · {g.average_rating.toFixed(1)} ★
-                </span>
-              </div>
+              <AnalyticsBarRow
+                key={g.genre_id}
+                variant="genre"
+                label={g.genre_name}
+                fillPct={Math.max(6, pct)}
+                meta={`${g.watch_count} · ${g.average_rating.toFixed(1)} ★`}
+                ariaLabel={`Inspect ${g.genre_name} films`}
+                onClick={onSelectGenre ? (el) => onSelectGenre(g.genre_id, el) : undefined}
+              />
             );
           })}
         </div>

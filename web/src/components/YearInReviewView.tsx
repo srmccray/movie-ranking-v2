@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type WrappedResponse } from "../api/client";
 import { useWrappedStoryTimer } from "../hooks/useWrappedStoryTimer";
 import { downloadWrappedSummaryCard } from "../utils/wrappedCanvas";
+import { formatWrappedPeriodLabel } from "../utils/wrappedHelpers";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { WrappedDeckControls } from "./WrappedDeckControls";
 import { WrappedSlideCard } from "./WrappedSlideCard";
 import { WrappedBackdropWash } from "./WrappedStageVisuals";
 
@@ -123,10 +125,7 @@ export function YearInReviewView() {
 
   if (!report) return null;
 
-  const periodLabel =
-    report.scope === "all" || report.selected_year === null
-      ? "All-Time Wrapped"
-      : `${report.selected_year} Wrapped`;
+  const periodLabel = formatWrappedPeriodLabel(report);
 
   return (
     <section aria-label="Year in Review Wrapped" className="wrapped-section">
@@ -185,56 +184,22 @@ export function YearInReviewView() {
           >
             <WrappedBackdropWash slideId={slides[safeIdx]} report={report} />
 
-            {slides.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="wrapped-tap-zone wrapped-tap-prev"
-                  aria-label="Edge tap previous"
-                  disabled={safeIdx === 0}
-                  onClick={() => {
-                    if (consumeHoldSuppression()) return;
-                    goPrev();
-                  }}
-                />
-                <button
-                  type="button"
-                  className="wrapped-tap-zone wrapped-tap-next"
-                  aria-label="Edge tap next"
-                  disabled={safeIdx >= slides.length - 1}
-                  onClick={() => {
-                    if (consumeHoldSuppression()) return;
-                    goNext();
-                  }}
-                />
-              </>
-            )}
-
-            <div className="wrapped-stage-inner">
-              <div className="wrapped-progress" role="group" aria-label="Story progress">
-                {slides.map((sId, idx) => {
-                  const isFilled = idx < safeIdx || (idx === safeIdx && durationMs === null);
-                  const isActive = idx === safeIdx && durationMs !== null;
-                  const activeProgress =
-                    isPaused && progress === 0 ? "1.0000" : Math.max(0.1, progress).toFixed(4);
-                  return (
-                    <button
-                      key={sId}
-                      type="button"
-                      className={`wrapped-progress-seg ${isFilled ? "is-filled" : ""} ${isActive ? "is-active" : ""}`.trim()}
-                      style={
-                        isActive
-                          ? ({ "--story-progress": activeProgress } as React.CSSProperties)
-                          : undefined
-                      }
-                      aria-current={idx === safeIdx ? "step" : undefined}
-                      aria-label={`Slide ${idx + 1} of ${slides.length}`}
-                      onClick={() => setSlideIdx(idx)}
-                    />
-                  );
-                })}
-              </div>
-
+            <WrappedDeckControls
+              slides={slides}
+              safeIdx={safeIdx}
+              isPaused={isPaused}
+              progress={progress}
+              durationMs={durationMs}
+              onSelectSlide={setSlideIdx}
+              onPrev={goPrev}
+              onNext={goNext}
+              onTogglePause={togglePause}
+              onReplay={() => {
+                setSlideIdx(0);
+                replayReset();
+              }}
+              consumeHoldSuppression={consumeHoldSuppression}
+            >
               <WrappedSlideCard
                 slideId={slides[safeIdx]}
                 report={report}
@@ -244,49 +209,7 @@ export function YearInReviewView() {
                 downloaded={downloaded}
                 onDownload={handleDownload}
               />
-
-              <div className="wrapped-deck-nav">
-                {safeIdx > 0 ? (
-                  <button type="button" className="btn" onClick={goPrev}>
-                    Previous slide
-                  </button>
-                ) : (
-                  <span className="wrapped-nav-spacer" aria-hidden="true" />
-                )}
-                <div className="header-actions">
-                  <span className="muted">
-                    {safeIdx + 1} / {slides.length}
-                  </span>
-                  {slides.length > 1 && (
-                    <button
-                      type="button"
-                      className="btn btn-chip"
-                      aria-label={isPaused ? "Play story timer" : "Pause story timer"}
-                      aria-pressed={isPaused}
-                      onClick={togglePause}
-                    >
-                      {isPaused ? "▶ Play" : "⏸ Pause"}
-                    </button>
-                  )}
-                </div>
-                {safeIdx < slides.length - 1 ? (
-                  <button type="button" className="btn btn-primary" onClick={goNext}>
-                    Next slide
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      setSlideIdx(0);
-                      replayReset();
-                    }}
-                  >
-                    ↺ Replay
-                  </button>
-                )}
-              </div>
-            </div>
+            </WrappedDeckControls>
           </div>
         </div>
       )}

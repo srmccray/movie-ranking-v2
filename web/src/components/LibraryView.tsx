@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   api,
   type BulkEditWatchesPayload,
+  type EditWatchPayload,
   type LibraryEntry,
-  type MovieDetailResponse,
   type WatchFeedPage,
   type WatchFilters,
+  type WatchSort,
 } from "../api/client";
+import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
+import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { CompactWatchList } from "./CompactWatchList";
 import { LibraryFilterBar } from "./LibraryFilterBar";
+import { LibraryEmptyState, LibraryToolbar, RewatchPickBanner, type LibraryViewMode } from "./LibraryToolbar";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { MovieCard } from "./MovieCard";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { PosterWallGrid } from "./PosterWallGrid";
 
-export type WatchSort = "recent" | "oldest" | "rating" | "title" | "year";
-export type LibraryViewMode = "feed" | "list" | "wall";
+export type { WatchSort, LibraryViewMode };
 
 type Props = {
   pageData: WatchFeedPage | null;
@@ -35,7 +38,7 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onBulkPatchWatches?: (payload: BulkEditWatchesPayload) => Promise<void>;
   onRefresh: () => Promise<void>;
@@ -64,31 +67,15 @@ export function LibraryView({
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [viewMode, setViewMode] = useState<LibraryViewMode>("feed");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [detailData, setDetailData] = useState<MovieDetailResponse | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
-  const [drawerTrigger, setDrawerTrigger] = useState<HTMLElement | null>(null);
-
-  const inspectMovie = useCallback(async (movieId: string, triggerEl: HTMLElement) => {
-    setDrawerTrigger(triggerEl);
-    setDrawerOpen(true);
-    setDetailData(null);
-    setDetailError(null);
-    setDetailLoading(true);
-    try {
-      const detail = await api.getMovieDetail(movieId);
-      setDetailData(detail);
-    } catch (err) {
-      setDetailError(err instanceof Error ? err.message : "Failed to load movie details");
-    } finally {
-      setDetailLoading(false);
-    }
-  }, []);
-
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-  }, []);
+  const {
+    open: drawerOpen,
+    detail: detailData,
+    loading: detailLoading,
+    error: detailError,
+    triggerEl: drawerTrigger,
+    inspectMovie,
+    closeInspector: closeDrawer,
+  } = useMovieDetailInspector();
 
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
 
@@ -122,7 +109,6 @@ export function LibraryView({
   const showFilterBar = Boolean(
     onFiltersChange &&
       onClearFilters &&
-      onPickRewatch &&
       (hasActiveFilters || (pageData && pageData.total > 0)),
   );
 
@@ -137,35 +123,18 @@ export function LibraryView({
             onClearFilters={onClearFilters}
           />
         )}
-        <section className="card" aria-label={hasActiveFilters ? "No matching movies" : "Empty library"}>
-          <h2 className="card-title">
-            {hasActiveFilters ? "No watched movies match your filters" : "Your watch library is empty"}
-          </h2>
-          <p className="muted">
-            {hasActiveFilters
-              ? "Try broadening your search or clearing active rating and genre filters."
-              : "Use the search bar above to find a movie and log your first rating."}
-          </p>
-          {hasActiveFilters && onClearFilters && (
-            <div>
-              <button type="button" className="btn" onClick={onClearFilters}>
-                Clear filters
-              </button>
-            </div>
-          )}
-        </section>
+        <LibraryEmptyState
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={onClearFilters}
+        />
       </section>
     );
   }
 
-  const showBackToTop = pageData.items.length > 12 || pageData.page > 1;
+  const showBackToTop = pageData.items.length > WATCH_FEED_PAGE_SIZE || pageData.page > 1;
 
   function scrollToTop() {
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   return (
@@ -179,103 +148,25 @@ export function LibraryView({
         />
       )}
 
-      {rewatchPick && (
-        <div className="card rewatch-pick-banner" role="region" aria-label="Rewatch suggestion">
-          <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
-            <div>
-              <strong>Tonight&apos;s Rewatch Pick:</strong>{" "}
-              <button
-                type="button"
-                className="btn-link"
-                onClick={(e) => void inspectMovie(rewatchPick.movie_id, e.currentTarget)}
-              >
-                {rewatchPick.title}
-              </button>
-              {rewatchPick.year ? ` (${rewatchPick.year})` : ""} ·{" "}
-              <span className="rating-pill">{rewatchPick.current_rating} ★</span>
-            </div>
-            {onDismissRewatchPick && (
-              <button type="button" className="btn" onClick={onDismissRewatchPick}>
-                Dismiss
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {rewatchPickError && (
-        <div className="error-banner" role="status">
-          {rewatchPickError}
-        </div>
-      )}
+      <RewatchPickBanner
+        rewatchPick={rewatchPick}
+        rewatchPickError={rewatchPickError}
+        onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+        onDismiss={onDismissRewatchPick}
+      />
 
       <div>
-        <div className="section-header">
-          <div className="header-actions">
-            <h2 className="section-title">
-              Recently Watched <span className="muted">({pageData.total})</span>
-            </h2>
-            {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
-          </div>
-          <div className="header-actions">
-            {onPickRewatch && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={pickingRewatch}
-                onClick={() => void onPickRewatch()}
-              >
-                {pickingRewatch ? (
-                  <LoadingSpinner size="sm" label="Picking..." inline />
-                ) : (
-                  "Pick a Rewatch"
-                )}
-              </button>
-            )}
-
-            <div className="view-mode-toggle" role="group" aria-label="Library view mode">
-              <button
-                type="button"
-                className={`btn btn-chip ${viewMode === "feed" ? "btn-active" : ""}`}
-                aria-pressed={viewMode === "feed"}
-                onClick={() => setViewMode("feed")}
-              >
-                Detailed Feed
-              </button>
-              <button
-                type="button"
-                className={`btn btn-chip ${viewMode === "list" ? "btn-active" : ""}`}
-                aria-pressed={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-              >
-                Compact List
-              </button>
-              <button
-                type="button"
-                className={`btn btn-chip ${viewMode === "wall" ? "btn-active" : ""}`}
-                aria-pressed={viewMode === "wall"}
-                onClick={() => setViewMode("wall")}
-              >
-                Poster Wall
-              </button>
-            </div>
-
-            <label className="sort-control">
-              <span className="muted">Sort by</span>
-              <select
-                className="input"
-                value={sort}
-                onChange={(e) => onSortChange(e.target.value as WatchSort)}
-              >
-                <option value="recent">Recent Watches</option>
-                <option value="oldest">Oldest Watches</option>
-                <option value="rating">Highest Rated</option>
-                <option value="title">Title (A–Z)</option>
-                <option value="year">Release Year</option>
-              </select>
-            </label>
-          </div>
-        </div>
+        <LibraryToolbar
+          total={pageData.total}
+          loading={loading}
+          sort={sort}
+          hasActiveFilters={hasActiveFilters}
+          viewMode={viewMode}
+          pickingRewatch={pickingRewatch}
+          onSortChange={onSortChange}
+          onViewModeChange={setViewMode}
+          onPickRewatch={onPickRewatch}
+        />
 
         <div key={viewMode} className="library-feed-stage">
           {viewMode === "wall" ? (
@@ -318,17 +209,8 @@ export function LibraryView({
 
           <div className="header-actions">
             {hasMore && onLoadMore && (
-              <button
-                type="button"
-                className="btn"
-                disabled={loadingMore}
-                onClick={() => void onLoadMore()}
-              >
-                {loadingMore ? (
-                  <LoadingSpinner size="sm" label="Loading more watches..." inline />
-                ) : (
-                  "Load more watches"
-                )}
+              <button type="button" className="btn" disabled={loadingMore} onClick={() => void onLoadMore()}>
+                {loadingMore ? <LoadingSpinner size="sm" label="Loading more watches..." inline /> : "Load more watches"}
               </button>
             )}
             {showBackToTop && (

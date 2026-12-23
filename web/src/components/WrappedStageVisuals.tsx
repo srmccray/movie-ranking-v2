@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WrappedResponse } from "../api/client";
+import { radiiToPolygonPoints } from "../utils/genreRadar";
+import { orderPodiumDisplay } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
@@ -82,12 +84,8 @@ export function WrappedGenreAuraSvg({ genres }: { genres: WrappedResponse["genre
   const cy = 80;
   const maxR = 54;
 
-  const points = items.map((g, idx) => {
-    const angle = (Math.PI * 2 * idx) / items.length - Math.PI / 2;
-    const ratio = 0.28 + 0.72 * (g.watch_count / maxWatches);
-    const r = maxR * ratio;
-    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
-  });
+  const radii = items.map((g) => maxR * (0.28 + 0.72 * (g.watch_count / maxWatches)));
+  const points = radiiToPolygonPoints(radii, cx);
 
   return (
     <div className="wrapped-genre-aura-box">
@@ -111,7 +109,7 @@ export function WrappedGenreAuraSvg({ genres }: { genres: WrappedResponse["genre
         ))}
         {items.length >= 3 ? (
           <polygon
-            points={points.join(" ")}
+            points={points}
             fill="rgba(45, 212, 191, 0.30)"
             stroke="#5eead4"
             strokeWidth="2"
@@ -127,6 +125,41 @@ export function WrappedGenreAuraSvg({ genres }: { genres: WrappedResponse["genre
           />
         )}
       </svg>
+    </div>
+  );
+}
+
+export function WrappedMovieSpotlight({
+  tag,
+  title,
+  meta,
+  posterUrl,
+  posterTitle,
+  variant = "spotlight",
+}: {
+  tag: string;
+  title: string;
+  meta?: string;
+  posterUrl?: string | null;
+  posterTitle?: string;
+  variant?: "spotlight" | "versus";
+}) {
+  const isVersus = variant === "versus";
+  const hasPoster = posterUrl !== undefined || posterTitle !== undefined;
+  return (
+    <div className={isVersus ? "wrapped-versus-card" : "wrapped-spotlight-card"}>
+      {hasPoster && (
+        <PosterArtwork
+          posterUrl={posterUrl ?? null}
+          title={posterTitle ?? title}
+          size={isVersus ? "md" : "sm"}
+        />
+      )}
+      <div className="wrapped-bookend-meta">
+        <span className="wrapped-bookend-tag">{tag}</span>
+        <strong>{title}</strong>
+        {meta && <span className="muted">{meta}</span>}
+      </div>
     </div>
   );
 }
@@ -156,32 +189,20 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
       )}
 
       {report.biggest_blockbuster && (
-        <div className="wrapped-spotlight-card">
-          <PosterArtwork
-            posterUrl={report.biggest_blockbuster.poster_url}
-            title={report.biggest_blockbuster.title}
-            size="sm"
-          />
-          <div className="wrapped-bookend-meta">
-            <span className="wrapped-bookend-tag">Biggest Blockbuster</span>
-            <strong>{report.biggest_blockbuster.title}</strong>
-            <span className="muted">{report.biggest_blockbuster.metric_label}</span>
-          </div>
-        </div>
+        <WrappedMovieSpotlight
+          tag="Biggest Blockbuster"
+          title={report.biggest_blockbuster.title}
+          meta={report.biggest_blockbuster.metric_label}
+          posterUrl={report.biggest_blockbuster.poster_url}
+        />
       )}
       {report.hidden_gem && (
-        <div className="wrapped-spotlight-card">
-          <PosterArtwork
-            posterUrl={report.hidden_gem.poster_url}
-            title={report.hidden_gem.title}
-            size="sm"
-          />
-          <div className="wrapped-bookend-meta">
-            <span className="wrapped-bookend-tag">Hidden Gem</span>
-            <strong>{report.hidden_gem.title}</strong>
-            <span className="muted">{report.hidden_gem.metric_label}</span>
-          </div>
-        </div>
+        <WrappedMovieSpotlight
+          tag="Hidden Gem"
+          title={report.hidden_gem.title}
+          meta={report.hidden_gem.metric_label}
+          posterUrl={report.hidden_gem.poster_url}
+        />
       )}
 
       {report.format_breakdown.length > 0 && (
@@ -211,15 +232,7 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
 }
 
 export function WrappedPodiumCollage({ podium }: { podium: WrappedResponse["podium"] }) {
-  const topThree = podium.slice(0, 3);
-  const staggered =
-    topThree.length === 3
-      ? [
-          { movie: topThree[1], rank: 2, cls: "is-second" },
-          { movie: topThree[0], rank: 1, cls: "is-first" },
-          { movie: topThree[2], rank: 3, cls: "is-third" },
-        ]
-      : topThree.map((movie, idx) => ({ movie, rank: idx + 1, cls: idx === 0 ? "is-first" : "" }));
+  const staggered = orderPodiumDisplay(podium);
 
   return (
     <div className="wrapped-podium-stage">

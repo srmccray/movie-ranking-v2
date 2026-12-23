@@ -1,10 +1,9 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import { api, type MovieSearchResult } from "../api/client";
 import { LogWatchModal, type SelectedWatchMovie } from "./LogWatchModal";
 import { MovieAutocomplete } from "./MovieAutocomplete";
 import {
-  parseTagsInput,
-  parseWatchedWithInput,
+  applyDraftToLogWatchPayload,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 
@@ -19,6 +18,7 @@ const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
 
 type Props = {
   onSaved: () => Promise<void>;
+  searchInputRef?: RefObject<HTMLInputElement>;
 };
 
 function todayDateInput(): string {
@@ -35,12 +35,13 @@ function toSelected(movie: MovieSearchResult): SelectedWatchMovie {
     title: movie.title,
     year: movie.year ?? null,
     poster_url: movie.poster_url ?? null,
-    current_rating: movie.current_rating ?? null,
     watch_count: movie.watch_count,
   };
 }
 
-export function InlineAddMoviePanel({ onSaved }: Props) {
+export function InlineAddMoviePanel({ onSaved, searchInputRef }: Props) {
+  const internalInputRef = useRef<HTMLInputElement | null>(null);
+  const activeInputRef = searchInputRef ?? internalInputRef;
   const [selected, setSelected] = useState<SelectedWatchMovie | null>(null);
   const [rating, setRating] = useState<number>(0);
   const [watchDate, setWatchDate] = useState<string>(todayDateInput());
@@ -57,9 +58,6 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
     setShowDetails(false);
     setEnrichment(DEFAULT_NEW_WATCH_ENRICHMENT);
     setError(null);
-    window.setTimeout(() => {
-      document.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus();
-    }, 0);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,23 +66,14 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const payload: Parameters<typeof api.logWatch>[0] = {
-        tmdb_id: selected.tmdb_id,
-        rating,
-        watched_at: `${watchDate}T12:00:00Z`,
-      };
-      if (enrichment.watchFormat) {
-        payload.watch_format = enrichment.watchFormat;
-      }
-      if (showDetails) {
-        if (enrichment.notes.trim()) payload.notes = enrichment.notes.trim();
-        if (enrichment.wouldNotRewatch) payload.would_not_rewatch = true;
-        if (enrichment.isFavorite) payload.is_favorite = true;
-        const parsedTags = parseTagsInput(enrichment.tagsText);
-        if (parsedTags.length > 0) payload.tags = parsedTags;
-        const parsedWatchedWith = parseWatchedWithInput(enrichment.watchedWithText);
-        if (parsedWatchedWith.length > 0) payload.watched_with = parsedWatchedWith;
-      }
+      const payload = applyDraftToLogWatchPayload(
+        {
+          tmdb_id: selected.tmdb_id,
+          rating,
+          watched_at: `${watchDate}T12:00:00Z`,
+        },
+        enrichment,
+      );
       await api.logWatch(payload);
       setSelected(null);
       setRating(0);
@@ -108,6 +97,7 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
         </div>
 
         <MovieAutocomplete
+          inputRef={activeInputRef}
           onSelect={(movie) => {
             setSelected(toSelected(movie));
             setRating(0);
@@ -119,24 +109,24 @@ export function InlineAddMoviePanel({ onSaved }: Props) {
         />
       </section>
 
-      {selected && (
-        <LogWatchModal
-          movie={selected}
-          rating={rating}
-          watchDate={watchDate}
-          maxDate={todayDateInput()}
-          showDetails={showDetails}
-          enrichment={enrichment}
-          saving={saving}
-          error={error}
-          onRatingChange={setRating}
-          onWatchDateChange={setWatchDate}
-          onToggleDetails={() => setShowDetails((prev) => !prev)}
-          onEnrichmentChange={setEnrichment}
-          onSubmit={handleSubmit}
-          onClose={closeAndReset}
-        />
-      )}
+      <LogWatchModal
+        open={selected !== null}
+        movie={selected}
+        rating={rating}
+        watchDate={watchDate}
+        maxDate={todayDateInput()}
+        showDetails={showDetails}
+        enrichment={enrichment}
+        saving={saving}
+        error={error}
+        returnFocusTo={activeInputRef}
+        onRatingChange={setRating}
+        onWatchDateChange={setWatchDate}
+        onToggleDetails={() => setShowDetails((prev) => !prev)}
+        onEnrichmentChange={setEnrichment}
+        onSubmit={handleSubmit}
+        onClose={closeAndReset}
+      />
     </>
   );
 }

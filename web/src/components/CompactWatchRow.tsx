@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
-import { api, type WatchTile } from "../api/client";
+import { api, type EditWatchPayload, type WatchTile } from "../api/client";
+import { WATCH_FORMATS } from "../constants";
+import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 import {
-  WATCH_FORMATS,
   WatchEnrichmentFields,
-  parseTagsInput,
-  parseWatchedWithInput,
-  sortPillsAlphabetically,
+  draftToWatchPayload,
+  makeEnrichmentDraft,
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 import { WatchFormatIcon } from "./WatchFormatIcon";
+import { WatchPillsRow } from "./WatchPillsRow";
 
 type Props = {
   tile: WatchTile;
@@ -20,21 +21,10 @@ type Props = {
   onPatchWatch?: (
     watchId: string,
     entryId: string,
-    payload: Parameters<typeof api.editWatch>[1],
+    payload: EditWatchPayload,
   ) => Promise<void>;
   onRefresh: () => Promise<void>;
 };
-
-function makeDraft(tile: WatchTile): WatchEnrichmentDraft {
-  return {
-    notes: tile.notes ?? "",
-    wouldNotRewatch: Boolean(tile.would_not_rewatch),
-    watchFormat: tile.watch_format ?? "",
-    isFavorite: Boolean(tile.is_favorite),
-    tagsText: sortPillsAlphabetically(tile.tags).join(", "),
-    watchedWithText: sortPillsAlphabetically(tile.watched_with).join(", "),
-  };
-}
 
 export function CompactWatchRow({
   tile,
@@ -46,26 +36,18 @@ export function CompactWatchRow({
 }: Props) {
   const [dateVal, setDateVal] = useState(tile.watched_at.slice(0, 10));
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeDraft(tile));
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeEnrichmentDraft(tile));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setDateVal(tile.watched_at.slice(0, 10));
-    setDraft(makeDraft(tile));
-  }, [tile]);
+    if (!detailsOpen) {
+      setDraft(makeEnrichmentDraft(tile));
+    }
+  }, [tile, detailsOpen]);
 
-  useEffect(() => {
-    if (!confirmDelete) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setConfirmDelete(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [confirmDelete]);
-
-  async function patch(payload: Parameters<typeof api.editWatch>[1]) {
+  async function patch(payload: EditWatchPayload) {
     setBusy(true);
     setError(null);
     try {
@@ -90,32 +72,14 @@ export function CompactWatchRow({
   }
 
   async function handleSaveDetails() {
-    await patch({
-      notes: draft.notes.trim() || null,
-      would_not_rewatch: draft.wouldNotRewatch,
-      watch_format: draft.watchFormat || null,
-      is_favorite: draft.isFavorite,
-      tags: parseTagsInput(draft.tagsText),
-      watched_with: parseWatchedWithInput(draft.watchedWithText),
-    });
+    await patch(draftToWatchPayload(draft));
     setDetailsOpen(false);
   }
 
-  async function handleDelete() {
-    setBusy(true);
-    setError(null);
-    try {
-      await api.deleteWatch(tile.watch_id);
-      await onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete watch");
-      setBusy(false);
-      setConfirmDelete(false);
-    }
-  }
-
-  const sortedTags = sortPillsAlphabetically(tile.tags);
-  const sortedCrew = sortPillsAlphabetically(tile.watched_with);
+  const hasPills =
+    Boolean(tile.would_not_rewatch) ||
+    (tile.watched_with?.length ?? 0) > 0 ||
+    (tile.tags?.length ?? 0) > 0;
 
   return (
     <article className="compact-watch-row card" aria-label={`Compact row for ${tile.title}`}>
@@ -201,52 +165,39 @@ export function CompactWatchRow({
             aria-label={detailsOpen ? `Close details for ${tile.title}` : `Edit details for ${tile.title}`}
             onClick={() => setDetailsOpen((prev) => !prev)}
           >
-            {detailsOpen ? "Close" : sortedTags.length + sortedCrew.length > 0 ? "✎ Details" : "+ Details"}
+            {detailsOpen
+              ? "Close"
+              : (tile.tags?.length ?? 0) + (tile.watched_with?.length ?? 0) > 0
+                ? "✎ Details"
+                : "+ Details"}
           </button>
-          {confirmDelete ? (
-            <span className="compact-delete-confirm">
-              <button
-                type="button"
-                className="btn btn-danger"
-                disabled={busy}
-                onClick={() => void handleDelete()}
-              >
-                Confirm Delete
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() => setConfirmDelete(false)}
-              >
-                Cancel
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-danger-outline"
-              disabled={busy}
-              onClick={() => setConfirmDelete(true)}
-            >
-              Delete
-            </button>
-          )}
+          <ConfirmDeleteControl
+            disabled={busy}
+            confirmGroupClassName="compact-delete-confirm"
+            onConfirmDelete={async () => {
+              setBusy(true);
+              setError(null);
+              try {
+                await api.deleteWatch(tile.watch_id);
+                await onRefresh();
+              } finally {
+                setBusy(false);
+              }
+            }}
+            onError={setError}
+          />
         </div>
       </div>
 
-      {(sortedCrew.length > 0 || sortedTags.length > 0) && (
+      {hasPills && (
         <div className="compact-row-pills">
-          {sortedCrew.map((person) => (
-            <span key={person} className="badge">
-              👤 {person}
-            </span>
-          ))}
-          {sortedTags.map((tag) => (
-            <span key={tag} className="badge tag-pill">
-              #{tag}
-            </span>
-          ))}
+          <WatchPillsRow
+            showFormat={false}
+            wouldNotRewatch={tile.would_not_rewatch}
+            watchedWith={tile.watched_with}
+            tags={tile.tags}
+            companionsFirst
+          />
         </div>
       )}
 
@@ -254,23 +205,10 @@ export function CompactWatchRow({
         <div className="compact-row-editor">
           <WatchEnrichmentFields draft={draft} disabled={busy} onChange={setDraft} />
           <div className="header-actions" style={{ marginTop: 8 }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy}
-              onClick={() => void handleSaveDetails()}
-            >
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void handleSaveDetails()}>
               Save Details
             </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={busy}
-              onClick={() => {
-                setDraft(makeDraft(tile));
-                setDetailsOpen(false);
-              }}
-            >
+            <button type="button" className="btn" disabled={busy} onClick={() => { setDraft(makeEnrichmentDraft(tile)); setDetailsOpen(false); }}>
               Cancel
             </button>
           </div>

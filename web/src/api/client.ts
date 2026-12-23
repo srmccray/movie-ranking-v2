@@ -1,49 +1,41 @@
-import type { components } from "./schema.generated";
+import { WATCH_FEED_PAGE_SIZE } from "../constants";
+import type { components, operations } from "./schema.generated";
 
-export type MeResponse = { owner_id: string; email: string | null };
+export type MeResponse = components["schemas"]["AuthMeResponseDTO"];
 export type MovieSearchResponse = components["schemas"]["MovieSearchResponseDTO"];
 export type MovieSearchResult = components["schemas"]["MovieSearchResultDTO"];
-export type AuthMe = components["schemas"]["AuthMeResponseDTO"];
 export type LibraryEntry = components["schemas"]["LibraryEntryDTO"];
 export type WatchTile = components["schemas"]["WatchTileDTO"];
 export type WatchFeedPage = components["schemas"]["WatchFeedPageDTO"];
-export type WatchEventItem = components["schemas"]["WatchEventDTO"];
 export type MovieDetailResponse = components["schemas"]["MovieDetailResponseDTO"];
 export type ActivityDay = components["schemas"]["ActivityDayDTO"];
 export type WrappedResponse = components["schemas"]["WrappedResponseDTO"];
 export type AnalyticsDashboardResponse = components["schemas"]["DashboardResponseDTO"];
-export type DrilldownKind =
-  | "genre"
-  | "director"
-  | "cast"
-  | "decade"
-  | "tag"
-  | "day"
-  | "rating"
-  | "month"
-  | "weekday"
-  | "format"
-  | "runtime"
-  | "language"
-  | "companion"
-  | "budget_tier";
+export type DrilldownKind = components["schemas"]["DrilldownResponseDTO"]["kind"];
+export type AnalyticsScope = components["schemas"]["DashboardResponseDTO"]["scope"];
+export type WrappedScope = NonNullable<
+  NonNullable<operations["get_wrapped_api_v1_analytics_wrapped_get"]["parameters"]["query"]>["scope"]
+>;
 export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
 export type BulkEditWatchesPayload = components["schemas"]["BulkEditWatchesRequestDTO"];
 export type BulkEditWatchesResponse = components["schemas"]["BulkEditWatchesResponseDTO"];
+
+type ListWatchesQuery = NonNullable<
+  operations["list_watches_feed_api_v1_library_watches_get"]["parameters"]["query"]
+>;
+export type WatchSort = NonNullable<ListWatchesQuery["sort"]>;
+type RawWatchFilters = Omit<ListWatchesQuery, "page" | "page_size" | "sort">;
 export type WatchFilters = {
-  q?: string;
-  rating?: number;
-  min_rating?: number;
-  genre_id?: number;
-  rewatches_only?: boolean;
-  favorites_only?: boolean;
-  tag?: string;
-  watched_with?: string;
-  watch_format?: "theater" | "home" | "airplane";
-  exclude_would_not_rewatch?: boolean;
+  [K in keyof RawWatchFilters]?: Exclude<RawWatchFilters[K], null>;
 };
+
+type RawLogWatchRequest = components["schemas"]["LogWatchRequestDTO"];
+export type LogWatchPayload = Omit<RawLogWatchRequest, "would_not_rewatch"> & {
+  would_not_rewatch?: RawLogWatchRequest["would_not_rewatch"];
+};
+export type EditWatchPayload = components["schemas"]["EditWatchRequestDTO"];
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const movieDetailCache = new Map<string, MovieDetailResponse>();
@@ -155,8 +147,8 @@ export const api = {
     apiFetch<MovieSearchResponse>(`/api/v1/movies/search?q=${encodeURIComponent(q)}`, { signal }),
   listWatches: (
     page = 1,
-    pageSize = 20,
-    sort: "recent" | "oldest" | "rating" | "title" | "year" = "recent",
+    pageSize = WATCH_FEED_PAGE_SIZE,
+    sort: WatchSort = "recent",
     signal?: AbortSignal,
     filters?: WatchFilters,
   ) => {
@@ -179,13 +171,6 @@ export const api = {
   },
   pickRewatch: (minRating = 4) =>
     apiFetch<LibraryEntry>(`/api/v1/library/rewatch-pick?min_rating=${minRating}`),
-  clearMovieDetailCache: (movieId?: string) => {
-    if (movieId) {
-      movieDetailCache.delete(movieId);
-    } else {
-      movieDetailCache.clear();
-    }
-  },
   getMovieDetail: async (movieId: string, forceRefresh = false): Promise<MovieDetailResponse> => {
     if (!forceRefresh) {
       const cached = movieDetailCache.get(movieId);
@@ -197,17 +182,7 @@ export const api = {
     movieDetailCache.set(movieId, detail);
     return detail;
   },
-  logWatch: async (payload: {
-    tmdb_id: number;
-    rating: number;
-    watched_at?: string;
-    notes?: string | null;
-    would_not_rewatch?: boolean;
-    watch_format?: string | null;
-    watched_with?: string[];
-    is_favorite?: boolean;
-    tags?: string[];
-  }) => {
+  logWatch: async (payload: LogWatchPayload) => {
     const entry = await apiFetch<LibraryEntry>("/api/v1/library/watches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -218,19 +193,7 @@ export const api = {
     vocabularyCache = null;
     return entry;
   },
-  editWatch: async (
-    watchId: string,
-    payload: {
-      rating?: number;
-      watched_at?: string;
-      notes?: string | null;
-      would_not_rewatch?: boolean;
-      watch_format?: string | null;
-      watched_with?: string[];
-      is_favorite?: boolean;
-      tags?: string[];
-    },
-  ) => {
+  editWatch: async (watchId: string, payload: EditWatchPayload) => {
     const entry = await apiFetch<LibraryEntry>(`/api/v1/library/watches/${watchId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -272,7 +235,7 @@ export const api = {
     return vocab;
   },
   getAnalyticsDashboard: (params?: {
-    scope?: "all" | "rolling_12m" | "year";
+    scope?: AnalyticsScope;
     year?: number;
   }) => {
     const query = new URLSearchParams();
@@ -284,7 +247,7 @@ export const api = {
   getAnalyticsDrilldown: async (params: {
     kind: DrilldownKind;
     value: string;
-    scope?: "all" | "rolling_12m" | "year";
+    scope?: AnalyticsScope;
     year?: number;
   }): Promise<AnalyticsDrilldownResponse> => {
     const query = new URLSearchParams({
@@ -300,7 +263,7 @@ export const api = {
     drilldownCache.set(key, data);
     return data;
   },
-  getWrapped: (params?: { year?: number; scope?: "year" | "all" }) => {
+  getWrapped: (params?: { year?: number; scope?: WrappedScope }) => {
     const query = new URLSearchParams();
     if (params?.year !== undefined) query.set("year", String(params.year));
     if (params?.scope) query.set("scope", params.scope);

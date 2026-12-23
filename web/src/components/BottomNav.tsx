@@ -1,13 +1,12 @@
-type NavTab = "movies" | "analytics" | "wrapped";
+import type { NavTabKey } from "../constants";
 
 type Props = {
-  tab: NavTab;
-  showWrapped?: boolean;
-  onSelectTab: (tab: NavTab) => void;
+  tab: NavTabKey;
+  onSelectTab: (tab: NavTabKey) => void;
   onQuickLog: () => void;
 };
 
-export function BottomNav({ tab, showWrapped = false, onSelectTab, onQuickLog }: Props) {
+export function BottomNav({ tab, onSelectTab, onQuickLog }: Props) {
   return (
     <nav className="bottom-nav" aria-label="Mobile navigation">
       <button
@@ -28,16 +27,14 @@ export function BottomNav({ tab, showWrapped = false, onSelectTab, onQuickLog }:
         Analytics
       </button>
 
-      {showWrapped && (
-        <button
-          type="button"
-          className={`bottom-nav-btn ${tab === "wrapped" ? "is-active" : ""}`}
-          aria-current={tab === "wrapped" ? "page" : undefined}
-          onClick={() => onSelectTab("wrapped")}
-        >
-          Wrapped
-        </button>
-      )}
+      <button
+        type="button"
+        className={`bottom-nav-btn ${tab === "wrapped" ? "is-active" : ""}`}
+        aria-current={tab === "wrapped" ? "page" : undefined}
+        onClick={() => onSelectTab("wrapped")}
+      >
+        Wrapped
+      </button>
 
       <button type="button" className="bottom-nav-btn is-accent" onClick={onQuickLog}>
         + Log

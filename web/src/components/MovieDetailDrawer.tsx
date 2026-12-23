@@ -1,16 +1,17 @@
-import { useEffect, useId, useRef } from "react";
 import type { MovieDetailResponse } from "../api/client";
+import { formatRuntime } from "../constants";
+import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
+import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
-import { sortPillsAlphabetically } from "./WatchEnrichmentFields";
-import { WatchFormatBadge } from "./WatchFormatIcon";
+import { WatchPillsRow } from "./WatchPillsRow";
 
 type Props = {
   open: boolean;
   detail: MovieDetailResponse | null;
   loading: boolean;
   error: string | null;
-  returnFocusTo: HTMLElement | null;
+  returnFocusTo: ReturnFocusTarget;
   backLabel?: string;
   panelClassName?: string;
   onBack?: () => void;
@@ -26,13 +27,6 @@ function formatCurrency(amount: number | null | undefined): string | null {
   }).format(amount);
 }
 
-function formatRuntime(minutes: number | null | undefined): string | null {
-  if (!minutes || minutes <= 0) return null;
-  const hrs = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
-}
-
 export function MovieDetailDrawer({
   open,
   detail,
@@ -44,72 +38,26 @@ export function MovieDetailDrawer({
   onBack,
   onClose,
 }: Props) {
-  const titleId = useId();
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const wasOpenRef = useRef(false);
-
-  useEffect(() => {
-    if (open && !wasOpenRef.current) {
-      closeBtnRef.current?.focus();
-    } else if (!open && wasOpenRef.current) {
-      returnFocusTo?.focus();
-    }
-    wasOpenRef.current = open;
-  }, [open, returnFocusTo]);
-
-  useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const budgetLabel = formatCurrency(detail?.budget);
   const revenueLabel = formatCurrency(detail?.revenue);
   const runtimeLabel = formatRuntime(detail?.runtime_minutes);
 
   return (
-    <div
-      className="drawer-backdrop"
-      role="presentation"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className={`drawer-panel ${panelClassName ?? ""}`.trim()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-      >
-        <div className="drawer-header">
-          <div className="header-actions">
-            {onBack && (
-              <button type="button" className="btn" onClick={onBack}>
-                ← Back to {backLabel ?? "list"}
-              </button>
-            )}
-            <h2 id={titleId} className="drawer-title">
-              {detail ? `${detail.title}${detail.year ? ` (${detail.year})` : ""}` : "Movie Details"}
-            </h2>
-          </div>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            className="btn"
-            aria-label="Close movie details"
-            onClick={onClose}
-          >
-            Close
+    <DrawerShell
+      open={open}
+      title={detail ? `${detail.title}${detail.year ? ` (${detail.year})` : ""}` : "Movie Details"}
+      closeLabel="Close movie details"
+      panelClassName={panelClassName}
+      returnFocusTo={returnFocusTo}
+      headerLeading={
+        onBack ? (
+          <button type="button" className="btn" onClick={onBack}>
+            ← Back to {backLabel ?? "list"}
           </button>
-        </div>
+        ) : undefined
+      }
+      onClose={onClose}
+    >
 
         {loading && !detail && (
           <div className="loading-state-card" aria-busy="true">
@@ -152,11 +100,9 @@ export function MovieDetailDrawer({
                   {detail.original_language && (
                     <span className="badge">{detail.original_language.toUpperCase()}</span>
                   )}
-                  {(detail.tags ?? []).map((tag) => (
-                    <span key={tag} className="badge tag-pill">
-                      #{tag}
-                    </span>
-                  ))}
+                  {(detail.tags ?? []).length > 0 && (
+                    <WatchPillsRow showFormat={false} tags={detail.tags} />
+                  )}
                 </div>
                 {detail.director && (
                   <p className="muted" style={{ margin: 0 }}>
@@ -229,21 +175,13 @@ export function MovieDetailDrawer({
                     <div>
                       <div>
                         Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                        <WatchFormatBadge format={w.watch_format} style={{ marginLeft: 8 }} />
-                        {w.would_not_rewatch && (
-                          <span className="badge one-done-pill" style={{ marginLeft: 6 }}>
-                            One &amp; Done
-                          </span>
-                        )}
-                        {sortPillsAlphabetically(w.watched_with).map((person) => (
-                          <span
-                            key={person}
-                            className="badge companion-pill"
-                            style={{ marginLeft: 6 }}
-                          >
-                            👤 {person}
-                          </span>
-                        ))}
+                        <WatchPillsRow
+                          watchFormat={w.watch_format}
+                          wouldNotRewatch={w.would_not_rewatch}
+                          watchedWith={w.watched_with}
+                          showTags={false}
+                          inlineMargin
+                        />
                       </div>
                       {w.notes && <p className="watch-note-preview" style={{ marginTop: 4 }}>{w.notes}</p>}
                     </div>
@@ -254,7 +192,6 @@ export function MovieDetailDrawer({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </DrawerShell>
   );
 }
