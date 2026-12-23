@@ -55,9 +55,11 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 <!-- BEGIN CUSTOM INVARIANTS -->
 4. **Small-PR & Isolated Infra Cutover Discipline**:
    - Keep pull requests narrowly scoped to a single milestone slice or vertical slice so diffs stay easy to review and roll back.
-   - Isolate breaking AWS infrastructure cutovers into standalone infra PRs separate from application feature changes.
+   - Isolate breaking AWS infrastructure cutovers (ECR/Lambda container migrations, CloudFront/API Gateway changes) into standalone infra PRs separate from application feature changes.
 5. **Locked Versions & Immutable Digests**:
    - Keep all Python (`uv.lock`), Node (`package-lock.json` + `.npmrc` `ignore-scripts=true` + exact versions), GitHub Actions (40-char commit SHAs), and Docker images (`@sha256:` digests + `--require-hashes` wheels) strictly pinned; keep automated dependency-bump bot PRs disabled (`open-pull-requests-limit: 0`).
+6. **SpecOps Worktree & Live Fleet Telemetry Execution**:
+   - Execute engineering tasks in isolated git worktrees via `uv run spec-ops worktree start TASK-XXXX` and maintain `.specops/worker.json` lifecycle states (`Executing` -> `Running Preflight` -> `Awaiting CI`) so `uv run spec-ops worker --telemetry` and the Lead Console reflect live execution.
 <!-- END CUSTOM INVARIANTS -->
 
 ---

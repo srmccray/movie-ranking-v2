@@ -46,6 +46,8 @@ component: web
 - [`US-0055`: Switch to a Pattern A Compact List view for rapid single-click star, favorite, date, format, companion, and tag editing](../../user_stories/accepted/us-0055-compact-quick-edit-list-view-for-rapid-library-editing.md)
 - [`US-0060`: Experience cohesive 60fps app-wide motion across navigation, flyouts/modals, inline edit accordions, search menus, morphing analytics charts, and tactile micro-interactions](../../user_stories/accepted/us-0060-cohesive-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - [`US-0065`: Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation](../../user_stories/accepted/us-0065-consistent-hover-and-active-states-across-all-buttons-controls-and-two-step-delete.md)
+- [`US-0070`: Open library advanced filters in a full-height right-edge slide-over flyout with a scrollable body and sticky Reset / Show Results footer](../../user_stories/accepted/us-0070-library-advanced-filters-slide-over-flyout-with-sticky-footer.md)
+- [`US-0072`: Experience perceptible 3-tier motion pacing across flyouts, views, and morphing charts with initial-load Analytics chart-draw choreography](../../user_stories/accepted/us-0072-expressive-three-tier-motion-pacing-and-initial-analytics-chart-choreography.md)
 
 ## Implementing Backlog Tasks
 
@@ -57,3 +59,5 @@ component: web
 - [`TASK-0055`: Add Pattern A Compact List view mode with 1-click stars/favorite, auto-saving inline date & format controls, and quick-expand enrichment row](../../backlog/complete/0055-pattern-a-compact-quick-edit-list-view.md)
 - [`TASK-0060`: Implement zero-dependency app-wide motion system across navigation/views, flyouts/modals/push-pop, 0fr->1fr inline accordions & search menus, 60fps SVG chart morphing, and tactile micro-interactions](../../backlog/complete/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - [`TASK-0065`: Add WCAG-compliant hover/active tokens across all button variants & interactive controls and differentiate Step-1 Delete vs Step-2 Confirm Delete with Escape dismiss](../../backlog/complete/0065-consistent-button-and-control-hover-states-and-two-step-delete-progression.md)
+- [`TASK-0070`: Convert LibraryFilterModal from centered dialog to full-height right-edge slide-over flyout drawer with sticky Reset/Show Results footer](../../backlog/proposed/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
+- [`TASK-0072`: Re-tune 3-tier motion pacing (340ms full-slide flyouts, 450ms-540ms chart/KPI morphs) and add initial-load Analytics chart-draw & card stagger choreography](../../backlog/proposed/0072-retune-three-tier-motion-pacing-and-add-analytics-chart-draw-choreography.md)
