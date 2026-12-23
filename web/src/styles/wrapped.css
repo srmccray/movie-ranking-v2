@@ -15,7 +15,7 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  min-height: calc(100dvh - 88px);
+  min-height: clamp(520px, calc(100dvh - 160px), 840px);
   background: radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.42), transparent 55%),
     radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.38), transparent 55%),
     linear-gradient(160deg, #13192b 0%, #090b10 60%, #201138 100%);
@@ -27,14 +27,14 @@
   --bg-elevated: rgba(255, 255, 255, 0.14);
   border: none;
   border-radius: 0;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
 }
 
 .wrapped-stage-inner {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1140px;
   margin: 0 auto;
   flex: 1;
   display: flex;
@@ -144,7 +144,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
 }
 
 @keyframes wrappedReveal {
@@ -162,24 +164,26 @@
 
 .wrapped-kicker {
   color: var(--star-gold);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 .wrapped-hero-stat {
   margin: 0;
-  font-size: 2rem;
-  line-height: 1.12;
+  font-size: clamp(2.25rem, 4.2vw, 3.35rem);
+  line-height: 1.08;
 }
 
 .wrapped-hero-giant {
-  font-size: clamp(2.35rem, 6vw, 3.1rem);
+  font-size: clamp(2.85rem, 5.8vw, 4.35rem);
 }
 
 .wrapped-lead {
   margin: 0;
+  font-size: clamp(1.04rem, 1.45vw, 1.2rem);
+  line-height: 1.45;
   color: var(--text-secondary);
 }
 

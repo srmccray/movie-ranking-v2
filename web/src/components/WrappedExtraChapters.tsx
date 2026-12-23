@@ -48,13 +48,14 @@ export function WrappedExtraChapterSlide({
           <div className="wrapped-weekday-strip" aria-hidden="true">
             {rhy.weekday_counts.map((cnt, idx) => (
               <div key={WEEKDAY_SHORT[idx]} className="wrapped-wd-col">
+                <span className="wrapped-wd-count">{cnt > 0 ? cnt : ""}</span>
                 <div className="wrapped-wd-track">
                   <div
                     className="wrapped-wd-fill"
                     style={{ height: `${cnt > 0 ? Math.max(14, Math.round((cnt / maxWd) * 100)) : 0}%` }}
                   />
                 </div>
-                <span className="muted" style={{ fontSize: "0.7rem" }}>
+                <span className="muted" style={{ fontSize: "0.75rem" }}>
                   {WEEKDAY_SHORT[idx]}
                 </span>
               </div>
@@ -107,19 +108,25 @@ export function WrappedExtraChapterSlide({
 
   if (slideId === "hits" && report.hits) {
     const hits = report.hits;
+    const countCls =
+      hits.movies.length <= 2
+        ? "is-count-sm"
+        : hits.movies.length <= 4
+          ? "is-count-md"
+          : "is-count-lg";
     return (
-      <div className="wrapped-chapter-split">
-        <div className="wrapped-chapter-col">
+      <div className="wrapped-showcase-center">
+        <div className="wrapped-showcase-head">
           <span className="wrapped-kicker">Pure Gold</span>
           <h3 className="wrapped-hero-stat">{hits.five_star_count} Five-Star Hits</h3>
           <p className="wrapped-lead">
             {hits.hit_rate_pct.toFixed(1)}% of your watches earned a perfect 5 ★ rating.
           </p>
         </div>
-        <div className="wrapped-poster-grid-6" aria-hidden="true">
+        <div className={`wrapped-showcase-posters ${countCls}`} aria-hidden="true">
           {hits.movies.map((m) => (
             <div key={m.movie_id} className="wrapped-poster-grid-item">
-              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="sm" />
+              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="md" />
               <span className="wrapped-poster-caption">{m.title}</span>
             </div>
           ))}
@@ -130,9 +137,15 @@ export function WrappedExtraChapterSlide({
 
   if (slideId === "duds" && report.duds) {
     const duds = report.duds;
+    const countCls =
+      duds.movies.length <= 2
+        ? "is-count-sm"
+        : duds.movies.length <= 4
+          ? "is-count-md"
+          : "is-count-lg";
     return (
-      <div className="wrapped-chapter-split">
-        <div className="wrapped-chapter-col">
+      <div className="wrapped-showcase-center">
+        <div className="wrapped-showcase-head">
           <span className="wrapped-kicker">Rough Cuts</span>
           <h3 className="wrapped-hero-stat">{duds.title}</h3>
           <p className="wrapped-lead">
@@ -140,10 +153,10 @@ export function WrappedExtraChapterSlide({
             {duds.one_and_done_count} marked One &amp; Done.
           </p>
         </div>
-        <div className="wrapped-poster-grid-6" aria-hidden="true">
+        <div className={`wrapped-showcase-posters ${countCls}`} aria-hidden="true">
           {duds.movies.map((m) => (
             <div key={m.movie_id} className="wrapped-poster-grid-item">
-              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="sm" />
+              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="md" />
               <span className="wrapped-poster-caption">{m.title}</span>
             </div>
           ))}
@@ -156,8 +169,8 @@ export function WrappedExtraChapterSlide({
     const ht = report.hot_takes;
     const sign = ht.mean_delta > 0 ? "+" : "";
     return (
-      <div className="wrapped-chapter-split">
-        <div className="wrapped-chapter-col">
+      <div className="wrapped-showcase-center">
+        <div className="wrapped-showcase-head">
           <span className="wrapped-kicker">Critic Calibration</span>
           <h3 className="wrapped-hero-stat">{ht.persona_title}</h3>
           <p className="wrapped-lead">
@@ -165,13 +178,13 @@ export function WrappedExtraChapterSlide({
             {ht.mean_delta.toFixed(2)} ★ vs TMDB across {ht.compared_count} films.
           </p>
         </div>
-        <div className="wrapped-era-stack">
+        <div className="wrapped-versus-grid">
           {ht.underrated_gem && (
-            <div className="wrapped-spotlight-card">
+            <div className="wrapped-versus-card">
               <PosterArtwork
                 posterUrl={ht.underrated_gem.poster_url}
                 title={ht.underrated_gem.title}
-                size="sm"
+                size="md"
               />
               <div className="wrapped-bookend-meta">
                 <span className="wrapped-bookend-tag">Biggest Champion</span>
@@ -181,11 +194,11 @@ export function WrappedExtraChapterSlide({
             </div>
           )}
           {ht.hot_take && (
-            <div className="wrapped-spotlight-card">
+            <div className="wrapped-versus-card">
               <PosterArtwork
                 posterUrl={ht.hot_take.poster_url}
                 title={ht.hot_take.title}
-                size="sm"
+                size="md"
               />
               <div className="wrapped-bookend-meta">
                 <span className="wrapped-bookend-tag">Toughest Hot Take</span>

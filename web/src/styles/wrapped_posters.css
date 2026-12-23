@@ -54,6 +54,12 @@
   padding-bottom: 4px;
 }
 
+.wrapped-bookend-card .poster-frame,
+.wrapped-era-bookend .poster-frame {
+  width: 88px;
+  height: 132px;
+}
+
 .wrapped-mosaic-tile {
   flex: 0 0 auto;
   border-radius: var(--radius-sm);
@@ -61,10 +67,15 @@
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
+.wrapped-mosaic-tile .poster-frame {
+  width: 72px;
+  height: 108px;
+}
+
 .wrapped-genre-visuals {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   flex-wrap: wrap;
 }
 
@@ -81,6 +92,11 @@
   overflow: hidden;
 }
 
+.wrapped-triptych-card .poster-frame {
+  width: 96px;
+  height: 144px;
+}
+
 .wrapped-triptych-card.is-pos-0 {
   transform: rotate(-7deg) translateY(2px);
   z-index: 1;
@@ -88,13 +104,13 @@
 
 .wrapped-triptych-card.is-pos-1 {
   transform: translateY(-4px);
-  margin-left: -14px;
+  margin-left: -18px;
   z-index: 3;
 }
 
 .wrapped-triptych-card.is-pos-2 {
   transform: rotate(7deg) translateY(2px);
-  margin-left: -14px;
+  margin-left: -18px;
   z-index: 2;
 }
 
@@ -103,6 +119,11 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.wrapped-genre-row-left .poster-frame {
+  width: 52px;
+  height: 78px;
 }
 
 .wrapped-genre-row-text {
@@ -149,12 +170,23 @@
   margin-left: -16px;
 }
 
+.wrapped-cast-card .poster-frame,
+.wrapped-mini-stack-item .poster-frame {
+  width: 64px;
+  height: 96px;
+}
+
 .wrapped-spotlight-card {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 8px 12px;
+  gap: var(--space-3);
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.wrapped-spotlight-card .poster-frame {
+  width: 80px;
+  height: 120px;
 }

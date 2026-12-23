@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
 import { renderWrappedSummaryPng } from "../utils/wrappedCanvas";
 
 function mockJsonResponse(data: unknown, status = 200) {
@@ -211,5 +212,64 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
 
     expect(calls).toBe(2);
     expect(dataUrl).toBe("data:image/png;base64,SAFE_FALLBACK");
+  });
+
+  it("renders centered showcase layouts for Hits (count-adaptive) and Hot Takes (Versus grid)", () => {
+    const baseReport = {
+      selected_year: 2026,
+      scope: "year" as const,
+      available_years: [2026],
+      total_watches: 10,
+      unique_movies: 10,
+      total_rewatches: 0,
+      total_runtime_minutes: 1200,
+      total_hours: 20,
+      average_rating: 3.5,
+      longest_streak_days: 3,
+      peak_month: null,
+      genres: [],
+      archetype: { title: "Explorer", tagline: "Broad taste." },
+      top_directors: [],
+      top_cast: [],
+      era_span: null,
+      biggest_blockbuster: null,
+      hidden_gem: null,
+      format_breakdown: [],
+      podium: [],
+      slides_available: ["opening", "hits", "hot_takes", "podium"],
+      first_watch: null,
+      latest_watch: null,
+      opening_posters: [],
+      top_genre_posters: [],
+      rhythm: null,
+      hits: {
+        five_star_count: 2,
+        hit_rate_pct: 20,
+        movies: [
+          { movie_id: "m1", title: "The Princess Bride", poster_url: null },
+          { movie_id: "m2", title: "Obsession", poster_url: null },
+        ],
+      },
+      duds: null,
+      hot_takes: {
+        persona_title: "Balanced Contrarian",
+        mean_delta: -0.3,
+        compared_count: 10,
+        underrated_gem: { movie_id: "m1", title: "The Princess Bride", year: 1987, poster_url: null, metric_label: "+1.1 ★" },
+        hot_take: { movie_id: "m3", title: "Do Not Enter", year: 2024, poster_url: null, metric_label: "-2.1 ★" },
+      },
+      crew: null,
+      world_passport: null,
+    };
+
+    const { container, rerender } = render(
+      <WrappedExtraChapterSlide slideId="hits" report={baseReport} />,
+    );
+    expect(container.querySelector(".wrapped-showcase-center")).toBeInTheDocument();
+    expect(container.querySelector(".wrapped-showcase-posters.is-count-sm")).toBeInTheDocument();
+
+    rerender(<WrappedExtraChapterSlide slideId="hot_takes" report={baseReport} />);
+    expect(container.querySelector(".wrapped-versus-grid")).toBeInTheDocument();
+    expect(container.querySelectorAll(".wrapped-versus-card")).toHaveLength(2);
   });
 });
