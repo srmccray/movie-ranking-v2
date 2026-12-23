@@ -71,3 +71,4 @@
 | `US-0068` | Scale and balance all 10 Wrapped chapters with viewport-locked vertical centering, editorial poster sizing, hybrid centered showcase layouts, and active chapter atmospheres | Accepted | Quinn | FEAT-WEB-68 | `PRD-0012` |
 | `US-0069` | Render all 5 Ambient Backdrop modes visibly without body background occlusion or vignette double-dimming across Dark and Light themes | Accepted | Quinn | FEAT-WEB-69 | `PRD-0009` |
 | `US-0070` | Open library advanced filters in a full-height right-edge slide-over flyout with a scrollable body and sticky Reset / Show Results footer | Accepted | Sam | FEAT-WEB-70 | `PRD-0011` |
+| `US-0071` | Align Analytics horizontal bar rows with non-overlapping grid label tracks across Indie vs. Blockbuster, World Cinema, Venue Formats, and Runtime | Accepted | Sam | FEAT-ANAL-71 | `PRD-0003` |

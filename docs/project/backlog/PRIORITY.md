@@ -6,6 +6,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0068 (Proposed)**: [`0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing`](proposed/0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing.md)
 - **TASK-0069 (Proposed)**: [`0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode`](proposed/0069-fix-ambient-backdrop-body-occlusion-vignette-dimming-and-minimal-mode.md)
 - **TASK-0070 (Proposed)**: [`0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer`](proposed/0070-convert-library-filter-modal-to-right-edge-flyout-drawer-with-sticky-footer.md)
+- **TASK-0071 (Proposed)**: [`0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives`](proposed/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
 - **TASK-0061 (Complete)**: [`0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer`](complete/0061-wrapped-4-beat-choreography-and-adaptive-auto-advance-story-timer.md)
 - **TASK-0060 (Complete)**: [`0060-app-wide-motion-system-chart-morphing-and-micro-interactions`](complete/0060-app-wide-motion-system-chart-morphing-and-micro-interactions.md)
 - **TASK-0064 (Complete)**: [`0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema`](complete/0064-ambient-background-theme-system-genre-aura-latest-watch-poster-mosaic-and-velvet-cinema.md)

@@ -45,6 +45,7 @@ component: analytics
 - [`US-0053`: Distinguish the Rating Bell Curve overlay with softened translucent bars, a Cinema Gold dual-stroke halo curve, peak vertex dots, and exact bar-top alignment](../../user_stories/accepted/us-0053-high-contrast-gold-halo-rating-bell-curve-and-exact-peak-alignment.md)
 - [`US-0054`: Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../user_stories/accepted/us-0054-comprehensive-analytics-flyouts-for-activity-rhythm-ratings-formats-runtime-and-languages.md)
 - [`US-0063`: Eliminate Analytics Bento vertical whitespace gaps via balanced 2-column stacks and explore Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards](../../user_stories/accepted/us-0063-gap-free-analytics-bento-columns-viewing-companions-budget-scale-and-enriched-deep-dives.md)
+- [`US-0071`: Align Analytics horizontal bar rows with non-overlapping grid label tracks across Indie vs. Blockbuster, World Cinema, Venue Formats, and Runtime](../../user_stories/accepted/us-0071-fix-analytics-bar-row-label-overlap-across-budget-tiers-languages-and-formats.md)
 
 ## Implementing Backlog Tasks
 
@@ -62,3 +63,4 @@ component: analytics
 - [`TASK-0053`: Improve Rating Bell Curve line distinction with Option A translucent glass bars, Cinema Gold (--star-gold) dual-stroke halo curve, circular peak dots, and exact 1:1 bar-top alignment](../../backlog/complete/0053-high-contrast-gold-halo-bell-curve-translucent-bars-and-peak-alignment.md)
 - [`TASK-0054`: Expand Analytics drill-down flyout to Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages](../../backlog/complete/0054-expand-analytics-drilldown-flyouts-across-activity-rhythm-ratings-formats-runtime-and-languages.md)
 - [`TASK-0063`: Eliminate Analytics Bento grid gaps with 2-column vertical stacks and add Viewing Companions, Indie vs Blockbuster Budget Scale, and enriched Critic Calibration & World Cinema cards](../../backlog/complete/0063-gap-free-bento-columns-viewing-companions-budget-scale-and-enriched-analytics-cards.md)
+- [`TASK-0071`: Fix Analytics horizontal bar label overlap via --bar-label-col grid track sizing and stacked Indie vs. Blockbuster tier labels](../../backlog/proposed/0071-fix-analytics-horizontal-bar-label-grid-overlap-across-budget-tiers-and-deep-dives.md)
