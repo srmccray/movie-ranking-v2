@@ -8,7 +8,7 @@ from pathlib import Path
 
 import httpx
 
-from scripts.build_docs import build_static_site
+from scripts.build_docs import build_static_site, render_markdown_to_html
 from scripts.lambda_smoke import verify_lambda_handler
 from scripts.smoke_check import run_smoke_checks
 from scripts.supply_chain_invariants import (
@@ -104,7 +104,25 @@ def test_supply_chain_dockerfile_hash_and_sha_parity(tmp_path: Path) -> None:
 
 
 def test_build_static_site(tmp_path: Path) -> None:
+    rendered = render_markdown_to_html(
+        "## Matrix\n\n| Col A | Col B |\n|---|---|\n| 1 | `x` |\n\n"
+        "1. First\n2. Second\n\n- Bullet\n"
+    )
+    assert "<table><thead><tr><th>Col A</th><th>Col B</th></tr></thead><tbody>" in rendered
+    assert "<tr><td>1</td><td><code>x</code></td></tr>\n</tbody></table>" in rendered
+    assert "<ol>\n<li>First</li>\n<li>Second</li>\n</ol>" in rendered
+    assert "<ul>\n<li>Bullet</li>\n</ul>" in rendered
+
     count = build_static_site(tmp_path / "site", base_url="/movie-ranking-v2/")
     assert count >= 1
-    assert (tmp_path / "site" / "index.html").is_file()
+    index_html = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    for expected in (
+        "Tutorials",
+        "How-To",
+        "Reference",
+        "Explanation",
+        "/movie-ranking-v2/tutorials/01-getting-started.html",
+        "/movie-ranking-v2/reference/api-endpoints.html",
+    ):
+        assert expected in index_html
     assert (tmp_path / "site" / "openapi.json").is_file()

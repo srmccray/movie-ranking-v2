@@ -7,6 +7,8 @@ diataxis_type: reference
 
 All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` correlation. Authenticated routes accept either Cookie BFF sessions (`mr_access_token` `HttpOnly` cookie + `X-CSRF-Token` header on unsafe methods) or `Authorization: Bearer <EdDSA JWT>` (`ADR-0016`).
 
+> **Note (Milestone 14 Route Consolidation)**: Legacy entry routes (`GET /api/v1/library`, `GET/DELETE /api/v1/library/{entry_id}`) and legacy analytics routes (`GET /api/v1/analytics/{stats,activity,genres,ratings}`) were retired in Milestone 14 (`TASK-0075`, `TASK-0076`) in favor of `/api/v1/library/watches*` and `/api/v1/analytics/{dashboard,drilldown,wrapped}`.
+
 ## System & Auth BFF (`/api/v1/auth/*`)
 | Method & Path | Auth | Description |
 |---|---|---|
@@ -27,20 +29,13 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `GET /api/v1/library/rewatch-pick` | Required | Picks a random eligible rewatch (`4+ ★` by default, excluding `would_not_rewatch` entries) |
 | `GET /api/v1/library/vocabulary` | Required | Owner-scoped `{tags, watched_with}` frequencies ordered by usage count descending |
 | `GET /api/v1/library/movies/{movie_id}` | Required | Rich movie detail drawer payload served strictly from Postgres (`0` outbound TMDB calls) |
-| `GET /api/v1/library?page=1&page_size=20&sort=recent` | Required | Paginated owner library (`recent`, `rating`, `title`) |
-| `GET /api/v1/library/{entry_id}` | Required | Entry detail with newest-first `watches` |
 | `PATCH /api/v1/library/watches/bulk` | Required | Transactional batch update (`watch_format`, `add_tags`, `add_watched_with`, `is_favorite`, `would_not_rewatch`) across 1–100 owner watches |
 | `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating`, `watched_at`, `notes`, `would_not_rewatch`, `watch_format`, `watched_with`, `is_favorite`, or `tags` |
 | `DELETE /api/v1/library/watches/{watch_id}` | Required | Remove watch (and parent entry if sole watch) |
-| `DELETE /api/v1/library/{entry_id}` | Required | Remove entry and all watches |
 
 ## Viewing Analytics, Wrapped & v1 Migration
 | Method & Path | Auth | Description |
 |---|---|---|
-| `GET /api/v1/analytics/stats` | Required | Unique movies, total watches, rewatches, avg rating, runtime, streak |
-| `GET /api/v1/analytics/activity` | Required | Rolling-year daily `watched_at` counts |
-| `GET /api/v1/analytics/genres` | Required | Genre watch counts & average ratings |
-| `GET /api/v1/analytics/ratings` | Required | `1..5` rating distribution |
 | `GET /api/v1/analytics/dashboard?scope=all\|rolling_12m\|year&year=YYYY` | Required | Single-query M1–M7 Bento analytics payload (dynamic `available_years`, KPIs, rhythm, bell curve, decades, critic calibration, poster-anchored auteurs/cast, companions, budget scale, formats, runtime, language, tags) from Postgres |
 | `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag\|day\|rating\|month\|weekday\|format\|runtime\|language\|companion\|budget_tier&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched film breakdown across all 14 analytics dimensions (`0` TMDB calls) |
 | `GET /api/v1/analytics/wrapped?year=YYYY&scope=year\|all` | Required | Deterministic 10-chapter Year in Review report (`available_years`, bookends, poster galleries, rhythm, 5-star hits, duds/tough watches, hot takes, crew/tags, world passport, archetype, podium) from Postgres (`0` TMDB calls) |

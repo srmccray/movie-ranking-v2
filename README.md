@@ -4,27 +4,30 @@
 
 # Movie Ranking v2
 
-Personal movie watch log, rewatch history, viewing analytics, and Spotify Wrapped–style Year in Review, live at **[movies.stephenmccray.com](https://movies.stephenmccray.com)** and governed end-to-end by **SpecOps** Project Management as Code (PMaC). Integrates with [`identity-service`](https://github.com/srmccray/identity-service) via a Stateless Cookie Backend-for-Frontend (BFF) and `identity-client`.
+Personal movie watch log, rewatch history, viewing analytics, and Spotify Wrapped–style Year in Review, live at **[movies.stephenmccray.com](https://movies.stephenmccray.com)** and governed end-to-end by **SpecOps** Project Management as Code (PMaC). Integrates with [`identity-service`](https://github.com/srmccray/identity-service) via a Stateless Cookie Backend-for-Frontend (BFF) with Google-only OIDC sign-in (`idp_hint=google`) and `identity-client`.
 
 ## Key Capabilities
-- **Low-Friction Watch & Rewatch Logging**: Single-line debounced TMDB autocomplete search bar opening a focused Log-Watch Modal (`theater | home | airplane` format, optional notes, tags, `♥` favorite heart, and `One & Done` rewatch exclusion) while keeping default logging strictly 2 taps.
-- **Per-Watch Feed & Rich Detail Drawer**: `IntersectionObserver` infinite scroll, `Detailed Feed` vs. `Poster Wall` view modes, in-place optimistic inline edits, DB-first Movie Detail Drawer (`0` live TMDB calls), and progressive-disclosure search/filter modal with active filter pills + random `Pick a Rewatch`.
-- **Viewing Analytics & Year in Review (Wrapped)**: GitHub-style rolling-year `ActivityHeatmap`, 6-axis polar SVG genre spiderweb radar (`Watch Count` / `Average Rating`), rating distribution, and a `9:16` Year in Review story deck with taint-safe HTML5 `<canvas>` PNG summary card export.
+- **Low-Friction Watch & Rewatch Logging**: Single-line debounced TMDB autocomplete search bar opening a focused Log-Watch Modal (`theater | home | airplane` format defaulting to `home`, unselected initial rating, `Watched-with` companion pills & frequency-ordered vocabulary combobox, tags, `♥` favorite heart, notes, and `One & Done` rewatch exclusion) while keeping default logging strictly 2 taps.
+- **3-Mode Library, Bulk Edit & Right-Edge Filter Flyout**: `Detailed Feed`, `Poster Wall`, and `Compact Quick-Edit List` (with multi-select transactional bulk enrichment), `IntersectionObserver` infinite scroll, inline optimistic star/detail edits, DB-first Movie Detail Drawer (`0` live TMDB calls), right-edge Filter Flyout with SVG format chips, and random `Pick a Rewatch`.
+- **Time-Scoped Bento Analytics & 14-Dimension Drilldown**: `All-Time`, `Last 12 Months`, and dynamic year scoping with 6-KPI Hero Grid, GitHub-style `ActivityHeatmap`, monthly/weekday cadence, 6-axis polar SVG Genre Breakdown (`Watch Count` / `Average Rating`), smoothed gold-halo Rating Bell Curve, Release Decades, Critic Calibration, Poster-Anchored Auteurs/Cast, Viewing Companions, Indie vs. Blockbuster Budget Scale, and clickable 14-dimension Drilldown Flyout with in-drawer movie push/pop.
+- **10-Chapter Adaptive Year in Review (Wrapped)**: Full-viewport borderless kinetic story stage (`Opening`, `Rhythm`, `Genres`, `Hits`, `Duds`, `Hot Takes`, `Credits`, `Crew`, `Eras & World Passport`, `Hall of Fame Podium`) with 4-beat choreography, adaptive auto-advance story timer, blurred TMDB poster color-wash, and taint-safe HTML5 `<canvas>` PNG summary card export.
+- **Theme & Ambient Backdrop System**: `System | Dark | Light` semantic themes plus 5 viewport-fixed ambient backdrops (`Genre Aura`, `Latest Watch`, `Poster Mosaic`, `Velvet Cinema`, `Obsidian Minimal`) in the Account menu.
 - **Serverless Cost Discipline (`~$0–$1/mo`)**: ARM64 container Lambda, HTTP API, S3 + CloudFront OAC, SSM secrets, Neon scale-to-zero Postgres, and path-gated CI/CD (`ubuntu-24.04-arm` + scale-to-zero canary probes).
 
 ## Architecture & Bounded Contexts
-- `src/core/`: Settings (+ AWS SSM overlay), async SQLAlchemy 2.0 (`NullPool` on Lambda), RFC 7807 Problem Details, pure `OwnerId` and `pkce` helpers.
+- `src/core/`: Settings (+ AWS SSM overlay), async SQLAlchemy 2.0 (`NullPool` on Lambda), RFC 7807 Problem Details, UTC helpers (`time.py`), pure `OwnerId` and `pkce` helpers.
 - `src/composition/`: FastAPI composition root, Identity ACL, Stateless Cookie BFF (`/api/v1/auth/*`), signed `user.deleted` webhook receiver, `/healthz`.
 - `src/catalog/`: `MovieMetadataPort`, deterministic `FakeMovieMetadataAdapter`, production `TmdbMovieMetadataAdapter`, `GET /api/v1/movies/search`.
-- `src/library/`: Pure `LibraryEntryAggregate` + `WatchRecord` aggregate (`watched_at`, `rating 1..5`, `watch_format`, `notes`, `would_not_rewatch`, `is_favorite`, `tags`), `queries.py`, `detail_router.py`.
-- `src/analytics/`: Rolling-year activity timeline, rewatch totals, genre breakdown, `1–5` rating distribution, and pure `wrapped.py` Year in Review aggregator.
+- `src/library/`: Pure `LibraryEntryAggregate` + `WatchRecord` aggregate, `queries.py`, `detail_router.py`, `bulk_router.py` (single `/api/v1/library/watches*` & `/movies/{movie_id}` surface; legacy `/api/v1/library` entry routes retired in M14).
+- `src/analytics/`: Shared `loader.py` + `dimensions.py`, `dashboard.py` + `dashboard_sections.py` + `dashboard_companions_scale.py`, 14-dimension `drilldown.py` + `drilldown_matchers.py`, and 10-chapter `wrapped.py` + `wrapped_chapters.py` + `wrapped_posters.py` (legacy `/stats|activity|genres|ratings` routes retired in M14).
 - `src/imports/`: Idempotent v1 Neon JSON export/import with live TMDB metadata re-enrichment and SHA-256 parity verification.
-- `web/`: React 18 + strict TypeScript + Vite SPA (`:5173` proxying `/api` to `:8100`), WCAG 2.1 AA tokens, OpenAPI-generated types, Vitest, and Playwright + Axe E2E.
+- `web/`: React 18 + strict TypeScript + Vite SPA (`:5173` proxying `/api` to `:8100`), 12 consolidated domain stylesheets (`web/src/styles/`), OpenAPI-generated types, Vitest, and Playwright + Axe E2E.
 - `infra/`: AWS CDK v2 TypeScript serverless stack (`MovieRankingV2Stack` + `MovieRankingOidcRoleStack`).
 
 ## Quickstart (Under 2 Minutes)
 ```bash
 uv sync --locked
+./scripts/install_hooks.sh
 uv run python scripts/dev.py doctor --json
 uv run python scripts/dev.py up --db sqlite --offline
 ```
@@ -39,11 +42,13 @@ Open `http://localhost:5173`.
 Every non-`docs/` commit and PR must cite an active `status: Refined` task (`SpecOps-Task: TASK-XXXX`) in `docs/project/backlog/refined/`, keep all source files under `<500` lines (`<400` CI threshold), and pass local preflight:
 ```bash
 uv run python scripts/ci_invariants.py --all
-uv run python scripts/specops_guard.py
+uv run python scripts/specops_guard.py --check-graph
 uv run ruff check src tests scripts alembic
+uv run ruff format --check src tests scripts alembic
 uv run mypy src scripts
 uv run pytest
 npm --prefix web run test && npm --prefix web run test:e2e
+npm --prefix infra test
 ```
 
 ## Documentation

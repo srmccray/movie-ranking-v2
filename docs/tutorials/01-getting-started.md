@@ -12,10 +12,12 @@ Run Movie Ranking v2 locally in under 2 minutes with zero external network depen
 - Node.js **22+**
 - Docker (optional; required for PostgreSQL 16, or pass `--db sqlite` for local SQLite)
 
-## 1. Install Dependencies & Check Readiness
+## 1. Install Dependencies, Hooks & Check Readiness
 ```bash
 uv sync --locked
-npm --prefix web ci
+npm --prefix web ci --ignore-scripts
+npm --prefix infra ci --ignore-scripts
+./scripts/install_hooks.sh
 uv run python scripts/dev.py doctor --json
 ```
 
@@ -32,10 +34,12 @@ Vite proxies `/api/*` and `/healthz` from `http://localhost:5173` to `http://127
 ## 3. Run Verification Gates
 ```bash
 uv run python scripts/ci_invariants.py --all
+uv run python scripts/specops_guard.py --check-graph
 uv run ruff check src tests scripts alembic
+uv run ruff format --check src tests scripts alembic
 uv run mypy src scripts
 uv run pytest
-npm --prefix web run test
+npm --prefix web run lint && npm --prefix web run typecheck && npm --prefix web run test
 npm --prefix web run test:e2e
 npm --prefix infra test
 ```
