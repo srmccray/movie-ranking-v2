@@ -99,6 +99,22 @@ def normalize_watched_with(raw: Sequence[str] | None) -> tuple[str, ...]:
     return tuple(result)
 
 
+def merge_entry_tags(
+    existing: Sequence[str] | None, additions: Sequence[str] | None
+) -> tuple[str, ...]:
+    """Merge existing tags with additions, deduplicating and enforcing MAX_ENTRY_TAGS."""
+    combined = list(existing or ()) + list(additions or ())
+    return normalize_entry_tags(combined)
+
+
+def merge_watched_with(
+    existing: Sequence[str] | None, additions: Sequence[str] | None
+) -> tuple[str, ...]:
+    """Merge existing companions with additions, deduplicating and enforcing MAX_WATCHED_WITH."""
+    combined = list(existing or ()) + list(additions or ())
+    return normalize_watched_with(combined)
+
+
 @dataclass(frozen=True, slots=True)
 class Rating:
     """Validated 1..5 integer rating value object."""

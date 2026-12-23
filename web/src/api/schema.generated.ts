@@ -328,6 +328,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/watches/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Bulk Edit Watches */
+        patch: operations["bulk_edit_watches_api_v1_library_watches_bulk_patch"];
+        trace?: never;
+    };
     "/api/v1/library/watches/{watch_id}": {
         parameters: {
             query?: never;
@@ -502,6 +519,36 @@ export interface components {
             tier_key: "indie" | "mid" | "tentpole" | "mega";
             /** Watches */
             watches: number;
+        };
+        /**
+         * BulkEditWatchesRequestDTO
+         * @description Payload for PATCH /api/v1/library/watches/bulk.
+         */
+        BulkEditWatchesRequestDTO: {
+            /** Add Tags */
+            add_tags?: string[] | null;
+            /** Add Watched With */
+            add_watched_with?: string[] | null;
+            /** Is Favorite */
+            is_favorite?: boolean | null;
+            /** Watch Format */
+            watch_format?: ("theater" | "home" | "airplane") | null;
+            /** Watch Ids */
+            watch_ids: string[];
+            /** Would Not Rewatch */
+            would_not_rewatch?: boolean | null;
+        };
+        /**
+         * BulkEditWatchesResponseDTO
+         * @description Result of transactional bulk watch enrichment.
+         */
+        BulkEditWatchesResponseDTO: {
+            /** Entries */
+            entries: components["schemas"]["LibraryEntryDTO"][];
+            /** Updated Count */
+            updated_count: number;
+            /** Updated Watch Ids */
+            updated_watch_ids: string[];
         };
         /** CalibrationHighlightDTO */
         CalibrationHighlightDTO: {
@@ -2147,6 +2194,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryEntryDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_edit_watches_api_v1_library_watches_bulk_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkEditWatchesRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkEditWatchesResponseDTO"];
                 };
             };
             /** @description Validation Error */

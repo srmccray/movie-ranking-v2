@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
+  type BulkEditWatchesPayload,
   type LibraryEntry,
   type MovieDetailResponse,
   type WatchFeedPage,
@@ -36,6 +37,7 @@ type Props = {
     entryId: string,
     payload: Parameters<typeof api.editWatch>[1],
   ) => Promise<void>;
+  onBulkPatchWatches?: (payload: BulkEditWatchesPayload) => Promise<void>;
   onRefresh: () => Promise<void>;
   onLoadMore?: () => Promise<void>;
 };
@@ -56,6 +58,7 @@ export function LibraryView({
   onPickRewatch,
   onDismissRewatchPick,
   onPatchWatch,
+  onBulkPatchWatches,
   onRefresh,
   onLoadMore,
 }: Props) {
@@ -285,6 +288,7 @@ export function LibraryView({
             loading={loading}
             onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
             onPatchWatch={onPatchWatch}
+            onBulkPatchWatches={onBulkPatchWatches}
             onRefresh={onRefresh}
           />
         ) : (

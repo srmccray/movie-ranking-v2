@@ -37,6 +37,7 @@ export function App() {
     loadMore,
     refreshCurrent,
     patchWatchOptimistically,
+    bulkPatchWatches,
     changeSort,
     applyFilters,
     clearFilters,
@@ -186,6 +187,7 @@ export function App() {
               onPickRewatch={triggerRewatchPick}
               onDismissRewatchPick={dismissRewatchPick}
               onPatchWatch={patchWatchOptimistically}
+              onBulkPatchWatches={bulkPatchWatches}
               onRefresh={refreshCurrent}
               onLoadMore={loadMore}
             />

@@ -14,6 +14,8 @@ from library.domain import (
     LibraryEntryAggregate,
     Rating,
     WatchRecord,
+    merge_entry_tags,
+    merge_watched_with,
     normalize_entry_tags,
     normalize_utc,
     normalize_watch_format,
@@ -30,6 +32,33 @@ _DT_STRAT = st.integers(min_value=0, max_value=700).map(lambda d: _BASE_DT + tim
 def test_rating_rejects_out_of_bounds_values(bad: int) -> None:
     with pytest.raises(ValueError, match="between 1 and 5"):
         Rating(bad)
+
+
+@given(
+    existing=st.lists(st.sampled_from(["imax", "sci-fi", "rewatch", ""]), max_size=5),
+    additions=st.lists(st.sampled_from(["IMAX", "noir", "sci-fi"]), max_size=4),
+)
+def test_merge_entry_tags_and_watched_with_idempotent_dedup(
+    existing: list[str], additions: list[str]
+) -> None:
+    merged_tags = merge_entry_tags(existing, additions)
+    assert len(merged_tags) == len(set(merged_tags))
+    assert merge_entry_tags(merged_tags, additions) == merged_tags
+
+    merged_crew = merge_watched_with(existing, additions)
+    assert len(merged_crew) == len({c.lower() for c in merged_crew})
+    assert merge_watched_with(merged_crew, additions) == merged_crew
+
+
+def test_merge_tags_and_companions_none_and_limit_overflow() -> None:
+    assert merge_entry_tags(None, None) == ()
+    assert merge_watched_with(None, None) == ()
+    assert merge_entry_tags(["a"], None) == ("a",)
+    assert merge_watched_with(None, ["Alice"]) == ("Alice",)
+    with pytest.raises(ValueError, match="12"):
+        merge_entry_tags([f"t{i}" for i in range(10)], ["x1", "x2", "x3"])
+    with pytest.raises(ValueError, match="12"):
+        merge_watched_with([f"p{i}" for i in range(10)], ["A", "B", "C"])
 
 
 @given(

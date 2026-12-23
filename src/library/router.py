@@ -14,6 +14,7 @@ from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
+from library.bulk_router import build_bulk_router
 from library.detail_router import build_movie_detail_router
 from library.domain import WatchFormat
 from library.queries import (
@@ -56,6 +57,7 @@ def _has_rich_metadata(movie: MovieModel | None) -> bool:
 def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:
     """Create the owner-scoped library and watch-event router."""
     router = APIRouter(prefix="/api/v1/library", tags=["library"])
+    router.include_router(build_bulk_router(current_owner_dep))
     router.include_router(build_movie_detail_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)
