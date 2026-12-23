@@ -89,3 +89,16 @@
 | `US-0086` | Enforce CDK replacement preflight, add .dockerignore, harden Dockerfile SHA parity, and deduplicate workflows | Accepted | Robin | FEAT-CICD-86 | `PRD-0007` |
 | `US-0087` | Render Markdown tables and Diataxis navigation in docs builder and refresh README and all docs through Milestone 13 | Accepted | Dev | FEAT-DOCS-87 | `PRD-0006` |
 | `US-0088` | Align CDK Lambda ECR image reference and scope deploy-role IAM resource ARNs | Accepted | Robin | FEAT-INFRA-88 | `PRD-0008` |
+| `US-0089` | Portal flyouts and modals to document.body, clear post-settle stage transforms, prevent off-screen focus scroll, and stabilize scrollbar gutter | Accepted | Quinn | FEAT-WEB-89 | `PRD-0011` |
+| `US-0090` | Animate closing transitions symmetrically across flyout drawers, LogWatchModal, and the Account popover | Accepted | Quinn | FEAT-WEB-90 | `PRD-0011` |
+| `US-0091` | Animate both expand and collapse transitions across inline enrichment accordions, BulkWatchActionBar, and RewatchPickBanner | Accepted | Quinn | FEAT-WEB-91 | `PRD-0011` |
+| `US-0092` | Trap Tab focus inside aria-modal dialogs, focus primary controls on LogWatchModal open, and preserve Analytics drilldown scroll and focus on Back/Escape | Accepted | Quinn | FEAT-WEB-92 | `PRD-0009` |
+| `US-0093` | Float MovieAutocomplete and TokenPillInput dropdowns above layout flow with outside-click dismissal, keyboard selection, and non-destructive quick chips | Accepted | Sam | FEAT-WEB-93 | `PRD-0002` |
+| `US-0094` | Prevent mid-keystroke date PATCH races in CompactWatchRow, align control sizing and max-date guards, surface watch notes, and show inline busy feedback | Accepted | Sam | FEAT-WEB-94 | `PRD-0010` |
+| `US-0095` | Log a rewatch or toggle Favorite directly from MovieDetailDrawer and RewatchPickBanner without re-searching TMDB | Accepted | Sam | FEAT-WEB-95 | `PRD-0002` |
+| `US-0096` | Synchronize LibraryFilterBar active counts and search debounce with LibraryFilterFlyout Reset and remove redundant format-badge tab stops | Accepted | Sam | FEAT-WEB-96 | `PRD-0011` |
+| `US-0097` | Separate Light Mode graphical Cinema Gold from dark-amber text gold and scope dark-theme interactive tokens inside Wrapped | Accepted | Quinn | FEAT-WEB-97 | `PRD-0009` |
+| `US-0098` | Unblock Wrapped left/right edge-tap navigation on mobile viewports and eliminate 100vw scrollbar horizontal shift | Accepted | Quinn | FEAT-WEB-98 | `PRD-0012` |
+| `US-0099` | Pin BulkWatchActionBar flush to top viewport spacing, unify 767px mobile bottom-sheet dvh/safe-area rules, and wrap LibraryToolbar cleanly on narrow screens | Accepted | Quinn | FEAT-WEB-99 | `PRD-0011` |
+| `US-0100` | Reflect active time scope in ActivityHeatmap, enable Director and Cast Open in Movies cross-links, reset scroll on tab change, and surface watch-feed load errors | Accepted | Sam | FEAT-ANAL-100 | `PRD-0003` |
+| `US-0101` | Pin LogWatchModal header and Save Watch footer around an independently scrollable body with compact mobile header and keyboard-safe scrolling | Accepted | Quinn | FEAT-WEB-101 | `PRD-0011` |

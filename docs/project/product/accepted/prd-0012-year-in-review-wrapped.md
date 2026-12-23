@@ -49,6 +49,7 @@ component: analytics
 - [`US-0067`: Keep the active Wrapped progress bar segment visually distinct during forward/backward navigation and decouple tab-visibility freeze from manual pause](../../user_stories/accepted/us-0067-fix-wrapped-story-progress-tracker-three-state-active-segment-and-tab-freeze.md)
 - [`US-0068`: Scale and balance all 10 Wrapped chapters with viewport-locked vertical centering, editorial poster sizing, hybrid centered showcase layouts, and active chapter atmospheres](../../user_stories/accepted/us-0068-wrapped-hybrid-editorial-stage-proportional-poster-scaling-and-viewport-fit.md)
 - [`US-0080`: Generalize Analytics and Wrapped shared visual primitives and deduplicate SVG and rAF animation math](../../user_stories/accepted/us-0080-generalize-analytics-and-wrapped-shared-visual-primitives-and-svg-animation-math.md)
+- [`US-0098`: Unblock Wrapped left/right edge-tap navigation on mobile viewports and eliminate 100vw scrollbar horizontal shift](../../user_stories/accepted/us-0098-fix-wrapped-mobile-edge-tap-zone-stacking-and-full-bleed-scrollbar-alignment.md)
 
 ## Implementing Backlog Tasks
 
@@ -63,3 +64,4 @@ component: analytics
 - [`TASK-0067`: Fix Wrapped story progress tracker off-by-one active segment fill, stale slideKey flash, and destructive visibilitychange pause](../../backlog/complete/0067-fix-wrapped-progress-tracker-active-segment-fill-and-tab-visibility-pause.md)
 - [`TASK-0068`: Overhaul Wrapped 10-slide stage proportions, viewport-fit centering, hybrid showcase layouts, enlarged poster/typography scale, and chapter atmospheres](../../backlog/complete/0068-overhaul-wrapped-stage-proportions-hybrid-showcase-layouts-and-poster-sizing.md)
 - [`TASK-0080`: Generalize Analytics & Wrapped UI primitives (<AnalyticsBarRow>, <PosterCalloutButton>, <WrappedMovieSpotlight>) and deduplicate SVG/rAF math](../../backlog/complete/0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math.md)
+- [`TASK-0098`: Fix Wrapped mobile edge-tap zone z-index stacking and eliminate 100vw scrollbar horizontal shift](../../backlog/proposed/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)

@@ -50,6 +50,8 @@ component: library
 - [`US-0028`: Search, filter and pick a random rewatch](../../user_stories/accepted/us-0028-search-filter-and-pick-random-rewatch.md)
 - [`US-0029`: Inspect rich movie detail drawer](../../user_stories/accepted/us-0029-inspect-rich-movie-detail-drawer.md)
 - [`US-0075`: Decouple catalog-library boundary, retire legacy entry routes, unify write repository, and optimize feed and import queries](../../user_stories/accepted/us-0075-decouple-catalog-library-boundary-retire-legacy-entry-routes-and-optimize-library-queries.md)
+- [`US-0093`: Float MovieAutocomplete and TokenPillInput dropdowns above layout flow with outside-click dismissal, keyboard selection, and non-destructive quick chips](../../user_stories/accepted/us-0093-floating-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
+- [`US-0095`: Log a rewatch or toggle Favorite directly from MovieDetailDrawer and RewatchPickBanner without re-searching TMDB](../../user_stories/accepted/us-0095-one-tap-log-rewatch-and-favorite-toggle-in-movie-detail-drawer-and-rewatch-banner.md)
 
 ## Implementing Backlog Tasks
 
@@ -63,3 +65,5 @@ component: library
 - [`TASK-0023`: Watched-library search, smart filters & random rewatch picker](../../backlog/complete/0023-watched-library-search-filters-and-rewatch-picker.md)
 - [`TASK-0024`: Rich movie detail drawer and chronological watch sheet](../../backlog/complete/0024-rich-movie-detail-drawer.md)
 - [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/complete/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
+- [`TASK-0093`: Float MovieAutocomplete and TokenPillInput menus with outside-click dismissal and keyboard selection](../../backlog/proposed/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
+- [`TASK-0095`: Add one-tap Log Rewatch and interactive Favorite toggle to MovieDetailDrawer and RewatchPickBanner](../../backlog/proposed/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
