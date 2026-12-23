@@ -1,7 +1,7 @@
 ---
 id: '0089'
 title: "Portal overlays to document.body, clear post-settle stage transforms, prevent off-screen focus scroll, and stabilize scrollbar gutter"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web

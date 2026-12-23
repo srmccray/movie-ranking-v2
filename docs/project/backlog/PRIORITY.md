@@ -2,11 +2,11 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0089 (Proposed)**: [`0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter`](proposed/0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter.md)
-- **TASK-0090 (Proposed)**: [`0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover`](proposed/0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover.md)
-- **TASK-0091 (Proposed)**: [`0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions`](proposed/0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions.md)
-- **TASK-0092 (Proposed)**: [`0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation`](proposed/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
-- **TASK-0101 (Proposed)**: [`0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll`](proposed/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
+- **TASK-0089 (Refined)**: [`0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter`](refined/0089-portal-overlays-clear-stage-transforms-prevent-focus-scroll-and-stabilize-scrollbar-gutter.md)
+- **TASK-0090 (Refined)**: [`0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover`](refined/0090-add-symmetric-exit-animations-for-flyout-drawers-log-watch-modal-and-account-popover.md)
+- **TASK-0091 (Refined)**: [`0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions`](refined/0091-unify-animated-expand-and-collapse-accordions-and-transient-bar-exit-transitions.md)
+- **TASK-0092 (Refined)**: [`0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation`](refined/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
+- **TASK-0101 (Refined)**: [`0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll`](refined/0101-pin-log-watch-modal-header-footer-compact-mobile-lockup-and-keyboard-safe-scroll.md)
 - **TASK-0093 (Proposed)**: [`0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection`](proposed/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
 - **TASK-0094 (Proposed)**: [`0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback`](proposed/0094-fix-compact-row-date-typing-race-control-height-notes-indicator-max-date-and-busy-feedback.md)
 - **TASK-0095 (Proposed)**: [`0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner`](proposed/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)

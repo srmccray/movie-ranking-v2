@@ -1,7 +1,7 @@
 ---
 id: '0090'
 title: "Add symmetric exit animations for flyout drawers, LogWatchModal, and the Account popover"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web
