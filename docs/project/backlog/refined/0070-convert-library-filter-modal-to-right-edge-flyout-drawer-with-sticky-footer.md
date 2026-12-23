@@ -1,7 +1,7 @@
 ---
 id: '0070'
 title: "Convert LibraryFilterModal from centered dialog to full-height right-edge slide-over flyout drawer with sticky Reset/Show Results footer"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Sam
 target_bc: web
@@ -30,6 +30,9 @@ Replace the centered `.log-watch-modal` container in `LibraryFilterModal.tsx` wi
 3. **Focus Restoration & Verification Scope (`LibraryFilterBar.tsx`, `LibraryFilterModal.tsx`, `LibrarySearchAndDrawer.test.tsx`)**:
    - Capture the `Filters` trigger element when opening and restore focus to it on close/apply/reset/`Escape`.
    - Verify all existing filter unit tests, Playwright E2E, `@axe-core/playwright`, and SpecOps invariants pass cleanly.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. Clicking `Filters` opens a full-height right-edge slide-over flyout on desktop (bottom sheet on mobile) with a scrollable body and pinned `Reset` / `Show Results` footer, returning focus on close.

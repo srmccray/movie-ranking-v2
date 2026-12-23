@@ -1,7 +1,7 @@
 ---
 id: '0069'
 title: "Fix Ambient Backdrop body background occlusion, vignette double-dimming, and Obsidian Minimal glow leak across Dark and Light modes"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web
@@ -29,6 +29,9 @@ Fix the CSS stacking occlusion and vignette dimming bugs that made all 5 Ambient
    - Add Dark & Light gradients for all 6 `genre_aura` moods (including fallback `mood-minimal` violet-gold cinema aura), `velvet_cinema`, `latest_poster`, and `poster_mosaic`, and mount `<AmbientBackdrop />` across loading and signed-out views as well (still suppressed when `tab === "wrapped"`).
 3. **Verification Scope**:
    - Update `BackdropTheme.test.tsx` and `web/e2e/milestone10.spec.ts` to assert `getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"`, verify switching backdrop modes in the Account menu updates visible backdrop styles cleanly, and pass `@axe-core/playwright` in Dark and Light modes.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. Switching any of the 5 backdrop buttons in the Account menu produces an immediate, unmistakable visual change on screen and persists across full page reloads.

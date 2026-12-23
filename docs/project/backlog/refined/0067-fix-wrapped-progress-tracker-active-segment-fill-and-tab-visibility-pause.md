@@ -1,7 +1,7 @@
 ---
 id: '0067'
 title: "Fix Wrapped story progress tracker off-by-one active segment fill, stale slideKey flash, and destructive visibilitychange pause"
-status: Proposed
+status: Refined
 created: 2026-12-22
 persona: Quinn
 target_bc: web
@@ -29,6 +29,9 @@ Eliminate the off-by-one progress tracker behavior where Slide 1 displays 0 colo
    - Reset effective `progress` synchronously on `slideKey` change so forward/backward jumps never flash the prior slide's `--story-progress` value.
 4. **Verification Scope**:
    - Extend `WrappedStoryTimer.test.tsx` to cover `aria-current="step"` and distinct active-segment state on Slide 1 and Slide `N`, synchronous `slideKey` progress reset, and non-destructive `visibilitychange` freeze/resume.
+
+## Generative Property Invariants & Mutation Testing Scope
+Vitest unit, component, and Playwright E2E/@axe-core/playwright assertions verify behavioral invariants and WCAG 2.1 AA compliance (zero backend domain changes required).
 
 ## Definition of Done
 1. Slide 1 renders segment 1 visibly active/lit, Slide 9 renders segments 1–8 filled + segment 9 visibly active/lit, and tab visibility changes no longer lock the deck into manual Pause.
