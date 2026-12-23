@@ -23,7 +23,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 |---|---|---|
 | `GET /api/v1/movies/search?q=...&page=1` | Required | Search TMDB / fake catalog enriched with caller's library summary |
 | `POST /api/v1/library/watches` | Required | Log watch/rewatch (`tmdb_id`, `rating 1..5`, optional `watched_at`, `notes`, `would_not_rewatch`, `watch_format` [`theater \| home \| airplane`], `watched_with`, `is_favorite`, `tags`) |
-| `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `watched_with`, `exclude_would_not_rewatch`) |
+| `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `watched_with`, `watch_format` [`theater \| home \| airplane`], `exclude_would_not_rewatch`) |
 | `GET /api/v1/library/rewatch-pick` | Required | Picks a random eligible rewatch (`4+ ★` by default, excluding `would_not_rewatch` entries) |
 | `GET /api/v1/library/vocabulary` | Required | Owner-scoped `{tags, watched_with}` frequencies ordered by usage count descending |
 | `GET /api/v1/library/movies/{movie_id}` | Required | Rich movie detail drawer payload served strictly from Postgres (`0` outbound TMDB calls) |

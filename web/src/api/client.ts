@@ -29,6 +29,7 @@ export type WatchFilters = {
   favorites_only?: boolean;
   tag?: string;
   watched_with?: string;
+  watch_format?: "theater" | "home" | "airplane";
   exclude_would_not_rewatch?: boolean;
 };
 
@@ -160,6 +161,7 @@ export const api = {
     if (filters?.favorites_only) params.set("favorites_only", "true");
     if (filters?.tag?.trim()) params.set("tag", filters.tag.trim());
     if (filters?.watched_with?.trim()) params.set("watched_with", filters.watched_with.trim());
+    if (filters?.watch_format) params.set("watch_format", filters.watch_format);
     if (filters?.exclude_would_not_rewatch) params.set("exclude_would_not_rewatch", "true");
     return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
   },

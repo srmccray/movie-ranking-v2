@@ -1891,6 +1891,7 @@ export interface operations {
                 favorites_only?: boolean;
                 tag?: string | null;
                 watched_with?: string | null;
+                watch_format?: ("theater" | "home" | "airplane") | null;
                 exclude_would_not_rewatch?: boolean;
             };
             header?: never;

@@ -3754,6 +3754,27 @@
           },
           {
             "in": "query",
+            "name": "watch_format",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "theater",
+                    "home",
+                    "airplane"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watch Format"
+            }
+          },
+          {
+            "in": "query",
             "name": "exclude_would_not_rewatch",
             "required": false,
             "schema": {

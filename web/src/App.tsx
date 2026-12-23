@@ -194,11 +194,24 @@ export function App() {
         {tab === "analytics" && (
           <AnalyticsView
             onOpenInMovies={(kind, value) => {
-              if (kind === "genre") {
+              const kindKey: string = kind;
+              if (kindKey === "genre") {
                 applyFilters({ ...filters, genre_id: Number(value) });
                 setTab("movies");
-              } else if (kind === "tag") {
+              } else if (kindKey === "tag") {
                 applyFilters({ ...filters, tag: value });
+                setTab("movies");
+              } else if (kindKey === "format") {
+                applyFilters({
+                  ...filters,
+                  watch_format: value as "theater" | "home" | "airplane",
+                });
+                setTab("movies");
+              } else if (kindKey === "rating") {
+                applyFilters({ ...filters, rating: Number(value), min_rating: undefined });
+                setTab("movies");
+              } else if (kindKey === "companion" && value !== "__solo__") {
+                applyFilters({ ...filters, watched_with: value });
                 setTab("movies");
               }
             }}
