@@ -5,7 +5,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: stretch;
-  z-index: 60;
+  z-index: var(--z-drawer);
 }
 
 .drawer-panel {

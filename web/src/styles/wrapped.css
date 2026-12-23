@@ -19,12 +19,12 @@
   background: radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.42), transparent 55%),
     radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.38), transparent 55%),
     linear-gradient(160deg, #13192b 0%, #090b10 60%, #201138 100%);
-  color: #f8fafc;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --star-gold: #fbbf24;
+  color: var(--wrapped-text-primary);
+  --text-primary: var(--wrapped-text-primary);
+  --text-secondary: var(--wrapped-text-secondary);
+  --star-gold: var(--wrapped-gold);
   --border-subtle: rgba(255, 255, 255, 0.18);
-  --bg-elevated: rgba(255, 255, 255, 0.14);
+  --bg-elevated: var(--wrapped-tile-border);
   border: none;
   border-radius: 0;
   padding: var(--space-4) var(--space-4);
@@ -129,7 +129,7 @@
 
 .wrapped-progress-seg {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: none;
   padding: 0;
   background: var(--bg-elevated);
@@ -194,7 +194,7 @@
 }
 
 .wrapped-stat-box {
-  background: rgba(11, 15, 26, 0.78);
+  background: var(--wrapped-card-glass);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -229,7 +229,7 @@
   gap: var(--space-2);
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(11, 15, 26, 0.78);
+  background: var(--wrapped-card-glass);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   font-size: 0.9rem;
@@ -281,8 +281,5 @@
 @media (prefers-reduced-motion: reduce) {
   .wrapped-kinetic-enter {
     animation: none;
-  }
-  .wrapped-podium-slot.is-first {
-    transform: none;
   }
 }

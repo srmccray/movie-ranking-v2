@@ -8,7 +8,7 @@
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --accent-primary: #a855f7;
-  --accent-primary-hover: #9333ea;
+  --accent-sky: #38bdf8;
   --accent-solid: #7c3aed;
   --accent-solid-hover: #6d28d9;
   --accent-solid-border: #8b5cf6;
@@ -29,6 +29,18 @@
   --backdrop-scrim: rgba(6, 5, 12, 0.78);
   --nav-glass: rgba(9, 8, 15, 0.95);
   --pill-overlay-bg: rgba(9, 8, 15, 0.88);
+  --brand-glow: rgba(168, 85, 247, 0.28);
+  --overlay-text: #f8fafc;
+  --overlay-gold: #fbbf24;
+  --wrapped-text-primary: #f8fafc;
+  --wrapped-text-secondary: #cbd5e1;
+  --wrapped-gold: #fbbf24;
+  --wrapped-card-glass: rgba(11, 15, 26, 0.78);
+  --wrapped-tile-bg: rgba(255, 255, 255, 0.06);
+  --wrapped-tile-border: rgba(255, 255, 255, 0.14);
+  --wrapped-gold-border: rgba(251, 191, 36, 0.65);
+  --wrapped-gold-track: rgba(251, 191, 36, 0.22);
+  --wrapped-gold-glow: rgba(251, 191, 36, 0.24);
   --shadow-popover: 0 14px 32px rgba(0, 0, 0, 0.45);
   --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.55);
   --heatmap-1: #4c1d95;
@@ -61,21 +73,28 @@
   --duration-ui: 320ms;
   --duration-chart: 540ms;
   --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-ui: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-chart: cubic-bezier(0.19, 1, 0.22, 1);
   --stagger-idx: 0;
   --story-progress: 0;
   --bar-label-col: 84px;
+  --z-backdrop: -1;
+  --z-sticky-bar: 20;
+  --z-tooltip: 25;
+  --z-bottom-nav: 45;
+  --z-popover: 55;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
+  --radius-pill: 999px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
-  --space-6: 32px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -88,7 +107,7 @@
   --text-primary: #141122;
   --text-secondary: #4a4462;
   --accent-primary: #7c3aed;
-  --accent-primary-hover: #6d28d9;
+  --accent-sky: #0284c7;
   --accent-solid: #6d28d9;
   --accent-solid-hover: #5b21b6;
   --accent-solid-border: #5b21b6;
@@ -162,7 +181,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-backdrop);
   pointer-events: none;
   background-image:
     radial-gradient(ellipse 80% 460px at 50% 0%, var(--ambient-glow-1) 0%, transparent 72%),

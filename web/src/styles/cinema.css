@@ -46,7 +46,7 @@
 .brand-logo-lg {
   width: 72px;
   height: 72px;
-  box-shadow: 0 0 28px rgba(168, 85, 247, 0.28);
+  box-shadow: 0 0 28px var(--brand-glow);
 }
 
 .auth-hero-card {
@@ -67,7 +67,7 @@
   gap: 4px;
   padding: 4px;
   margin: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
 }
@@ -77,11 +77,10 @@
   background: transparent;
   color: var(--text-secondary);
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .top-nav-pill:hover {
@@ -105,7 +104,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 4px 12px 4px 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -135,7 +134,7 @@
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  z-index: 60;
+  z-index: var(--z-popover);
   min-width: 268px;
   max-width: calc(100vw - 24px);
   padding: var(--space-3);
@@ -198,7 +197,6 @@
 }
 
 .rating-pill,
-.card-grid strong,
 .feed-scroll-footer {
   font-variant-numeric: tabular-nums;
 }
@@ -262,11 +260,11 @@
 .poster-wall-pill {
   background: var(--pill-overlay-bg);
   border: 1px solid var(--border-subtle);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 2px 7px;
   font-size: 0.76rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: var(--overlay-gold);
 }
 
 .poster-wall-title {
@@ -299,7 +297,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: var(--z-bottom-nav);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;

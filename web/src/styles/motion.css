@@ -179,7 +179,7 @@
 }
 
 .top-nav-pill,
-.view-mode-btn,
+.view-mode-toggle .btn-chip,
 .genre-radar-toggle .btn,
 .analytics-scope-bar .btn-chip {
   transition: transform var(--duration-micro) var(--ease-out-ui);
@@ -198,12 +198,13 @@
 }
 
 @media (max-width: 640px) {
-  .drawer-panel {
+  .drawer-panel,
+  .log-watch-modal {
     animation: mr-drawer-in-bottom 340ms var(--ease-out-ui) both;
   }
 }
 
-.modal-card {
+.log-watch-modal {
   animation: mr-modal-enter var(--duration-ui) var(--ease-out-ui) both;
 }
 
@@ -289,8 +290,8 @@
   transition: transform var(--duration-micro) var(--ease-spring);
 }
 
-.heatmap-cell:hover,
-.heatmap-cell:focus-visible {
+button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):hover,
+button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible {
   transform: scale(1.25);
   z-index: 2;
 }
@@ -308,18 +309,15 @@ button:not(:disabled):active {
   transform: scale(1.14);
 }
 
-.star-btn.is-active,
 .star-btn[aria-checked="true"] {
   animation: mr-pop-in 260ms var(--ease-spring);
 }
 
-.fav-toggle-btn[aria-pressed="true"] {
+.fav-btn[aria-pressed="true"] {
   animation: mr-pop-in 260ms var(--ease-spring);
 }
 
-.chip,
-.pill,
-.token-pill {
+.active-filter-pill {
   animation: mr-pill-pop var(--duration-micro) var(--ease-spring) both;
 }
 

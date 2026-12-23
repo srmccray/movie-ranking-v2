@@ -20,7 +20,7 @@
 .log-watch-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 65;
+  z-index: var(--z-modal);
   background: var(--backdrop-scrim);
   backdrop-filter: blur(4px);
   display: flex;
@@ -93,7 +93,7 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 640px) {
   .log-watch-backdrop {
     align-items: flex-end;
     padding: 0;

@@ -144,7 +144,7 @@
   text-align: left;
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgba(11, 15, 26, 0.78);
+  background: var(--wrapped-card-glass);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
 }

@@ -53,13 +53,6 @@
   }
 }
 
-.analytics-bento-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-4);
-  align-items: start;
-}
-
 .bento-rhythm-stack {
   display: flex;
   flex-direction: column;
@@ -138,7 +131,6 @@
   height: 96px;
 }
 
-.bell-col,
 .pace-col {
   display: flex;
   flex-direction: column;
@@ -215,8 +207,8 @@
 
 .pace-fill {
   width: 100%;
-  background: linear-gradient(180deg, #38bdf8, var(--accent-primary));
-  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--accent-sky), var(--accent-primary));
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
 }
 
 .bell-count,

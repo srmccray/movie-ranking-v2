@@ -57,7 +57,6 @@
   fill: var(--radar-fill);
   stroke: var(--accent-primary);
   stroke-width: 2;
-  transition: all 0.2s ease;
 }
 
 .genre-radar-point {
@@ -89,7 +88,7 @@
   background: transparent;
   border: none;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 .genre-radar-label.is-interactive:hover {
@@ -110,10 +109,4 @@
   color: var(--star-gold);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .genre-radar-data {
-    transition: none;
-  }
 }
