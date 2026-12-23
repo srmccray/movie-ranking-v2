@@ -544,6 +544,18 @@ export interface components {
             /** Solo Watches */
             solo_watches: number;
         };
+        /** CrewChapterDTO */
+        CrewChapterDTO: {
+            /** Companions */
+            companions: components["schemas"]["PersonStatDTO"][];
+            /** Crew Pct */
+            crew_pct: number;
+            /** Solo Pct */
+            solo_pct: number;
+            top_companion: components["schemas"]["PersonStatDTO"] | null;
+            /** Top Tags */
+            top_tags: components["schemas"]["WrappedTagStatDTO"][];
+        };
         /** CriticCalibrationDTO */
         CriticCalibrationDTO: {
             /** Aligned Pct */
@@ -686,6 +698,24 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** DudsChapterDTO */
+        DudsChapterDTO: {
+            /** Count */
+            count: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "one_star" | "tough_watches";
+            /** Movies */
+            movies: components["schemas"]["PosterSampleDTO"][];
+            /** One And Done Count */
+            one_and_done_count: number;
+            /** Title */
+            title: string;
+            /** Wasted Hours */
+            wasted_hours: number;
+        };
         /**
          * EditWatchRequestDTO
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
@@ -796,6 +826,26 @@ export interface components {
             total_watches: number;
             /** Unique Movies */
             unique_movies: number;
+        };
+        /** HitsChapterDTO */
+        HitsChapterDTO: {
+            /** Five Star Count */
+            five_star_count: number;
+            /** Hit Rate Pct */
+            hit_rate_pct: number;
+            /** Movies */
+            movies: components["schemas"]["PosterSampleDTO"][];
+        };
+        /** HotTakesChapterDTO */
+        HotTakesChapterDTO: {
+            /** Compared Count */
+            compared_count: number;
+            hot_take: components["schemas"]["MovieHighlightDTO"] | null;
+            /** Mean Delta */
+            mean_delta: number;
+            /** Persona Title */
+            persona_title: string;
+            underrated_gem: components["schemas"]["MovieHighlightDTO"] | null;
         };
         /** LanguagePointDTO */
         LanguagePointDTO: {
@@ -922,6 +972,17 @@ export interface components {
              * @default false
              */
             would_not_rewatch: boolean;
+        };
+        /** MarathonDayDTO */
+        MarathonDayDTO: {
+            /** Date */
+            date: string;
+            /** Posters */
+            posters: components["schemas"]["PosterSampleDTO"][];
+            /** Total Minutes */
+            total_minutes: number;
+            /** Watch Count */
+            watch_count: number;
         };
         /** MonthlyPaceDTO */
         MonthlyPaceDTO: {
@@ -1137,6 +1198,16 @@ export interface components {
         RatingDistributionResponseDTO: {
             /** Distribution */
             distribution: components["schemas"]["RatingBucketDTO"][];
+        };
+        /** RhythmChapterDTO */
+        RhythmChapterDTO: {
+            longest_movie: components["schemas"]["MovieHighlightDTO"] | null;
+            marathon_day: components["schemas"]["MarathonDayDTO"] | null;
+            shortest_movie: components["schemas"]["MovieHighlightDTO"] | null;
+            /** Signature Weekday */
+            signature_weekday: string;
+            /** Weekday Counts */
+            weekday_counts: number[];
         };
         /** RuntimeBucketDTO */
         RuntimeBucketDTO: {
@@ -1426,6 +1497,24 @@ export interface components {
             /** Weekday Index */
             weekday_index: number;
         };
+        /** WorldLanguageStatDTO */
+        WorldLanguageStatDTO: {
+            /** Language */
+            language: string;
+            /** Share Pct */
+            share_pct: number;
+            /** Watch Count */
+            watch_count: number;
+        };
+        /** WorldPassportDTO */
+        WorldPassportDTO: {
+            /** Language Count */
+            language_count: number;
+            /** Non English Pct */
+            non_english_pct: number;
+            /** Top Languages */
+            top_languages: components["schemas"]["WorldLanguageStatDTO"][];
+        };
         /** WrappedGenreStatDTO */
         WrappedGenreStatDTO: {
             /** Average Rating */
@@ -1452,6 +1541,8 @@ export interface components {
             /** Average Rating */
             average_rating: number;
             biggest_blockbuster: components["schemas"]["MovieHighlightDTO"] | null;
+            crew: components["schemas"]["CrewChapterDTO"] | null;
+            duds: components["schemas"]["DudsChapterDTO"] | null;
             era_span: components["schemas"]["EraSpanDTO"] | null;
             first_watch: components["schemas"]["WatchBookendDTO"] | null;
             /** Format Breakdown */
@@ -1459,6 +1550,8 @@ export interface components {
             /** Genres */
             genres: components["schemas"]["WrappedGenreStatDTO"][];
             hidden_gem: components["schemas"]["MovieHighlightDTO"] | null;
+            hits: components["schemas"]["HitsChapterDTO"] | null;
+            hot_takes: components["schemas"]["HotTakesChapterDTO"] | null;
             latest_watch: components["schemas"]["WatchBookendDTO"] | null;
             /** Longest Streak Days */
             longest_streak_days: number;
@@ -1467,6 +1560,7 @@ export interface components {
             peak_month: components["schemas"]["PeakMonthDTO"] | null;
             /** Podium */
             podium: components["schemas"]["PodiumMovieDTO"][];
+            rhythm: components["schemas"]["RhythmChapterDTO"] | null;
             /**
              * Scope
              * @enum {string}
@@ -1492,6 +1586,14 @@ export interface components {
             total_watches: number;
             /** Unique Movies */
             unique_movies: number;
+            world_passport: components["schemas"]["WorldPassportDTO"] | null;
+        };
+        /** WrappedTagStatDTO */
+        WrappedTagStatDTO: {
+            /** Tag */
+            tag: string;
+            /** Watch Count */
+            watch_count: number;
         };
     };
     responses: never;

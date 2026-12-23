@@ -345,6 +345,51 @@
         "title": "CompanionAnalyticsDTO",
         "type": "object"
       },
+      "CrewChapterDTO": {
+        "properties": {
+          "companions": {
+            "items": {
+              "$ref": "#/components/schemas/PersonStatDTO"
+            },
+            "title": "Companions",
+            "type": "array"
+          },
+          "crew_pct": {
+            "title": "Crew Pct",
+            "type": "number"
+          },
+          "solo_pct": {
+            "title": "Solo Pct",
+            "type": "number"
+          },
+          "top_companion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonStatDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_tags": {
+            "items": {
+              "$ref": "#/components/schemas/WrappedTagStatDTO"
+            },
+            "title": "Top Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "top_companion",
+          "companions",
+          "solo_pct",
+          "crew_pct",
+          "top_tags"
+        ],
+        "title": "CrewChapterDTO",
+        "type": "object"
+      },
       "CriticCalibrationDTO": {
         "properties": {
           "aligned_pct": {
@@ -787,6 +832,51 @@
         "title": "DrilldownResponseDTO",
         "type": "object"
       },
+      "DudsChapterDTO": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "one_star",
+              "tough_watches"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "movies": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Movies",
+            "type": "array"
+          },
+          "one_and_done_count": {
+            "title": "One And Done Count",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "wasted_hours": {
+            "title": "Wasted Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mode",
+          "title",
+          "count",
+          "wasted_hours",
+          "one_and_done_count",
+          "movies"
+        ],
+        "title": "DudsChapterDTO",
+        "type": "object"
+      },
       "EditWatchRequestDTO": {
         "description": "Request body for PATCH /api/v1/library/watches/{watch_id}.",
         "properties": {
@@ -1128,6 +1218,77 @@
           "most_rewatched_movie"
         ],
         "title": "HeroSummaryDTO",
+        "type": "object"
+      },
+      "HitsChapterDTO": {
+        "properties": {
+          "five_star_count": {
+            "title": "Five Star Count",
+            "type": "integer"
+          },
+          "hit_rate_pct": {
+            "title": "Hit Rate Pct",
+            "type": "number"
+          },
+          "movies": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Movies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "five_star_count",
+          "hit_rate_pct",
+          "movies"
+        ],
+        "title": "HitsChapterDTO",
+        "type": "object"
+      },
+      "HotTakesChapterDTO": {
+        "properties": {
+          "compared_count": {
+            "title": "Compared Count",
+            "type": "integer"
+          },
+          "hot_take": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovieHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mean_delta": {
+            "title": "Mean Delta",
+            "type": "number"
+          },
+          "persona_title": {
+            "title": "Persona Title",
+            "type": "string"
+          },
+          "underrated_gem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovieHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "persona_title",
+          "mean_delta",
+          "compared_count",
+          "underrated_gem",
+          "hot_take"
+        ],
+        "title": "HotTakesChapterDTO",
         "type": "object"
       },
       "LanguagePointDTO": {
@@ -1512,6 +1673,37 @@
           "rating"
         ],
         "title": "LogWatchRequestDTO",
+        "type": "object"
+      },
+      "MarathonDayDTO": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "posters": {
+            "items": {
+              "$ref": "#/components/schemas/PosterSampleDTO"
+            },
+            "title": "Posters",
+            "type": "array"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "watch_count": {
+            "title": "Watch Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "watch_count",
+          "total_minutes",
+          "posters"
+        ],
+        "title": "MarathonDayDTO",
         "type": "object"
       },
       "MonthlyPaceDTO": {
@@ -2205,6 +2397,60 @@
           "distribution"
         ],
         "title": "RatingDistributionResponseDTO",
+        "type": "object"
+      },
+      "RhythmChapterDTO": {
+        "properties": {
+          "longest_movie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovieHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marathon_day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarathonDayDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shortest_movie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovieHighlightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature_weekday": {
+            "title": "Signature Weekday",
+            "type": "string"
+          },
+          "weekday_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Weekday Counts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "signature_weekday",
+          "weekday_counts",
+          "marathon_day",
+          "longest_movie",
+          "shortest_movie"
+        ],
+        "title": "RhythmChapterDTO",
         "type": "object"
       },
       "RuntimeBucketDTO": {
@@ -2940,6 +3186,55 @@
         "title": "WeekdayPointDTO",
         "type": "object"
       },
+      "WorldLanguageStatDTO": {
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watch_count": {
+            "title": "Watch Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "watch_count",
+          "share_pct"
+        ],
+        "title": "WorldLanguageStatDTO",
+        "type": "object"
+      },
+      "WorldPassportDTO": {
+        "properties": {
+          "language_count": {
+            "title": "Language Count",
+            "type": "integer"
+          },
+          "non_english_pct": {
+            "title": "Non English Pct",
+            "type": "number"
+          },
+          "top_languages": {
+            "items": {
+              "$ref": "#/components/schemas/WorldLanguageStatDTO"
+            },
+            "title": "Top Languages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "language_count",
+          "non_english_pct",
+          "top_languages"
+        ],
+        "title": "WorldPassportDTO",
+        "type": "object"
+      },
       "WrappedGenreStatDTO": {
         "properties": {
           "average_rating": {
@@ -3019,6 +3314,26 @@
               }
             ]
           },
+          "crew": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrewChapterDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DudsChapterDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "era_span": {
             "anyOf": [
               {
@@ -3063,6 +3378,26 @@
               }
             ]
           },
+          "hits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitsChapterDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hot_takes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HotTakesChapterDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "latest_watch": {
             "anyOf": [
               {
@@ -3100,6 +3435,16 @@
             },
             "title": "Podium",
             "type": "array"
+          },
+          "rhythm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RhythmChapterDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "scope": {
             "enum": [
@@ -3167,6 +3512,16 @@
           "unique_movies": {
             "title": "Unique Movies",
             "type": "integer"
+          },
+          "world_passport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorldPassportDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3194,9 +3549,33 @@
           "first_watch",
           "latest_watch",
           "opening_posters",
-          "top_genre_posters"
+          "top_genre_posters",
+          "rhythm",
+          "hits",
+          "duds",
+          "hot_takes",
+          "crew",
+          "world_passport"
         ],
         "title": "WrappedResponseDTO",
+        "type": "object"
+      },
+      "WrappedTagStatDTO": {
+        "properties": {
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "watch_count": {
+            "title": "Watch Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tag",
+          "watch_count"
+        ],
+        "title": "WrappedTagStatDTO",
         "type": "object"
       }
     }

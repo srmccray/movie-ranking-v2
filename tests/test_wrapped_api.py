@@ -46,6 +46,8 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
                 "watched_at": "2026-08-14T12:00:00Z",
                 "watch_format": "theater",
                 "is_favorite": True,
+                "watched_with": ["Alice"],
+                "tags": ["imax"],
             },
             headers=sam_headers,
         )
@@ -64,6 +66,9 @@ async def test_wrapped_api_default_latest_year_all_time_and_owner_isolation(
         assert len(l_body["top_genre_posters"]) >= 1
         assert l_body["genres"][0]["representative_title"] == "Dune: Part Two"
         assert len(l_body["top_directors"][0]["sample_movies"]) >= 1
+        assert l_body["hits"]["five_star_count"] == 1
+        assert l_body["crew"]["top_companion"]["name"] == "Alice"
+        assert l_body["world_passport"]["language_count"] >= 1
         assert l_body["format_breakdown"] == [{"watch_format": "theater", "count": 1}]
 
         # All-Time spans both 2016 (Arrival) and 2024 (Dune: Part Two)
