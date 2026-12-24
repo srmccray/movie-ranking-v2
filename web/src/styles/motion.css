@@ -12,12 +12,12 @@
 @keyframes mr-drawer-pop { from { transform: translateX(-28px); } to { transform: translateX(0); } }
 @keyframes mr-modal-enter { from { transform: scale(0.96) translateY(10px); } to { transform: scale(1) translateY(0); } }
 @keyframes mr-modal-exit { from { transform: scale(1) translateY(0); } to { transform: scale(0.92) translateY(16px); } }
-@keyframes mr-popover-enter { from { transform: scale(0.95) translateY(-4px); } to { transform: scale(1) translateY(0); } }
-@keyframes mr-popover-exit { from { transform: scale(0.94) translateY(0); } to { transform: scale(0.88) translateY(-8px); } }
+@keyframes mr-popover-enter { from { opacity: 0; transform: scale(0.95) translateY(-4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes mr-popover-exit { from { opacity: 1; transform: scale(1) translateY(0); } to { opacity: 0; transform: scale(0.95) translateY(-6px); } }
 @keyframes mr-sticky-bar-enter { from { transform: translateY(16px); } to { transform: translateY(0); } }
-@keyframes mr-sticky-bar-exit { from { transform: translateY(0); } to { transform: translateY(20px); } }
+@keyframes mr-sticky-bar-exit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(16px); } }
 @keyframes mr-menu-unfurl { from { transform: scaleY(0.96) translateY(-4px); } to { transform: scaleY(1) translateY(0); } }
-@keyframes mr-menu-fold { from { transform: scaleY(1) translateY(0); } to { transform: scaleY(0.92) translateY(-6px); } }
+@keyframes mr-menu-fold { from { opacity: 1; transform: scaleY(1) translateY(0); } to { opacity: 0; transform: scaleY(0.94) translateY(-6px); } }
 @keyframes mr-accordion-unfold {
   from { grid-template-rows: 0fr; margin-top: calc(-1 * var(--accordion-gap)); opacity: 0; }
   to { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
@@ -65,10 +65,10 @@
 }
 
 .account-popover { transform-origin: top right; animation: mr-popover-enter var(--duration-micro) var(--ease-out-ui) both; }
-.account-popover[data-state="closing"] { animation: mr-popover-exit 150ms var(--ease-out-ui) both; }
+.account-popover[data-state="closing"] { animation: mr-popover-exit 160ms var(--ease-in-ui) both; }
 .bulk-action-bar { animation: mr-sticky-bar-enter var(--duration-ui) var(--ease-out-ui) both; }
-.bulk-action-bar[data-state="closing"] { animation: mr-sticky-bar-exit 180ms var(--ease-out-ui) both; }
-.rewatch-pick-banner[data-state="closing"] { animation: mr-menu-fold 180ms var(--ease-out-ui) both; }
+.bulk-action-bar[data-state="closing"] { animation: mr-sticky-bar-exit 180ms var(--ease-in-ui) both; }
+.rewatch-pick-banner[data-state="closing"] { animation: mr-menu-fold 180ms var(--ease-in-ui) both; }
 
 .accordion-shell { display: grid; grid-template-rows: 0fr; }
 .accordion-shell[data-state="open"] { animation: mr-accordion-unfold 220ms var(--ease-out-ui) both; }
@@ -112,7 +112,10 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):hover,
 button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { transform: scale(1.25); z-index: 2; }
 
 .btn:not(:disabled):active,
-button:not(:disabled):active { transform: scale(0.97); }
+.star-btn:not(:disabled):active,
+.bottom-nav-btn:not(:disabled):active,
+.account-pill:not(:disabled):active,
+.top-nav-pill:not(:disabled):active { transform: scale(0.97); }
 .star-btn { transition: transform var(--duration-micro) var(--ease-spring); }
 .star-btn:hover { transform: scale(1.14); }
 .star-btn[aria-checked="true"] { animation: mr-pop-in 260ms var(--ease-spring); }

@@ -201,7 +201,12 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await expect(page.getByRole("button", { name: "Average Rating" })).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page, "analytics with activity heatmap and genre radar");
 
-  // 5b. Analytics drill-down flyout & in-place MovieDetailDrawer push/pop (US-0052)
+  // 5b. Analytics drill-down flyout & in-place MovieDetailDrawer push/pop (US-0052, US-0106)
+  await page.locator(".genre-radar-labels .genre-radar-label.is-interactive").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   await page.getByRole("button", { name: /Inspect films directed by Denis Villeneuve/i }).click();
   await expect(page.getByRole("dialog", { name: /Denis Villeneuve/i })).toBeVisible();
   await expectAccessible(page, "analytics drilldown flyout open");
