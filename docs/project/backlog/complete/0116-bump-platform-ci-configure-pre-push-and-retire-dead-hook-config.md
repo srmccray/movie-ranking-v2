@@ -1,7 +1,8 @@
 ---
 id: '0116'
 title: "Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config"
-status: Refined
+status: Complete
+prs: ["#174"]
 created: 2026-12-24
 persona: Robin
 target_bc: core

@@ -1,7 +1,8 @@
 ---
 id: '0117'
 title: "Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk"
-status: Refined
+status: Complete
+prs: ["#175"]
 created: 2026-12-24
 persona: Robin
 target_bc: core
