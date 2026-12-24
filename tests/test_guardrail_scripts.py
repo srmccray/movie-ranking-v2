@@ -3,29 +3,27 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 
 import httpx
-
-from scripts.build_docs import build_static_site, render_markdown_to_html
-from scripts.lambda_smoke import verify_lambda_handler
-from scripts.smoke_check import run_smoke_checks
-from scripts.supply_chain_invariants import (
-    find_identity_client_sha_drift,
-    find_supply_chain_violations,
+from platform_ci.core import SupplyChainConfig
+from platform_ci.scaffold import verify_lambda_handler
+from platform_ci.specops_guard import (
+    build_protection_payload,
+    evaluate_branch_protection,
+    inspect_or_apply_branch_protection,
+)
+from platform_ci.supply_chain import (
+    find_git_sha_package_drift,
     find_unpinned_docker_images,
     is_digest_pinned_image,
     is_exact_npm_version,
     is_sha_pinned_action,
+    run_supply_chain_checks,
 )
-from scripts.verify_branch_protection import (
-    build_protection_payload,
-    evaluate_branch_protection,
-)
-from scripts.verify_branch_protection import (
-    main as bp_main,
-)
+
+from scripts.build_docs import build_static_site, render_markdown_to_html
+from scripts.smoke_check import run_smoke_checks
 
 
 def test_supply_chain_helpers_and_repo_compliance() -> None:
@@ -37,11 +35,16 @@ def test_supply_chain_helpers_and_repo_compliance() -> None:
     assert not is_digest_pinned_image("postgres:16-alpine")
     assert is_exact_npm_version("18.3.1")
     assert not is_exact_npm_version("^18.3.1")
-    assert find_supply_chain_violations(Path(__file__).resolve().parent.parent) == []
+    assert run_supply_chain_checks(Path(__file__).resolve().parent.parent).findings == ()
 
 
 def test_lambda_smoke_verify_offline_handler() -> None:
-    assert verify_lambda_handler() == {"/healthz": 200}
+    ok, details = verify_lambda_handler(
+        "lambda_handler:handler",
+        default_test_env=True,
+    )
+    assert ok is True
+    assert any("/healthz" in d for d in details)
 
 
 def test_smoke_check_against_mock_transport() -> None:
@@ -65,16 +68,21 @@ def test_branch_protection_payload_and_cli_evaluation() -> None:
     assert payload["enforce_admins"] is True
     assert payload["required_pull_request_reviews"] is None
 
-    report = evaluate_branch_protection(payload, ["SpecOps Invariant & Health Check"])
+    report = evaluate_branch_protection(
+        payload,
+        repo="srmccray/movie-ranking-v2",
+        branch="main",
+        required_checks=["SpecOps Invariant & Health Check"],
+    )
     assert report.compliant is True
 
-    rc = bp_main(
-        ["--check"],
-        gh_runner=lambda *_a, **_kw: subprocess.CompletedProcess(
-            ["gh"], 0, stdout=json.dumps(payload), stderr=""
-        ),
+    live_report = inspect_or_apply_branch_protection(
+        repo="srmccray/movie-ranking-v2",
+        branch="main",
+        required_checks=["SpecOps Invariant & Health Check"],
+        runner=lambda *_a, **_kw: (0, json.dumps(payload), ""),
     )
-    assert rc == 0
+    assert live_report.compliant is True
 
 
 def test_supply_chain_dockerfile_hash_and_sha_parity(tmp_path: Path) -> None:
@@ -99,8 +107,9 @@ def test_supply_chain_dockerfile_hash_and_sha_parity(tmp_path: Path) -> None:
         f'source = {{ git = "{repo_url}?rev={sha_a}#{sha_a}" }}\n',
         encoding="utf-8",
     )
-    assert any("--require-hashes" in e for e in find_unpinned_docker_images(tmp_path))
-    assert any("SHA drift" in e for e in find_identity_client_sha_drift(tmp_path))
+    assert any("--require-hashes" in e.message for e in find_unpinned_docker_images(tmp_path))
+    cfg = SupplyChainConfig(git_sha_packages=("identity-client",))
+    assert any("SHA drift" in e.message for e in find_git_sha_package_drift(tmp_path, cfg))
 
 
 def test_build_static_site(tmp_path: Path) -> None:

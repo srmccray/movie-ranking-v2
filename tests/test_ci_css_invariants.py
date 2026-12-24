@@ -7,8 +7,7 @@ from pathlib import Path
 
 from hypothesis import given
 from hypothesis import strategies as st
-
-from scripts.ci_invariants import check_css_custom_properties
+from platform_ci.invariants import check_css_custom_properties
 
 _IDENT = st.from_regex(r"[a-z][a-z0-9-]{2,20}", fullmatch=True)
 
@@ -53,7 +52,7 @@ def test_check_css_custom_properties_detects_missing_tokens(
         )
         errors = check_css_custom_properties(root)
         assert len(errors) == 1
-        assert f"--missing-{missing_name}" in errors[0]
+        assert f"--missing-{missing_name}" in errors[0].message
 
 
 def test_milestone16_anchored_fades_and_ambient_motion_css() -> None:

@@ -34,7 +34,9 @@ testing_style = "blackbox-frontdoor"
 require_bdd = true
 preflight = [
   "uv lock --check",
-  "uv run python scripts/ci_invariants.py --all",
+  "uv run platform-ci invariants --all",
+  "uv run platform-ci supply-chain",
+  "uv run platform-ci specops-guard --check-graph",
   "uv run spec-ops health",
   "uv run ruff check src tests scripts alembic",
   "uv run ruff format --check src tests scripts alembic",
