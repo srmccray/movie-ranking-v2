@@ -1,13 +1,20 @@
 import * as cdk from "aws-cdk-lib";
-import * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
-import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
-import * as ecr from "aws-cdk-lib/aws-ecr";
-import * as iam from "aws-cdk-lib/aws-iam";
-import * as lambda from "aws-cdk-lib/aws-lambda";
+import type * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
+import type * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import type * as ecr from "aws-cdk-lib/aws-ecr";
+import type * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
-import * as s3 from "aws-cdk-lib/aws-s3";
-import { Construct } from "constructs";
-import { createEdgeRouting } from "./edge-routing";
+import type * as s3 from "aws-cdk-lib/aws-s3";
+import {
+  createApiRepository,
+  createContainerFunction,
+  createEdgeRouting,
+  createSiteBucket,
+  emitStandardOutputs,
+} from "@srmccray/platform-cdk";
+import type { Construct } from "constructs";
+
+const SERVICE_NAME = "movie-ranking-v2";
 
 export interface MovieRankingStackProps extends cdk.StackProps {
   stage?: string;
@@ -19,6 +26,12 @@ export interface MovieRankingStackProps extends cdk.StackProps {
   hostedZoneId?: string;
 }
 
+/**
+ * Movie Ranking v2 application stack, composed from SHA-pinned
+ * `@srmccray/platform-cdk` factories (ADR-0028). Construct ids, physical
+ * names and output keys match the pre-extraction stack, so cutover is
+ * zero-replacement.
+ */
 export class MovieRankingStack extends cdk.Stack {
   public readonly apiRepository: ecr.Repository;
   public readonly apiFunction: lambda.DockerImageFunction;
@@ -31,121 +44,54 @@ export class MovieRankingStack extends cdk.Stack {
     super(scope, id, props);
 
     const stage = (props.stage || "prod").trim().toLowerCase() || "prod";
-    const nameSuffix = stage === "prod" ? "" : `-${stage}`;
-
-    this.siteBucket = new s3.Bucket(this, "SiteBucket", {
-      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
-      encryption: s3.BucketEncryption.S3_MANAGED,
-      enforceSSL: true,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      autoDeleteObjects: true,
-    });
-
-    this.apiRepository = new ecr.Repository(this, "ApiRepository", {
-      repositoryName: `movie-ranking-v2-api${nameSuffix}`,
-      imageScanOnPush: true,
-      removalPolicy: cdk.RemovalPolicy.RETAIN,
-      lifecycleRules: [
-        {
-          maxImageCount: 10,
-          description: "Retain latest 10 Lambda container images",
-        },
-      ],
-    });
-
-    const logGroup = new logs.LogGroup(this, "ApiLogGroup", {
-      retention: logs.RetentionDays.TWO_WEEKS,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-    });
-
     const imageTagOrDigest =
-      (
-        props.imageTagOrDigest ||
-        String(this.node.tryGetContext("imageTagOrDigest") || "latest")
-      ).trim() || "latest";
+      (props.imageTagOrDigest || String(this.node.tryGetContext("imageTagOrDigest") || "latest")).trim() ||
+      "latest";
 
-    this.apiFunction = new lambda.DockerImageFunction(this, "ApiFunction", {
-      functionName: `movie-ranking-v2-api${nameSuffix}`,
-      architecture: lambda.Architecture.ARM_64,
-      memorySize: 512,
+    this.siteBucket = createSiteBucket(this);
+    this.apiRepository = createApiRepository(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      lambdaFunctionNamePattern: false,
+    });
+
+    const { fn, liveAlias } = createContainerFunction(this, {
+      serviceName: SERVICE_NAME,
+      stage,
+      code: { kind: "ecr", repository: this.apiRepository, tagOrDigest: imageTagOrDigest },
+      logging: { kind: "log-group", retention: logs.RetentionDays.TWO_WEEKS },
       timeout: cdk.Duration.seconds(15),
-      tracing: lambda.Tracing.ACTIVE,
-      logGroup,
-      code: lambda.DockerImageCode.fromEcr(this.apiRepository, {
-        tagOrDigest: imageTagOrDigest,
-      }),
-      currentVersionOptions: {
-        removalPolicy: cdk.RemovalPolicy.RETAIN,
-      },
+      retainVersions: true,
       environment: {
         APP_ENV: "production",
         SSM_PARAMETER_PREFIX: props.ssmParameterPrefix,
       },
+      ssmParameterPrefix: props.ssmParameterPrefix,
+      lambdaServicePullPattern: `${SERVICE_NAME}-api*`,
     });
-
-    const cleanPrefix = props.ssmParameterPrefix.replace(/^\/+|\/+$/g, "");
-    this.apiFunction.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["ssm:GetParameter", "ssm:GetParametersByPath"],
-        resources: [
-          `arn:aws:ssm:${this.region}:${this.account}:parameter/${cleanPrefix}/*`,
-        ],
-      }),
-    );
-
-    this.apiRepository.grantPull(this.apiFunction);
-    this.apiRepository.addToResourcePolicy(
-      new iam.PolicyStatement({
-        principals: [new iam.ServicePrincipal("lambda.amazonaws.com")],
-        actions: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
-        conditions: {
-          StringLike: {
-            "aws:sourceArn": `arn:aws:lambda:${this.region}:${this.account}:function:movie-ranking-v2-api*`,
-          },
-        },
-      }),
-    );
-
-    const initialVersion = this.apiFunction.currentVersion;
-    this.liveAlias = new lambda.Alias(this, "LiveAlias", {
-      aliasName: "live",
-      version: initialVersion,
-    });
+    this.apiFunction = fn;
+    this.liveAlias = liveAlias;
 
     const edge = createEdgeRouting(this, {
-      nameSuffix,
+      serviceName: SERVICE_NAME,
+      stage,
+      siteBucket: this.siteBucket,
+      apiHandler: liveAlias,
       domainName: props.domainName,
       hostedZoneName: props.hostedZoneName,
-      certificateArn: props.certificateArn,
       hostedZoneId: props.hostedZoneId,
-      siteBucket: this.siteBucket,
-      liveAlias: this.liveAlias,
+      certificateArn: props.certificateArn,
     });
     this.httpApi = edge.httpApi;
     this.distribution = edge.distribution;
 
-    new cdk.CfnOutput(this, "CloudFrontUrl", {
-      value: `https://${this.distribution.distributionDomainName}`,
-    });
-    new cdk.CfnOutput(this, "DomainUrl", {
-      value: props.domainName
-        ? `https://${props.domainName}`
-        : `https://${this.distribution.distributionDomainName}`,
-    });
-    new cdk.CfnOutput(this, "HttpApiEndpoint", {
-      value: this.httpApi.apiEndpoint,
-    });
-    new cdk.CfnOutput(this, "SiteBucketName", {
-      value: this.siteBucket.bucketName,
-    });
-    new cdk.CfnOutput(this, "LambdaFunctionName", {
-      value: this.apiFunction.functionName,
-    });
-    new cdk.CfnOutput(this, "DistributionId", {
-      value: this.distribution.distributionId,
-    });
-    new cdk.CfnOutput(this, "EcrRepositoryUri", {
-      value: this.apiRepository.repositoryUri,
+    emitStandardOutputs(this, {
+      siteBucket: this.siteBucket,
+      distribution: this.distribution,
+      fn,
+      repository: this.apiRepository,
+      httpApi: this.httpApi,
+      domainName: props.domainName,
     });
   }
 }

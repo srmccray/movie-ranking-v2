@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import * as cdk from "aws-cdk-lib";
-import { MovieRankingOidcRoleStack } from "../lib/deploy-role";
+import { GitHubOidcRoleStack } from "@srmccray/platform-cdk";
 import { MovieRankingStack } from "../lib/movie-ranking-stack";
 
 const app = new cdk.App();
@@ -39,10 +39,11 @@ new MovieRankingStack(app, stackId, {
 });
 
 if (isProd) {
-  new MovieRankingOidcRoleStack(app, "MovieRankingOidcRoleStack", {
+  new GitHubOidcRoleStack(app, "MovieRankingOidcRoleStack", {
+    serviceName: "movie-ranking-v2",
     githubRepo: "srmccray/movie-ranking-v2",
     stackNamePrefix: "MovieRankingV2Stack",
-    cleanSsmPrefix: "movie-ranking-v2/prod",
+    ssmParameterPrefix: "movie-ranking-v2/prod",
     env,
   });
 }

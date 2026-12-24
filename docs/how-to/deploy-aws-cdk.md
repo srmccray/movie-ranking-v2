@@ -11,6 +11,8 @@ Movie Ranking v2 targets **~$0–$1/month** (`<$2/month` ceiling) for sporadic p
 - **S3 + CloudFront OAC + SPA Rewrite + Route53/ACM**: Single origin serving the Vite SPA at `movies.stephenmccray.com` (configurable via `DOMAIN_NAME`) and proxying `/api/*` + `/healthz` with caching disabled.
 - **GitHub OIDC Roles (`MovieRankingOidcRoleStack`)**: `movie-ranking-v2-deploy` and `movie-ranking-v2-preflight` scoped to `srmccray/movie-ranking-v2`.
 
+Both stacks are composed from [`@srmccray/platform-cdk`](https://github.com/srmccray/platform-cdk) factories, pinned in `infra/package.json` by 40-char commit SHA (`ADR-0028`). To upgrade, take a SHA from platform-cdk's `docs/reference/releases.md` and write it by hand as `git+https://github.com/srmccray/platform-cdk.git#<sha>`, because `npm install --save-exact` rewrites it to `github:` shorthand, which `platform-ci supply-chain` rejects. Then run `npm --prefix infra install --ignore-scripts` and attach a `cdk diff` showing 0 replacements to the upgrade PR.
+
 ## 1. Provision SSM Secrets
 Store production secrets as `SecureString` parameters under `/movie-ranking-v2/prod/` using `scripts/bootstrap_ssm.py`:
 ```bash
