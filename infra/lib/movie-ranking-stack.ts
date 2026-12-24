@@ -25,7 +25,7 @@ export interface MovieRankingStackProps extends cdk.StackProps {
   hostedZoneName?: string;
   certificateArn?: string;
   hostedZoneId?: string;
-  /** Optional alarm email; falls back to the `alertEmail` CDK context. No subscription when unset. */
+  /** Optional alarm email; falls back to the `alertEmail` CDK context, then `ALERT_EMAIL` (set by the reusable deploy from `vars.ALERT_EMAIL`). No subscription when unset. */
   alertEmail?: string;
 }
 
@@ -88,7 +88,12 @@ export class MovieRankingStack extends cdk.Stack {
     this.httpApi = edge.httpApi;
     this.distribution = edge.distribution;
 
-    const alertEmail = (props.alertEmail || String(this.node.tryGetContext("alertEmail") || "")).trim();
+    const alertEmail = (
+      props.alertEmail ||
+      String(this.node.tryGetContext("alertEmail") || "") ||
+      process.env.ALERT_EMAIL ||
+      ""
+    ).trim();
     new ApiMonitoring(this, "Monitoring", {
       serviceName: SERVICE_NAME,
       stage,

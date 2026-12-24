@@ -47,6 +47,7 @@ jobs:
       domain-name: ${{ vars.DOMAIN_NAME }}
       hosted-zone-id: ${{ vars.HOSTED_ZONE_ID }}
       acm-certificate-arn: ${{ vars.ACM_CERTIFICATE_ARN }}
+      alert-email: ${{ vars.ALERT_EMAIL }}
       runner: "ubuntu-24.04-arm"
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}

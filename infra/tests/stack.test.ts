@@ -247,3 +247,25 @@ test("ApiMonitoring adds an alarms topic and four alarms, with email only when a
     Endpoint: "alerts@example.invalid",
   });
 });
+
+test("ALERT_EMAIL from the reusable deploy adds exactly one email subscription", () => {
+  const previous = process.env.ALERT_EMAIL;
+  try {
+    process.env.ALERT_EMAIL = " ops@example.invalid ";
+    const withEnv = synthTemplate();
+    withEnv.resourceCountIs("AWS::SNS::Subscription", 1);
+    withEnv.hasResourceProperties("AWS::SNS::Subscription", {
+      Protocol: "email",
+      Endpoint: "ops@example.invalid",
+    });
+    // Explicit props still win over the environment.
+    synthTemplate({ alertEmail: "props@example.invalid" }).hasResourceProperties("AWS::SNS::Subscription", {
+      Endpoint: "props@example.invalid",
+    });
+    process.env.ALERT_EMAIL = "   ";
+    synthTemplate().resourceCountIs("AWS::SNS::Subscription", 0);
+  } finally {
+    if (previous === undefined) delete process.env.ALERT_EMAIL;
+    else process.env.ALERT_EMAIL = previous;
+  }
+});
