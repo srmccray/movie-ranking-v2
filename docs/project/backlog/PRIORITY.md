@@ -111,3 +111,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0009 (Complete)**: [`0009-low-cost-cdk-lambda-cloudfront-neon-deploy`](complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - **TASK-0012 (Complete)**: [`0012-rich-tmdb-metadata-and-v1-live-migration`](complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
 - **TASK-0013 (Complete)**: [`0013-inline-home-composer-autocomplete-and-poster-cards`](complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
+- **TASK-0113 (Proposed)**: [`0113-deploy-movierankingoidcrolestack-to-apply-task-008`](proposed/0113-deploy-movierankingoidcrolestack-to-apply-task-008.md)
