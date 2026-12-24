@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from platform_ci.core import Finding
+from platform_ci.specops_guard import check_specops_graph, evaluate_active_task_gate
 from pytest_bdd import given, scenarios, then, when
-
-from scripts.specops_guard import check_specops_graph, evaluate_active_task_gate
 
 scenarios("features/specops_guardrails.feature")
 
@@ -35,7 +35,7 @@ def _seed_ws(tmp_path: Path) -> Path:
     "evaluating non-docs changes without a trailer or citing Complete or Proposed tasks",
     target_fixture="guard_results",
 )
-def _eval_invalid(specops_ws: Path) -> dict[str, list[str]]:
+def _eval_invalid(specops_ws: Path) -> dict[str, list[Finding]]:
     return {
         "missing": evaluate_active_task_gate(
             specops_ws, changed_files=["src/app.py"], commit_messages=["feat: quick fix"]
@@ -54,17 +54,17 @@ def _eval_invalid(specops_ws: Path) -> dict[str, list[str]]:
 
 
 @then("the active-task gate returns lifecycle violations")
-def _assert_rejected(guard_results: dict[str, list[str]]) -> None:
+def _assert_rejected(guard_results: dict[str, list[Finding]]) -> None:
     assert guard_results["missing"]
-    assert "expected 'Refined'" in guard_results["complete"][0]
-    assert "expected 'Refined'" in guard_results["proposed"][0]
+    assert "active Refined task" in guard_results["complete"][0].message
+    assert "active Refined task" in guard_results["proposed"][0].message
 
 
 @when(
     "evaluating non-docs changes citing TASK-0019 or docs-only curation changes",
     target_fixture="valid_results",
 )
-def _eval_valid(specops_ws: Path) -> dict[str, list[str]]:
+def _eval_valid(specops_ws: Path) -> dict[str, list[Finding]]:
     return {
         "refined": evaluate_active_task_gate(
             specops_ws,

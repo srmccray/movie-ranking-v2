@@ -32,17 +32,20 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python & uv
-        uses: ./.github/actions/setup-python-uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@c2b2b06f253b8e24949bd47a369015b07869d41f
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
 
       - name: Verify SpecOps invariants (file limits, DDD purity, DAG, IDs, registries, links, secrets, supply-chain)
-        run: uv run python scripts/ci_invariants.py --all
+        run: |
+          uv run platform-ci invariants --all
+          uv run platform-ci supply-chain
+          uv run platform-ci specops-guard --check-graph
 
       - name: Enforce active Refined SpecOps-Task on non-docs PRs
         if: github.event_name == 'pull_request'
-        run: uv run python scripts/specops_guard.py --verify-pr --base-ref origin/main
+        run: uv run platform-ci specops-guard --verify-pr --base-ref origin/main
 
       - name: Detect changed components
         id: changes
@@ -84,7 +87,6 @@ jobs:
               - 'lambda_handler.py'
               - 'pyproject.toml'
               - 'uv.lock'
-              - 'scripts/lambda_smoke.py'
               - '.github/workflows/ci.yml'
               - '.github/workflows/deploy.yml'
 
@@ -115,7 +117,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: ./.github/actions/setup-python-uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@c2b2b06f253b8e24949bd47a369015b07869d41f
 
       - name: Run Ruff lint & format checks
         run: |
@@ -156,7 +158,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: ./.github/actions/setup-python-uv
+        uses: srmccray/platform-ci/actions/setup-toolchain@c2b2b06f253b8e24949bd47a369015b07869d41f
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -205,20 +207,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "infra/package-lock.json"
-
       - name: Run Infra CDK checks and offline synth
-        run: |
-          cd infra
-          npm ci --ignore-scripts
-          npm audit --audit-level=high
-          npm run test
-          npx cdk synth --quiet
+        uses: srmccray/platform-ci/actions/verify-cdk@c2b2b06f253b8e24949bd47a369015b07869d41f
+        with:
+          working-directory: "infra"
+          node-version: "22"
 
   container-arm64:
     name: Native ARM64 Lambda Container & Trivy Scan
@@ -231,26 +224,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Build ARM64 Lambda container image and smoke-invoke
-        env:
-          BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
-        run: |
-          docker build --platform linux/arm64 --provenance=false -t movie-ranking-v2-lambda:ci .
-          docker run --rm --entrypoint /var/lang/bin/python3 \
-            -e PYTHONPATH=/var/task/src:/var/task \
-            -v "$(pwd)/scripts/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
-            movie-ranking-v2-lambda:ci \
-            /tmp/lambda_smoke.py
-
-      - name: Scan ARM64 Lambda container image for fixable CRITICAL CVEs
-        run: |
-          docker run --rm \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 image \
-            --severity CRITICAL \
-            --ignore-unfixed \
-            --exit-code 1 \
-            movie-ranking-v2-lambda:ci
+      - name: Build ARM64 Lambda container, smoke-invoke, and scan with Trivy
+        uses: srmccray/platform-ci/actions/verify-lambda-container@c2b2b06f253b8e24949bd47a369015b07869d41f
+        with:
+          image-tag: "movie-ranking-v2-lambda:ci"
+          handler-module: "lambda_handler:handler"
+          use-qemu: "false"
+          default-test-env: "true"
 
   preflight-and-invariants:
     name: SpecOps Invariant & Health Check

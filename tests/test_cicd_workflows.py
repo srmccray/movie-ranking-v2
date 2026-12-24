@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import httpx
+from platform_ci.supply_chain import run_supply_chain_checks
 from pytest_bdd import given, scenarios, then, when
 
 from scripts.smoke_check import run_smoke_checks
-from scripts.supply_chain_invariants import find_supply_chain_violations
 
 scenarios("features/cicd_pipeline.feature")
 
@@ -33,7 +33,7 @@ def _inspect_docs_gating(workflows: dict[str, str]) -> dict[str, object]:
     return {
         "deploy": workflows["deploy"],
         "ci": workflows["ci"],
-        "supply_chain_errors": find_supply_chain_violations(_ROOT),
+        "supply_chain_errors": list(run_supply_chain_checks(_ROOT).findings),
     }
 
 
@@ -50,9 +50,11 @@ def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
     assert "dorny/paths-filter@" in ci
     assert "'ruff.toml'" in ci
     assert "ruff format --check" in ci
-    assert "./.github/actions/setup-python-uv" in ci
+    assert "srmccray/platform-ci/actions/setup-toolchain@" in ci
+    assert "srmccray/platform-ci/actions/verify-cdk@" in ci
+    assert "srmccray/platform-ci/actions/verify-lambda-container@" in ci
     assert "./.github/actions/setup-python-uv" in deploy
-    assert "scripts/specops_guard.py --verify-pr" in ci
+    assert "platform-ci specops-guard --verify-pr" in ci
 
 
 @given(

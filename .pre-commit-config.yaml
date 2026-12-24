@@ -11,7 +11,7 @@ repos:
     hooks:
       - id: ci-invariants
         name: SpecOps CI & Supply-Chain Invariants
-        entry: uv run python scripts/ci_invariants.py --all
+        entry: uv run platform-ci invariants --all
         language: system
         pass_filenames: false
         always_run: true

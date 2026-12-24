@@ -27,6 +27,7 @@ dev = [
     "mutmut==3.10.0",
     "mypy==2.5.0",
     "pip-audit==2.10.1",
+    "platform-ci",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-bdd==9.0.1",
@@ -35,6 +36,7 @@ dev = [
 
 [tool.uv.sources]
 identity-client = { git = "https://github.com/srmccray/identity-service.git", rev = "685e496aee3289c39d8f931754b92a0469fcd167", subdirectory = "packages/identity-client" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "c2b2b06f253b8e24949bd47a369015b07869d41f" }
 
 [build-system]
 requires = ["hatchling"]
@@ -107,3 +109,37 @@ pytest_add_cli_args_test_selection = [
     "tests/test_wrapped_posters_properties.py",
     "tests/test_imports_properties.py",
 ]
+
+[tool.platform_ci.invariants]
+source_roots = ["src", "tests", "scripts", "alembic", "web", "infra"]
+max_lines = 499
+warn_lines = 400
+grandfathered = ["web/src/api/schema.generated.ts"]
+bc_names = ["core", "composition", "catalog", "library", "analytics", "imports"]
+css_styles_dir = "web/src/styles"
+
+[tool.platform_ci.invariants.allowed_bc_deps]
+core = []
+catalog = ["core"]
+library = ["core", "catalog"]
+imports = ["core", "catalog", "library"]
+analytics = ["core", "catalog", "library"]
+composition = ["core", "catalog", "library", "imports", "analytics"]
+
+[tool.platform_ci.supply_chain]
+node_dirs = ["web", "infra"]
+cdn_html_globs = ["web/index.html"]
+git_sha_packages = ["identity-client", "platform-ci"]
+
+[tool.platform_ci.aws]
+region = "us-east-1"
+stack_prefix = "MovieRankingV2Stack"
+ssm_prefix = "/movie-ranking-v2/prod"
+function_name = "movie-ranking-v2-api"
+ecr_repo_name = "movie-ranking-v2-api"
+bucket_prefix = "movierankingv2stack"
+
+[tool.platform_ci.branch_protection]
+repo = "srmccray/movie-ranking-v2"
+branch = "main"
+required_checks = ["SpecOps Invariant & Health Check"]

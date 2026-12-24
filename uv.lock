@@ -928,7 +928,7 @@ name = "librt"
 version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "mypy-extensions" },
+    { name = "mypy-extensions", marker = "python_full_version < '3.15' or platform_python_implementation != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ed/82/9b31a8cd0fe33fde43132f43d2dab766976afc0d3d0763ea6082c4385b22/librt-0.17.0.tar.gz", hash = "sha256:fd18d1f708f78577556a7d76505048b9e3ad6ff61b8d9c91616a5a3f1e6c770b", size = 240190, upload-time = "2026-11-19T14:10:49.327Z" }
 wheels = [
@@ -1219,6 +1219,7 @@ dev = [
     { name = "mutmut" },
     { name = "mypy" },
     { name = "pip-audit" },
+    { name = "platform-ci" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-bdd" },
@@ -1248,6 +1249,7 @@ dev = [
     { name = "mutmut", specifier = "==3.10.0" },
     { name = "mypy", specifier = "==2.5.0" },
     { name = "pip-audit", specifier = "==2.10.1" },
+    { name = "platform-ci", git = "https://github.com/srmccray/platform-ci.git?rev=c2b2b06f253b8e24949bd47a369015b07869d41f" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-asyncio", specifier = "==1.5.0" },
     { name = "pytest-bdd", specifier = "==9.0.1" },
@@ -1509,6 +1511,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/5e/2a/63b574101850e7f7b
 wheels = [
     { url = "https://files.pythonhosted.org/packages/54/d0/d04f1d1e064ac901439699ee097f58688caadea42498ec9c4b4ad2ef84ab/pip_requirements_parser-32.0.1-py3-none-any.whl", hash = "sha256:4659bc2a667783e7a15d190f6fccf8b2486685b6dba4c19c3876314769c57526", size = 35648, upload-time = "2022-12-21T15:25:21.046Z" },
 ]
+
+[[package]]
+name = "platform-ci"
+version = "0.1.0"
+source = { git = "https://github.com/srmccray/platform-ci.git?rev=c2b2b06f253b8e24949bd47a369015b07869d41f#c2b2b06f253b8e24949bd47a369015b07869d41f" }
 
 [[package]]
 name = "platformdirs"
