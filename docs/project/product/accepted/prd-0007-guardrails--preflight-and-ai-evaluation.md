@@ -45,6 +45,9 @@ component: core
 - [`US-0085`: Synchronize DDD purity and mutmut domain scopes, score suspicious mutants, and expand local CI gates](../../user_stories/accepted/us-0085-synchronize-ddd-purity-and-mutmut-domain-scopes-score-suspicious-mutants-and-expand-local-gates.md)
 - [`US-0086`: Enforce CDK replacement preflight, add .dockerignore, harden Dockerfile SHA parity, and deduplicate workflows](../../user_stories/accepted/us-0086-enforce-cdk-replacement-preflight-dockerignore-dockerfile-sha-parity-and-workflow-deduplication.md)
 - [`US-0109`: Migrate CI guardrails, hooks, and ci.yml to SHA-pinned platform-ci](../../user_stories/accepted/us-0109-migrate-ci-guardrails-and-hooks-to-platform-ci.md)
+- [`US-0115`: Retire local re-tests of platform-ci internals and keep repo-compliance tests](../../user_stories/accepted/us-0115-retire-local-re-tests-of-platform-ci-internals.md)
+- [`US-0116`: Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config](../../user_stories/accepted/us-0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
+- [`US-0117`: Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk](../../user_stories/accepted/us-0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
 
 ## Implementing Backlog Tasks
 
@@ -60,3 +63,6 @@ component: core
 - [`TASK-0085`: Sync DDD purity & mutmut scopes (dashboard_sections.py), score suspicious mutants, and expand local CI gates](../../backlog/complete/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
 - [`TASK-0086`: Harden CI/CD (--fail-on-replacement), add .dockerignore, enforce Dockerfile hash/SHA parity, and expand CDK stack.test.ts](../../backlog/complete/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
 - [`TASK-0109`: Migrate CI guardrails, git hooks, and ci.yml onto SHA-pinned platform-ci](../../backlog/complete/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)
+- [`TASK-0115`: Retire local re-tests of platform-ci internals and keep repo-compliance tests](../../backlog/proposed/0115-retire-local-re-tests-of-platform-ci-internals.md)
+- [`TASK-0116`: Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config](../../backlog/proposed/0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
+- [`TASK-0117`: Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk](../../backlog/proposed/0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)

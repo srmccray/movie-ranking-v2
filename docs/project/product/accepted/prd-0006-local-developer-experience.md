@@ -39,9 +39,11 @@ component: core
 - [`US-0008`: Start the full local stack with one command](../../user_stories/accepted/us-0008-start-the-full-local-stack-with-one-command.md)
 - [`US-0036`: Refresh README and Diataxis documentation to match shipped architecture and APIs](../../user_stories/accepted/us-0036-refresh-readme-and-diataxis-documentation.md)
 - [`US-0087`: Render Markdown tables and Diataxis navigation in docs builder and refresh README and all docs through Milestone 13](../../user_stories/accepted/us-0087-render-markdown-tables-and-diataxis-navigation-in-docs-builder-and-refresh-all-documentation.md)
+- [`US-0114`: Supersede ADR-0024 and fix stale local-script references in docs](../../user_stories/accepted/us-0114-supersede-adr-0024-and-fix-stale-local-script-references-in-docs.md)
 
 ## Implementing Backlog Tasks
 
 - [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
 - [`TASK-0032`: Comprehensive README and Diataxis documentation refinement](../../backlog/complete/0032-comprehensive-readme-and-diataxis-documentation-refinement.md)
 - [`TASK-0087`: Fix scripts/build_docs.py table/list & Diataxis sidebar renderer and refresh README.md + docs/ through Milestone 13](../../backlog/complete/0087-fix-build-docs-table-and-sidebar-renderer-and-refresh-readme-and-diataxis-docs.md)
+- [`TASK-0114`: Supersede ADR-0024 and fix stale local-script references in docs](../../backlog/proposed/0114-supersede-adr-0024-and-fix-stale-local-script-references-in-docs.md)

@@ -105,5 +105,12 @@
 - **Zero-Replacement Infra Swap (`TASK-0111`)**: Compose both stacks from `@srmccray/platform-cdk` pinned by 40-char SHA, delete the duplicated `infra/lib` constructs, and prove identical synth output and a 0-replacement live `cdk diff`.
 - **Uniform API Monitoring (`TASK-0112`)**: Add platform-cdk `ApiMonitoring` (SNS topic plus Lambda errors, throttles, p95 duration and API 5XX alarms) as a purely additive change.
 
+## Milestone 19 (Proposed): Shared Platform Adoption Cleanup (`PRD-0006`–`PRD-0008`, `US-0114`–`US-0118`, `TASK-0114`–`TASK-0118`)
+- **Docs & ADR Hygiene (`TASK-0114`)**: Supersede ADR-0024 with ADR-0027 and remove living-doc references to retired local scripts.
+- **Frontdoor-Only Platform Tests (`TASK-0115`)**: Delete local re-tests of `platform_ci.*` internals; keep repo-compliance checks through the `platform-ci` CLI.
+- **Pin Bump & Hook Consolidation (`TASK-0116`)**: Pin platform-ci past upstream TASK-0021/TASK-0022, configure `[tool.platform_ci.hooks] pre_push`, retire `.pre-commit-config.yaml` and dead `.github/actions/**` filters.
+- **Agent Rules Sync (`TASK-0117`)**: Align `AGENTS.md`, `GEMINI.md`, `.agents/skills/**` and `docs/operating-manual.md` with the real preflight, and add the upstream-first platform-ci/platform-cdk invariant.
+- **Alarm Delivery (`TASK-0118`, standalone infra)**: Pass `ALERT_EMAIL` through the reusable deploy so `ApiMonitoring` alarms reach a subscriber. `TASK-0113` (deploy `MovieRankingOidcRoleStack`) stays a separate operator action.
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
