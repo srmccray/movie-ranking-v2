@@ -1,7 +1,8 @@
 ---
 id: ADR-0024
 title: "Shared CI and Strict Preflight Conventions with identity-service"
-status: Accepted
+status: Superseded
+superseded_by: ADR-0027
 domain: "Quality"
 date: '2026-12-20'
 ---
@@ -9,7 +10,7 @@ date: '2026-12-20'
 # ADR-0024: Shared CI and Strict Preflight Conventions with identity-service
 
 ## Status
-Accepted
+Superseded by [ADR-0027](adr-0027-adopt-sha-pinned-platform-ci-toolkit-and-reusable-workflows.md) (2026-12-23). The checks below now run through the SHA-pinned `platform-ci` CLI, hooks and reusable workflows instead of local scripts; the `identity-client` Git-SHA pin rule carries forward via `[tool.platform_ci.supply_chain] git_sha_packages`. The Decision is kept as the historical record.
 
 ## Context
 As a polyrepo sibling to `identity-service`, v2 should enforce the same quality, supply-chain, and agent-guardrail standards.

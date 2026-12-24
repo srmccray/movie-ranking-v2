@@ -13,7 +13,7 @@ Local developer experience CLI (`--port` defaults to `8100`, non-conflicting wit
 
 ## `scripts/export_openapi.py`
 - `uv run python scripts/export_openapi.py`: Exports deterministic FastAPI OpenAPI JSON to `web/openapi.json`.
-- `uv run python scripts/export_openapi.py --check`: Fails non-zero on OpenAPI schema drift (enforced locally in `ci_invariants.py --all` and in CI alongside `npm --prefix web run generate:api`).
+- `uv run python scripts/export_openapi.py --check`: Fails non-zero on OpenAPI schema drift (enforced in CI by the `frontend-e2e` job alongside `npm --prefix web run generate:api` + `git diff --exit-code web/src/api/schema.generated.ts`).
 
 ## `scripts/export_v1_ratings.py` & `scripts/migrate_v1_to_v2.py`
 - `uv run python scripts/export_v1_ratings.py --database-url "$V1_DATABASE_URL" [--email you@example.com] --out v1-export.json`: Read-only exporter auto-selecting the sole v1 user (when `--email` is omitted) and producing a versioned JSON bundle + SHA-256 checksum manifest.

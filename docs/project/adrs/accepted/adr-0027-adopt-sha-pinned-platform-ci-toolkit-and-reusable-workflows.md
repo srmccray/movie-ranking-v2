@@ -2,6 +2,7 @@
 id: ADR-0027
 title: "Adopt SHA-Pinned platform-ci Toolkit and Reusable Workflows"
 status: Accepted
+supersedes: ADR-0024
 domain: "CI/CD & Supply Chain"
 date: '2026-12-23'
 ---

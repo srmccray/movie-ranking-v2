@@ -23,7 +23,7 @@
 | ADR-0021 | TMDB Behind a Port with Fixture-Backed Fake | Accepted | 2026-12-20 |
 | ADR-0022 | Blackbox Tests via the Frontdoor Using identity_client.testing and Playwright BDD | Accepted | 2026-12-20 |
 | ADR-0023 | v1 Ratings Migration: Versioned JSON Export Imported via the Public API | Accepted | 2026-12-20 |
-| ADR-0024 | Shared CI and Strict Preflight Conventions with identity-service | Accepted | 2026-12-20 |
+| ADR-0024 | Shared CI and Strict Preflight Conventions with identity-service | Superseded by ADR-0027 | 2026-12-20 |
 | ADR-0025 | LibraryEntry and WatchEvent Aggregate for Watch Dates and Rewatches | Accepted | 2026-12-20 |
 | ADR-0026 | Zero-Dependency SVG/Canvas Visualizations and Progressive Watch Enrichment | Accepted | 2026-12-21 |
 | ADR-0027 | Adopt SHA-Pinned platform-ci Toolkit and Reusable Workflows | Accepted | 2026-12-23 |
