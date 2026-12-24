@@ -111,3 +111,5 @@
 | `US-0108` | Add slow GPU-composited ambient backdrop motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic | Accepted | Quinn | FEAT-WEB-108 | `PRD-0009` |
 | `US-0109` | Migrate CI guardrails, hooks, and ci.yml to SHA-pinned platform-ci | Accepted | Robin | FEAT-CI-109 | `PRD-0007` |
 | `US-0110` | Migrate deploy, canary, pages, mutation, and dependency audit workflows to platform-ci | Accepted | Sam | FEAT-CICD-110 | `PRD-0008` |
+| `US-0111` | Cut infra over to SHA-pinned platform-cdk with zero replacements | Accepted | Sam | FEAT-INFRA-111 | `PRD-0008` |
+| `US-0112` | Add uniform API monitoring alarms from platform-cdk | Accepted | Sam | FEAT-INFRA-112 | `PRD-0008` |

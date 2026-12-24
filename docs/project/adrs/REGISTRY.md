@@ -27,3 +27,4 @@
 | ADR-0025 | LibraryEntry and WatchEvent Aggregate for Watch Dates and Rewatches | Accepted | 2026-12-20 |
 | ADR-0026 | Zero-Dependency SVG/Canvas Visualizations and Progressive Watch Enrichment | Accepted | 2026-12-21 |
 | ADR-0027 | Adopt SHA-Pinned platform-ci Toolkit and Reusable Workflows | Accepted | 2026-12-23 |
+| ADR-0028 | Adopt SHA-Pinned platform-cdk Constructs for Infrastructure | Accepted | 2026-12-24 |
