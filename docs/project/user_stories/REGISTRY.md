@@ -109,3 +109,5 @@
 | `US-0106` | Preserve GenreRadarChart label centering on press so clicks reliably open the genre drilldown flyout | Accepted | Sam | FEAT-ANAL-106 | `PRD-0003` |
 | `US-0107` | Anchor Wrapped and Analytics card positions with clean opacity fades and data-only motion | Accepted | Quinn | FEAT-WRAP-107 | `PRD-0012` |
 | `US-0108` | Add slow GPU-composited ambient backdrop motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic | Accepted | Quinn | FEAT-WEB-108 | `PRD-0009` |
+| `US-0109` | Migrate CI guardrails, hooks, and ci.yml to SHA-pinned platform-ci | Accepted | Robin | FEAT-CI-109 | `PRD-0007` |
+| `US-0110` | Migrate deploy, canary, pages, mutation, and dependency audit workflows to platform-ci | Accepted | Sam | FEAT-CICD-110 | `PRD-0008` |

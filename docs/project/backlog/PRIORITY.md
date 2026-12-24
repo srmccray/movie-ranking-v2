@@ -2,6 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0109 (Refined)**: [`0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo`](refined/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)
+- **TASK-0110 (Refined)**: [`0110-migrate-deploy-canary-pages-mutation-and-audit-workflo`](refined/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)
 - **TASK-0108 (Complete)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](complete/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
 - **TASK-0107 (Complete)**: [`0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades`](complete/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
 - **TASK-0106 (Complete)**: [`0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling`](complete/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
