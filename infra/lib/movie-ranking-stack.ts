@@ -6,6 +6,7 @@ import type * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
 import type * as s3 from "aws-cdk-lib/aws-s3";
 import {
+  ApiMonitoring,
   createApiRepository,
   createContainerFunction,
   createEdgeRouting,
@@ -24,6 +25,8 @@ export interface MovieRankingStackProps extends cdk.StackProps {
   hostedZoneName?: string;
   certificateArn?: string;
   hostedZoneId?: string;
+  /** Optional alarm email; falls back to the `alertEmail` CDK context. No subscription when unset. */
+  alertEmail?: string;
 }
 
 /**
@@ -84,6 +87,15 @@ export class MovieRankingStack extends cdk.Stack {
     });
     this.httpApi = edge.httpApi;
     this.distribution = edge.distribution;
+
+    const alertEmail = (props.alertEmail || String(this.node.tryGetContext("alertEmail") || "")).trim();
+    new ApiMonitoring(this, "Monitoring", {
+      serviceName: SERVICE_NAME,
+      stage,
+      apiFunction: fn,
+      httpApi: this.httpApi,
+      alertEmail: alertEmail || undefined,
+    });
 
     emitStandardOutputs(this, {
       siteBucket: this.siteBucket,

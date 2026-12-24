@@ -11,6 +11,7 @@ function synthTemplate(extraProps?: Partial<cdk.StackProps> & {
   hostedZoneId?: string;
   domainName?: string;
   hostedZoneName?: string;
+  alertEmail?: string;
 }): Template {
   const app = new cdk.App();
   const stack = new MovieRankingStack(app, "TestMovieRankingV2Stack", {
@@ -219,4 +220,30 @@ test("GitHubOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranking-v2"
   const scopedText = JSON.stringify(Template.fromStack(scopedStack).findResources("AWS::IAM::Policy"));
   assert.ok(scopedText.includes("arn:aws:s3:::custom-site-bucket"));
   assert.ok(scopedText.includes("arn:aws:cloudfront::111122223333:distribution/EDIST123"));
+});
+
+test("ApiMonitoring adds an alarms topic and four alarms, with email only when alertEmail is set", () => {
+  template.hasResourceProperties("AWS::SNS::Topic", { TopicName: "movie-ranking-v2-alarms" });
+  template.resourceCountIs("AWS::SNS::Topic", 1);
+  template.resourceCountIs("AWS::SNS::TopicPolicy", 1);
+  template.resourceCountIs("AWS::CloudWatch::Alarm", 4);
+  const alarmNames = Object.values(template.findResources("AWS::CloudWatch::Alarm"))
+    .map((r) => r.Properties?.AlarmName as string)
+    .sort();
+  assert.deepEqual(alarmNames, [
+    "movie-ranking-v2-api-5xx",
+    "movie-ranking-v2-lambda-duration-p95",
+    "movie-ranking-v2-lambda-errors",
+    "movie-ranking-v2-lambda-throttles",
+  ]);
+  for (const alarm of Object.values(template.findResources("AWS::CloudWatch::Alarm"))) {
+    assert.equal(alarm.Properties?.TreatMissingData, "notBreaching");
+  }
+  template.resourceCountIs("AWS::SNS::Subscription", 0);
+
+  const withEmail = synthTemplate({ alertEmail: "alerts@example.invalid" });
+  withEmail.hasResourceProperties("AWS::SNS::Subscription", {
+    Protocol: "email",
+    Endpoint: "alerts@example.invalid",
+  });
 });
