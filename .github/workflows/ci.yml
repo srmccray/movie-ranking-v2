@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
@@ -61,7 +61,6 @@ jobs:
               - 'scripts/**'
               - 'pyproject.toml'
               - 'uv.lock'
-              - '.github/actions/**'
               - '.github/workflows/ci.yml'
             web:
               - 'web/**'
@@ -71,7 +70,6 @@ jobs:
               - 'scripts/e2e_harness.py'
               - 'pyproject.toml'
               - 'uv.lock'
-              - '.github/actions/**'
               - '.github/workflows/ci.yml'
             infra:
               - 'infra/**'
@@ -117,7 +115,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
 
       - name: Run Ruff lint & format checks
         run: |
@@ -158,7 +156,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -208,7 +206,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Run Infra CDK checks and offline synth
-        uses: srmccray/platform-ci/actions/verify-cdk@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+        uses: srmccray/platform-ci/actions/verify-cdk@cdbc47b0daa725cd77553435e59f6edc66c64b59
         with:
           working-directory: "infra"
           node-version: "22"
@@ -225,7 +223,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Build ARM64 Lambda container, smoke-invoke, and scan with Trivy
-        uses: srmccray/platform-ci/actions/verify-lambda-container@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+        uses: srmccray/platform-ci/actions/verify-lambda-container@cdbc47b0daa725cd77553435e59f6edc66c64b59
         with:
           image-tag: "movie-ranking-v2-lambda:ci"
           handler-module: "lambda_handler:handler"

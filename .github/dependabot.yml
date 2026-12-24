@@ -1,4 +1,5 @@
-# Automated version-bump PRs are intentionally disabled per ADR-0020 / PRD-0007.
+# Automated version-bump PRs are intentionally disabled per ADR-0011 / ADR-0027 / PRD-0007
+# (and platform-ci ADR-0014 supply-chain pinning).
 # Passive GitHub Security Alerts remain enabled; periodic human-reviewed updates
 # run via human-reviewed dependency PRs.
 version: 2

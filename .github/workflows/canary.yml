@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   canary:
-    uses: srmccray/platform-ci/.github/workflows/reusable-canary.yml@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+    uses: srmccray/platform-ci/.github/workflows/reusable-canary.yml@cdbc47b0daa725cd77553435e59f6edc66c64b59
     with:
       base-url: "https://movies.stephenmccray.com"
       enable-smoke-check: ${{ vars.ENABLE_SMOKE_CHECK || 'true' }}

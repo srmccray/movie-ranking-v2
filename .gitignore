@@ -11,6 +11,7 @@ mutants/
 HANDOVER.md
 .specops/*
 !.specops/grandfathered_debt.json
+.venv
 .venv/
 .local/
 .mypy_cache/

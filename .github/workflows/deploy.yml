@@ -33,7 +33,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-serverless.yml@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-serverless.yml@cdbc47b0daa725cd77553435e59f6edc66c64b59
     with:
       stack-name: "MovieRankingV2Stack"
       ssm-prefix: "/movie-ranking-v2/prod"

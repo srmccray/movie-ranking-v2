@@ -36,7 +36,7 @@ dev = [
 
 [tool.uv.sources]
 identity-client = { git = "https://github.com/srmccray/identity-service.git", rev = "685e496aee3289c39d8f931754b92a0469fcd167", subdirectory = "packages/identity-client" }
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "cdbc47b0daa725cd77553435e59f6edc66c64b59" }
 
 [build-system]
 requires = ["hatchling"]
@@ -138,6 +138,16 @@ ssm_prefix = "/movie-ranking-v2/prod"
 function_name = "movie-ranking-v2-api"
 ecr_repo_name = "movie-ranking-v2-api"
 bucket_prefix = "movierankingv2stack"
+
+[tool.platform_ci.hooks]
+# Mirrors the Python half of specops.toml [quality] preflight; web/infra npm checks run in CI.
+pre_push = [
+    "uv lock --check",
+    "uv run ruff check src tests scripts alembic",
+    "uv run ruff format --check src tests scripts alembic",
+    "uv run mypy src scripts",
+    "uv run pytest",
+]
 
 [tool.platform_ci.branch_protection]
 repo = "srmccray/movie-ranking-v2"
