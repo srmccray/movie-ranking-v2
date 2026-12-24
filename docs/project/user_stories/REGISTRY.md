@@ -113,3 +113,8 @@
 | `US-0110` | Migrate deploy, canary, pages, mutation, and dependency audit workflows to platform-ci | Accepted | Sam | FEAT-CICD-110 | `PRD-0008` |
 | `US-0111` | Cut infra over to SHA-pinned platform-cdk with zero replacements | Accepted | Sam | FEAT-INFRA-111 | `PRD-0008` |
 | `US-0112` | Add uniform API monitoring alarms from platform-cdk | Accepted | Sam | FEAT-INFRA-112 | `PRD-0008` |
+| `US-0114` | Supersede ADR-0024 and fix stale local-script references in docs | Accepted | Dev | FEAT-DOCS-114 | `PRD-0006` |
+| `US-0115` | Retire local re-tests of platform-ci internals and keep repo-compliance tests | Accepted | Robin | FEAT-CI-115 | `PRD-0007` |
+| `US-0116` | Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config | Accepted | Robin | FEAT-CI-116 | `PRD-0007` |
+| `US-0117` | Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk | Accepted | Robin | FEAT-CI-117 | `PRD-0007` |
+| `US-0118` | Wire the API alarm email through the reusable deploy so alarms reach a subscriber | Accepted | Sam | FEAT-INFRA-118 | `PRD-0008` |
