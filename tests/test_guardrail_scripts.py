@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import httpx
 from platform_ci.core import SupplyChainConfig
-from platform_ci.scaffold import verify_lambda_handler
+from platform_ci.scaffold import (
+    build_static_site,
+    render_markdown_to_html,
+    run_smoke_checks,
+    verify_lambda_handler,
+)
 from platform_ci.specops_guard import (
     build_protection_payload,
     evaluate_branch_protection,
@@ -21,9 +25,6 @@ from platform_ci.supply_chain import (
     is_sha_pinned_action,
     run_supply_chain_checks,
 )
-
-from scripts.build_docs import build_static_site, render_markdown_to_html
-from scripts.smoke_check import run_smoke_checks
 
 
 def test_supply_chain_helpers_and_repo_compliance() -> None:
@@ -48,18 +49,20 @@ def test_lambda_smoke_verify_offline_handler() -> None:
 
 
 def test_smoke_check_against_mock_transport() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/healthz":
-            return httpx.Response(200, json={"status": "ok", "db_checked": True})
-        if request.url.path == "/":
-            return httpx.Response(200, text="<!doctype html><html><body>OK</body></html>")
-        return httpx.Response(404)
+    def fetcher(url: str, _timeout: float) -> tuple[int, dict[str, str], str]:
+        if "/healthz" in url:
+            return 200, {"content-type": "application/json"}, '{"status":"ok","db_checked":true}'
+        return 200, {"content-type": "text/html"}, "<!doctype html><html><body>OK</body></html>"
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        results = run_smoke_checks(
-            "https://movies.stephenmccray.com", retries=1, retry_delay=0.0, client=client
-        )
-    assert all(r.ok for r in results)
+    ok, results = run_smoke_checks(
+        "https://movies.stephenmccray.com",
+        check_db=True,
+        retries=1,
+        retry_delay=0.0,
+        fetcher=fetcher,
+    )
+    assert ok is True
+    assert all(r.passed for r in results)
 
 
 def test_branch_protection_payload_and_cli_evaluation() -> None:
@@ -122,8 +125,15 @@ def test_build_static_site(tmp_path: Path) -> None:
     assert "<ol>\n<li>First</li>\n<li>Second</li>\n</ol>" in rendered
     assert "<ul>\n<li>Bullet</li>\n</ul>" in rendered
 
-    count = build_static_site(tmp_path / "site", base_url="/movie-ranking-v2/")
-    assert count >= 1
+    root = Path(__file__).resolve().parent.parent
+    pages = build_static_site(
+        root / "docs",
+        tmp_path / "site",
+        base_url="/movie-ranking-v2/",
+        site_title="Movie Ranking v2",
+        openapi_file=root / "web" / "openapi.json",
+    )
+    assert len(pages) >= 1
     index_html = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     for expected in (
         "Tutorials",

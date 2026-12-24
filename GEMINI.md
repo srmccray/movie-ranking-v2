@@ -8,7 +8,7 @@ Welcome to **movie-ranking**, governed by **SpecOps** Project Management as Code
 3. **Strict Backlog Isolation**: Never modify files in `docs/project/backlog/` on task branches. Transitions are synchronized centrally upon integration. (ADR-0005)
 4. **UV Workspace**: Always use `uv run pytest` and `uv run spec-ops ...`. Never invoke system pip.
 5. **Specification as Code**: Specifications live under `docs/project/` with YAML frontmatter. (ADR-0001)
-6. **Strict SpecOps Lifecycle Gate**: Every non-`docs/` implementation branch, commit, or PR must cite an active `status: Refined` task in `docs/project/backlog/refined/` via `SpecOps-Task: TASK-XXXX`. Reusing `Complete` or `Proposed` task IDs is blocked by `commit-msg` and CI (`scripts/specops_guard.py`).
+6. **Strict SpecOps Lifecycle Gate**: Every non-`docs/` implementation branch, commit, or PR must cite an active `status: Refined` task in `docs/project/backlog/refined/` via `SpecOps-Task: TASK-XXXX`. Reusing `Complete` or `Proposed` task IDs is blocked by `commit-msg` and CI (`uv run platform-ci specops-guard`).
 7. **SpecOps Worktree & Live Fleet Telemetry**: Execute engineering tasks in `.worktrees/task-XXXX` (`uv run spec-ops worktree start TASK-XXXX`) and maintain `.specops/worker.json` lifecycle states (`Executing` -> `Running Preflight` -> `Awaiting CI`) for `spec-ops worker --telemetry` and the Lead Console.
 8. **Single-Commit Candidate Backlog Batching**: Submit candidate backlog additions/updates as one single atomic `docs/` commit and PR rather than per-task commits.
 

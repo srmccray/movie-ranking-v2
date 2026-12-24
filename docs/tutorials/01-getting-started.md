@@ -17,7 +17,7 @@ Run Movie Ranking v2 locally in under 2 minutes with zero external network depen
 uv sync --locked
 npm --prefix web ci --ignore-scripts
 npm --prefix infra ci --ignore-scripts
-./scripts/install_hooks.sh
+uv run platform-ci hooks install --repo .
 uv run python scripts/dev.py doctor --json
 ```
 
@@ -33,8 +33,9 @@ Vite proxies `/api/*` and `/healthz` from `http://localhost:5173` to `http://127
 
 ## 3. Run Verification Gates
 ```bash
-uv run python scripts/ci_invariants.py --all
-uv run python scripts/specops_guard.py --check-graph
+uv run platform-ci invariants --all
+uv run platform-ci supply-chain
+uv run platform-ci specops-guard --check-graph
 uv run ruff check src tests scripts alembic
 uv run ruff format --check src tests scripts alembic
 uv run mypy src scripts

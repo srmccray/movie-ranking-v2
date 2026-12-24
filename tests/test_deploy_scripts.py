@@ -7,6 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from platform_ci.aws_preflight import (
+    default_action_resources,
+    detect_cdk_diff_replacements,
+    evaluate_simulation_results,
+)
+from platform_ci.cli.main import main as platform_main
+from platform_ci.core import AwsPreflightConfig
 
 from scripts.bootstrap_ssm import (
     BootstrapConfig,
@@ -18,12 +25,6 @@ from scripts.register_oidc_client import (
     apply_client_registration,
     plan_client_registration,
 )
-from scripts.simulate_deploy_iam import (
-    default_action_resources,
-    detect_cdk_diff_replacements,
-    evaluate_simulation_results,
-)
-from scripts.simulate_deploy_iam import main as simulate_main
 
 
 class _FakeSsm:
@@ -126,19 +127,32 @@ def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: P
         )
         == []
     )
-    assert simulate_main(["--check-diff-file", str(diff_file), "--fail-on-replacement"]) == 1
+    assert (
+        platform_main(
+            ["aws-preflight", "--check-diff-file", str(diff_file), "--fail-on-replacement"]
+        )
+        == 1
+    )
 
     report = evaluate_simulation_results(
-        [
-            {"EvalActionName": "lambda:PublishVersion", "EvalDecision": "allowed"},
-            {"EvalActionName": "ecr:PutImage", "EvalDecision": "implicitDeny"},
-        ]
+        "arn:aws:iam::111122223333:role/movie-ranking-v2-deploy",
+        {"lambda:PublishVersion": "allowed", "ecr:PutImage": "implicitDeny"},
     )
     assert report.compliant is False
-    assert report.denied_actions == ("ecr:PutImage",)
+    denied = {act for act, _decision in report.denied_actions}
+    assert "ecr:PutImage" in denied
 
-    res_map = default_action_resources("arn:aws:iam::111122223333:role/movie-ranking-v2-deploy")
-    assert res_map["lambda:PublishVersion"].endswith(":function:movie-ranking-v2-api")
-    assert res_map["ecr:GetAuthorizationToken"] == "*"
-    assert res_map["s3:ListBucket"] == "arn:aws:s3:::movierankingv2stack-example"
-    assert res_map["s3:PutObject"].endswith("/index.html")
+    res_map = default_action_resources(
+        "arn:aws:iam::111122223333:role/movie-ranking-v2-deploy",
+        AwsPreflightConfig(
+            stack_prefix="MovieRankingV2Stack",
+            ssm_prefix="/movie-ranking-v2/prod",
+            function_name="movie-ranking-v2-api",
+            ecr_repo_name="movie-ranking-v2-api",
+            bucket_prefix="movierankingv2stack",
+        ),
+    )
+    assert res_map["lambda:PublishVersion"][0].endswith(":function:movie-ranking-v2-api")
+    assert res_map["ecr:GetAuthorizationToken"] == ("*",)
+    assert res_map["s3:ListBucket"] == ("arn:aws:s3:::movierankingv2stack-example",)
+    assert res_map["s3:PutObject"][0].endswith("/index.html")

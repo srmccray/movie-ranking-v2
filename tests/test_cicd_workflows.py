@@ -4,11 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import httpx
+from platform_ci.scaffold import run_smoke_checks
 from platform_ci.supply_chain import run_supply_chain_checks
 from pytest_bdd import given, scenarios, then, when
-
-from scripts.smoke_check import run_smoke_checks
 
 scenarios("features/cicd_pipeline.feature")
 
@@ -44,8 +42,7 @@ def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
     assert docs_gate_state["supply_chain_errors"] == []
     assert "paths:" in deploy
     assert "'docs/**'" not in deploy
-    assert "--fail-on-replacement" in deploy
-    assert "test-and-verify:" not in deploy
+    assert "reusable-deploy-serverless.yml@" in deploy
     assert "name: SpecOps Invariant & Health Check" in ci
     assert "dorny/paths-filter@" in ci
     assert "'ruff.toml'" in ci
@@ -53,7 +50,6 @@ def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
     assert "srmccray/platform-ci/actions/setup-toolchain@" in ci
     assert "srmccray/platform-ci/actions/verify-cdk@" in ci
     assert "srmccray/platform-ci/actions/verify-lambda-container@" in ci
-    assert "./.github/actions/setup-python-uv" in deploy
     assert "platform-ci specops-guard --verify-pr" in ci
 
 
@@ -65,27 +61,28 @@ def _load_perf_inputs() -> dict[str, object]:
     wf_dir = _ROOT / ".github" / "workflows"
     seen_urls: list[str] = []
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen_urls.append(str(request.url))
-        if request.url.path == "/healthz":
-            return httpx.Response(200, json={"status": "ok", "db_checked": False})
-        if request.url.path == "/":
-            return httpx.Response(200, text="<!doctype html><html><body>OK</body></html>")
-        return httpx.Response(404)
+    def fetcher(url: str, _timeout: float) -> tuple[int, dict[str, str], str]:
+        seen_urls.append(url)
+        if "/healthz" in url:
+            return 200, {"content-type": "application/json"}, '{"status":"ok","db_checked":false}'
+        return 200, {"content-type": "text/html"}, "<!doctype html><html><body>OK</body></html>"
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        smoke_results = run_smoke_checks(
-            "https://movies.stephenmccray.com",
-            retries=1,
-            retry_delay=0.0,
-            check_db=False,
-            client=client,
-        )
+    ok, smoke_results = run_smoke_checks(
+        "https://movies.stephenmccray.com",
+        retries=1,
+        retry_delay=0.0,
+        check_db=False,
+        fetcher=fetcher,
+    )
+    assert ok is True
 
     return {
         "ci": (wf_dir / "ci.yml").read_text(encoding="utf-8"),
         "deploy": (wf_dir / "deploy.yml").read_text(encoding="utf-8"),
         "canary": (wf_dir / "canary.yml").read_text(encoding="utf-8"),
+        "deploy_pages": (wf_dir / "deploy-pages.yml").read_text(encoding="utf-8"),
+        "mutation": (wf_dir / "mutation.yml").read_text(encoding="utf-8"),
+        "dependency_audit": (wf_dir / "dependency-audit.yml").read_text(encoding="utf-8"),
         "seen_urls": seen_urls,
         "smoke_results": smoke_results,
     }
@@ -112,7 +109,11 @@ def _assert_perf_state(perf_state: dict[str, object]) -> None:
     assert "~/.cache/ms-playwright" in ci
     assert 'cache: "npm"' in ci
     assert "cancel-in-progress:" in ci
-    assert "--no-check-db" in canary
+    assert "reusable-canary.yml@" in canary
+    assert 'check-db-mode: "daily-hour"' in canary
+    assert "reusable-deploy-pages.yml@" in str(perf_state["deploy_pages"])
+    assert "reusable-mutation.yml@" in str(perf_state["mutation"])
+    assert "reusable-dependency-audit.yml@" in str(perf_state["dependency_audit"])
     seen_urls = perf_state["seen_urls"]
     assert isinstance(seen_urls, list)
     assert "https://movies.stephenmccray.com/healthz" in seen_urls
