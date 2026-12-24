@@ -41,7 +41,7 @@ These rules are non-negotiable. Autonomous agents and human contributors must fo
    - Enforced by `uv run spec-ops health --security` and preflight secret scanners. Governed by ADR-0010, ADR-0011, and ADR-0012.
 10. **Strict SpecOps Lifecycle Gate**:
    - Every non-`docs/` implementation branch, commit, and PR must be backed by a `status: Refined` task in `docs/project/backlog/refined/` cited via `SpecOps-Task: TASK-XXXX`.
-   - Reusing `Complete` or `Proposed` task IDs or omitting the trailer is strictly forbidden and mechanically blocked by `scripts/hooks/commit-msg` and CI (`scripts/specops_guard.py`).
+   - Reusing `Complete` or `Proposed` task IDs or omitting the trailer is strictly forbidden and mechanically blocked by the `commit-msg` hook and CI (`uv run platform-ci specops-guard`).
 
 ---
 

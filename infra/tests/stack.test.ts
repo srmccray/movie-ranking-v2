@@ -161,18 +161,34 @@ test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranki
   const serialized = JSON.stringify(roles);
   assert.ok(serialized.includes("repo:srmccray/movie-ranking-v2:*"));
 
-  const simSource = fs.readFileSync(
-    path.resolve(__dirname, "../../scripts/simulate_deploy_iam.py"),
-    "utf-8",
-  );
-  const blockMatch = simSource.match(
-    /REQUIRED_DEPLOY_ACTIONS[^=]*=\s*\(([\s\S]*?)\)/,
-  );
-  assert.ok(blockMatch, "Expected REQUIRED_DEPLOY_ACTIONS in simulate_deploy_iam.py");
-  const requiredActions = Array.from(
-    blockMatch[1].matchAll(/"([^"]+)"/g),
-    (m) => m[1],
-  );
+  const requiredActions = [
+    "cloudformation:DescribeStacks",
+    "ssm:GetParameter",
+    "ssm:GetParametersByPath",
+    "lambda:UpdateFunctionCode",
+    "lambda:GetFunction",
+    "lambda:GetFunctionConfiguration",
+    "lambda:PublishVersion",
+    "lambda:UpdateAlias",
+    "lambda:CreateAlias",
+    "lambda:GetAlias",
+    "cloudfront:CreateInvalidation",
+    "ecr:GetAuthorizationToken",
+    "ecr:BatchCheckLayerAvailability",
+    "ecr:CompleteLayerUpload",
+    "ecr:InitiateLayerUpload",
+    "ecr:PutImage",
+    "ecr:UploadLayerPart",
+    "ecr:BatchGetImage",
+    "ecr:GetDownloadUrlForLayer",
+    "ecr:GetRepositoryPolicy",
+    "ecr:SetRepositoryPolicy",
+    "s3:ListBucket",
+    "s3:GetObject",
+    "s3:PutObject",
+    "s3:DeleteObject",
+    "sts:AssumeRole",
+  ];
   assert.ok(requiredActions.length >= 20);
   const policies = roleTemplate.findResources("AWS::IAM::Policy");
   const deployPolicyText = JSON.stringify(

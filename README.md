@@ -27,7 +27,7 @@ Personal movie watch log, rewatch history, viewing analytics, and Spotify Wrappe
 ## Quickstart (Under 2 Minutes)
 ```bash
 uv sync --locked
-./scripts/install_hooks.sh
+uv run platform-ci hooks install --repo .
 uv run python scripts/dev.py doctor --json
 uv run python scripts/dev.py up --db sqlite --offline
 ```
@@ -41,8 +41,9 @@ Open `http://localhost:5173`.
 ## Verification & SpecOps Guardrails
 Every non-`docs/` commit and PR must cite an active `status: Refined` task (`SpecOps-Task: TASK-XXXX`) in `docs/project/backlog/refined/`, keep all source files under `<500` lines (`<400` CI threshold), and pass local preflight:
 ```bash
-uv run python scripts/ci_invariants.py --all
-uv run python scripts/specops_guard.py --check-graph
+uv run platform-ci invariants --all
+uv run platform-ci supply-chain
+uv run platform-ci specops-guard --check-graph
 uv run ruff check src tests scripts alembic
 uv run ruff format --check src tests scripts alembic
 uv run mypy src scripts
