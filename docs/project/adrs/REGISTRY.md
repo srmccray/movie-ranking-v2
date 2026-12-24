@@ -9,6 +9,7 @@
 | ADR-0005 | Git Worktree Concurrency and Strict Backlog Isolation | Accepted | 2026-09-29 |
 | ADR-0006 | Behavior-Driven Development (BDD) with Gherkin User Stories and Playwright | Accepted | 2026-09-29 |
 | ADR-0007 | Domain-Driven Design (DDD) Layering and Explicit Bounded Contexts | Accepted | 2026-09-29 |
+| ADR-0009 | Property-Based Verification and Mutation Testing Gate | Accepted | 2026-12-24 |
 | ADR-0010 | Zero-Trust Autonomous Worker Process Sandboxing | Accepted | 2026-09-29 |
 | ADR-0011 | Immutable Supply-Chain Lockfile Enforcement | Accepted | 2026-09-29 |
 | ADR-0012 | Real-Time Secret Scanning and Credential Leak Defense | Accepted | 2026-09-29 |

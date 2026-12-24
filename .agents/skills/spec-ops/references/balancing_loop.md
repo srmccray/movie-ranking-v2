@@ -138,7 +138,8 @@ The orchestrator executes an infinite balancing loop that only pauses when the b
   ▼                                                             │
 [Stage 4: Preflight Verification & Integration]                 │
   - Verify `spec-ops health` (0 violations, 0 warnings)         │
-  - Verify test suite (`pytest`) and lockfile (`uv lock --check`)│
+  - Run specops.toml [quality] preflight (platform-ci gates,    │
+    ruff, mypy, pytest, web/infra checks, `uv lock --check`)    │
   - Integrate branch under merge lock                           │
   - Mark task complete and sync `PRIORITY.md`                   │
   │                                                             │

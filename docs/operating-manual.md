@@ -12,7 +12,7 @@ These rules are non-negotiable. Autonomous agents and human contributors must fo
 
 1. **File Length Limit (<500 lines)**:
    - Source files over ~500 lines are strictly forbidden. Decompose large files into focused, single-responsibility modules.
-   - Enforced by `uv run spec-ops health` (warns proactively at >=400 lines). Governed by ADR-0002.
+   - Enforced by `uv run platform-ci invariants --all` (managed `pre-commit` hook and CI, configured in `pyproject.toml` `[tool.platform_ci.invariants]`) and `uv run spec-ops health` (warns proactively at >=400 lines). Governed by ADR-0002.
 2. **Blackbox Frontdoor Verification**:
    - Tests must exercise public interfaces (CLI commands, public module entry points, domain models) rather than reaching into private internals or backdoor state manipulation.
    - Governed by ADR-0003.
@@ -38,10 +38,10 @@ These rules are non-negotiable. Autonomous agents and human contributors must fo
    - Governed by ADR-0009.
 9. **Security & Supply-Chain Hard Invariants**:
    - Autonomous agents are strictly forbidden from hardcoding credentials, modifying unapproved lockfiles, or executing non-allowlisted shell commands.
-   - Enforced by `uv run spec-ops health --security` and preflight secret scanners. Governed by ADR-0010, ADR-0011, and ADR-0012.
+   - Enforced by `uv run platform-ci invariants --all` (secret scanning), `uv run platform-ci supply-chain` (SHA/digest/hash/npm pins), and `uv run spec-ops health --security`. Governed by ADR-0010, ADR-0011, and ADR-0012.
 10. **Strict SpecOps Lifecycle Gate**:
    - Every non-`docs/` implementation branch, commit, and PR must be backed by a `status: Refined` task in `docs/project/backlog/refined/` cited via `SpecOps-Task: TASK-XXXX`.
-   - Reusing `Complete` or `Proposed` task IDs or omitting the trailer is strictly forbidden and mechanically blocked by `scripts/hooks/commit-msg` and CI (`scripts/specops_guard.py`).
+   - Reusing `Complete` or `Proposed` task IDs or omitting the trailer is strictly forbidden and mechanically blocked by the managed `commit-msg` hook (`uv run platform-ci specops-guard --verify-commit-msg`) and CI (`uv run platform-ci specops-guard --verify-pr`). The `spec-ops worktree finish` integration commit that moves its own task to `complete/` passes.
 
 ---
 
@@ -62,6 +62,15 @@ These security and supply-chain guardrails are non-negotiable across all autonom
    - Execute engineering tasks in isolated git worktrees via `uv run spec-ops worktree start TASK-XXXX` and maintain `.specops/worker.json` lifecycle states (`Executing` -> `Running Preflight` -> `Awaiting CI`) so `uv run spec-ops worker --telemetry` and the Lead Console reflect live execution.
 7. **Single-Commit Candidate Backlog Batching**:
    - When building out or updating a candidate backlog (`docs/project/backlog/proposed/`, matching `docs/project/user_stories/`, `PRIORITY.md`, `ROADMAP.md`, and PRD links), submit the entire candidate batch in one single atomic `docs/` commit and PR rather than creating separate commits per candidate item.
+8. **Shared Platform, Upstream-First (platform-ci & platform-cdk)**:
+   - CI gates, git hooks, reusable workflows and composite actions come from `srmccray/platform-ci`; CDK constructs come from `srmccray/platform-cdk` (ADR-0027, ADR-0028). Never re-add local copies of their scripts, hook bodies, workflow logic or constructs. Change the upstream repository first, then bump the 40-char SHA here in a dedicated PR.
+   - Keep every `srmccray/platform-ci` reference (`[tool.uv.sources]`, `uv.lock`, workflow `uses:`) on one SHA, and re-run `uv run platform-ci hooks install --repo .` after each bump (`hooks --check` reports drift).
+   - Pin platform-cdk only to SHAs recorded in its `docs/reference/releases.md`. Write the npm spec by hand as `git+https://github.com/srmccray/platform-cdk.git#<sha>` (never `github:`), and attach a `cdk diff` with 0 replacements and 0 deletions for both stacks (`uv run platform-ci aws-preflight --fail-on-replacement`).
+   - Service-owned values stay here: names, SSM prefix, domain, alarm email (`vars.ALERT_EMAIL`), `[tool.platform_ci.*]` config, and the service scripts `scripts/{dev,e2e_harness,export_openapi,bootstrap_ssm,register_oidc_client,export_v1_ratings,migrate_v1_to_v2}.py`.
+   - Upstream playbooks: platform-ci `docs/how-to/agent-new-project-onboarding.md` and platform-cdk `docs/reference/constructs.md`.
+   - **ADR IDs collide across repos.** platform-ci's ADR-0013/0014/0015 (stdlib core, supply-chain pinning, upstream-first) are not this repo's ADR-0013/0014/0015. Always write them repo-qualified ("platform-ci ADR-0014").
+9. **Never Run `platform-ci bootstrap` Without `--check` or `--dry-run`**:
+   - It would overwrite the customized workflow callers and `Dockerfile`, and replace this `CUSTOM INVARIANTS` block with platform-ci's generic text, deleting invariants 4–9.
 <!-- END CUSTOM INVARIANTS -->
 
 ---
@@ -72,6 +81,12 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 - **Thin Vertical Slicing**: Decompose PRDs into thin, single-pass vertical slices and architectural spikes rather than speculative horizontal layers.
 - **Just-In-Time (JIT) Refinement**: Maintain a lean buffer of ~10 ready tasks in `refined/` to prevent specification rot before work begins.
 - **Living Relational Graph**: Maintain bidirectional traceability from Personas -> PRDs -> Stories -> Tasks -> ADRs -> Commits.
+
+---
+
+## Agent Entry Points
+
+`AGENTS.md` is the system constitution for every coding agent: Claude Code and other AGENTS.md-aware tools read it directly. Antigravity (`agy`, the default worker in `specops.toml` `[execution]`) reads `GEMINI.md` and `.agents/skills/**`, which must stay in sync with this file. `docs/operating-manual.md` is the published mirror of this file and matches it below the title.
 
 ---
 
@@ -128,7 +143,7 @@ Work is complete and ready for integration into `main` only when:
 7. **Documentation Integrity (Diataxis)**:
    - Inaccurate or stale docs discovered during work are corrected.
    - Reusable patterns, CLI commands, and architectural changes documented in `docs/how-to/` or `docs/reference/`.
-   - Documentation builds cleanly (`uv run spec-ops docs build`).
+   - Documentation builds cleanly with the same builder Pages publishes: `uv run platform-ci build-docs --docs-dir docs --out site --site-title "Movie Ranking v2" --openapi-file web/openapi.json`.
 8. **Strict Backlog Progression**: Task is moved from `refined/` to `complete/` (or via `spec-ops queue complete <task-id>`) and `PRIORITY.md` updated atomically upon integration (ADR-0005).
 9. **Commit Provenance**: Commits include structured trailers referencing governing tasks and stories (`SpecOps-Task: TASK-XXXX`).
 
@@ -138,12 +153,24 @@ Work is complete and ready for integration into `main` only when:
 
 When picking up engineering work:
 
-1. **Select Task**: Always select the highest-priority unassigned task in `docs/project/backlog/PRIORITY.md` located in `refined/`.
+1. **Select Task**: Always select the highest-priority unassigned task in `docs/project/backlog/PRIORITY.md` located in `refined/`, and start it with `uv run spec-ops worktree start TASK-XXXX`.
 2. **Review Invariants & DoR**: Verify task meets the Definition of Ready (DoR); read governing ADRs, PRDs, and user stories cited in the frontmatter.
 3. **Implement**: Develop the solution using test-driven development through public frontdoors. Maintain BDD scenarios and Hypothesis property tests alongside feature code.
-4. **Preflight Verification**:
-   - Run `uv run spec-ops health` (verify 0 file limit violations, 0 warnings, and PRIORITY.md sync).
-   - Run `uv run pytest` (verify 100% test pass rate across unit, BDD, and Hypothesis property tests).
-   - Run `uv run mutmut run` (verify mutant kill score on mutated domain modules).
-   - Run `uv lock --check` (verify lockfile synchronization).
-5. **Complete**: Verify all Definition of Done (DoD) criteria; move task to `complete/` or use `spec-ops queue complete <task-id>`, update `PRIORITY.md`, and link commit or PR.
+4. **Preflight Verification**: run the canonical list in `specops.toml` `[quality] preflight`. CI runs the same gates, and the managed `pre-commit`/`pre-push` hooks run the Python half:
+   ```bash
+   uv lock --check
+   uv run platform-ci invariants --all
+   uv run platform-ci supply-chain
+   uv run platform-ci specops-guard --check-graph
+   uv run spec-ops health
+   uv run ruff check src tests scripts alembic
+   uv run ruff format --check src tests scripts alembic
+   uv run mypy src scripts
+   uv run pytest
+   npm --prefix web run lint
+   npm --prefix web run typecheck
+   npm --prefix web run test
+   npm --prefix infra test
+   ```
+   When a task touches modules in `[tool.mutmut] only_mutate`, also run `uv run mutmut run` and check the score with `uv run platform-ci mutation-gate --min-score 80`.
+5. **Complete**: Verify all Definition of Done (DoD) criteria. Integrate with `uv run spec-ops worktree finish --task-id TASK-XXXX` (moves the task to `complete/`) or a `feat/TASK-XXXX` PR followed by a `chore/` close PR, update `PRIORITY.md`, and link the commit or PR.

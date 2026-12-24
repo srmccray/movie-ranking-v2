@@ -30,7 +30,18 @@ When working inside a task worktree:
 3. **Blackbox Frontdoor Testing**: Write tests exercising observable contracts via public CLI commands, APIs, and domain models without private backdoor mocks.
 4. **Preflight Verification**: Ensure all preflight checks pass before completion:
    ```bash
-   uv run spec-ops health
-   uv run pytest
+   # Canonical list: specops.toml [quality] preflight (mirrored by CI and the platform-ci hooks)
    uv lock --check
+   uv run platform-ci invariants --all
+   uv run platform-ci supply-chain
+   uv run platform-ci specops-guard --check-graph
+   uv run spec-ops health
+   uv run ruff check src tests scripts alembic
+   uv run ruff format --check src tests scripts alembic
+   uv run mypy src scripts
+   uv run pytest
+   npm --prefix web run lint
+   npm --prefix web run typecheck
+   npm --prefix web run test
+   npm --prefix infra test
    ```

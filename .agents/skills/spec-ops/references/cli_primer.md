@@ -87,11 +87,14 @@ uv run spec-ops curate
 SpecOps enforces strict backlog isolation (ADR-0005) by executing in isolated git worktrees:
 
 ```bash
-# Scaffold a human or agent worktree for a task
-uv run spec-ops worktree create TASK-XXXX
+# Scaffold a human or agent worktree for a task (.worktrees/task-XXXX on feat/TASK-XXXX)
+uv run spec-ops worktree start TASK-XXXX
 
-# List active worktrees and their status
-uv run spec-ops worktree list
+# Verify preflight, merge into main under MERGE_LOCK, move the task to complete/, remove the worktree
+uv run spec-ops worktree finish --task-id TASK-XXXX
+
+# List active worktrees
+git worktree list
 
 # Run autonomous worker on the next ready task
 uv run spec-ops worker
@@ -130,11 +133,20 @@ uv run spec-ops rescue prune --older-than 7d
 Ensure 100% blackbox frontdoor pass rate before finalizing:
 
 ```bash
-# Run test suite
-uv run pytest
-
-# Check lockfile synchronization
+# Run the canonical preflight (specops.toml [quality] preflight; CI runs the same gates)
 uv lock --check
+uv run platform-ci invariants --all
+uv run platform-ci supply-chain
+uv run platform-ci specops-guard --check-graph
+uv run spec-ops health
+uv run ruff check src tests scripts alembic
+uv run ruff format --check src tests scripts alembic
+uv run mypy src scripts
+uv run pytest
+npm --prefix web run lint
+npm --prefix web run typecheck
+npm --prefix web run test
+npm --prefix infra test
 
 # Audit for illegal private backdoor mocks (ADR-0003)
 uv run spec-ops test anti-mock
@@ -155,7 +167,7 @@ uv run spec-ops docs build
 uv run spec-ops visualizer serve --port 8080
 
 # Generate customer-facing release notes and business changelog
-uv run spec-ops release generate --milestone v1.0.0
+uv run spec-ops release notes --milestone "Milestone 19"
 
 # Export executive roadmaps and stakeholder presentations
 uv run spec-ops report burndown --format html

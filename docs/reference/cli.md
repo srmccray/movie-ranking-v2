@@ -36,3 +36,12 @@ Local developer experience CLI (`--port` defaults to `8100`, non-conflicting wit
 - `uv run platform-ci specops-guard [--check-graph|--verify-commit-msg <file>|--verify-pr]`: Blocks non-`docs/` commits and PRs unless they cite an active `Refined` task in `docs/project/backlog/refined/`.
 - `uv run platform-ci hooks install --repo .` / `uv run platform-ci hooks --check --repo .`: Installs, or checks for drift, the managed git `pre-commit`, `commit-msg`, and `pre-push` hooks. `pre-push` runs `[tool.platform_ci.hooks] pre_push` from `pyproject.toml`.
 - `uv run platform-ci mutation-gate --results-file /tmp/mutmut-results.txt --min-score 80 --require-mutants`: Enforces the `>=80%` core domain `mutmut` kill threshold.
+
+## `spec-ops` CLI (`uv run spec-ops ...`)
+The SpecOps commands this repository's agents and contributors use (the full CLI is documented in the spec-ops project):
+- `uv run spec-ops health`: Checks file length limits (`<500` lines, warns at `>=400`), superseded-ADR citations, the refined buffer, and `PRIORITY.md` sync.
+- `uv run spec-ops worktree start TASK-XXXX`: Creates `.worktrees/task-XXXX` on `feat/TASK-XXXX` for a Refined task.
+- `uv run spec-ops worktree finish --task-id TASK-XXXX`: Verifies preflight, merges into `main` under `MERGE_LOCK`, moves the task to `complete/`, and removes the worktree. The managed `commit-msg` hook accepts this integration commit.
+- `uv run spec-ops curate`: JIT backlog refinement toward the refined-buffer target.
+- `uv run spec-ops worker`: Runs the next ready task with the agent in `specops.toml` `[execution] agent_command` (Antigravity by default).
+- `uv run spec-ops docs check`: Lists public `spec-ops` commands not documented under `docs/`. Most of the spec-ops CLI is intentionally documented upstream, so this report is informational here.

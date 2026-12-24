@@ -81,7 +81,7 @@ Continuously audit the repository across four critical vectors to maintain portf
 1. Pull the highest-priority task from `docs/project/backlog/PRIORITY.md`.
 2. Provision an isolated worktree:
    ```bash
-   uv run spec-ops worktree create TASK-XXXX
+   uv run spec-ops worktree start TASK-XXXX
    ```
 3. Dispatch an `implementation-agent` subagent into the worktree:
    - Consult governing ADRs, PRDs, and user stories.
@@ -93,11 +93,22 @@ Continuously audit the repository across four critical vectors to maintain portf
 ### Stage 4: Preflight Verification & Integration Gate
 1. Execute full verification suite inside the branch:
    ```bash
-   uv run spec-ops health
-   uv run pytest
+   # Canonical list: specops.toml [quality] preflight (mirrored by CI and the platform-ci hooks)
    uv lock --check
+   uv run platform-ci invariants --all
+   uv run platform-ci supply-chain
+   uv run platform-ci specops-guard --check-graph
+   uv run spec-ops health
+   uv run ruff check src tests scripts alembic
+   uv run ruff format --check src tests scripts alembic
+   uv run mypy src scripts
+   uv run pytest
+   npm --prefix web run lint
+   npm --prefix web run typecheck
+   npm --prefix web run test
+   npm --prefix infra test
    ```
-2. Open pull request or perform merge under `MERGE_LOCK`.
+2. Open a `feat/TASK-XXXX` pull request, or integrate with `uv run spec-ops worktree finish --task-id TASK-XXXX` (merge under `MERGE_LOCK`, task moved to `complete/`).
 3. Mark task complete and atomically sync `docs/project/backlog/PRIORITY.md` on `main`.
 
 ### Stage 5: Diataxis Documentation Sync & Next Cycle
