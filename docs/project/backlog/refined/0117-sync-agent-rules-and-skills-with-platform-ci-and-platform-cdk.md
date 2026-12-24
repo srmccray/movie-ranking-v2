@@ -1,7 +1,7 @@
 ---
 id: '0117'
 title: "Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Robin
 target_bc: core
@@ -38,7 +38,7 @@ Findings to fix:
 7. **Dangling ADR citation.** AGENTS.md, GEMINI.md and the DoR/DoD cite ADR-0009 (Hypothesis and mutmut), but `docs/project/adrs/` has no ADR-0008 or ADR-0009, so `specops-guard --check-graph` rejects any task that cites it. Either restore ADR-0009 (the SpecOps `core`/`bdd` profile baseline) or re-point the citations to an existing ADR.
 8. **Claude Code parity (negotiable).** `platform-ci`, `platform-cdk` and `identity-service` each ship a `CLAUDE.md`; this repo doesn't. Either add a thin `CLAUDE.md` that defers to `AGENTS.md`, or record that AGENTS.md is the only cross-agent entry point.
 
-## Acceptance Criteria (draft, refine before scheduling)
+## Acceptance Criteria
 ```gherkin
 Scenario: Every agent rule file prescribes the same preflight as specops.toml
   Given specops.toml [quality] preflight
@@ -56,6 +56,11 @@ Scenario: Upstream-first shared-platform rule is visible to every agent
   Then both state the upstream-first platform-ci/platform-cdk rule, the release-SHA-only platform-cdk pin, the never-bootstrap-without---check rule, and use repo-qualified platform-ci ADR IDs
   And docs/operating-manual.md matches AGENTS.md below the title
 ```
+
+## Generative Property Invariants & Mutation Testing Scope
+- Invariant: `docs/operating-manual.md` equals `AGENTS.md` below the title line.
+- Invariant: every `uv run spec-ops ...` / `uv run platform-ci ...` subcommand named in an agent rule file exists in the pinned CLIs.
+- Mutation testing: n/a. Agent rule and documentation files only, no `src/` change.
 
 ## Definition of Done (Blackbox Frontdoor TDD)
 1. `diff <(tail -n +2 AGENTS.md) <(tail -n +2 docs/operating-manual.md)` is empty.

@@ -1,7 +1,7 @@
 ---
 id: '0118'
 title: "Wire the API alarm email through the reusable deploy so alarms reach a subscriber"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Sam
 target_bc: infra
@@ -30,7 +30,7 @@ Scope (standalone infra PR, per custom invariant 4):
 3. Extend the existing `ApiMonitoring` test in `infra/tests/stack.test.ts`, which covers the context path, to cover the env path: with `ALERT_EMAIL` set, the topic has exactly one `email` subscription. Unset, it has none.
 4. The operator sets `vars.ALERT_EMAIL` and confirms the SNS subscription email after the first deploy.
 
-## Acceptance Criteria (draft, refine before scheduling)
+## Acceptance Criteria
 ```gherkin
 Scenario: Alarm topic gets an email subscription only when ALERT_EMAIL is configured
   Given MovieRankingV2Stack synthesized with ALERT_EMAIL set in the environment
@@ -43,6 +43,10 @@ Scenario: Adding the subscription is purely additive in production
   When platform-ci aws-preflight --fail-on-replacement runs
   Then the diff adds one AWS::SNS::Subscription with 0 replacements and 0 deletions
 ```
+
+## Generative Property Invariants & Mutation Testing Scope
+- Invariant: the post-change template's resources are the pre-change resources plus at most one `AWS::SNS::Subscription`, and every pre-existing resource is unchanged (before/after synth comparison and `cdk diff`).
+- Mutation testing: n/a in this repository. `ApiMonitoring` is covered by platform-cdk's `tests/monitoring.test.ts`.
 
 ## Definition of Done (Blackbox Frontdoor TDD)
 1. `npm --prefix infra test` and `cdk synth --all` pass, and the redacted PR `cdk diff` shows 1 added subscription, 0 replacements and 0 deletions.

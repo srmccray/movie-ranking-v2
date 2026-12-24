@@ -1,7 +1,7 @@
 ---
 id: '0114'
 title: "Supersede ADR-0024 and fix stale local-script references in docs"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Dev
 target_bc: core
@@ -31,7 +31,7 @@ Milestones 17 and 18 deleted the local guardrail scripts, `scripts/hooks/*` and 
 
 `docs/operating-manual.md` is the published mirror of `AGENTS.md` and is fixed in TASK-0117 alongside it.
 
-## Acceptance Criteria (draft, refine before scheduling)
+## Acceptance Criteria
 ```gherkin
 Scenario: Living docs reference only commands that exist
   Given the retired scripts ci_invariants.py, supply_chain_invariants.py, build_docs.py, lambda_smoke.py, check_mutation_score.py and scripts/hooks/*
@@ -39,6 +39,10 @@ Scenario: Living docs reference only commands that exist
   Then no page tells the reader to run a retired script
   And ADR-0024 is Superseded by ADR-0027 in both its frontmatter and adrs/REGISTRY.md
 ```
+
+## Generative Property Invariants & Mutation Testing Scope
+- Invariant: every relative Markdown link and registry row resolves (`platform-ci invariants --all` link and registry checks); no living doc names a retired script.
+- Mutation testing: n/a. Documentation only, no `src/` change.
 
 ## Definition of Done (Blackbox Frontdoor TDD)
 1. `uv run platform-ci invariants --all` (link and registry checks) and `uv run platform-ci specops-guard --check-graph` pass.

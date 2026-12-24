@@ -1,7 +1,7 @@
 ---
 id: '0115'
 title: "Retire local re-tests of platform-ci internals and keep repo-compliance tests"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Robin
 target_bc: core
@@ -37,7 +37,7 @@ What stays should call the public `platform-ci` CLI (`platform_ci.cli.main.main(
 - No `src/` domain module changes. The Hypothesis properties that are removed covered upstream code, and platform-ci keeps them in its own suite.
 - `[tool.mutmut] pytest_add_cli_args_test_selection` lists none of the touched files, so mutation scope is unchanged.
 
-## Acceptance Criteria (draft, refine before scheduling)
+## Acceptance Criteria
 ```gherkin
 Scenario: Repo tests exercise platform-ci only through its CLI frontdoor
   Given the tests directory
