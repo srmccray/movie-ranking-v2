@@ -1,19 +1,11 @@
-"""Unit tests for bootstrap_ssm, register_oidc_client, and simulate_deploy_iam."""
+"""Unit tests for the service-owned bootstrap_ssm and register_oidc_client scripts."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import httpx
-from platform_ci.aws_preflight import (
-    default_action_resources,
-    detect_cdk_diff_replacements,
-    evaluate_simulation_results,
-)
-from platform_ci.cli.main import main as platform_main
-from platform_ci.core import AwsPreflightConfig
 
 from scripts.bootstrap_ssm import (
     BootstrapConfig,
@@ -114,45 +106,3 @@ def test_register_oidc_client_preserves_existing_uris_and_appends_movies_2() -> 
         out = apply_client_registration(client, admin_key="adm-" + "test", apply=True)
     assert out["applied"] is True
     assert len(patched) == 1
-
-
-def test_simulate_deploy_iam_detects_replacements_and_denied_actions(tmp_path: Path) -> None:
-    diff_file = tmp_path / "diff.txt"
-    diff_file.write_text("[-] AWS::S3::Bucket SiteBucket destroy and recreate\n", encoding="utf-8")
-    assert len(detect_cdk_diff_replacements(diff_file.read_text(encoding="utf-8"))) == 1
-    assert (
-        detect_cdk_diff_replacements(
-            "[-] AWS::Lambda::Version ApiFunctionCurrentVersion123 destroy\n"
-            "│ ├─ [-] 939189546140.dkr.ecr.us-east-1.${AWS::URLSuffix}/repo:tag\n"
-        )
-        == []
-    )
-    assert (
-        platform_main(
-            ["aws-preflight", "--check-diff-file", str(diff_file), "--fail-on-replacement"]
-        )
-        == 1
-    )
-
-    report = evaluate_simulation_results(
-        "arn:aws:iam::111122223333:role/movie-ranking-v2-deploy",
-        {"lambda:PublishVersion": "allowed", "ecr:PutImage": "implicitDeny"},
-    )
-    assert report.compliant is False
-    denied = {act for act, _decision in report.denied_actions}
-    assert "ecr:PutImage" in denied
-
-    res_map = default_action_resources(
-        "arn:aws:iam::111122223333:role/movie-ranking-v2-deploy",
-        AwsPreflightConfig(
-            stack_prefix="MovieRankingV2Stack",
-            ssm_prefix="/movie-ranking-v2/prod",
-            function_name="movie-ranking-v2-api",
-            ecr_repo_name="movie-ranking-v2-api",
-            bucket_prefix="movierankingv2stack",
-        ),
-    )
-    assert res_map["lambda:PublishVersion"][0].endswith(":function:movie-ranking-v2-api")
-    assert res_map["ecr:GetAuthorizationToken"] == ("*",)
-    assert res_map["s3:ListBucket"] == ("arn:aws:s3:::movierankingv2stack-example",)
-    assert res_map["s3:PutObject"][0].endswith("/index.html")
