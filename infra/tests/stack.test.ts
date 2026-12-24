@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
-import { MovieRankingOidcRoleStack } from "../lib/deploy-role";
+import { GitHubOidcRoleStack } from "@srmccray/platform-cdk";
 import { MovieRankingStack } from "../lib/movie-ranking-stack";
 
 function synthTemplate(extraProps?: Partial<cdk.StackProps> & {
@@ -147,12 +147,13 @@ test("Custom domain provisions ACM certificate, CloudFront alias, and Route53 A/
   });
 });
 
-test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranking-v2", () => {
+test("GitHubOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranking-v2", () => {
   const app = new cdk.App();
-  const roleStack = new MovieRankingOidcRoleStack(app, "TestOidcRoles", {
+  const roleStack = new GitHubOidcRoleStack(app, "TestOidcRoles", {
+    serviceName: "movie-ranking-v2",
     githubRepo: "srmccray/movie-ranking-v2",
     stackNamePrefix: "MovieRankingV2Stack",
-    cleanSsmPrefix: "movie-ranking-v2/prod",
+    ssmParameterPrefix: "movie-ranking-v2/prod",
     env: { account: "111122223333", region: "us-east-1" },
   });
   const roleTemplate = Template.fromStack(roleStack);
@@ -206,11 +207,12 @@ test("MovieRankingOidcRoleStack scopes GitHub OIDC trust to srmccray/movie-ranki
   assert.equal(allPoliciesText.includes(":policy/*"), false);
   assert.equal(allPoliciesText.includes(":role/cdk-*"), false);
 
-  const scopedStack = new MovieRankingOidcRoleStack(new cdk.App(), "ScopedOidcRoles", {
+  const scopedStack = new GitHubOidcRoleStack(new cdk.App(), "ScopedOidcRoles", {
+    serviceName: "movie-ranking-v2",
     githubRepo: "srmccray/movie-ranking-v2",
     stackNamePrefix: "MovieRankingV2Stack",
-    cleanSsmPrefix: "movie-ranking-v2/prod",
-    siteBucketName: "custom-site-bucket",
+    ssmParameterPrefix: "movie-ranking-v2/prod",
+    bucketNamePattern: "custom-site-bucket",
     distributionId: "EDIST123",
     env: { account: "111122223333", region: "us-east-1" },
   });
