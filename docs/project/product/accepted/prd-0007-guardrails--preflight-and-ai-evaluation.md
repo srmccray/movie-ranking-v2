@@ -44,6 +44,7 @@ component: core
 - [`US-0084`: Unify frontend Vitest and Playwright factories and decompose near-limit test suites](../../user_stories/accepted/us-0084-unify-frontend-vitest-and-playwright-factories-and-decompose-near-limit-test-suites.md)
 - [`US-0085`: Synchronize DDD purity and mutmut domain scopes, score suspicious mutants, and expand local CI gates](../../user_stories/accepted/us-0085-synchronize-ddd-purity-and-mutmut-domain-scopes-score-suspicious-mutants-and-expand-local-gates.md)
 - [`US-0086`: Enforce CDK replacement preflight, add .dockerignore, harden Dockerfile SHA parity, and deduplicate workflows](../../user_stories/accepted/us-0086-enforce-cdk-replacement-preflight-dockerignore-dockerfile-sha-parity-and-workflow-deduplication.md)
+- [`US-0109`: Migrate CI guardrails, hooks, and ci.yml to SHA-pinned platform-ci](../../user_stories/accepted/us-0109-migrate-ci-guardrails-and-hooks-to-platform-ci.md)
 
 ## Implementing Backlog Tasks
 
@@ -58,3 +59,4 @@ component: core
 - [`TASK-0084`: Unify frontend Vitest & Playwright factories/helpers and decompose App.test.tsx (381L) & AnalyticsDrilldown.test.tsx (364L)](../../backlog/complete/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
 - [`TASK-0085`: Sync DDD purity & mutmut scopes (dashboard_sections.py), score suspicious mutants, and expand local CI gates](../../backlog/complete/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
 - [`TASK-0086`: Harden CI/CD (--fail-on-replacement), add .dockerignore, enforce Dockerfile hash/SHA parity, and expand CDK stack.test.ts](../../backlog/complete/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
+- [`TASK-0109`: Migrate CI guardrails, git hooks, and ci.yml onto SHA-pinned platform-ci](../../backlog/refined/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)

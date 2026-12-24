@@ -97,5 +97,9 @@
 - **Compact List & Exit/Press Motion Physics (`TASK-0103`–`TASK-0106`)**: Prevent `CompactWatchRow` saving-spinner & delete-confirm wrapping (`TASK-0103`), animate `<AnimatedAccordion>` collapse cleanly without lingering row dividers (`TASK-0104`), fade out Account popover & transient bars with `--ease-in-ui` (`TASK-0105`), and preserve `GenreRadarChart` centering on `:active` press (`TASK-0106`).
 - **Anchored Entrances & Ambient Cinema Motion (`TASK-0107`, `TASK-0108`)**: Replace naked vertical scooting on Wrapped & Analytics entrances with anchored opacity fades (`TASK-0107`), and add slow GPU-composited drift across `Genre Aura`, `Velvet Cinema`, `Latest Watch`, and `Poster Mosaic` (`TASK-0108`).
 
+## Milestone 17 (In Progress): Shared Platform CI Migration (`PRD-0007`, `PRD-0008`, `US-0109`, `US-0110`, `TASK-0109`, `TASK-0110`, `ADR-0027`)
+- **CI Guardrails & Hooks Cutover (`TASK-0109`)**: Adopt dev-only 40-char SHA-pinned `srmccray/platform-ci`, `[tool.platform_ci.*]` config, `ci.yml` composite actions, and `platform-ci hooks install`.
+- **Reusable Workflows & Live Verification (`TASK-0110`)**: Migrate `deploy.yml`, `canary.yml`, `deploy-pages.yml`, `mutation.yml`, and `dependency-audit.yml` to SHA-pinned reusable workflows, retire extracted scripts, and verify live production deploy & smoke checks.
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
