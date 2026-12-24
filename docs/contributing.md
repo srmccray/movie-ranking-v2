@@ -9,4 +9,4 @@ We adhere strictly to the **Diataxis documentation framework**:
 
 ## Invariants
 - Keep all documentation synchronized with running code.
-- Run `uv run python scripts/build_docs.py --out site` and `uv run python scripts/ci_invariants.py --all` to verify that all pages and relative links compile cleanly.
+- Run `uv run platform-ci build-docs --docs-dir docs --out site --site-title "Movie Ranking v2" --openapi-file web/openapi.json` (the same build `deploy-pages.yml` publishes) and `uv run platform-ci invariants --all` (relative links, registries, file limits) to verify that all pages compile and link cleanly.
