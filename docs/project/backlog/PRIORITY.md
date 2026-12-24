@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0111 (Refined)**: [`0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac`](refined/0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac.md)
-- **TASK-0112 (Refined)**: [`0112-add-uniform-api-monitoring-alarms-from-platform-cdk`](refined/0112-add-uniform-api-monitoring-alarms-from-platform-cdk.md)
+- **TASK-0112 (Complete)**: [`0112-add-uniform-api-monitoring-alarms-from-platform-cdk`](complete/0112-add-uniform-api-monitoring-alarms-from-platform-cdk.md)
+- **TASK-0111 (Complete)**: [`0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac`](complete/0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac.md)
 - **TASK-0110 (Complete)**: [`0110-migrate-deploy-canary-pages-mutation-and-audit-workflo`](complete/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)
 - **TASK-0109 (Complete)**: [`0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo`](complete/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)
 - **TASK-0108 (Complete)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](complete/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)

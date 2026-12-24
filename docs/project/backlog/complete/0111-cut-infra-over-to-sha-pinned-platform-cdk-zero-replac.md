@@ -1,7 +1,8 @@
 ---
 id: '0111'
 title: "Cut infra over to SHA-pinned platform-cdk with zero replacements"
-status: Refined
+status: Complete
+prs: ["#167"]
 created: 2026-12-24
 persona: Sam
 target_bc: infra

@@ -50,5 +50,5 @@ component: infra
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - [`TASK-0088`: Standalone Infra: Align CDK ApiFunction ECR image wiring and tighten deploy-role.ts resource ARNs](../../backlog/complete/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
 - [`TASK-0110`: Migrate deploy, canary, pages, mutation, and dependency-audit workflows to platform-ci](../../backlog/complete/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)
-- [`TASK-0111`: Cut infra over to SHA-pinned platform-cdk with zero replacements](../../backlog/refined/0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac.md)
-- [`TASK-0112`: Add uniform API monitoring alarms from platform-cdk](../../backlog/refined/0112-add-uniform-api-monitoring-alarms-from-platform-cdk.md)
+- [`TASK-0111`: Cut infra over to SHA-pinned platform-cdk with zero replacements](../../backlog/complete/0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac.md)
+- [`TASK-0112`: Add uniform API monitoring alarms from platform-cdk](../../backlog/complete/0112-add-uniform-api-monitoring-alarms-from-platform-cdk.md)
