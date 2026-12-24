@@ -35,11 +35,33 @@ test("Theme System: System default, Light/Dark switching, non-repeating ambient 
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-backdrop"))).toBe(
     "velvet_cinema",
   );
+  expect(
+    await page.evaluate(
+      () => window.getComputedStyle(document.querySelector(".ambient-backdrop")!, "::before").animationName,
+    ),
+  ).toBe("mr-aura-drift-a");
   await page.getByRole("button", { name: "Obsidian Minimal" }).click();
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-backdrop"))).toBe(
     "minimal",
   );
+  expect(
+    await page.evaluate(
+      () => window.getComputedStyle(document.querySelector(".ambient-backdrop")!, "::before").animationName,
+    ),
+  ).toBe("none");
   await page.getByRole("button", { name: "Genre Aura" }).click();
+  expect(
+    await page.evaluate(
+      () => window.getComputedStyle(document.querySelector(".ambient-backdrop")!, "::before").animationName,
+    ),
+  ).toBe("mr-aura-drift-a");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page.evaluate(
+      () => window.getComputedStyle(document.querySelector(".ambient-backdrop")!, "::before").animationName,
+    ),
+  ).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByRole("button", { name: "Light" }).click();
   expect(await page.evaluate(() => document.documentElement.getAttribute("data-theme"))).toBe(
     "light",

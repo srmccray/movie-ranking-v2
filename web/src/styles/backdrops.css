@@ -7,6 +7,8 @@
   pointer-events: none;
   overflow: hidden;
   background: transparent;
+  --aura-1: rgba(168, 85, 247, 0.22);
+  --aura-2: rgba(245, 158, 11, 0.14);
 }
 
 .ambient-vignette {
@@ -19,74 +21,106 @@
   background: radial-gradient(circle at 50% 35%, rgba(246, 244, 250, 0.58), rgba(246, 244, 250, 0.90));
 }
 
+.ambient-backdrop.is-genre_aura::before,
+.ambient-backdrop.is-genre_aura::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ambient-backdrop.is-genre_aura::before {
+  background: radial-gradient(circle at 26% 24%, var(--aura-1), transparent 52%);
+}
+
+.ambient-backdrop.is-genre_aura::after {
+  background: radial-gradient(circle at 76% 74%, var(--aura-2), transparent 55%);
+}
+
 .ambient-backdrop.is-genre_aura.mood-minimal {
-  background: radial-gradient(circle at 20% 18%, rgba(168, 85, 247, 0.22), transparent 55%),
-    radial-gradient(circle at 82% 76%, rgba(245, 158, 11, 0.14), transparent 58%);
+  --aura-1: rgba(168, 85, 247, 0.22);
+  --aura-2: rgba(245, 158, 11, 0.14);
 }
 
 .ambient-backdrop.is-genre_aura.mood-horror_thriller {
-  background: radial-gradient(circle at 18% 20%, rgba(185, 28, 28, 0.28), transparent 55%),
-    radial-gradient(circle at 82% 75%, rgba(109, 40, 217, 0.20), transparent 60%);
+  --aura-1: rgba(185, 28, 28, 0.28);
+  --aura-2: rgba(109, 40, 217, 0.20);
 }
 
 .ambient-backdrop.is-genre_aura.mood-scifi_action {
-  background: radial-gradient(circle at 20% 18%, rgba(14, 165, 233, 0.26), transparent 55%),
-    radial-gradient(circle at 80% 78%, rgba(139, 92, 246, 0.24), transparent 58%);
+  --aura-1: rgba(14, 165, 233, 0.26);
+  --aura-2: rgba(139, 92, 246, 0.24);
 }
 
 .ambient-backdrop.is-genre_aura.mood-drama_romance {
-  background: radial-gradient(circle at 20% 22%, rgba(245, 158, 11, 0.24), transparent 55%),
-    radial-gradient(circle at 78% 72%, rgba(190, 24, 93, 0.20), transparent 58%);
+  --aura-1: rgba(245, 158, 11, 0.24);
+  --aura-2: rgba(190, 24, 93, 0.20);
 }
 
 .ambient-backdrop.is-genre_aura.mood-comedy_adventure {
-  background: radial-gradient(circle at 22% 18%, rgba(16, 185, 129, 0.24), transparent 55%),
-    radial-gradient(circle at 82% 72%, rgba(245, 158, 11, 0.20), transparent 58%);
+  --aura-1: rgba(16, 185, 129, 0.24);
+  --aura-2: rgba(245, 158, 11, 0.20);
 }
 
 .ambient-backdrop.is-genre_aura.mood-mystery_crime {
-  background: radial-gradient(circle at 20% 22%, rgba(99, 102, 241, 0.26), transparent 55%),
-    radial-gradient(circle at 80% 78%, rgba(20, 184, 166, 0.18), transparent 58%);
+  --aura-1: rgba(99, 102, 241, 0.26);
+  --aura-2: rgba(20, 184, 166, 0.18);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-minimal {
-  background: radial-gradient(circle at 20% 18%, rgba(124, 58, 237, 0.12), transparent 56%),
-    radial-gradient(circle at 82% 76%, rgba(217, 119, 6, 0.10), transparent 58%);
+  --aura-1: rgba(124, 58, 237, 0.12);
+  --aura-2: rgba(217, 119, 6, 0.10);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-horror_thriller {
-  background: radial-gradient(circle at 18% 20%, rgba(185, 28, 28, 0.14), transparent 56%),
-    radial-gradient(circle at 82% 75%, rgba(109, 40, 217, 0.10), transparent 60%);
+  --aura-1: rgba(185, 28, 28, 0.14);
+  --aura-2: rgba(109, 40, 217, 0.10);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-scifi_action {
-  background: radial-gradient(circle at 20% 18%, rgba(14, 165, 233, 0.14), transparent 56%),
-    radial-gradient(circle at 80% 78%, rgba(124, 58, 237, 0.11), transparent 58%);
+  --aura-1: rgba(14, 165, 233, 0.14);
+  --aura-2: rgba(124, 58, 237, 0.11);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-drama_romance {
-  background: radial-gradient(circle at 20% 22%, rgba(217, 119, 6, 0.14), transparent 56%),
-    radial-gradient(circle at 78% 72%, rgba(190, 24, 93, 0.10), transparent 58%);
+  --aura-1: rgba(217, 119, 6, 0.14);
+  --aura-2: rgba(190, 24, 93, 0.10);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-comedy_adventure {
-  background: radial-gradient(circle at 22% 18%, rgba(16, 185, 129, 0.14), transparent 56%),
-    radial-gradient(circle at 82% 72%, rgba(217, 119, 6, 0.10), transparent 58%);
+  --aura-1: rgba(16, 185, 129, 0.14);
+  --aura-2: rgba(217, 119, 6, 0.10);
 }
 
 :root[data-theme="light"] .ambient-backdrop.is-genre_aura.mood-mystery_crime {
-  background: radial-gradient(circle at 20% 22%, rgba(99, 102, 241, 0.14), transparent 56%),
-    radial-gradient(circle at 80% 78%, rgba(20, 184, 166, 0.10), transparent 58%);
+  --aura-1: rgba(99, 102, 241, 0.14);
+  --aura-2: rgba(20, 184, 166, 0.10);
 }
 
-.ambient-backdrop.is-velvet_cinema {
-  background: radial-gradient(circle at 50% 8%, rgba(251, 191, 36, 0.18), transparent 48%),
-    linear-gradient(125deg, rgba(153, 27, 27, 0.42), rgba(24, 10, 22, 0.22), rgba(153, 27, 27, 0.34));
+.ambient-backdrop.is-velvet_cinema::before,
+.ambient-backdrop.is-velvet_cinema::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  will-change: transform;
 }
 
-:root[data-theme="light"] .ambient-backdrop.is-velvet_cinema {
-  background: radial-gradient(circle at 50% 8%, rgba(217, 119, 6, 0.18), transparent 48%),
-    linear-gradient(125deg, rgba(185, 28, 28, 0.18), rgba(248, 244, 246, 0.45), rgba(185, 28, 28, 0.16));
+.ambient-backdrop.is-velvet_cinema::before {
+  background: radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.18), transparent 48%);
+}
+
+.ambient-backdrop.is-velvet_cinema::after {
+  background: linear-gradient(125deg, rgba(153, 27, 27, 0.42), rgba(24, 10, 22, 0.22), rgba(153, 27, 27, 0.34));
+}
+
+:root[data-theme="light"] .ambient-backdrop.is-velvet_cinema::before {
+  background: radial-gradient(circle at 50% 18%, rgba(217, 119, 6, 0.18), transparent 48%);
+}
+
+:root[data-theme="light"] .ambient-backdrop.is-velvet_cinema::after {
+  background: linear-gradient(125deg, rgba(185, 28, 28, 0.18), rgba(248, 244, 246, 0.45), rgba(185, 28, 28, 0.16));
 }
 
 .ambient-latest-img {
@@ -101,11 +135,11 @@
 
 .ambient-mosaic-grid {
   position: absolute;
-  inset: -40px;
+  inset: -64px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  transform: rotate(-6deg) scale(1.08);
+  transform: rotate(-6deg) scale(1.1);
   opacity: 0.34;
   filter: blur(4px) saturate(1.1);
 }
