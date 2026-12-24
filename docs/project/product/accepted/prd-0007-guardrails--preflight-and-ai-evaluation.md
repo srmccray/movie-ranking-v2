@@ -59,4 +59,4 @@ component: core
 - [`TASK-0084`: Unify frontend Vitest & Playwright factories/helpers and decompose App.test.tsx (381L) & AnalyticsDrilldown.test.tsx (364L)](../../backlog/complete/0084-unify-vitest-and-playwright-test-factories-and-decompose-near-limit-frontend-tests.md)
 - [`TASK-0085`: Sync DDD purity & mutmut scopes (dashboard_sections.py), score suspicious mutants, and expand local CI gates](../../backlog/complete/0085-sync-ddd-purity-and-mutmut-scopes-score-suspicious-mutants-and-expand-local-ci-gates.md)
 - [`TASK-0086`: Harden CI/CD (--fail-on-replacement), add .dockerignore, enforce Dockerfile hash/SHA parity, and expand CDK stack.test.ts](../../backlog/complete/0086-harden-cicd-replacement-gate-dockerignore-supply-chain-sha-parity-and-cdk-stack-tests.md)
-- [`TASK-0109`: Migrate CI guardrails, git hooks, and ci.yml onto SHA-pinned platform-ci](../../backlog/refined/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)
+- [`TASK-0109`: Migrate CI guardrails, git hooks, and ci.yml onto SHA-pinned platform-ci](../../backlog/complete/0109-migrate-ci-guardrails-and-hooks-onto-sha-pinned-platfo.md)

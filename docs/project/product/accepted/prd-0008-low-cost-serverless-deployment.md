@@ -47,4 +47,4 @@ component: infra
 - [`TASK-0016`: CDK ECR stack, movies-2.stephenmccray.com domain & deploy pipeline](../../backlog/complete/0016-cdk-ecr-movies-2-domain-and-deploy-pipeline.md)
 - [`TASK-0018`: Production cutover to movies.stephenmccray.com & v1 retirement](../../backlog/complete/0018-production-movies-domain-cutover-and-v1-retirement.md)
 - [`TASK-0088`: Standalone Infra: Align CDK ApiFunction ECR image wiring and tighten deploy-role.ts resource ARNs](../../backlog/complete/0088-standalone-infra-align-cdk-lambda-ecr-wiring-and-scope-deploy-role-resource-arns.md)
-- [`TASK-0110`: Migrate deploy, canary, pages, mutation, and dependency-audit workflows to platform-ci](../../backlog/refined/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)
+- [`TASK-0110`: Migrate deploy, canary, pages, mutation, and dependency-audit workflows to platform-ci](../../backlog/complete/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)

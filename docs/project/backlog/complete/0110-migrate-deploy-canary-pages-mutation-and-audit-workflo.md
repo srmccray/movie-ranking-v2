@@ -1,7 +1,8 @@
 ---
 id: '0110'
 title: "Migrate deploy, canary, pages, mutation, and dependency-audit workflows to platform-ci"
-status: Refined
+status: Complete
+prs: ["#164"]
 created: 2026-12-23
 persona: Sam
 target_bc: infra
@@ -22,7 +23,7 @@ governing_stories:
 # TASK-0110: Migrate deploy, canary, pages, mutation, and dependency-audit workflows to platform-ci
 
 ## Summary
-Replace duplicated deployment, canary, docs, and mutation workflows in `.github/workflows/` with thin SHA-pinned callers to `srmccray/platform-ci` (`c2b2b06f253b8e24949bd47a369015b07869d41f`) and retire the remaining extracted scripts (`<400` lines/file):
+Replace duplicated deployment, canary, docs, and mutation workflows in `.github/workflows/` with thin SHA-pinned callers to `srmccray/platform-ci` (`be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d`) and retire the remaining extracted scripts (`<400` lines/file):
 
 1. **Thin Reusable Workflow Callers (`.github/workflows/`)**:
    - Migrate `deploy.yml`, `canary.yml`, `deploy-pages.yml`, and `mutation.yml` to call `srmccray/platform-ci/.github/workflows/reusable-*.yml@<sha>`, preserving all path filters, concurrency groups, AWS OIDC secrets, and `daily-hour` canary DB probing.
