@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0107 (Refined)**: [`0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades`](refined/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
-- **TASK-0108 (Refined)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](refined/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
+- **TASK-0108 (Complete)**: [`0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops`](complete/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
+- **TASK-0107 (Complete)**: [`0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades`](complete/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
 - **TASK-0106 (Complete)**: [`0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling`](complete/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
 - **TASK-0105 (Complete)**: [`0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars`](complete/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
 - **TASK-0104 (Complete)**: [`0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider`](complete/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
