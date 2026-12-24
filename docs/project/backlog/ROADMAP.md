@@ -101,5 +101,9 @@
 - **CI Guardrails & Hooks Cutover (`TASK-0109`)**: Adopt dev-only 40-char SHA-pinned `srmccray/platform-ci`, `[tool.platform_ci.*]` config, `ci.yml` composite actions, and `platform-ci hooks install`.
 - **Reusable Workflows & Live Verification (`TASK-0110`)**: Migrate `deploy.yml`, `canary.yml`, `deploy-pages.yml`, `mutation.yml`, and `dependency-audit.yml` to SHA-pinned reusable workflows, retire extracted scripts, and verify live production deploy & smoke checks.
 
+## Milestone 18 (In Progress): Shared Platform CDK Migration (`PRD-0008`, `US-0111`, `US-0112`, `TASK-0111`, `TASK-0112`, `ADR-0028`)
+- **Zero-Replacement Infra Swap (`TASK-0111`)**: Compose both stacks from `@srmccray/platform-cdk` pinned by 40-char SHA, delete the duplicated `infra/lib` constructs, and prove identical synth output and a 0-replacement live `cdk diff`.
+- **Uniform API Monitoring (`TASK-0112`)**: Add platform-cdk `ApiMonitoring` (SNS topic plus Lambda errors, throttles, p95 duration and API 5XX alarms) as a purely additive change.
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
