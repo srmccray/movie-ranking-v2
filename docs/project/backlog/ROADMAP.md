@@ -105,7 +105,7 @@
 - **Zero-Replacement Infra Swap (`TASK-0111`)**: Compose both stacks from `@srmccray/platform-cdk` pinned by 40-char SHA, delete the duplicated `infra/lib` constructs, and prove identical synth output and a 0-replacement live `cdk diff`.
 - **Uniform API Monitoring (`TASK-0112`)**: Add platform-cdk `ApiMonitoring` (SNS topic plus Lambda errors, throttles, p95 duration and API 5XX alarms) as a purely additive change.
 
-## Milestone 19 (Refined): Shared Platform Adoption Cleanup (`PRD-0006`–`PRD-0008`, `US-0114`–`US-0118`, `TASK-0114`–`TASK-0118`)
+## Milestone 19 (Complete — PRs #171–#177): Shared Platform Adoption Cleanup (`PRD-0006`–`PRD-0008`, `US-0114`–`US-0118`, `TASK-0114`–`TASK-0118`)
 - **Docs & ADR Hygiene (`TASK-0114`)**: Supersede ADR-0024 with ADR-0027 and remove living-doc references to retired local scripts.
 - **Frontdoor-Only Platform Tests (`TASK-0115`)**: Delete local re-tests of `platform_ci.*` internals; keep repo-compliance checks through the `platform-ci` CLI.
 - **Pin Bump & Hook Consolidation (`TASK-0116`)**: Pin platform-ci past upstream TASK-0021/TASK-0022, configure `[tool.platform_ci.hooks] pre_push`, retire `.pre-commit-config.yaml` and dead `.github/actions/**` filters.

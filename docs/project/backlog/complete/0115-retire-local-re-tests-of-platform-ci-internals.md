@@ -1,7 +1,8 @@
 ---
 id: '0115'
 title: "Retire local re-tests of platform-ci internals and keep repo-compliance tests"
-status: Refined
+status: Complete
+prs: ["#173"]
 created: 2026-12-24
 persona: Robin
 target_bc: core

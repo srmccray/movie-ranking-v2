@@ -1,7 +1,8 @@
 ---
 id: '0118'
 title: "Wire the API alarm email through the reusable deploy so alarms reach a subscriber"
-status: Refined
+status: Complete
+prs: ["#176"]
 created: 2026-12-24
 persona: Sam
 target_bc: infra

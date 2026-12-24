@@ -1,7 +1,8 @@
 ---
 id: '0114'
 title: "Supersede ADR-0024 and fix stale local-script references in docs"
-status: Refined
+status: Complete
+prs: ["#172"]
 created: 2026-12-24
 persona: Dev
 target_bc: core
@@ -10,7 +11,6 @@ dependencies:
   - TASK-0111
 governing_adrs:
   - ADR-0001
-  - ADR-0024
   - ADR-0027
   - ADR-0028
 governing_prds:
