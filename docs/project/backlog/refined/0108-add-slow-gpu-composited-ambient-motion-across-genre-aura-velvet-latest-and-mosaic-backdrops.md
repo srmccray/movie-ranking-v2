@@ -1,7 +1,7 @@
 ---
 id: '0108'
 title: "Add slow GPU-composited ambient motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web

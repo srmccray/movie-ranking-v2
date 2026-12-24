@@ -1,7 +1,7 @@
 ---
 id: '0107'
 title: "Remove vertical scoot from Wrapped and Analytics entrances in favor of anchored opacity fades"
-status: Proposed
+status: Refined
 created: 2026-12-23
 persona: Quinn
 target_bc: web
