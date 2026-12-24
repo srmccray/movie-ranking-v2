@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deploy-pages:
-    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d
+    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@cdbc47b0daa725cd77553435e59f6edc66c64b59
     with:
       site-title: "Movie Ranking v2"
       openapi-file: "web/openapi.json"
