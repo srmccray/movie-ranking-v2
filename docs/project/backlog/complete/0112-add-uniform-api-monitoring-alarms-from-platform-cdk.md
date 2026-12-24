@@ -1,7 +1,8 @@
 ---
 id: '0112'
 title: "Add uniform API monitoring alarms from platform-cdk"
-status: Refined
+status: Complete
+prs: ["#168"]
 created: 2026-12-24
 persona: Sam
 target_bc: infra
