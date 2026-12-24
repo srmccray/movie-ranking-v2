@@ -36,7 +36,7 @@ dev = [
 
 [tool.uv.sources]
 identity-client = { git = "https://github.com/srmccray/identity-service.git", rev = "685e496aee3289c39d8f931754b92a0469fcd167", subdirectory = "packages/identity-client" }
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "c2b2b06f253b8e24949bd47a369015b07869d41f" }
+platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d" }
 
 [build-system]
 requires = ["hatchling"]
