@@ -19,6 +19,13 @@ from tests.platform_ci_frontdoor import run_cli
 scenarios("features/specops_guardrails.feature")
 
 
+@pytest.fixture(autouse=True)
+def _isolate_from_host_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Drop inherited GIT_* (set when pytest runs inside a git hook) for the in-process CLI."""
+    for key in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(key)
+
+
 def _git(repo: Path, *args: str) -> None:
     # Drop inherited GIT_* so a hook-driven test run never touches the host repository.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
