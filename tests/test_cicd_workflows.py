@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from platform_ci.scaffold import run_smoke_checks
-from platform_ci.supply_chain import run_supply_chain_checks
 from pytest_bdd import given, scenarios, then, when
+
+from tests.platform_ci_frontdoor import run_cli
 
 scenarios("features/cicd_pipeline.feature")
 
@@ -31,7 +31,7 @@ def _inspect_docs_gating(workflows: dict[str, str]) -> dict[str, object]:
     return {
         "deploy": workflows["deploy"],
         "ci": workflows["ci"],
-        "supply_chain_errors": list(run_supply_chain_checks(_ROOT).findings),
+        "supply_chain_rc": run_cli(["supply-chain", "--repo-root", str(_ROOT)]),
     }
 
 
@@ -39,7 +39,7 @@ def _inspect_docs_gating(workflows: dict[str, str]) -> dict[str, object]:
 def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
     deploy = str(docs_gate_state["deploy"])
     ci = str(docs_gate_state["ci"])
-    assert docs_gate_state["supply_chain_errors"] == []
+    assert docs_gate_state["supply_chain_rc"] == 0
     assert "paths:" in deploy
     assert "'docs/**'" not in deploy
     assert "reusable-deploy-serverless.yml@" in deploy
@@ -59,23 +59,6 @@ def _assert_docs_gating(docs_gate_state: dict[str, object]) -> None:
 )
 def _load_perf_inputs() -> dict[str, object]:
     wf_dir = _ROOT / ".github" / "workflows"
-    seen_urls: list[str] = []
-
-    def fetcher(url: str, _timeout: float) -> tuple[int, dict[str, str], str]:
-        seen_urls.append(url)
-        if "/healthz" in url:
-            return 200, {"content-type": "application/json"}, '{"status":"ok","db_checked":false}'
-        return 200, {"content-type": "text/html"}, "<!doctype html><html><body>OK</body></html>"
-
-    ok, smoke_results = run_smoke_checks(
-        "https://movies.stephenmccray.com",
-        retries=1,
-        retry_delay=0.0,
-        check_db=False,
-        fetcher=fetcher,
-    )
-    assert ok is True
-
     return {
         "ci": (wf_dir / "ci.yml").read_text(encoding="utf-8"),
         "deploy": (wf_dir / "deploy.yml").read_text(encoding="utf-8"),
@@ -83,8 +66,6 @@ def _load_perf_inputs() -> dict[str, object]:
         "deploy_pages": (wf_dir / "deploy-pages.yml").read_text(encoding="utf-8"),
         "mutation": (wf_dir / "mutation.yml").read_text(encoding="utf-8"),
         "dependency_audit": (wf_dir / "dependency-audit.yml").read_text(encoding="utf-8"),
-        "seen_urls": seen_urls,
-        "smoke_results": smoke_results,
     }
 
 
@@ -114,7 +95,6 @@ def _assert_perf_state(perf_state: dict[str, object]) -> None:
     assert "reusable-deploy-pages.yml@" in str(perf_state["deploy_pages"])
     assert "reusable-mutation.yml@" in str(perf_state["mutation"])
     assert "reusable-dependency-audit.yml@" in str(perf_state["dependency_audit"])
-    seen_urls = perf_state["seen_urls"]
-    assert isinstance(seen_urls, list)
-    assert "https://movies.stephenmccray.com/healthz" in seen_urls
-    assert all("check_db=true" not in u for u in seen_urls)
+    # Hourly probes hit /healthz only; platform-ci's smoke-check wakes Neon once a day.
+    assert 'base-url: "https://movies.stephenmccray.com"' in canary
+    assert 'check-db-hour-utc: "14"' in canary
