@@ -1,7 +1,8 @@
 ---
 id: '0105'
 title: "Add opacity fade and ease-in exit curve to Account popover and transient bars"
-status: Refined
+status: Complete
+prs: ["#157"]
 created: 2026-12-23
 persona: Quinn
 target_bc: web
