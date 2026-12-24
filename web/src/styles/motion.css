@@ -1,7 +1,7 @@
 /* App-wide 60fps 3-tier motion system, Wrapped choreography, hover/active states, and reduced-motion policy.
- * Foreground text stays at opacity: 1 so Axe WCAG AA checks never catch mid-transition fades. */
+ * Playwright expectAccessible waits for finite short animations to settle before running Axe WCAG AA checks. */
 
-@keyframes mr-stage-settle { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes mr-stage-settle { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mr-backdrop-in { from { background-color: transparent; } to { background-color: var(--backdrop-scrim); } }
 @keyframes mr-backdrop-out { from { background-color: var(--backdrop-scrim); } to { background-color: transparent; } }
 @keyframes mr-drawer-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
@@ -28,20 +28,24 @@
 }
 @keyframes mr-pop-in { 0% { transform: scale(1); } 50% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @keyframes mr-pill-pop { from { transform: scale(0.92); } to { transform: scale(1); } }
-@keyframes mr-card-cascade { from { transform: translateY(12px); } to { transform: translateY(0); } }
-@keyframes mr-kpi-glide { from { transform: translateX(12px); } to { transform: translateX(0); } }
+@keyframes mr-card-cascade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mr-kpi-glide { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mr-radar-bloom { from { transform: scale(0.22); } to { transform: scale(1); } }
 @keyframes mr-bar-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes mr-bar-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes mr-curve-draw { to { stroke-dashoffset: 0; } }
 @keyframes mr-heatmap-ripple { from { transform: scale(0.75); } to { transform: scale(1); } }
 
-@keyframes wrapped-reveal { from { transform: translateY(8px); } to { transform: none; } }
+@keyframes wrapped-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wrapped-ken-burns { from { transform: scale(1.02); } to { transform: scale(1.08); } }
-@keyframes wrapped-stagger-rise { from { transform: translateY(10px); } to { transform: translateY(0); } }
+@keyframes wrapped-stagger-rise { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wrapped-fan { from { transform: rotate(0deg) translate(0, 0); } to { transform: var(--fan-end-transform); } }
 @keyframes wrapped-sweep-x { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
-@keyframes wrapped-podium-rise { from { transform: translateY(18px) scale(0.96); } to { transform: translateY(0) scale(1); } }
+@keyframes wrapped-podium-rise { from { opacity: 0; transform: scaleY(0.92); } to { opacity: 1; transform: none; } }
+@keyframes mr-aura-drift-a { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 100% { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+@keyframes mr-aura-drift-b { 0% { transform: translate3d(3%, 2%, 0) scale(1.05); } 100% { transform: translate3d(-4%, -3%, 0) scale(0.97); } }
+@keyframes mr-ambient-ken-burns { 0% { transform: scale(1.02) translate3d(-1.5%, -1%, 0); } 100% { transform: scale(1.1) translate3d(1.5%, 1%, 0); } }
+@keyframes mr-mosaic-pan { 0% { transform: rotate(-6deg) scale(1.1) translate3d(-18px, -12px, 0); } 100% { transform: rotate(-6deg) scale(1.1) translate3d(18px, 12px, 0); } }
 
 .view-stage,
 .library-feed-stage { animation: mr-stage-settle var(--duration-ui) var(--ease-out-ui) both; }
@@ -116,6 +120,13 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
 .bottom-nav-btn:not(:disabled):active,
 .account-pill:not(:disabled):active,
 .top-nav-pill:not(:disabled):active { transform: scale(0.97); }
+
+.ambient-backdrop.is-genre_aura::before { animation: mr-aura-drift-a 26s ease-in-out infinite alternate; }
+.ambient-backdrop.is-genre_aura::after { animation: mr-aura-drift-b 34s ease-in-out infinite alternate; }
+.ambient-backdrop.is-velvet_cinema::before { animation: mr-aura-drift-a 24s ease-in-out infinite alternate; }
+.ambient-backdrop.is-velvet_cinema::after { animation: mr-aura-drift-b 32s ease-in-out infinite alternate; }
+.ambient-latest-img { animation: mr-ambient-ken-burns 28s ease-in-out infinite alternate; will-change: transform; }
+.ambient-mosaic-grid { animation: mr-mosaic-pan 36s ease-in-out infinite alternate; will-change: transform; }
 .star-btn { transition: transform var(--duration-micro) var(--ease-spring); }
 .star-btn:hover { transform: scale(1.14); }
 .star-btn[aria-checked="true"] { animation: mr-pop-in 260ms var(--ease-spring); }
@@ -186,6 +197,12 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
 .bottom-nav-btn:not(:disabled):active { background: var(--btn-active-hover-bg); }
 
 @media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop::before,
+  .ambient-backdrop::after,
+  .ambient-latest-img,
+  .ambient-mosaic-grid {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
