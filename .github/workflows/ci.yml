@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
+        uses: srmccray/platform-ci/actions/setup-toolchain@6c37191d2ca2713d7c76039082b2ca6077a15c7a
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
@@ -115,7 +115,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
+        uses: srmccray/platform-ci/actions/setup-toolchain@6c37191d2ca2713d7c76039082b2ca6077a15c7a
 
       - name: Run Ruff lint & format checks
         run: |
@@ -156,7 +156,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python & uv
-        uses: srmccray/platform-ci/actions/setup-toolchain@cdbc47b0daa725cd77553435e59f6edc66c64b59
+        uses: srmccray/platform-ci/actions/setup-toolchain@6c37191d2ca2713d7c76039082b2ca6077a15c7a
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -206,7 +206,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Run Infra CDK checks and offline synth
-        uses: srmccray/platform-ci/actions/verify-cdk@cdbc47b0daa725cd77553435e59f6edc66c64b59
+        uses: srmccray/platform-ci/actions/verify-cdk@6c37191d2ca2713d7c76039082b2ca6077a15c7a
         with:
           working-directory: "infra"
           node-version: "22"
@@ -223,7 +223,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Build ARM64 Lambda container, smoke-invoke, and scan with Trivy
-        uses: srmccray/platform-ci/actions/verify-lambda-container@cdbc47b0daa725cd77553435e59f6edc66c64b59
+        uses: srmccray/platform-ci/actions/verify-lambda-container@6c37191d2ca2713d7c76039082b2ca6077a15c7a
         with:
           image-tag: "movie-ranking-v2-lambda:ci"
           handler-module: "lambda_handler:handler"
