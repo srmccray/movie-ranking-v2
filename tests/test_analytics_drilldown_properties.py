@@ -74,3 +74,30 @@ def test_drilldown_report_invariants(
         assert 1.0 <= report.average_rating <= 5.0
         assert all(1.0 <= i.average_rating <= 5.0 for i in report.items)
         assert all(1 <= i.latest_rating <= 5 for i in report.items)
+
+
+@given(samples=st.lists(analytics_watch_sample_strategy(), max_size=15))
+def test_companion_solo_and_crew_form_disjoint_partition(
+    samples: list[DashboardWatchSample],
+) -> None:
+    solo = compute_drilldown_report(
+        samples,
+        kind="companion",
+        value="__solo__",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    crew = compute_drilldown_report(
+        samples,
+        kind="companion",
+        value="__crew__",
+        scope="all",
+        requested_year=None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert solo.label == "Solo Watches"
+    assert crew.label == "With Crew"
+    assert solo.total_watches + crew.total_watches == len(samples)

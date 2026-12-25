@@ -156,7 +156,22 @@ def test_drilldown_extended_dimensions_and_invalid_inputs() -> None:
         ("runtime", "90-119m", "Runtime: 90-119m", 1),
         ("runtime", "unknown", "unknown", 0),
         ("language", "en", "Language: EN", 1),
+        ("companion", "__solo__", "Solo Watches", 1),
+        ("companion", "__crew__", "With Crew", 0),
     ]
     for kind, val, exp_label, exp_count in cases:
         rep = _drill([s_ok], kind, val)
         assert rep.label == exp_label and rep.total_watches == exp_count
+
+    s_crew = _s(
+        "m2", "Heat", 1995, (2026, 12, 18), watched_with=("Bob", " Alice "), budget=5_000_000
+    )
+    crew_rep = _drill([s_ok, s_crew], "companion", "__crew__")
+    assert crew_rep.label == "With Crew" and crew_rep.total_watches == 1
+    assert [i.movie_id for i in crew_rep.items] == ["m2"]
+    alice_rep = _drill([s_ok, s_crew], "companion", " alice ")
+    assert alice_rep.label == "With Alice" and alice_rep.total_watches == 1
+    indie_rep = _drill([s_ok, s_crew], "budget_tier", " INDIE ")
+    assert indie_rep.label == "Indie (<$15M)" and indie_rep.total_watches == 1
+    bad_tier = _drill([s_ok, s_crew], "budget_tier", "unknown")
+    assert bad_tier.label == "unknown" and bad_tier.total_watches == 0
