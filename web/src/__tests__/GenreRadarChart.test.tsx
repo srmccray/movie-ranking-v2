@@ -6,6 +6,8 @@ import {
   RADAR_CENTER,
   buildRadarAxes,
   createDataPolygon,
+  formatRadarAxisLabel,
+  getRadarLabelPosition,
   polarToCartesian,
   type GenreDatum,
 } from "../utils/genreRadar";
@@ -52,5 +54,34 @@ describe("Genre Spiderweb Radar Chart (US-0027)", () => {
     expect(countBtn).toHaveAttribute("aria-pressed", "false");
     expect(dataPolygon()).not.toBe(initialPoints);
     expect(screen.getByText(/12 watches · Average Rating/i)).toBeInTheDocument();
+  });
+
+  it("renders Sci-Fi outward quadrant label while preserving full Science Fiction accessible names and bar labels", () => {
+    expect(formatRadarAxisLabel("Science Fiction")).toBe("Sci-Fi");
+    expect(formatRadarAxisLabel("Horror")).toBe("Horror");
+    expect(getRadarLabelPosition(0)).toBe("top");
+    expect(getRadarLabelPosition(60)).toBe("right");
+    expect(getRadarLabelPosition(180)).toBe("bottom");
+    expect(getRadarLabelPosition(240)).toBe("left");
+
+    const genres: GenreDatum[] = [
+      { genre_id: 27, genre_name: "Horror", watch_count: 49, average_rating: 3.2 },
+      { genre_id: 53, genre_name: "Thriller", watch_count: 19, average_rating: 3.3 },
+      { genre_id: 9648, genre_name: "Mystery", watch_count: 15, average_rating: 3.3 },
+      { genre_id: 35, genre_name: "Comedy", watch_count: 14, average_rating: 2.9 },
+      { genre_id: 878, genre_name: "Science Fiction", watch_count: 14, average_rating: 3.4 },
+      { genre_id: 28, genre_name: "Action", watch_count: 13, average_rating: 3.2 },
+    ];
+    const { container } = render(
+      <GenreRadarChart genres={genres} totalWatches={66} onSelectGenre={() => {}} />,
+    );
+    const scifiVertexBtn = container.querySelector(
+      '.genre-radar-labels button[aria-label="Inspect Science Fiction films"]',
+    );
+    expect(scifiVertexBtn).toHaveClass("is-pos-left");
+    expect(scifiVertexBtn).toHaveTextContent("Sci-Fi");
+    const barLabel = container.querySelector(".genre-bars-list .genre-bar-label");
+    expect(barLabel).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Inspect Science Fiction films" })).toHaveLength(2);
   });
 });

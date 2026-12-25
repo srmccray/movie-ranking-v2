@@ -6,8 +6,11 @@ import {
   RADAR_SIZE,
   buildRadarAxes,
   createGridPolygon,
+  formatRadarAxisLabel,
   getMetricMax,
   getMetricValue,
+  getRadarLabelPosition,
+  getRadarLabelRadius,
   polarToCartesian,
   radiiToPolygonPoints,
   type GenreDatum,
@@ -152,10 +155,13 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
 
         <div className="genre-radar-labels">
           {axes.map((axis, idx) => {
-            const { x, y } = polarToCartesian(idx * angleStep, RADAR_RADIUS + 34);
+            const angle = idx * angleStep;
+            const pos = getRadarLabelPosition(angle);
+            const { x, y } = polarToCartesian(angle, getRadarLabelRadius(pos));
             const val = getMetricValue(axis, metric);
             const formatted =
               val > 0 ? (metric === "count" ? String(val) : `${val.toFixed(1)}★`) : "0";
+            const shortName = formatRadarAxisLabel(axis.genre_name);
             const style = {
               left: `${(x / RADAR_SIZE) * 100}%`,
               top: `${(y / RADAR_SIZE) * 100}%`,
@@ -172,12 +178,12 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
                     }
                   }}
                   type="button"
-                  className="genre-radar-label is-interactive"
+                  className={`genre-radar-label is-interactive is-pos-${pos}`}
                   style={style}
                   aria-label={`Inspect ${axis.genre_name} films`}
                   onClick={(e) => onSelectGenre(axis.genre_id, e.currentTarget)}
                 >
-                  <span className="genre-radar-label-name">{axis.genre_name}</span>
+                  <span className="genre-radar-label-name">{shortName}</span>
                   <span className="genre-radar-label-value">{formatted}</span>
                 </button>
               );
@@ -185,10 +191,10 @@ export function GenreRadarChart({ genres, totalWatches, onSelectGenre }: Props) 
             return (
               <div
                 key={axis.genre_id}
-                className={`genre-radar-label ${axis.watch_count === 0 ? "is-empty" : ""}`}
+                className={`genre-radar-label is-pos-${pos} ${axis.watch_count === 0 ? "is-empty" : ""}`}
                 style={style}
               >
-                <span className="genre-radar-label-name">{axis.genre_name}</span>
+                <span className="genre-radar-label-name">{shortName}</span>
                 {axis.watch_count > 0 && (
                   <span className="genre-radar-label-value">{formatted}</span>
                 )}
