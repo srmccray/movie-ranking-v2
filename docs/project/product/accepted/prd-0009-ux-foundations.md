@@ -64,4 +64,4 @@ component: web
 - [`TASK-0092`: Add dialog focus trapping, LogWatchModal primary focus, and Analytics drilldown back-navigation state preservation](../../backlog/complete/0092-add-dialog-focus-trapping-log-modal-primary-focus-and-drilldown-back-state-preservation.md)
 - [`TASK-0097`: Split Light Mode Cinema Gold tokens and scope Wrapped dark-stage interactive tokens](../../backlog/complete/0097-split-light-mode-cinema-gold-tokens-and-scope-wrapped-dark-stage-interactive-tokens.md)
 - [`TASK-0108`: Add slow GPU-composited ambient motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic](../../backlog/complete/0108-add-slow-gpu-composited-ambient-motion-across-genre-aura-velvet-latest-and-mosaic-backdrops.md)
-- [`TASK-0124`: Render AmbientBackdrop across Wrapped page chrome while preserving opaque story stage](../../backlog/proposed/0124-render-ambient-backdrop-across-wrapped-page-chrome.md)
+- [`TASK-0124`: Render AmbientBackdrop across Wrapped page chrome while preserving opaque story stage](../../backlog/refined/0124-render-ambient-backdrop-across-wrapped-page-chrome.md)
