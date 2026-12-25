@@ -40,6 +40,7 @@
 @keyframes wrapped-ken-burns { from { transform: scale(1.02); } to { transform: scale(1.08); } }
 @keyframes wrapped-stagger-rise { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wrapped-fan { from { transform: rotate(0deg) translate(0, 0); } to { transform: var(--fan-end-transform); } }
+@keyframes wrapped-triptych-fan { from { opacity: 0; transform: var(--fan-start-transform); } to { opacity: 1; transform: var(--fan-end-transform); } }
 @keyframes wrapped-sweep-x { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
 @keyframes wrapped-podium-rise { from { opacity: 0; transform: scaleY(0.92); } to { opacity: 1; transform: none; } }
 @keyframes mr-aura-drift-a { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 100% { transform: translate3d(4%, 3%, 0) scale(1.08); } }
@@ -150,11 +151,13 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
   animation-delay: calc(100ms + var(--stagger-idx) * 45ms);
 }
 
-.wrapped-triptych-card.is-pos-0,
+.wrapped-triptych-card.is-pos-1 { animation: wrapped-triptych-fan 540ms var(--ease-chart) 140ms both; }
+.wrapped-triptych-card.is-pos-0 { animation: wrapped-triptych-fan 580ms var(--ease-chart) 260ms both; }
+.wrapped-triptych-card.is-pos-2 { animation: wrapped-triptych-fan 580ms var(--ease-chart) 360ms both; }
+.wrapped-story-card[data-slide="genres"] .wrapped-rank-row { animation: wrapped-stagger-rise 480ms var(--ease-out-ui) both; animation-delay: calc(240ms + var(--stagger-idx) * 165ms); }
+
 .wrapped-mini-stack-item.is-pos-0 { animation: wrapped-fan 320ms var(--ease-out-ui) 140ms both; }
-.wrapped-triptych-card.is-pos-1,
 .wrapped-mini-stack-item.is-pos-1 { animation: wrapped-fan 320ms var(--ease-out-ui) 160ms both; }
-.wrapped-triptych-card.is-pos-2,
 .wrapped-mini-stack-item.is-pos-2 { animation: wrapped-fan 320ms var(--ease-out-ui) 180ms both; }
 
 .wrapped-genre-aura-svg { transform-origin: center; animation: mr-radar-bloom 320ms var(--ease-out-ui) 160ms both; }

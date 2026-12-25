@@ -31,7 +31,7 @@
 
 .wrapped-genre-aura-box { display: flex; justify-content: center; }
 .wrapped-genre-visuals { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
-.wrapped-triptych { display: flex; align-items: center; padding: 6px 4px; }
+.wrapped-triptych { display: flex; align-items: center; padding: 14px 18px 8px; }
 
 .wrapped-triptych-card,
 .wrapped-mini-stack-item {
@@ -41,21 +41,20 @@
 }
 
 .wrapped-triptych-card {
-  transition: transform 220ms ease;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transform-origin: bottom center;
+  transition: transform 260ms var(--ease-chart);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
   transform: var(--fan-end-transform);
 }
-.wrapped-triptych-card .poster-frame { width: 96px; height: 144px; }
+.wrapped-triptych-card .poster-frame { width: 124px; height: 186px; }
 
-.wrapped-triptych-card.is-pos-0,
+.wrapped-triptych-card.is-pos-0 { --fan-start-transform: translateX(34px) scale(0.92); --fan-end-transform: rotate(-15deg) translate(-12px, 6px); z-index: 1; }
+.wrapped-triptych-card.is-pos-1 { --fan-start-transform: scale(0.94); --fan-end-transform: translateY(-10px) scale(1.05); z-index: 3; margin-left: -24px; }
+.wrapped-triptych-card.is-pos-2 { --fan-start-transform: translateX(-34px) scale(0.92); --fan-end-transform: rotate(15deg) translate(12px, 6px); z-index: 2; margin-left: -24px; }
+
 .wrapped-mini-stack-item.is-pos-0 { --fan-end-transform: rotate(-7deg) translate(-4px, 2px); z-index: 1; }
-.wrapped-triptych-card.is-pos-1,
 .wrapped-mini-stack-item.is-pos-1 { --fan-end-transform: translateY(-4px); z-index: 3; }
-.wrapped-triptych-card.is-pos-2,
 .wrapped-mini-stack-item.is-pos-2 { --fan-end-transform: rotate(7deg) translate(4px, 2px); z-index: 2; }
-
-.wrapped-triptych-card.is-pos-1,
-.wrapped-triptych-card.is-pos-2 { margin-left: -18px; }
 
 .wrapped-genre-row-left { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .wrapped-genre-row-left .poster-frame { width: 52px; height: 78px; }
@@ -117,6 +116,7 @@
 }
 
 @media (max-width: 640px) {
+  .wrapped-triptych-card .poster-frame { width: 102px; height: 153px; }
   .wrapped-showcase-posters.is-count-sm .poster-frame { width: 136px; height: 204px; }
   .wrapped-showcase-posters.is-count-md .poster-frame,
   .wrapped-showcase-posters.is-count-lg .poster-frame { width: 108px; height: 162px; }

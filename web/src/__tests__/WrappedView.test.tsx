@@ -121,6 +121,8 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
     await user.click(screen.getByRole("button", { name: "Next slide" }));
     expect(screen.getByText("Science Fiction Connoisseur")).toBeInTheDocument();
     expect(screen.getByText("Led by Dune: Part Two")).toBeInTheDocument();
+    const triptychCard = document.querySelector(".wrapped-triptych-card.is-pos-0");
+    expect(triptychCard?.querySelector(".poster-md")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Top Rated Podium")).toBeInTheDocument();

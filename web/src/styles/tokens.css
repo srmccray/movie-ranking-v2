@@ -83,6 +83,7 @@
   --ease-chart: cubic-bezier(0.19, 1, 0.22, 1);
   --stagger-idx: 0;
   --wd-step-idx: 0;
+  --fan-start-transform: none;
   --story-progress: 0;
   --bar-label-col: 84px;
   --z-backdrop: -1;
