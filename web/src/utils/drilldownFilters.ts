@@ -13,7 +13,11 @@ export function canDrilldownOpenInMovies(
     kind === "director" ||
     kind === "cast" ||
     (kind === "companion" && value !== "__solo__" && value !== "__crew__") ||
-    (kind === "kpi" && (value === "watches" || value === "avg_rating"))
+    (kind === "kpi" &&
+      (value === "watches" ||
+        value === "avg_rating" ||
+        value === "rewatches" ||
+        value === "favorites"))
   );
 }
 
@@ -40,6 +44,12 @@ export function applyDrilldownToWatchFilters(
   if (kind === "companion" && value !== "__solo__" && value !== "__crew__") {
     return { ...filters, watched_with: value };
   }
+  if (kind === "kpi" && value === "rewatches") {
+    return { ...filters, rewatches_only: true };
+  }
+  if (kind === "kpi" && value === "favorites") {
+    return { ...filters, favorites_only: true };
+  }
   return null;
 }
 
@@ -53,6 +63,12 @@ export function resolveDrilldownMoviesTarget(
   }
   if (kind === "kpi" && value === "avg_rating") {
     return { filters: {}, sort: "rating" };
+  }
+  if (kind === "kpi" && value === "rewatches") {
+    return { filters: { rewatches_only: true } };
+  }
+  if (kind === "kpi" && value === "favorites") {
+    return { filters: { favorites_only: true } };
   }
   const next = applyDrilldownToWatchFilters(filters, kind, value);
   return next ? { filters: next } : null;

@@ -57,21 +57,42 @@ export function AnalyticsHeroKpiGrid({ hero, animatedHero, onDrilldown }: Props)
           {hero.rating_mode !== null ? `Mode: ${hero.rating_mode} ★` : "No ratings yet"}
         </span>
       </button>
-      <div className="card analytics-kpi-card" style={{ "--stagger-idx": 3 } as React.CSSProperties}>
+      <button
+        type="button"
+        className="card analytics-kpi-card is-interactive"
+        style={{ "--stagger-idx": 3 } as React.CSSProperties}
+        disabled={empty}
+        aria-label={`Inspect Rewatch Rate breakdown (${hero.total_rewatches} rewatches)`}
+        onClick={(e) => onDrilldown("kpi", "rewatches", e.currentTarget)}
+      >
         <span className="muted">Rewatch Rate</span>
         <strong className="analytics-kpi-value">{animatedHero.rewatch_rate.toFixed(1)}%</strong>
         <span className="muted">{hero.total_rewatches} rewatches</span>
-      </div>
-      <div className="card analytics-kpi-card" style={{ "--stagger-idx": 4 } as React.CSSProperties}>
+      </button>
+      <button
+        type="button"
+        className="card analytics-kpi-card is-interactive"
+        style={{ "--stagger-idx": 4 } as React.CSSProperties}
+        disabled={empty}
+        aria-label={`Inspect Best Streak window (${hero.longest_streak_days} days)`}
+        onClick={(e) => onDrilldown("kpi", "streak", e.currentTarget)}
+      >
         <span className="muted">Best Streak</span>
         <strong className="analytics-kpi-value">{Math.round(animatedHero.longest_streak_days)}d</strong>
         <span className="muted">{hero.current_streak_days}d current</span>
-      </div>
-      <div className="card analytics-kpi-card" style={{ "--stagger-idx": 5 } as React.CSSProperties}>
+      </button>
+      <button
+        type="button"
+        className="card analytics-kpi-card is-interactive"
+        style={{ "--stagger-idx": 5 } as React.CSSProperties}
+        disabled={empty}
+        aria-label={`Inspect Favorites (${hero.favorites_count} loved films)`}
+        onClick={(e) => onDrilldown("kpi", "favorites", e.currentTarget)}
+      >
         <span className="muted">Favorites</span>
         <strong className="analytics-kpi-value">{Math.round(animatedHero.favorites_count)}</strong>
         <span className="muted">Loved films</span>
-      </div>
+      </button>
     </div>
   );
 }

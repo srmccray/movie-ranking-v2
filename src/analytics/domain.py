@@ -77,21 +77,36 @@ def rolling_year_bounds(today: date) -> tuple[date, date]:
     return start_date, end_date
 
 
-def longest_streak(dates: set[date]) -> int:
-    """Compute the longest consecutive-day viewing streak across UTC calendar dates."""
+def best_streak_window(dates: set[date]) -> tuple[date, date, int] | None:
+    """Return (start_date, end_date, length) for the longest consecutive-day streak.
+
+    Ties break in favor of the most recent consecutive window.
+    """
     if not dates:
-        return 0
+        return None
     ordered = sorted(dates)
-    longest = 1
-    current = 1
+    best_start = ordered[0]
+    best_end = ordered[0]
+    best_len = 1
+    cur_start = ordered[0]
+    cur_len = 1
     for idx in range(1, len(ordered)):
         if ordered[idx] - ordered[idx - 1] == timedelta(days=1):
-            current += 1
-            if current > longest:
-                longest = current
+            cur_len += 1
         else:
-            current = 1
-    return longest
+            cur_start = ordered[idx]
+            cur_len = 1
+        if cur_len >= best_len:
+            best_len = cur_len
+            best_start = cur_start
+            best_end = ordered[idx]
+    return best_start, best_end, best_len
+
+
+def longest_streak(dates: set[date]) -> int:
+    """Compute the longest consecutive-day viewing streak across UTC calendar dates."""
+    win = best_streak_window(dates)
+    return win[2] if win is not None else 0
 
 
 def compute_summary_stats(samples: Sequence[WatchAnalyticsSample]) -> SummaryStats:

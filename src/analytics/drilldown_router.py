@@ -59,6 +59,8 @@ class DrilldownResponseDTO(BaseModel):
     items: list[DrilldownMovieItemDTO]
     subtitle: str | None = None
     summary_kpis: list[DrilldownKpiStatDTO] = []
+    secondary_label: str | None = None
+    secondary_items: list[DrilldownMovieItemDTO] = []
 
 
 def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:

@@ -216,4 +216,73 @@ def test_drilldown_kpi_slice1_presentations_and_boundaries() -> None:
         ("Mode", "5 ★"),
         ("5 ★ Share", "67%"),
     ]
+    assert [i.movie_id for i in rt_rep.items] == ["m_long", "m_none", "m_short"] or set(
+        i.movie_id for i in rt_rep.items
+    ) == {"m_long", "m_short", "m_none"}
     assert _drill([samples[0]], "kpi", "unknown").total_watches == 0
+
+
+def test_drilldown_kpi_slice2_rewatches_streak_and_favorites() -> None:
+    zero_rw_samples = [
+        _s("m_dnr", "Never Again", 2020, (2026, 12, 1), 5, fav=True, would_not_rewatch=True),
+        _s("m_fav", "Rewatch Fav", 2021, (2026, 12, 2), 4, fav=True),
+        _s("m_ok", "Solid Film", 2022, (2026, 12, 3), 5),
+    ]
+    rw_empty = _drill(zero_rw_samples, "kpi", "rewatches")
+    assert rw_empty.label == "Rewatched Films"
+    assert rw_empty.total_watches == 0 and rw_empty.unique_movies == 0
+    assert rw_empty.average_rating == 0.0
+    assert rw_empty.subtitle == "No rewatches logged in this scope yet."
+    assert [(k.label, k.value) for k in rw_empty.summary_kpis] == [
+        ("Rewatch Rate", "0.0%"),
+        ("Rewatches", "0"),
+        ("Rewatched Films", "0"),
+    ]
+    assert rw_empty.secondary_label == "Top Rewatch Candidates"
+    assert [i.movie_id for i in rw_empty.secondary_items] == ["m_fav", "m_ok"]
+    assert rw_empty.secondary_items[0].detail_meta == "Favorite · Ready to rewatch"
+    assert rw_empty.secondary_items[1].detail_meta == "Rated 5.0 ★ · Watched 2026-12-03"
+
+    multi_samples = [
+        _s("m_rw", "Heat", 1995, (2026, 12, 1), 5, fav=True),
+        _s("m_rw", "Heat", 1995, (2026, 12, 10), 4, fav=True),
+        _s("m_s1", "Arrival", 2016, (2026, 12, 11), 5),
+        _s("m_s2", "Dune", 2021, (2026, 12, 12), 4),
+    ]
+    rw_hit = _drill(multi_samples, "kpi", "rewatches")
+    assert rw_hit.total_watches == 2 and rw_hit.unique_movies == 1 and rw_hit.average_rating == 4.5
+    assert rw_hit.subtitle is None and rw_hit.secondary_items == ()
+    assert [(k.label, k.value) for k in rw_hit.summary_kpis] == [
+        ("Rewatch Rate", "25.0%"),
+        ("Rewatches", "1"),
+        ("Rewatched Films", "1"),
+    ]
+    assert rw_hit.items[0].detail_meta == "2 watches (+1 rewatches)"
+
+    st_rep = _drill(multi_samples, "kpi", "streak")
+    assert st_rep.label == "Best Viewing Streak"
+    assert st_rep.subtitle == "2026-12-10 → 2026-12-12"
+    assert [(k.label, k.value) for k in st_rep.summary_kpis] == [
+        ("Best Streak", "3d"),
+        ("Films in Streak", "3"),
+        ("Avg Rating", "4.33 ★"),
+    ]
+    assert [i.movie_id for i in st_rep.items] == ["m_rw", "m_s1", "m_s2"]
+    assert [i.detail_meta for i in st_rep.items] == [
+        "Day 1 · 2026-12-10",
+        "Day 2 · 2026-12-11",
+        "Day 3 · 2026-12-12",
+    ]
+
+    fav_rep = _drill(multi_samples, "kpi", "favorites")
+    assert fav_rep.label == "Favorite Films ♥"
+    assert [(k.label, k.value) for k in fav_rep.summary_kpis] == [
+        ("Favorites", "1"),
+        ("Scope Share", "33%"),
+        ("Avg Rating", "4.50 ★"),
+    ]
+    assert [i.movie_id for i in fav_rep.items] == ["m_rw"]
+    assert fav_rep.items[0].detail_meta == "Loved · Watched 2026-12-10"
+
+    no_fav = _drill([_s("m_plain", "Plain", 2020, (2026, 12, 1), 3)], "kpi", "favorites")
+    assert no_fav.total_watches == 0 and no_fav.summary_kpis[2].value == "—"

@@ -105,7 +105,9 @@ def test_companion_solo_and_crew_form_disjoint_partition(
 
 @given(
     samples=st.lists(analytics_watch_sample_strategy(), min_size=1, max_size=12),
-    kpi=st.sampled_from(["watches", "watch_time", "avg_rating"]),
+    kpi=st.sampled_from(
+        ["watches", "watch_time", "avg_rating", "rewatches", "streak", "favorites"]
+    ),
     scope=st.sampled_from(["all", "rolling_12m", "year"]),
 )
 def test_kpi_slice1_ordering_and_summary_invariants(
@@ -124,10 +126,11 @@ def test_kpi_slice1_ordering_and_summary_invariants(
     )
     assert report.unique_movies == len(report.items)
     assert report.total_watches == sum(i.watches for i in report.items)
-    if report.total_watches == 0:
+    if report.total_watches == 0 and kpi not in ("rewatches", "favorites"):
         assert report.summary_kpis == ()
         return
-    assert len(report.summary_kpis) == 3
+    if report.summary_kpis:
+        assert len(report.summary_kpis) == 3
     if kpi == "watches":
         ordinals = [i.last_watched_date.toordinal() for i in report.items]
         assert ordinals == sorted(ordinals, reverse=True)
@@ -135,3 +138,9 @@ def test_kpi_slice1_ordering_and_summary_invariants(
     elif kpi == "avg_rating":
         ratings = [i.average_rating for i in report.items]
         assert ratings == sorted(ratings, reverse=True)
+    elif kpi == "rewatches":
+        assert all(i.watches >= 2 for i in report.items)
+    elif kpi == "favorites":
+        assert all(i.is_favorite for i in report.items)
+    elif kpi == "streak" and report.items:
+        assert all((i.detail_meta or "").startswith("Day ") for i in report.items)

@@ -634,6 +634,13 @@ export interface components {
              * @enum {string}
              */
             scope: "all" | "rolling_12m" | "year";
+            /**
+             * Secondary Items
+             * @default []
+             */
+            secondary_items: components["schemas"]["DrilldownMovieItemDTO"][];
+            /** Secondary Label */
+            secondary_label?: string | null;
             /** Selected Year */
             selected_year: number | null;
             /** Subtitle */

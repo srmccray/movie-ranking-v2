@@ -9,10 +9,12 @@ from hypothesis import strategies as st
 
 from analytics.domain import (
     WatchAnalyticsSample,
+    best_streak_window,
     compute_activity_days,
     compute_genre_breakdown,
     compute_rating_distribution,
     compute_summary_stats,
+    longest_streak,
     rolling_year_bounds,
 )
 
@@ -98,3 +100,38 @@ def test_analytics_exact_edges_december_streaks_and_genres() -> None:
     assert genres[0].genre_name == "Drama" and genres[0].watch_count == 2
     assert genres[0].average_rating == 4.5
     assert [g.genre_name for g in genres[1:]] == ["Action", "Genre 999"]
+
+
+@given(
+    dates=st.sets(st.dates(min_value=date(2025, 1, 1), max_value=date(2026, 12, 31)), max_size=30)
+)
+def test_best_streak_window_invariants(dates: set[date]) -> None:
+    win = best_streak_window(dates)
+    if not dates:
+        assert win is None
+        assert longest_streak(dates) == 0
+        return
+    assert win is not None
+    start_d, end_d, length = win
+    assert length == longest_streak(dates)
+    assert (end_d - start_d).days + 1 == length
+    assert all(start_d + timedelta(days=i) in dates for i in range(length))
+    assert (start_d - timedelta(days=1)) not in dates
+    assert (end_d + timedelta(days=1)) not in dates
+
+
+def test_best_streak_window_tie_breaks_to_most_recent() -> None:
+    assert best_streak_window(set()) is None
+    assert best_streak_window({date(2026, 1, 1), date(2026, 1, 5)}) == (
+        date(2026, 1, 5),
+        date(2026, 1, 5),
+        1,
+    )
+    assert best_streak_window(
+        {
+            date(2026, 1, 1),
+            date(2026, 1, 2),
+            date(2026, 3, 10),
+            date(2026, 3, 11),
+        }
+    ) == (date(2026, 3, 10), date(2026, 3, 11), 2)
