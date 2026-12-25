@@ -14,7 +14,7 @@ from analytics.dashboard_models import (
     CompanionAnalytics,
     DashboardWatchSample,
 )
-from analytics.dimensions import group_companion_samples
+from analytics.dimensions import apportion_percentages, group_companion_samples
 
 BudgetTierKey = Literal["indie", "mid", "tentpole", "mega"]
 
@@ -101,28 +101,30 @@ def compute_companion_analytics(
 def compute_budget_scale(scoped: Sequence[DashboardWatchSample]) -> BudgetScaleAnalytics:
     """Compute Indie vs. Blockbuster budget tier breakdown and financial callouts."""
     budgeted = [s for s in scoped if s.budget is not None and s.budget > 0]
-    total_budgeted = len(budgeted)
 
     by_movie: dict[str, list[DashboardWatchSample]] = defaultdict(list)
     for s in scoped:
         by_movie[s.movie_id].append(s)
 
-    tiers: list[BudgetTierStat] = []
-    for key, label, lo, hi in BUDGET_TIER_SPECS:
-        matched = [
-            s for s in budgeted if (s.budget or 0) >= lo and (hi is None or (s.budget or 0) <= hi)
-        ]
-        avg = round(sum(s.rating for s in matched) / len(matched), 2) if matched else 0.0
-        pct = round((len(matched) / total_budgeted) * 100, 1) if total_budgeted else 0.0
-        tiers.append(
-            BudgetTierStat(
-                tier_key=key,
-                label=label,
-                watches=len(matched),
-                share_pct=pct,
-                average_rating=avg,
-            )
+    tier_matches = [
+        [s for s in budgeted if (s.budget or 0) >= lo and (hi is None or (s.budget or 0) <= hi)]
+        for _, _, lo, hi in BUDGET_TIER_SPECS
+    ]
+    tier_pcts = apportion_percentages([len(m) for m in tier_matches])
+    tiers: list[BudgetTierStat] = [
+        BudgetTierStat(
+            tier_key=key,
+            label=label,
+            watches=len(matched),
+            share_pct=pct,
+            average_rating=round(sum(s.rating for s in matched) / len(matched), 2)
+            if matched
+            else 0.0,
         )
+        for (key, label, _, _), matched, pct in zip(
+            BUDGET_TIER_SPECS, tier_matches, tier_pcts, strict=True
+        )
+    ]
 
     lowest_gem = None
     if budgeted:

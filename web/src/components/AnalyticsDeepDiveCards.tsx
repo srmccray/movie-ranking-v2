@@ -1,4 +1,9 @@
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
+import {
+  apportionCalibrationPercentages,
+  apportionSliceWholePercentages,
+  apportionWholePercentages,
+} from "../utils/percentages";
 import { AnalyticsBarRow, PosterCalloutButton } from "./AnalyticsPrimitives";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
@@ -29,6 +34,16 @@ export function AnalyticsDeepDiveCards({
   const { underrated_gem: gem, hot_take: hot, consensus_favorite: consensus } =
     dashboard.critic_calibration;
   const cal = dashboard.critic_calibration;
+  const formatPcts = apportionWholePercentages(dashboard.formats.map((f) => f.watches));
+  const [higherPct, alignedPct, lowerPct] = apportionCalibrationPercentages(
+    cal.compared_count,
+    cal.higher_pct,
+    cal.aligned_pct,
+    cal.lower_pct,
+  );
+  const langPcts = apportionSliceWholePercentages(
+    dashboard.languages.map((l) => ({ count: l.watches, sharePct: l.share_pct })),
+  );
 
   if (section === "left") {
     return (
@@ -65,7 +80,7 @@ export function AnalyticsDeepDiveCards({
           <h2 className="card-title">Venue Formats &amp; Runtime</h2>
           {dashboard.formats.length > 0 && (
             <div className="weekday-bars format-bars" style={{ marginBottom: 12 }}>
-              {dashboard.formats.map((f) => (
+              {dashboard.formats.map((f, idx) => (
                 <AnalyticsBarRow
                   key={f.watch_format}
                   label={
@@ -76,7 +91,7 @@ export function AnalyticsDeepDiveCards({
                   }
                   labelClassName="watch-format-inline"
                   fillPct={Math.max(4, f.share_pct)}
-                  meta={`${f.share_pct.toFixed(0)}% · ${f.average_rating.toFixed(1)} ★`}
+                  meta={`${formatPcts[idx]}% · ${f.average_rating.toFixed(1)} ★`}
                   ariaLabel={`Inspect ${f.watch_format} watches`}
                   onClick={
                     f.watches > 0 ? (el) => onDrilldown("format", f.watch_format, el) : undefined
@@ -119,9 +134,9 @@ export function AnalyticsDeepDiveCards({
               <div className="agreement-seg agreement-seg-lower" style={{ width: `${cal.lower_pct}%` }} />
             </div>
             <div className="agreement-legend muted">
-              <span>Higher {cal.higher_pct.toFixed(0)}%</span>
-              <span>Aligned {cal.aligned_pct.toFixed(0)}%</span>
-              <span>Lower {cal.lower_pct.toFixed(0)}%</span>
+              <span>Higher {higherPct}%</span>
+              <span>Aligned {alignedPct}%</span>
+              <span>Lower {lowerPct}%</span>
             </div>
           </>
         )}
@@ -170,7 +185,7 @@ export function AnalyticsDeepDiveCards({
         <h2 className="card-title">World Cinema &amp; Top Tags</h2>
         {dashboard.languages.length > 0 ? (
           <div className="world-lang-bars">
-            {dashboard.languages.map((l) => {
+            {dashboard.languages.map((l, idx) => {
               const langName = formatLanguageName(l.language);
               return (
                 <AnalyticsBarRow
@@ -178,7 +193,7 @@ export function AnalyticsDeepDiveCards({
                   label={langName}
                   labelClassName="world-lang-label"
                   fillPct={Math.max(6, Math.round((l.watches / maxLangWatches) * 100))}
-                  meta={`${l.share_pct.toFixed(0)}% · ${l.average_rating.toFixed(1)} ★`}
+                  meta={`${langPcts[idx]}% · ${l.average_rating.toFixed(1)} ★`}
                   ariaLabel={`Inspect ${l.language.toUpperCase()} (${langName}) language watches`}
                   onClick={(el) => onDrilldown("language", l.language, el)}
                 />

@@ -19,6 +19,7 @@ from analytics.dashboard_models import (
 )
 from analytics.dimensions import (
     RUNTIME_BUCKETS,
+    apportion_percentages,
     compute_movie_tag_counts,
     compute_tmdb_deltas,
     group_people_samples,
@@ -70,9 +71,8 @@ def compute_calibration(scoped: Sequence[DashboardWatchSample]) -> CriticCalibra
     total_cmp = len(deltas)
     higher_cnt = sum(1 for d, _, _ in deltas if d > 0.25)
     aligned_cnt = sum(1 for d, _, _ in deltas if abs(d) <= 0.25)
-    higher_pct = round((higher_cnt / total_cmp) * 100, 1)
-    aligned_pct = round((aligned_cnt / total_cmp) * 100, 1)
-    lower_pct = round(max(0.0, 100.0 - higher_pct - aligned_pct), 1)
+    lower_cnt = total_cmp - higher_cnt - aligned_cnt
+    higher_pct, aligned_pct, lower_pct = apportion_percentages((higher_cnt, aligned_cnt, lower_cnt))
     pos = [item for item in deltas if item[0] > 0]
     neg = [item for item in deltas if item[0] < 0]
     consensus_pool = [item for item in deltas if abs(item[0]) <= 0.5]
@@ -186,44 +186,48 @@ def compute_formats_and_buckets(
     for s in scoped:
         if s.watch_format:
             fmt_groups[s.watch_format].append(s.rating)
-    fmt_total = sum(len(v) for v in fmt_groups.values()) or 1
+    sorted_fmts = sorted(fmt_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    fmt_pcts = apportion_percentages([len(ratings) for _, ratings in sorted_fmts])
     formats = tuple(
         FormatBreakdownPoint(
             watch_format=fmt,
             watches=len(ratings),
-            share_pct=round((len(ratings) / fmt_total) * 100, 1),
+            share_pct=pct,
             average_rating=round(sum(ratings) / len(ratings), 2),
         )
-        for fmt, ratings in sorted(fmt_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        for (fmt, ratings), pct in zip(sorted_fmts, fmt_pcts, strict=True)
     )
 
     rt_samples = [s for s in scoped if s.runtime_minutes is not None and s.runtime_minutes > 0]
-    rt_total = len(rt_samples) or 1
-    runtime_buckets: list[RuntimeBucketPoint] = []
-    for label, lo, hi in RUNTIME_BUCKETS:
-        matched = [s.rating for s in rt_samples if lo <= (s.runtime_minutes or 0) <= hi]
-        runtime_buckets.append(
-            RuntimeBucketPoint(
-                label=label,
-                watches=len(matched),
-                share_pct=round((len(matched) / rt_total) * 100, 1) if rt_samples else 0.0,
-                average_rating=round(sum(matched) / len(matched), 2) if matched else 0.0,
-            )
+    rt_matched = [
+        [s.rating for s in rt_samples if lo <= (s.runtime_minutes or 0) <= hi]
+        for _, lo, hi in RUNTIME_BUCKETS
+    ]
+    rt_pcts = apportion_percentages([len(m) for m in rt_matched])
+    runtime_buckets = [
+        RuntimeBucketPoint(
+            label=label,
+            watches=len(matched),
+            share_pct=pct,
+            average_rating=round(sum(matched) / len(matched), 2) if matched else 0.0,
         )
+        for (label, _, _), matched, pct in zip(RUNTIME_BUCKETS, rt_matched, rt_pcts, strict=True)
+    ]
 
     lang_groups: dict[str, list[int]] = defaultdict(list)
     for s in scoped:
         if s.original_language and s.original_language.strip():
             lang_groups[s.original_language.strip().lower()].append(s.rating)
-    lang_total = sum(len(v) for v in lang_groups.values()) or 1
+    sorted_langs = sorted(lang_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    lang_pcts = apportion_percentages([len(ratings) for _, ratings in sorted_langs])
     languages = tuple(
         LanguagePoint(
             language=lang,
             watches=len(ratings),
-            share_pct=round((len(ratings) / lang_total) * 100, 1),
+            share_pct=pct,
             average_rating=round(sum(ratings) / len(ratings), 2),
         )
-        for lang, ratings in sorted(lang_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:6]
+        for (lang, ratings), pct in list(zip(sorted_langs, lang_pcts, strict=True))[:6]
     )
 
     top_tags = tuple(

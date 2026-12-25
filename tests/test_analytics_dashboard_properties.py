@@ -33,6 +33,12 @@ def test_dashboard_rollover_and_invariants(
     )
     assert ref_year in report.available_years
     assert list(report.available_years) == sorted(report.available_years, reverse=True)
+    if report.hero.total_watches > 0:
+        assert round(sum(p.share_pct for p in report.rating_distribution), 1) == 100.0
+    if report.formats:
+        assert round(sum(f.share_pct for f in report.formats), 1) == 100.0
+    if any(r.watches > 0 for r in report.runtime_buckets):
+        assert round(sum(r.share_pct for r in report.runtime_buckets), 1) == 100.0
     assert report.hero.total_watches == len(samples)
     assert report.hero.total_rewatches == max(0, len(samples) - report.hero.unique_movies)
     assert sum(p.count for p in report.rating_distribution) == len(samples)
@@ -169,7 +175,7 @@ def test_dashboard_edge_cases_calibration_streaks_and_rolling() -> None:
 
     fmt_rows = [(f.watch_format, f.watches, f.share_pct, f.average_rating) for f in all_rep.formats]
     assert fmt_rows == [
-        ("airplane", 1, 33.3, 4.0),
+        ("airplane", 1, 33.4, 4.0),
         ("home", 1, 33.3, 1.0),
         ("theater", 1, 33.3, 5.0),
     ]
@@ -186,7 +192,7 @@ def test_dashboard_edge_cases_calibration_streaks_and_rolling() -> None:
     ]
     assert [(t.tag, t.watches) for t in all_rep.top_tags] == [("blockbuster", 1), ("indie", 1)]
     assert [(p.rating, p.count, p.share_pct) for p in all_rep.rating_distribution] == [
-        (1, 1, 33.3),
+        (1, 1, 33.4),
         (2, 0, 0.0),
         (3, 0, 0.0),
         (4, 1, 33.3),

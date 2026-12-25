@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from typing import Literal
 
 from analytics.dimensions import (
+    apportion_percentages,
     compute_movie_tag_counts,
     compute_tmdb_deltas,
     group_companion_samples,
@@ -256,13 +257,15 @@ def compute_world_passport(scoped: Sequence[WrappedWatchSample]) -> WorldPasspor
     counts = Counter(langs)
     total = len(langs)
     non_en = sum(c for lang, c in counts.items() if lang != "en")
+    sorted_langs = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    lang_pcts = apportion_percentages([c for _, c in sorted_langs])
     top_langs = tuple(
         WorldLanguageStat(
             language=lang,
             watch_count=c,
-            share_pct=round((c / total) * 100, 1),
+            share_pct=pct,
         )
-        for lang, c in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+        for (lang, c), pct in list(zip(sorted_langs, lang_pcts, strict=True))[:5]
     )
     return WorldPassport(
         language_count=len(counts),

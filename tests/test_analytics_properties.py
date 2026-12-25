@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from hypothesis import given
 from hypothesis import strategies as st
 
+from analytics.dimensions import apportion_percentages
 from analytics.domain import (
     WatchAnalyticsSample,
     best_streak_window,
@@ -135,3 +136,34 @@ def test_best_streak_window_tie_breaks_to_most_recent() -> None:
             date(2026, 3, 11),
         }
     ) == (date(2026, 3, 10), date(2026, 3, 11), 2)
+
+
+@given(counts=st.lists(st.integers(min_value=0, max_value=500), min_size=1, max_size=25))
+def test_apportion_percentages_conservation_and_monotonicity(counts: list[int]) -> None:
+    for decimals, target in ((1, 100.0), (0, 100.0)):
+        pcts = apportion_percentages(counts, decimals=decimals)
+        assert len(pcts) == len(counts)
+        if sum(counts) == 0:
+            assert all(p == 0.0 for p in pcts)
+            continue
+        assert round(sum(pcts), decimals) == target
+        nonzero = sum(1 for c in counts if c > 0)
+        scale = 10**decimals
+        for i, c in enumerate(counts):
+            if c == 0:
+                assert pcts[i] == 0.0
+            elif nonzero <= 100 * scale:
+                assert pcts[i] > 0.0
+        for i in range(len(counts)):
+            for j in range(len(counts)):
+                if counts[i] > counts[j]:
+                    assert pcts[i] >= pcts[j]
+
+
+def test_apportion_percentages_exact_edge_cases() -> None:
+    assert apportion_percentages([]) == ()
+    assert apportion_percentages([0, 0]) == (0.0, 0.0)
+    assert apportion_percentages([65, 1], decimals=1) == (98.5, 1.5)
+    assert apportion_percentages([65, 1], decimals=0) == (98.0, 2.0)
+    assert apportion_percentages([1, 1, 1], decimals=1) == (33.4, 33.3, 33.3)
+    assert apportion_percentages([2500, 1], decimals=1) == (99.9, 0.1)

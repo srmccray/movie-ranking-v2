@@ -19,6 +19,45 @@ RUNTIME_BUCKETS: tuple[tuple[str, int, int], ...] = (
 WEEKDAY_ABBR: tuple[str, ...] = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
+def apportion_percentages(counts: Sequence[int], *, decimals: int = 1) -> tuple[float, ...]:
+    """Apportion non-negative counts into percentages summing strictly to 100.0."""
+    cleaned = [max(0, c) for c in counts]
+    total = sum(cleaned)
+    if not cleaned or total <= 0:
+        return tuple(0.0 for _ in cleaned)
+    scale = 10**decimals
+    target_units = 100 * scale
+    floors = [(c * target_units) // total for c in cleaned]
+    remainders = [(c * target_units) % total for c in cleaned]
+    nonzero_count = sum(1 for c in cleaned if c > 0)
+    if nonzero_count <= target_units:
+        for idx, c in enumerate(cleaned):
+            if c > 0 and floors[idx] == 0:
+                floors[idx] = 1
+                remainders[idx] = -1
+    diff = target_units - sum(floors)
+    if diff > 0:
+        order = sorted(
+            range(len(cleaned)),
+            key=lambda i: (-remainders[i], -cleaned[i], i),
+        )
+        for idx in order[:diff]:
+            floors[idx] += 1
+    elif diff < 0:
+        order = sorted(
+            (i for i in range(len(cleaned)) if floors[i] > 1),
+            key=lambda i: (remainders[i], cleaned[i], -i),
+        )
+        need = -diff
+        for idx in order:
+            take = min(need, floors[idx] - 1)
+            floors[idx] -= take
+            need -= take
+            if need == 0:
+                break
+    return tuple(round(u / scale, decimals) for u in floors)
+
+
 def movie_decade(year: int | None) -> int | None:
     """Return the 10-year release decade bucket for valid cinema release years."""
     if year is not None and year >= 1880:
@@ -109,8 +148,7 @@ def group_companion_samples(
     total = len(scoped)
     solo_count = sum(1 for s in scoped if not any(w.strip() for w in s.watched_with))
     crew_count = total - solo_count
-    solo_pct = round((solo_count / total) * 100, 1) if total else 0.0
-    crew_pct = round(max(0.0, 100.0 - solo_pct), 1) if total else 0.0
+    solo_pct, crew_pct = apportion_percentages((solo_count, crew_count))
 
     grouped: dict[str, list[AnalyticsWatchSample]] = defaultdict(list)
     display_names: dict[str, str] = {}

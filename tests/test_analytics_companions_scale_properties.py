@@ -35,6 +35,8 @@ def test_companion_and_budget_scale_conservation_invariants(
     scale = compute_budget_scale(samples)
     budgeted_count = sum(1 for s in samples if s.budget is not None and s.budget > 0)
     assert sum(t.watches for t in scale.tiers) == budgeted_count
+    if budgeted_count > 0:
+        assert round(sum(t.share_pct for t in scale.tiers), 1) == 100.0
     for tier in scale.tiers:
         if tier.watches > 0:
             assert 1.0 <= tier.average_rating <= 5.0
@@ -44,7 +46,7 @@ def test_companion_and_budget_scale_conservation_invariants(
     cal = compute_calibration(samples)
     if cal.compared_count > 0:
         total_pct = round(cal.higher_pct + cal.aligned_pct + cal.lower_pct, 1)
-        assert abs(total_pct - 100.0) <= 0.2
+        assert total_pct == 100.0
 
 
 @given(
@@ -98,6 +100,8 @@ def test_companion_solo_and_budget_callouts_deterministic() -> None:
     )
     comp = compute_companion_analytics([s1, s2])
     assert comp.solo_watches == 1 and comp.crew_watches == 1
+    assert comp.solo_pct == 50.0 and comp.crew_pct == 50.0
+    assert comp.solo_avg_rating == 5.0 and comp.crew_avg_rating == 4.0
     assert comp.companions[0].name == "Alice"
 
     scale = compute_budget_scale([s1, s2])
@@ -125,3 +129,37 @@ def test_companion_solo_and_budget_callouts_deterministic() -> None:
         genre_names_map=_GENRES,
     )
     assert bad_tier.total_watches == 0
+
+    assert [(t.tier_key, t.watches, t.share_pct, t.average_rating) for t in scale.tiers] == [
+        ("indie", 1, 50.0, 5.0),
+        ("mid", 0, 0.0, 0.0),
+        ("tentpole", 0, 0.0, 0.0),
+        ("mega", 1, 50.0, 4.0),
+    ]
+    s3 = DashboardWatchSample(
+        movie_id="m3",
+        title="Mid",
+        year=2020,
+        poster_url=None,
+        watched_at=datetime(2026, 7, 1, tzinfo=UTC),
+        rating=2,
+        vote_average=8.0,
+    )
+    cal = compute_calibration([s1, s2, s3])
+    assert cal.compared_count == 3
+    assert (cal.higher_pct, cal.aligned_pct, cal.lower_pct) == (33.4, 33.3, 33.3)
+    assert cal.underrated_gem is not None and cal.underrated_gem.movie_id == "m1"
+    assert cal.hot_take is not None and cal.hot_take.movie_id == "m3"
+    assert cal.consensus_favorite is not None and cal.consensus_favorite.movie_id == "m2"
+
+    s_edge = DashboardWatchSample(
+        movie_id="m4",
+        title="Edge",
+        year=2021,
+        poster_url=None,
+        watched_at=datetime(2026, 7, 2, tzinfo=UTC),
+        rating=4,
+        vote_average=7.5,  # tmdb_five=3.75, delta=+0.25 (aligned boundary)
+    )
+    cal_edge = compute_calibration([s_edge])
+    assert (cal_edge.higher_pct, cal_edge.aligned_pct, cal_edge.lower_pct) == (0.0, 100.0, 0.0)
