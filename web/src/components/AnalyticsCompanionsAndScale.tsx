@@ -40,12 +40,22 @@ export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrill
                   </span>
                 </button>
               ) : (
-                <span className="badge">Solo · 0</span>
+                <span className="badge companion-split-pill">Solo · 0</span>
               )}
-              <span className="badge">
-                With Crew · {comp.crew_watches} (
-                {comp.crew_watches > 0 ? `${comp.crew_avg_rating.toFixed(1)} ★` : "—"})
-              </span>
+              {comp.crew_watches > 0 ? (
+                <button
+                  type="button"
+                  className="badge tag-pill-btn companion-split-pill"
+                  aria-label={`Inspect With Crew watches (${comp.crew_watches})`}
+                  onClick={(e) => onDrilldown("companion", "__crew__", e.currentTarget)}
+                >
+                  <span>
+                    With Crew · {comp.crew_watches} ({comp.crew_avg_rating.toFixed(1)} ★)
+                  </span>
+                </button>
+              ) : (
+                <span className="badge companion-split-pill">With Crew · 0</span>
+              )}
             </div>
             {comp.companions.length === 0 ? (
               <p className="muted">Tag companions on watches to rank your favorite crew.</p>

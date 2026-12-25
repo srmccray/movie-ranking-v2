@@ -19,6 +19,7 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
             "watched_at": "2026-12-01T20:00:00Z",
             "watch_format": "home",
             "tags": ["sci-fi"],
+            "watched_with": ["Alice"],
         },
         {
             "tmdb_id": 329865,
@@ -72,6 +73,8 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
         ({"kind": "format", "value": "home"}, "Home Watches"),
         ({"kind": "runtime", "value": "150m+"}, "Runtime: 150m+"),
         ({"kind": "language", "value": "en"}, "Language: EN"),
+        ({"kind": "companion", "value": "__solo__"}, "Solo Watches"),
+        ({"kind": "companion", "value": "__crew__"}, "With Crew"),
     ]:
         resp = await auth_client.get(
             "/api/v1/analytics/drilldown", params=params, headers=sam_headers

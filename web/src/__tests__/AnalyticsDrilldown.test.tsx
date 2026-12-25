@@ -214,6 +214,8 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
       /Inspect theater watches/i,
       /Inspect 120-149m runtime watches/i,
       /Inspect EN \(English\) language watches/i,
+      /Inspect Solo watches/i,
+      /Inspect With Crew watches/i,
       /Inspect films watched with Alice/i,
       /Inspect Mega-Blockbuster \(\$150M\+\) films/i,
     ]) {
@@ -222,6 +224,7 @@ describe("Analytics Drill-Down Slide-Over Flyout & In-Drawer Push/Pop (US-0052)"
       await user.click(screen.getByRole("button", { name: /Close breakdown/i }));
     }
 
-    await waitFor(() => expect(drillCalls).toHaveLength(9));
+    await waitFor(() => expect(drillCalls).toHaveLength(11));
+    expect(drillCalls.some((u) => u.includes("value=__crew__"))).toBe(true);
   }, 15_000);
 });

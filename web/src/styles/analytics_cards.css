@@ -96,7 +96,7 @@
 .deep-dive-poster-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
 .companion-split-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
-.companion-split-pill { display: inline-flex; align-items: center; gap: 6px; }
+.companion-split-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; line-height: 1.25; }
 
 .agreement-meter {
   display: flex;

@@ -196,6 +196,9 @@ def match_drilldown_samples(
         if clean == "__solo__":
             matched = [s for s in scoped if not any(w.strip() for w in s.watched_with)]
             return matched, "Solo Watches"
+        if clean == "__crew__":
+            matched = [s for s in scoped if any(w.strip() for w in s.watched_with)]
+            return matched, "With Crew"
         low = clean.lower()
         matched = [s for s in scoped if any(w.strip().lower() == low for w in s.watched_with)]
         label = clean
