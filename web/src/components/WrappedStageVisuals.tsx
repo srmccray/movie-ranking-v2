@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WrappedResponse } from "../api/client";
 import { radiiToPolygonPoints } from "../utils/genreRadar";
+import { apportionWholePercentages } from "../utils/percentages";
 import { orderPodiumDisplay } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
 import { WatchFormatIcon } from "./WatchFormatIcon";
@@ -165,7 +166,7 @@ export function WrappedMovieSpotlight({
 }
 
 export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
-  const formatTotal = report.format_breakdown.reduce((sum, f) => sum + f.count, 0) || 1;
+  const formatPcts = apportionWholePercentages(report.format_breakdown.map((f) => f.count));
   return (
     <div className="wrapped-era-stack">
       {report.era_span && (
@@ -222,7 +223,7 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
           <span className="muted">Viewing Venues</span>
           <div className="wrapped-format-meters">
             {report.format_breakdown.map((f, idx) => {
-              const pct = Math.round((f.count / formatTotal) * 100);
+              const pct = formatPcts[idx];
               return (
                 <div
                   key={f.watch_format}

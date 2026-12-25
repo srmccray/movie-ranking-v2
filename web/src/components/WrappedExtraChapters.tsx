@@ -1,5 +1,9 @@
 import type { WrappedResponse } from "../api/client";
 import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
+import {
+  apportionSliceWholePercentages,
+  apportionWholePercentages,
+} from "../utils/percentages";
 import { formatLanguageDisplayName } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
 import { WrappedDirectorPosterStack } from "./WrappedChapterPosters";
@@ -14,6 +18,9 @@ export function WrappedWorldPassport({
   passport: WrappedResponse["world_passport"];
 }) {
   if (!passport) return null;
+  const langPcts = apportionSliceWholePercentages(
+    passport.top_languages.map((l) => ({ count: l.watch_count, sharePct: l.share_pct })),
+  );
   return (
     <div className="wrapped-stat-box" style={{ marginTop: 6 }}>
       <div className="bento-card-head">
@@ -37,7 +44,7 @@ export function WrappedWorldPassport({
             className="badge wrapped-passport-stamp"
             style={{ "--stagger-idx": idx } as React.CSSProperties}
           >
-            {formatLanguageDisplayName(lang.language)} · {lang.share_pct.toFixed(0)}%
+            {formatLanguageDisplayName(lang.language)} · {langPcts[idx]}%
           </span>
         ))}
       </div>
@@ -46,7 +53,11 @@ export function WrappedWorldPassport({
 }
 
 function CrewChapterSlide({ crew }: { crew: NonNullable<WrappedResponse["crew"]> }) {
-  const animated = useAnimatedNumbers({ crewPct: crew.crew_pct, soloPct: crew.solo_pct }, 480);
+  const [targetCrewPct, targetSoloPct] = apportionWholePercentages([crew.crew_pct, crew.solo_pct]);
+  const animated = useAnimatedNumbers(
+    { crewPct: targetCrewPct, soloPct: targetSoloPct },
+    480,
+  );
   const hasCompanions = crew.companions.length > 0;
   const header = (
     <>
@@ -54,10 +65,10 @@ function CrewChapterSlide({ crew }: { crew: NonNullable<WrappedResponse["crew"]>
       <h3 className="wrapped-hero-stat">
         {crew.top_companion ? crew.top_companion.name : "Signature Vibes"}
       </h3>
-      <div className="wrapped-crew-meter" aria-label={`${crew.crew_pct.toFixed(0)}% with crew, ${crew.solo_pct.toFixed(0)}% solo`}>
+      <div className="wrapped-crew-meter" aria-label={`${targetCrewPct}% with crew, ${targetSoloPct}% solo`}>
         <div className="wrapped-crew-meter-labels">
-          <span>{animated.crewPct.toFixed(0)}% with crew</span>
-          <span>{animated.soloPct.toFixed(0)}% solo</span>
+          <span>{Math.round(animated.crewPct)}% with crew</span>
+          <span>{Math.round(animated.soloPct)}% solo</span>
         </div>
         <div className="wrapped-crew-track" aria-hidden="true">
           <div className="wrapped-crew-bar is-crew" style={{ width: `${crew.crew_pct}%` }} />

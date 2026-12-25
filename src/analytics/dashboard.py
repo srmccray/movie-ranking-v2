@@ -25,6 +25,7 @@ from analytics.dashboard_sections import (
 )
 from analytics.dimensions import (
     WEEKDAY_ABBR,
+    apportion_percentages,
     compute_basic_watch_totals,
     resolve_time_scope,
 )
@@ -158,13 +159,14 @@ def compute_dashboard_report(
     activity_days = tuple(compute_activity_days(scoped, start_date=act_start, end_date=act_end))
     genres = tuple(compute_genre_breakdown(scoped, genre_names_map))
     raw_dist = compute_rating_distribution(scoped)
+    dist_pcts = apportion_percentages([c for _, c in raw_dist])
     rating_distribution = tuple(
         RatingDistributionPoint(
             rating=r,
             count=c,
-            share_pct=round((c / total_watches) * 100, 1) if total_watches else 0.0,
+            share_pct=pct,
         )
-        for r, c in raw_dist
+        for (r, c), pct in zip(raw_dist, dist_pcts, strict=True)
     )
 
     weekday_counts = Counter(s.watched_date.weekday() for s in scoped)

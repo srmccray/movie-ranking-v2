@@ -1,4 +1,5 @@
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
+import { apportionWholePercentages } from "../utils/percentages";
 import { AnalyticsBarRow, PosterCalloutButton } from "./AnalyticsPrimitives";
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 
 export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrilldown }: Props) {
   const { companions: comp, budget_scale: scale } = dashboard;
+  const [crewPct, soloPct] = apportionWholePercentages([comp.crew_watches, comp.solo_watches]);
   const maxTierWatches = Math.max(1, ...scale.tiers.map((t) => t.watches));
   const hasAnyBudget = scale.tiers.some((t) => t.watches > 0);
 
@@ -19,7 +21,7 @@ export function AnalyticsCompanionsAndScale({ dashboard, onInspectMovie, onDrill
           <h2 className="card-title">Viewing Companions</h2>
           {comp.solo_watches + comp.crew_watches > 0 && (
             <span className="badge">
-              {comp.crew_pct.toFixed(0)}% Crew · {comp.solo_pct.toFixed(0)}% Solo
+              {crewPct}% Crew · {soloPct}% Solo
             </span>
           )}
         </div>
