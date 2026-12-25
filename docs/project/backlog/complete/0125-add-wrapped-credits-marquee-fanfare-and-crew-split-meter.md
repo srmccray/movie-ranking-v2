@@ -1,7 +1,9 @@
 ---
 id: '0125'
 title: "Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout"
-status: Refined
+status: Complete
+prs:
+  - "#191"
 created: 2026-12-24
 persona: Quinn
 target_bc: web
