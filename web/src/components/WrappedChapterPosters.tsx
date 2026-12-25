@@ -64,7 +64,7 @@ export function WrappedGenreTriptych({ posters }: { posters: WrappedResponse["to
     <div className="wrapped-triptych" aria-hidden="true">
       {posters.slice(0, 3).map((p, idx) => (
         <div key={p.movie_id} className={`wrapped-triptych-card is-pos-${idx}`}>
-          <PosterArtwork posterUrl={p.poster_url} title={p.title} size="sm" />
+          <PosterArtwork posterUrl={p.poster_url} title={p.title} size="md" />
         </div>
       ))}
     </div>
