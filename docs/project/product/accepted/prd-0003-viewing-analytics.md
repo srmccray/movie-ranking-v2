@@ -49,6 +49,11 @@ component: analytics
 - [`US-0076`: Unify Analytics watch-sample projection, single SQL loader, shared dimension calculators, and retire legacy endpoints](../../user_stories/accepted/us-0076-unify-analytics-watch-sample-loader-shared-dimension-calculators-and-retire-legacy-endpoints.md)
 - [`US-0100`: Reflect active time scope in ActivityHeatmap, enable Director and Cast Open in Movies cross-links, reset scroll on tab change, and surface watch-feed load errors](../../user_stories/accepted/us-0100-fix-analytics-scope-labels-people-cross-links-tab-scroll-reset-and-feed-error-recovery.md)
 - [`US-0106`: Preserve GenreRadarChart label centering on press so clicks reliably open the genre drilldown flyout](../../user_stories/accepted/us-0106-preserve-genre-radar-label-centering-on-press-so-clicks-open-drilldown-flyout.md)
+- [`US-0127`: Fix Genre Breakdown bar-track column alignment and Science Fiction radar vertex positioning](../../user_stories/accepted/us-0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels.md)
+- [`US-0128`: Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity](../../user_stories/accepted/us-0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity.md)
+- [`US-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../user_stories/accepted/us-0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
+- [`US-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../user_stories/accepted/us-0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
+- [`US-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../user_stories/accepted/us-0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 
 ## Implementing Backlog Tasks
 
@@ -71,3 +76,8 @@ component: analytics
 - [`TASK-0076`: Unify Analytics watch-sample projection, single SQL loader, shared calculators, declarative DTOs, and retire legacy analytics routes](../../backlog/complete/0076-unify-analytics-watch-sample-loader-retire-legacy-analytics-routes-and-declarative-dtos.md)
 - [`TASK-0100`: Fix ActivityHeatmap scope copy, People drilldown cross-links, tab scroll reset, and watch-feed error recovery](../../backlog/complete/0100-fix-analytics-heatmap-scope-copy-people-cross-links-tab-scroll-reset-and-feed-error-state.md)
 - [`TASK-0106`: Fix GenreRadarChart label active transform jump and scope global button press scaling](../../backlog/complete/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
+- [`TASK-0127`: Fix Genre Breakdown bar-track column alignment and Science Fiction radar vertex positioning](../../backlog/proposed/0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels.md)
+- [`TASK-0128`: Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity](../../backlog/proposed/0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity.md)
+- [`TASK-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../backlog/proposed/0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
+- [`TASK-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../backlog/proposed/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
+- [`TASK-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../backlog/proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)

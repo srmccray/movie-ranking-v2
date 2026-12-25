@@ -118,5 +118,9 @@
 ## Milestone 21 (Complete — PRs #181–#183): Adopt platform-ci Agent Rules (`PRD-0007`, `US-0120`, `TASK-0120`)
 - **Managed AGENTS.md block (`TASK-0120`)**: Adopt the `platform-ci:begin/end` rules (platform-ci ADR-0013/0014/0015) exactly as `bootstrap` generates them, correct the bootstrap invariant, and sync GEMINI.md and `docs/operating-manual.md`.
 
+## Milestone 22 (In Progress): Wrapped Chapter Choreography, Genre Radar Alignment & Interactive Hero KPI Flyouts (`PRD-0003`, `PRD-0009`, `PRD-0012`, `US-0121`–`US-0130`, `TASK-0121`–`TASK-0130`)
+- **Wrapped Chapter Choreography & Chrome (`TASK-0121`–`TASK-0126`)**: Sequential Viewing Rhythm bar fills, larger/wider Genre Aura triptych fanout + slower rank cascade, bespoke Hits/Duds/Contrarian showcase choreography, persistent `<AmbientBackdrop />` behind Wrapped page chrome, `credits` marquee & `crew` split-meter/co-pilot/solo fallback, and `eras` chrono-timeline/World Passport + `#3 -> #2 -> #1` podium countdown finale.
+- **Analytics Alignment, Crew Pill & Hero KPI Flyouts (`TASK-0127`–`TASK-0130`)**: Fix Genre Breakdown `"Science Fiction"` bar-track alignment & outward `"Sci-Fi"` radar vertices, make `"With Crew"` interactive with split-pill parity, and turn all 6 Hero KPI tiles (`Watches`, `Watch Time`, `Avg Rating`, `Rewatch Rate`, `Best Streak`, `Favorites`) into tailored drilldown flyouts.
+
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
 - Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
