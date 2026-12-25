@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { WrappedResponse } from "../api/client";
 import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
 import { WrappedSlideCard } from "../components/WrappedSlideCard";
-import { parseHotTakeMetric } from "../utils/wrappedHelpers";
+import { formatLanguageDisplayName, parseHotTakeMetric } from "../utils/wrappedHelpers";
 
 function makeReport(overrides: Partial<WrappedResponse> = {}): WrappedResponse {
   return {
@@ -237,5 +237,69 @@ describe("Wrapped Showcase Choreography (US-0123)", () => {
     );
     expect(container.querySelector(".wrapped-showcase-center")).toBeInTheDocument();
     expect(container.querySelector(".wrapped-cast-grid")).not.toBeInTheDocument();
+  });
+
+  it("integrates World Passport inside Eras with non-distorting SVG line and upgrades Podium finale", () => {
+    expect(formatLanguageDisplayName("ja")).toBe("Japanese");
+
+    const { container, rerender } = render(
+      <WrappedSlideCard
+        slideId="eras"
+        periodLabel="2026 Wrapped"
+        isFinalSlide={false}
+        exporting={false}
+        downloaded={false}
+        onDownload={vi.fn()}
+        report={makeReport({
+          era_span: {
+            oldest_year: 1979,
+            oldest_title: "Alien",
+            oldest_poster_url: null,
+            newest_year: 2024,
+            newest_title: "Dune: Part Two",
+            newest_poster_url: null,
+          },
+          format_breakdown: [
+            { watch_format: "home", count: 8 },
+            { watch_format: "theater", count: 2 },
+          ],
+          world_passport: {
+            language_count: 2,
+            non_english_pct: 40,
+            top_languages: [
+              { language: "en", watch_count: 6, share_pct: 60 },
+              { language: "ja", watch_count: 4, share_pct: 40 },
+            ],
+          },
+        })}
+      />,
+    );
+    expect(container.querySelector(".wrapped-chapter-split .wrapped-passport-stamp")).toBeInTheDocument();
+    expect(screen.getByText(/Japanese · 40%/)).toBeInTheDocument();
+    expect(screen.getByText("45 yr span")).toBeInTheDocument();
+    expect(container.querySelector('.wrapped-era-line[pathLength="1"]')).toBeInTheDocument();
+    expect(container.querySelectorAll(".wrapped-format-row")).toHaveLength(2);
+
+    rerender(
+      <WrappedSlideCard
+        slideId="podium"
+        periodLabel="2026 Wrapped"
+        isFinalSlide
+        exporting={false}
+        downloaded={false}
+        onDownload={vi.fn()}
+        report={makeReport({
+          podium: [
+            { movie_id: "m1", title: "Winner", year: 2024, poster_url: null, rating: 5, is_favorite: true, watch_count: 3 },
+            { movie_id: "m2", title: "Runner Up", year: 2023, poster_url: null, rating: 5, is_favorite: false, watch_count: 1 },
+            { movie_id: "m3", title: "Third Place", year: 2022, poster_url: null, rating: 4, is_favorite: false, watch_count: 1 },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText("♛ #1")).toBeInTheDocument();
+    expect(container.querySelector(".wrapped-podium-starburst")).toBeInTheDocument();
+    expect(screen.getByText(/3×/)).toBeInTheDocument();
+    expect(container.querySelector(".wrapped-share-bar.is-podium-share")).toBeInTheDocument();
   });
 });

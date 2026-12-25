@@ -1,5 +1,6 @@
 import type { WrappedResponse } from "../api/client";
 import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
+import { formatLanguageDisplayName } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
 import { WrappedDirectorPosterStack } from "./WrappedChapterPosters";
 import { DudsShowcase, HitsShowcase, HotTakesShowcase } from "./WrappedShowcaseChapters";
@@ -14,7 +15,7 @@ export function WrappedWorldPassport({
 }) {
   if (!passport) return null;
   return (
-    <div className="wrapped-stat-box" style={{ marginTop: 10 }}>
+    <div className="wrapped-stat-box" style={{ marginTop: 6 }}>
       <div className="bento-card-head">
         <span className="muted">World Passport</span>
         <span className="badge">
@@ -23,10 +24,20 @@ export function WrappedWorldPassport({
           {passport.non_english_pct.toFixed(0)}% international
         </span>
       </div>
+      <div className="wrapped-format-track" aria-hidden="true">
+        <div
+          className="wrapped-passport-fill"
+          style={{ width: `${Math.min(100, Math.max(4, passport.non_english_pct))}%` }}
+        />
+      </div>
       <div className="header-actions" style={{ marginTop: 6 }}>
-        {passport.top_languages.map((lang) => (
-          <span key={lang.language} className="badge">
-            {lang.language.toUpperCase()} · {lang.share_pct.toFixed(0)}%
+        {passport.top_languages.map((lang, idx) => (
+          <span
+            key={lang.language}
+            className="badge wrapped-passport-stamp"
+            style={{ "--stagger-idx": idx } as React.CSSProperties}
+          >
+            {formatLanguageDisplayName(lang.language)} · {lang.share_pct.toFixed(0)}%
           </span>
         ))}
       </div>

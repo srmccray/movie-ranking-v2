@@ -53,3 +53,12 @@ export function parseHotTakeMetric(
   }
   return { userRating, tmdbRating, delta };
 }
+
+export function formatLanguageDisplayName(code: string): string {
+  try {
+    const dn = new Intl.DisplayNames(["en"], { type: "language" });
+    return dn.of(code) ?? code.toUpperCase();
+  } catch {
+    return code.toUpperCase();
+  }
+}
