@@ -67,4 +67,4 @@ component: core
 - [`TASK-0115`: Retire local re-tests of platform-ci internals and keep repo-compliance tests](../../backlog/complete/0115-retire-local-re-tests-of-platform-ci-internals.md)
 - [`TASK-0116`: Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config](../../backlog/complete/0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
 - [`TASK-0117`: Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk](../../backlog/complete/0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
-- [`TASK-0119`: Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff](../../backlog/refined/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
+- [`TASK-0119`: Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff](../../backlog/complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)

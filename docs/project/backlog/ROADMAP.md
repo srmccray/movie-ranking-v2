@@ -112,7 +112,7 @@
 - **Agent Rules Sync (`TASK-0117`)**: Align `AGENTS.md`, `GEMINI.md`, `.agents/skills/**` and `docs/operating-manual.md` with the real preflight, and add the upstream-first platform-ci/platform-cdk invariant.
 - **Alarm Delivery (`TASK-0118`, standalone infra)**: Pass `ALERT_EMAIL` through the reusable deploy so `ApiMonitoring` alarms reach a subscriber. `TASK-0113` (deploy `MovieRankingOidcRoleStack`) stays a separate operator action.
 
-## Milestone 20 (Refined): platform-ci 6c37191 Pin Bump (`PRD-0007`, `US-0119`, `TASK-0119`)
+## Milestone 20 (Complete — PRs #178–#180): platform-ci 6c37191 Pin Bump (`PRD-0007`, `US-0119`, `TASK-0119`)
 - **Real PR cdk diff (`TASK-0119`)**: Pin platform-ci to `6c37191` (upstream TASK-0023–TASK-0025) so `pr-aws-preflight` diffs from `infra/` and rejects empty diffs, and `worktree finish` passes the pre-commit graph check.
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
