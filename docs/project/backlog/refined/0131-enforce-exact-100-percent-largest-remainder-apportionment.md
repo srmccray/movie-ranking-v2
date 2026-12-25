@@ -1,7 +1,7 @@
 ---
 id: '0131'
 title: "Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Sam
 target_bc: analytics

@@ -2,6 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0131 (Refined)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](refined/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0121 (Complete)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](complete/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
 - **TASK-0122 (Complete)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](complete/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
 - **TASK-0123 (Complete)**: [`0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography`](complete/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
@@ -129,7 +130,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0118 (Complete)**: [`0118-wire-api-alarm-email-through-reusable-deploy`](complete/0118-wire-api-alarm-email-through-reusable-deploy.md)
 - **TASK-0119 (Complete)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
 - **TASK-0120 (Complete)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
-- **TASK-0131 (Proposed)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0132 (Complete)**: [`0132-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0132-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - **TASK-0133 (Complete)**: [`0133-document-release-driving-commit-messages-and-automa`](complete/0133-document-release-driving-commit-messages-and-automa.md)
 - **TASK-0134 (Complete)**: [`0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg`](complete/0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg.md)
