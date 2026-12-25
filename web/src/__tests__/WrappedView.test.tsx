@@ -264,4 +264,54 @@ describe("Spotify Wrapped Story Deck & Taint-Safe Canvas Export (US-0032)", () =
     expect(container.querySelector(".wrapped-versus-grid")).toBeInTheDocument();
     expect(container.querySelectorAll(".wrapped-versus-card")).toHaveLength(2);
   });
+
+  it("assigns sequential --wd-step-idx across non-zero Viewing Rhythm weekdays", () => {
+    const report = {
+      selected_year: 2026,
+      scope: "year" as const,
+      available_years: [2026],
+      total_watches: 6,
+      unique_movies: 6,
+      total_rewatches: 0,
+      total_runtime_minutes: 720,
+      total_hours: 12,
+      average_rating: 4.0,
+      longest_streak_days: 2,
+      peak_month: null,
+      genres: [],
+      archetype: { title: "Explorer", tagline: "Broad taste." },
+      top_directors: [],
+      top_cast: [],
+      era_span: null,
+      biggest_blockbuster: null,
+      hidden_gem: null,
+      format_breakdown: [],
+      podium: [],
+      slides_available: ["opening", "rhythm", "podium"],
+      first_watch: null,
+      latest_watch: null,
+      opening_posters: [],
+      top_genre_posters: [],
+      rhythm: {
+        signature_weekday: "Friday",
+        weekday_counts: [0, 2, 0, 1, 3, 0, 0],
+        marathon_day: null,
+        longest_movie: null,
+        shortest_movie: null,
+      },
+      hits: null,
+      duds: null,
+      hot_takes: null,
+      crew: null,
+      world_passport: null,
+    };
+
+    const { container } = render(<WrappedExtraChapterSlide slideId="rhythm" report={report} />);
+    const cols = Array.from(container.querySelectorAll<HTMLElement>(".wrapped-wd-col"));
+    expect(cols).toHaveLength(7);
+    const active = cols.filter((el) => el.classList.contains("is-active"));
+    expect(active).toHaveLength(3);
+    expect(active.map((el) => el.style.getPropertyValue("--wd-step-idx"))).toEqual(["0", "1", "2"]);
+    expect(cols[0].style.getPropertyValue("--wd-step-idx")).toBe("");
+  });
 });
