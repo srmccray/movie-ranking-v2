@@ -1,7 +1,9 @@
 ---
 id: '0124'
 title: "Render AmbientBackdrop across Wrapped page chrome while preserving opaque story stage"
-status: Refined
+status: Complete
+prs:
+  - "#189"
 created: 2026-12-24
 persona: Quinn
 target_bc: web

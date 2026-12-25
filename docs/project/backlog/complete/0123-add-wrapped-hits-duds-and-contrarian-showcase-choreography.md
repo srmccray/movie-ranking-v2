@@ -1,7 +1,9 @@
 ---
 id: '0123'
 title: "Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters"
-status: Refined
+status: Complete
+prs:
+  - "#188"
 created: 2026-12-24
 persona: Quinn
 target_bc: web
