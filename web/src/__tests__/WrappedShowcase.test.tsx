@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { WrappedResponse } from "../api/client";
 import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
+import { WrappedSlideCard } from "../components/WrappedSlideCard";
 import { parseHotTakeMetric } from "../utils/wrappedHelpers";
 
 function makeReport(overrides: Partial<WrappedResponse> = {}): WrappedResponse {
@@ -151,5 +152,90 @@ describe("Wrapped Showcase Choreography (US-0123)", () => {
     expect(container.querySelector(".wrapped-cal-gauge")).toBeInTheDocument();
     expect(screen.getByText("VS")).toBeInTheDocument();
     expect(container.querySelectorAll(".wrapped-ht-bars")).toHaveLength(2);
+  });
+
+  it("highlights top-billed credits with deferred row-idx poster stacks", () => {
+    const { container } = render(
+      <WrappedSlideCard
+        slideId="credits"
+        periodLabel="2026 Wrapped"
+        isFinalSlide={false}
+        exporting={false}
+        downloaded={false}
+        onDownload={vi.fn()}
+        report={makeReport({
+          top_cast: [
+            { name: "Zendaya", watch_count: 3, average_rating: 4.5, sample_movies: [] },
+            { name: "Oscar Isaac", watch_count: 2, average_rating: 4.0, sample_movies: [] },
+          ],
+          top_directors: [
+            {
+              name: "Denis Villeneuve",
+              watch_count: 3,
+              average_rating: 4.5,
+              sample_movies: [{ movie_id: "m1", title: "Dune", poster_url: null }],
+            },
+            {
+              name: "Bong Joon Ho",
+              watch_count: 2,
+              average_rating: 5.0,
+              sample_movies: [{ movie_id: "m2", title: "Parasite", poster_url: null }],
+            },
+          ],
+        })}
+      />,
+    );
+    expect(container.querySelectorAll(".is-top-billed")).toHaveLength(2);
+    const stacks = Array.from(container.querySelectorAll<HTMLElement>(".wrapped-mini-stack"));
+    expect(stacks.map((s) => s.style.getPropertyValue("--row-idx"))).toEqual(["0", "1"]);
+  });
+
+  it("renders Crew split meter, Top Co-Pilot, and centered solo fallback when companions are empty", () => {
+    const { container, rerender } = render(
+      <WrappedExtraChapterSlide
+        slideId="crew"
+        report={makeReport({
+          crew: {
+            top_companion: {
+              name: "Neena",
+              watch_count: 8,
+              average_rating: 4.2,
+              sample_movies: [{ movie_id: "m1", title: "Obsession", poster_url: null }],
+            },
+            companions: [
+              {
+                name: "Neena",
+                watch_count: 8,
+                average_rating: 4.2,
+                sample_movies: [{ movie_id: "m1", title: "Obsession", poster_url: null }],
+              },
+            ],
+            solo_pct: 20,
+            crew_pct: 80,
+            top_tags: [{ tag: "cozy", watch_count: 4 }],
+          },
+        })}
+      />,
+    );
+    expect(container.querySelector(".wrapped-crew-meter")).toBeInTheDocument();
+    expect(screen.getByText("Top Co-Pilot")).toBeInTheDocument();
+    expect(container.querySelector(".wrapped-vibe-tag.is-top-tag")).toBeInTheDocument();
+
+    rerender(
+      <WrappedExtraChapterSlide
+        slideId="crew"
+        report={makeReport({
+          crew: {
+            top_companion: null,
+            companions: [],
+            solo_pct: 100,
+            crew_pct: 0,
+            top_tags: [{ tag: "midnight", watch_count: 3 }],
+          },
+        })}
+      />,
+    );
+    expect(container.querySelector(".wrapped-showcase-center")).toBeInTheDocument();
+    expect(container.querySelector(".wrapped-cast-grid")).not.toBeInTheDocument();
   });
 });

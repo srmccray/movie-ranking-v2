@@ -73,14 +73,24 @@ export function WrappedGenreTriptych({ posters }: { posters: WrappedResponse["to
 
 export function WrappedDirectorPosterStack({
   movies,
+  rowIndex = 0,
 }: {
   movies: WrappedResponse["top_directors"][number]["sample_movies"];
+  rowIndex?: number;
 }) {
   if (movies.length === 0) return null;
   return (
-    <div className="wrapped-mini-stack" aria-hidden="true">
+    <div
+      className="wrapped-mini-stack"
+      style={{ "--row-idx": rowIndex } as React.CSSProperties}
+      aria-hidden="true"
+    >
       {movies.slice(0, 3).map((m, idx) => (
-        <div key={m.movie_id} className={`wrapped-mini-stack-item is-pos-${idx}`}>
+        <div
+          key={m.movie_id}
+          className={`wrapped-mini-stack-item is-pos-${idx}`}
+          style={{ "--card-idx": idx } as React.CSSProperties}
+        >
           <PosterArtwork posterUrl={m.poster_url} title={m.title} size="sm" />
         </div>
       ))}

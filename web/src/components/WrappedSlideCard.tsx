@@ -150,7 +150,7 @@ export function WrappedSlideCard({
                     return (
                       <div
                         key={actor.name}
-                        className="wrapped-cast-card"
+                        className={`wrapped-cast-card${idx === 0 ? " is-top-billed" : ""}`}
                         style={{ "--stagger-idx": idx } as React.CSSProperties}
                       >
                         {sample && (
@@ -181,7 +181,7 @@ export function WrappedSlideCard({
                 {report.top_directors.map((d, idx) => (
                   <li
                     key={d.name}
-                    className="wrapped-rank-row wrapped-director-row"
+                    className={`wrapped-rank-row wrapped-director-row${idx === 0 ? " is-top-billed" : ""}`}
                     style={{ "--stagger-idx": idx } as React.CSSProperties}
                   >
                     <div>
@@ -193,7 +193,7 @@ export function WrappedSlideCard({
                         {d.watch_count}x · {d.average_rating.toFixed(1)} ★
                       </div>
                     </div>
-                    <WrappedDirectorPosterStack movies={d.sample_movies} />
+                    <WrappedDirectorPosterStack movies={d.sample_movies} rowIndex={idx} />
                   </li>
                 ))}
               </ul>
