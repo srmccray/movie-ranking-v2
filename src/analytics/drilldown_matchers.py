@@ -25,7 +25,14 @@ DrilldownKind = Literal[
     "language",
     "companion",
     "budget_tier",
+    "kpi",
 ]
+
+_KPI_LABELS = {
+    "watches": "Watch Log",
+    "watch_time": "Watch Time & Runtimes",
+    "avg_rating": "Rating Leaderboard",
+}
 
 _WEEKDAY_PLURALS = (
     "Mondays",
@@ -208,6 +215,12 @@ def match_drilldown_samples(
                 label = hit
                 break
         return matched, f"With {label}"
+
+    if kind == "kpi":
+        key = clean.lower()
+        if key in _KPI_LABELS:
+            return list(scoped), _KPI_LABELS[key]
+        return [], clean
 
     # kind == "budget_tier"
     tier_key = clean.lower()

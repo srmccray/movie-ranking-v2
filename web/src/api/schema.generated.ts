@@ -575,12 +575,24 @@ export interface components {
             watches: number;
         };
         /**
+         * DrilldownKpiStatDTO
+         * @description Summary KPI badge inside an analytics drill-down flyout.
+         */
+        DrilldownKpiStatDTO: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /**
          * DrilldownMovieItemDTO
          * @description Single watched film row in an analytics drill-down flyout.
          */
         DrilldownMovieItemDTO: {
             /** Average Rating */
             average_rating: number;
+            /** Detail Meta */
+            detail_meta?: string | null;
             /** Is Favorite */
             is_favorite: boolean;
             /**
@@ -614,7 +626,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi";
             /** Label */
             label: string;
             /**
@@ -624,6 +636,13 @@ export interface components {
             scope: "all" | "rolling_12m" | "year";
             /** Selected Year */
             selected_year: number | null;
+            /** Subtitle */
+            subtitle?: string | null;
+            /**
+             * Summary Kpis
+             * @default []
+             */
+            summary_kpis: components["schemas"]["DrilldownKpiStatDTO"][];
             /** Total Watches */
             total_watches: number;
             /** Unique Movies */
@@ -1549,7 +1568,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;

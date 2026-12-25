@@ -1,4 +1,4 @@
-import type { DrilldownKind, WatchFilters } from "../api/client";
+import type { DrilldownKind, WatchFilters, WatchSort } from "../api/client";
 import type { WatchFormatKey } from "../constants";
 
 export function canDrilldownOpenInMovies(
@@ -12,7 +12,8 @@ export function canDrilldownOpenInMovies(
     kind === "format" ||
     kind === "director" ||
     kind === "cast" ||
-    (kind === "companion" && value !== "__solo__" && value !== "__crew__")
+    (kind === "companion" && value !== "__solo__" && value !== "__crew__") ||
+    (kind === "kpi" && (value === "watches" || value === "avg_rating"))
   );
 }
 
@@ -40,4 +41,19 @@ export function applyDrilldownToWatchFilters(
     return { ...filters, watched_with: value };
   }
   return null;
+}
+
+export function resolveDrilldownMoviesTarget(
+  filters: WatchFilters,
+  kind: DrilldownKind,
+  value: string,
+): { filters: WatchFilters; sort?: WatchSort } | null {
+  if (kind === "kpi" && value === "watches") {
+    return { filters: {}, sort: "recent" };
+  }
+  if (kind === "kpi" && value === "avg_rating") {
+    return { filters: {}, sort: "rating" };
+  }
+  const next = applyDrilldownToWatchFilters(filters, kind, value);
+  return next ? { filters: next } : null;
 }

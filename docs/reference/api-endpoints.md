@@ -37,7 +37,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/analytics/dashboard?scope=all\|rolling_12m\|year&year=YYYY` | Required | Single-query M1–M7 Bento analytics payload (dynamic `available_years`, KPIs, rhythm, bell curve, decades, critic calibration, poster-anchored auteurs/cast, companions, budget scale, formats, runtime, language, tags) from Postgres |
-| `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag\|day\|rating\|month\|weekday\|format\|runtime\|language\|companion\|budget_tier&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched film breakdown across all 14 analytics dimensions (`0` TMDB calls) |
+| `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag\|day\|rating\|month\|weekday\|format\|runtime\|language\|companion\|budget_tier\|kpi&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched film breakdown across all 15 analytics dimensions (`0` TMDB calls) |
 | `GET /api/v1/analytics/wrapped?year=YYYY&scope=year\|all` | Required | Deterministic 10-chapter Year in Review report (`available_years`, bookends, poster galleries, rhythm, 5-star hits, duds/tough watches, hot takes, crew/tags, world passport, archetype, podium) from Postgres (`0` TMDB calls) |
 | `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle and re-pull fresh TMDB stats |
 | `GET /api/v1/imports/v1-migration/verify` | Required | Compute persisted `movie_count`, `ranking_count`, and SHA-256 checksum |
