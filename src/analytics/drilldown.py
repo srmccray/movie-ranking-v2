@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -10,6 +10,14 @@ from datetime import date
 from analytics.dashboard_models import DashboardScope, DashboardWatchSample
 from analytics.dimensions import resolve_time_scope
 from analytics.drilldown_matchers import DrilldownKind, match_drilldown_samples
+
+
+@dataclass(frozen=True, slots=True)
+class DrilldownKpiStat:
+    """Single summary KPI badge inside an analytics drill-down flyout."""
+
+    label: str
+    value: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,11 +33,12 @@ class DrilldownMovieItem:
     average_rating: float
     last_watched_date: date
     is_favorite: bool
+    detail_meta: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class DrilldownReport:
-    """Time-scoped film breakdown for a clicked genre, director, cast, decade, or tag."""
+    """Time-scoped film breakdown for a clicked analytics dimension or Hero KPI."""
 
     kind: DrilldownKind
     value: str
@@ -40,6 +49,104 @@ class DrilldownReport:
     unique_movies: int
     average_rating: float
     items: tuple[DrilldownMovieItem, ...]
+    subtitle: str | None = None
+    summary_kpis: tuple[DrilldownKpiStat, ...] = ()
+
+
+def _format_minutes_meta(total_minutes: int) -> str:
+    if total_minutes <= 0:
+        return "Runtime unknown"
+    hours, rem = divmod(total_minutes, 60)
+    return f"{total_minutes}m ({hours}h {rem}m)" if hours else f"{total_minutes}m"
+
+
+def _build_kpi_presentation(
+    kpi_key: str,
+    matched: Sequence[DashboardWatchSample],
+    by_movie: dict[str, list[DashboardWatchSample]],
+    items: list[DrilldownMovieItem],
+    avg_rating: float,
+) -> tuple[list[DrilldownMovieItem], str | None, tuple[DrilldownKpiStat, ...]]:
+    total_watches = len(matched)
+    unique_movies = len(items)
+    if kpi_key == "watches":
+        dates = [s.watched_date for s in matched]
+        subtitle = f"{min(dates).isoformat()} → {max(dates).isoformat()}" if dates else None
+        latest_ts = {
+            mid: max(w.watched_at for w in group).timestamp() for mid, group in by_movie.items()
+        }
+        enriched = [
+            DrilldownMovieItem(
+                movie_id=it.movie_id,
+                title=it.title,
+                year=it.year,
+                poster_url=it.poster_url,
+                watches=it.watches,
+                latest_rating=it.latest_rating,
+                average_rating=it.average_rating,
+                last_watched_date=it.last_watched_date,
+                is_favorite=it.is_favorite,
+                detail_meta=f"Watched {it.last_watched_date.isoformat()}",
+            )
+            for it in items
+        ]
+        enriched.sort(
+            key=lambda m: (-m.last_watched_date.toordinal(), -latest_ts[m.movie_id], m.title)
+        )
+        kpis = (
+            DrilldownKpiStat("Watches", str(total_watches)),
+            DrilldownKpiStat("Unique Films", str(unique_movies)),
+            DrilldownKpiStat("Avg Rating", f"{avg_rating:.2f} ★"),
+        )
+        return enriched, subtitle, kpis
+
+    if kpi_key == "watch_time":
+        mins_by_movie = {
+            mid: sum(w.runtime_minutes or 0 for w in group) for mid, group in by_movie.items()
+        }
+        total_min = sum(s.runtime_minutes or 0 for s in matched)
+        total_hours = round(total_min / 60.0, 1)
+        with_rt = [
+            s.runtime_minutes for s in matched if s.runtime_minutes and s.runtime_minutes > 0
+        ]
+        avg_rt = round(sum(with_rt) / len(with_rt)) if with_rt else 0
+        enriched = [
+            DrilldownMovieItem(
+                movie_id=it.movie_id,
+                title=it.title,
+                year=it.year,
+                poster_url=it.poster_url,
+                watches=it.watches,
+                latest_rating=it.latest_rating,
+                average_rating=it.average_rating,
+                last_watched_date=it.last_watched_date,
+                is_favorite=it.is_favorite,
+                detail_meta=_format_minutes_meta(mins_by_movie[it.movie_id]),
+            )
+            for it in items
+        ]
+        enriched.sort(
+            key=lambda m: (-mins_by_movie[m.movie_id], -m.average_rating, m.title),
+        )
+        kpis = (
+            DrilldownKpiStat("Total Time", f"{total_hours:.1f}h"),
+            DrilldownKpiStat("Avg Runtime", f"{avg_rt}m"),
+            DrilldownKpiStat("Full Days", f"{total_hours / 24:.1f}d"),
+        )
+        return enriched, None, kpis
+
+    if kpi_key == "avg_rating":
+        counts = Counter(s.rating for s in matched)
+        mode = max(counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if counts else None
+        five_pct = round((counts.get(5, 0) / total_watches) * 100) if total_watches else 0
+        kpis = (
+            DrilldownKpiStat("Mean", f"{avg_rating:.2f} ★"),
+            DrilldownKpiStat("Mode", f"{mode} ★" if mode is not None else "—"),
+            DrilldownKpiStat("5 ★ Share", f"{five_pct}%"),
+        )
+        return items, None, kpis
+
+    return items, None, ()
 
 
 def compute_drilldown_report(
@@ -111,6 +218,17 @@ def compute_drilldown_report(
     )
     total_watches = len(matched)
     avg_rating = round(sum(s.rating for s in matched) / total_watches, 2)
+    subtitle: str | None = None
+    summary_kpis: tuple[DrilldownKpiStat, ...] = ()
+    if kind == "kpi":
+        items, subtitle, summary_kpis = _build_kpi_presentation(
+            value.strip().lower(),
+            matched,
+            by_movie,
+            items,
+            avg_rating,
+        )
+
     return DrilldownReport(
         kind=kind,
         value=value.strip(),
@@ -121,4 +239,6 @@ def compute_drilldown_report(
         unique_movies=len(items),
         average_rating=avg_rating,
         items=tuple(items),
+        subtitle=subtitle,
+        summary_kpis=summary_kpis,
     )

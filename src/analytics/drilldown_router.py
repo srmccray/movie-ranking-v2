@@ -17,6 +17,15 @@ from core.database import get_db_session
 from core.owner import OwnerId
 
 
+class DrilldownKpiStatDTO(BaseModel):
+    """Summary KPI badge inside an analytics drill-down flyout."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str
+    value: str
+
+
 class DrilldownMovieItemDTO(BaseModel):
     """Single watched film row in an analytics drill-down flyout."""
 
@@ -31,6 +40,7 @@ class DrilldownMovieItemDTO(BaseModel):
     average_rating: float
     last_watched_date: date
     is_favorite: bool
+    detail_meta: str | None = None
 
 
 class DrilldownResponseDTO(BaseModel):
@@ -47,6 +57,8 @@ class DrilldownResponseDTO(BaseModel):
     unique_movies: int
     average_rating: float
     items: list[DrilldownMovieItemDTO]
+    subtitle: str | None = None
+    summary_kpis: list[DrilldownKpiStatDTO] = []
 
 
 def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:

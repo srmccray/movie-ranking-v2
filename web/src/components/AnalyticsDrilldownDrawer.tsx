@@ -40,6 +40,7 @@ export function AnalyticsDrilldownDrawer({
   onClose,
 }: Props) {
   const [navDirection, setNavDirection] = useState<"idle" | "push" | "pop">("idle");
+  const [ratingOrder, setRatingOrder] = useState<"desc" | "asc">("desc");
   const panelRef = useRef<HTMLDivElement | null>(null);
   const savedScrollTopRef = useRef(0);
   const lastMovieTriggerRef = useRef<HTMLElement | null>(null);
@@ -66,10 +67,15 @@ export function AnalyticsDrilldownDrawer({
     if (!open) {
       closeInspector();
       setNavDirection("idle");
+      setRatingOrder("desc");
       savedScrollTopRef.current = 0;
       shouldRestoreListRef.current = false;
     }
   }, [open, closeInspector]);
+
+  useEffect(() => {
+    setRatingOrder("desc");
+  }, [activeDrilldown?.kind, activeDrilldown?.value]);
 
   const handlePopBack = useCallback(() => {
     shouldRestoreListRef.current = true;
@@ -116,6 +122,29 @@ export function AnalyticsDrilldownDrawer({
   const canOpenInMovies =
     Boolean(onOpenInMovies) &&
     canDrilldownOpenInMovies(activeDrilldown?.kind, activeDrilldown?.value);
+  const isRatingKpi = activeDrilldown?.kind === "kpi" && activeDrilldown.value === "avg_rating";
+  const displayedItems =
+    isRatingKpi && ratingOrder === "asc" && activeDrilldown
+      ? [...activeDrilldown.items].sort(
+          (a, b) => a.average_rating - b.average_rating || a.title.localeCompare(b.title),
+        )
+      : (activeDrilldown?.items ?? []);
+  const summaryKpis =
+    activeDrilldown && (activeDrilldown.summary_kpis?.length ?? 0) > 0
+      ? activeDrilldown.summary_kpis!
+      : activeDrilldown
+        ? [
+            { label: "Watches", value: String(activeDrilldown.total_watches) },
+            { label: "Unique Films", value: String(activeDrilldown.unique_movies) },
+            {
+              label: "Avg Rating",
+              value:
+                activeDrilldown.total_watches > 0
+                  ? `${activeDrilldown.average_rating.toFixed(2)} ★`
+                  : "—",
+            },
+          ]
+        : [];
 
   return (
     <DrawerShell
@@ -146,36 +175,51 @@ export function AnalyticsDrilldownDrawer({
 
       {activeDrilldown && (
         <div className="drawer-content">
+          {activeDrilldown.subtitle && (
+            <p className="muted drilldown-subtitle">{activeDrilldown.subtitle}</p>
+          )}
           <div className="drilldown-kpi-row">
-            <div className="card analytics-kpi-card">
-              <span className="muted">Watches</span>
-              <strong>{activeDrilldown.total_watches}</strong>
-            </div>
-            <div className="card analytics-kpi-card">
-              <span className="muted">Unique Films</span>
-              <strong>{activeDrilldown.unique_movies}</strong>
-            </div>
-            <div className="card analytics-kpi-card">
-              <span className="muted">Avg Rating</span>
-              <strong>
-                {activeDrilldown.total_watches > 0
-                  ? `${activeDrilldown.average_rating.toFixed(2)} ★`
-                  : "—"}
-              </strong>
-            </div>
+            {summaryKpis.map((stat) => (
+              <div key={stat.label} className="card analytics-kpi-card">
+                <span className="muted">{stat.label}</span>
+                <strong>{stat.value}</strong>
+              </div>
+            ))}
           </div>
 
-          {activeDrilldown.items.length === 0 ? (
+          {isRatingKpi && displayedItems.length > 1 && (
+            <div className="drilldown-sort-toggle" role="group" aria-label="Rating leaderboard order">
+              <button
+                type="button"
+                className={`btn btn-chip ${ratingOrder === "desc" ? "btn-active" : ""}`}
+                aria-pressed={ratingOrder === "desc"}
+                onClick={() => setRatingOrder("desc")}
+              >
+                Highest First
+              </button>
+              <button
+                type="button"
+                className={`btn btn-chip ${ratingOrder === "asc" ? "btn-active" : ""}`}
+                aria-pressed={ratingOrder === "asc"}
+                onClick={() => setRatingOrder("asc")}
+              >
+                Lowest First
+              </button>
+            </div>
+          )}
+
+          {displayedItems.length === 0 ? (
             <p className="muted">No watched films matched in this time scope.</p>
           ) : (
             <div className="calibration-grid">
-              {activeDrilldown.items.map((item) => (
+              {displayedItems.map((item) => (
                 <PosterCalloutButton
                   key={item.movie_id}
                   posterUrl={item.poster_url}
                   posterTitle={item.title}
                   title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
                   meta={`${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`}
+                  subMeta={item.detail_meta ?? undefined}
                   ariaLabel={`Inspect ${item.title}`}
                   onClick={(el) => {
                     savedScrollTopRef.current = panelRef.current?.scrollTop ?? 0;

@@ -75,6 +75,9 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
         ({"kind": "language", "value": "en"}, "Language: EN"),
         ({"kind": "companion", "value": "__solo__"}, "Solo Watches"),
         ({"kind": "companion", "value": "__crew__"}, "With Crew"),
+        ({"kind": "kpi", "value": "watches"}, "Watch Log"),
+        ({"kind": "kpi", "value": "watch_time"}, "Watch Time & Runtimes"),
+        ({"kind": "kpi", "value": "avg_rating"}, "Rating Leaderboard"),
     ]:
         resp = await auth_client.get(
             "/api/v1/analytics/drilldown", params=params, headers=sam_headers
@@ -82,6 +85,15 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
         assert resp.status_code == 200
         assert resp.json()["label"] == expected_label
         assert resp.json()["unique_movies"] >= 1
+
+    wt_resp = await auth_client.get(
+        "/api/v1/analytics/drilldown",
+        params={"kind": "kpi", "value": "watch_time"},
+        headers=sam_headers,
+    )
+    wt_body = wt_resp.json()
+    assert len(wt_body["summary_kpis"]) == 3
+    assert wt_body["items"][0]["detail_meta"] is not None
 
     iso = await auth_client.get(
         "/api/v1/analytics/drilldown",

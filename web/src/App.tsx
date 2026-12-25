@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, onSessionExpired, type MeResponse } from "./api/client";
 import { prefersReducedMotion, type NavTabKey } from "./constants";
-import { applyDrilldownToWatchFilters } from "./utils/drilldownFilters";
+import { resolveDrilldownMoviesTarget } from "./utils/drilldownFilters";
 import { AmbientBackdrop } from "./components/AmbientBackdrop";
 import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
@@ -224,9 +224,12 @@ export function App() {
           {tab === "analytics" && (
             <AnalyticsView
               onOpenInMovies={(kind, value) => {
-                const next = applyDrilldownToWatchFilters(filters, kind, value);
-                if (next) {
-                  applyFilters(next);
+                const target = resolveDrilldownMoviesTarget(filters, kind, value);
+                if (target) {
+                  applyFilters(target.filters);
+                  if (target.sort) {
+                    changeSort(target.sort);
+                  }
                   selectTab("movies");
                 }
               }}

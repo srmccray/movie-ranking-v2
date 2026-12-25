@@ -175,3 +175,45 @@ def test_drilldown_extended_dimensions_and_invalid_inputs() -> None:
     assert indie_rep.label == "Indie (<$15M)" and indie_rep.total_watches == 1
     bad_tier = _drill([s_ok, s_crew], "budget_tier", "unknown")
     assert bad_tier.label == "unknown" and bad_tier.total_watches == 0
+
+
+def test_drilldown_kpi_slice1_presentations_and_boundaries() -> None:
+    samples = [
+        _s("m_long", "Long", 2020, (2026, 12, 1), 5, runtime_minutes=125),
+        _s("m_short", "Short", 2021, (2026, 12, 2), 4, runtime_minutes=45),
+        _s("m_none", "NoRT", 2022, (2026, 12, 2), 5, runtime_minutes=0),
+    ]
+    w_rep = _drill(samples, "kpi", " watches ")
+    assert w_rep.label == "Watch Log"
+    assert w_rep.subtitle == "2026-12-01 → 2026-12-02"
+    assert [(k.label, k.value) for k in w_rep.summary_kpis] == [
+        ("Watches", "3"),
+        ("Unique Films", "3"),
+        ("Avg Rating", "4.67 ★"),
+    ]
+    assert [i.movie_id for i in w_rep.items] == ["m_none", "m_short", "m_long"]
+    assert w_rep.items[0].detail_meta == "Watched 2026-12-02"
+
+    wt_rep = _drill(samples, "kpi", "WATCH_TIME")
+    assert wt_rep.label == "Watch Time & Runtimes"
+    assert wt_rep.subtitle is None
+    assert [(k.label, k.value) for k in wt_rep.summary_kpis] == [
+        ("Total Time", "2.8h"),
+        ("Avg Runtime", "85m"),
+        ("Full Days", "0.1d"),
+    ]
+    assert [i.movie_id for i in wt_rep.items] == ["m_long", "m_short", "m_none"]
+    assert [i.detail_meta for i in wt_rep.items] == [
+        "125m (2h 5m)",
+        "45m",
+        "Runtime unknown",
+    ]
+
+    rt_rep = _drill(samples, "kpi", "avg_rating")
+    assert rt_rep.label == "Rating Leaderboard"
+    assert [(k.label, k.value) for k in rt_rep.summary_kpis] == [
+        ("Mean", "4.67 ★"),
+        ("Mode", "5 ★"),
+        ("5 ★ Share", "67%"),
+    ]
+    assert _drill([samples[0]], "kpi", "unknown").total_watches == 0

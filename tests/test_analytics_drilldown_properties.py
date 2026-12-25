@@ -101,3 +101,37 @@ def test_companion_solo_and_crew_form_disjoint_partition(
     assert solo.label == "Solo Watches"
     assert crew.label == "With Crew"
     assert solo.total_watches + crew.total_watches == len(samples)
+
+
+@given(
+    samples=st.lists(analytics_watch_sample_strategy(), min_size=1, max_size=12),
+    kpi=st.sampled_from(["watches", "watch_time", "avg_rating"]),
+    scope=st.sampled_from(["all", "rolling_12m", "year"]),
+)
+def test_kpi_slice1_ordering_and_summary_invariants(
+    samples: list[DashboardWatchSample],
+    kpi: str,
+    scope: DashboardScope,
+) -> None:
+    report = compute_drilldown_report(
+        samples,
+        kind="kpi",
+        value=kpi,
+        scope=scope,
+        requested_year=2026 if scope == "year" else None,
+        reference_date=date(2026, 12, 20),
+        genre_names_map=_GENRES,
+    )
+    assert report.unique_movies == len(report.items)
+    assert report.total_watches == sum(i.watches for i in report.items)
+    if report.total_watches == 0:
+        assert report.summary_kpis == ()
+        return
+    assert len(report.summary_kpis) == 3
+    if kpi == "watches":
+        ordinals = [i.last_watched_date.toordinal() for i in report.items]
+        assert ordinals == sorted(ordinals, reverse=True)
+        assert all((i.detail_meta or "").startswith("Watched ") for i in report.items)
+    elif kpi == "avg_rating":
+        ratings = [i.average_rating for i in report.items]
+        assert ratings == sorted(ratings, reverse=True)

@@ -12,6 +12,7 @@ import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AnalyticsCompanionsAndScale } from "./AnalyticsCompanionsAndScale";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
 import { AnalyticsDrilldownDrawer } from "./AnalyticsDrilldownDrawer";
+import { AnalyticsHeroKpiGrid } from "./AnalyticsHeroKpiGrid";
 import { AnalyticsPeopleCards } from "./AnalyticsPeopleCards";
 import { AnalyticsRhythmAndBellCurve } from "./AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "./GenreRadarChart";
@@ -158,40 +159,11 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         </div>
       </div>
 
-      <div className="analytics-kpi-grid" aria-label="Key viewing metrics">
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 0 } as React.CSSProperties}>
-          <span className="muted">Watches</span>
-          <strong className="analytics-kpi-value">{Math.round(animatedHero.total_watches)}</strong>
-          <span className="muted">{hero.unique_movies} unique films</span>
-        </div>
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 1 } as React.CSSProperties}>
-          <span className="muted">Watch Time</span>
-          <strong className="analytics-kpi-value">{animatedHero.total_hours.toFixed(1)}h</strong>
-          <span className="muted">{hero.average_runtime_minutes}m avg runtime</span>
-        </div>
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 2 } as React.CSSProperties}>
-          <span className="muted">Avg Rating</span>
-          <strong className="analytics-kpi-value">{animatedHero.average_rating.toFixed(2)} ★</strong>
-          <span className="muted">
-            {hero.rating_mode !== null ? `Mode: ${hero.rating_mode} ★` : "No ratings yet"}
-          </span>
-        </div>
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 3 } as React.CSSProperties}>
-          <span className="muted">Rewatch Rate</span>
-          <strong className="analytics-kpi-value">{animatedHero.rewatch_rate.toFixed(1)}%</strong>
-          <span className="muted">{hero.total_rewatches} rewatches</span>
-        </div>
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 4 } as React.CSSProperties}>
-          <span className="muted">Best Streak</span>
-          <strong className="analytics-kpi-value">{Math.round(animatedHero.longest_streak_days)}d</strong>
-          <span className="muted">{hero.current_streak_days}d current</span>
-        </div>
-        <div className="card analytics-kpi-card" style={{ "--stagger-idx": 5 } as React.CSSProperties}>
-          <span className="muted">Favorites</span>
-          <strong className="analytics-kpi-value">{Math.round(animatedHero.favorites_count)}</strong>
-          <span className="muted">Loved films</span>
-        </div>
-      </div>
+      <AnalyticsHeroKpiGrid
+        hero={hero}
+        animatedHero={animatedHero}
+        onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+      />
 
       <ActivityHeatmap
         activity={dashboard.activity_days}

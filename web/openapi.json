@@ -788,12 +788,42 @@
         "title": "DecadeStatDTO",
         "type": "object"
       },
+      "DrilldownKpiStatDTO": {
+        "description": "Summary KPI badge inside an analytics drill-down flyout.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "DrilldownKpiStatDTO",
+        "type": "object"
+      },
       "DrilldownMovieItemDTO": {
         "description": "Single watched film row in an analytics drill-down flyout.",
         "properties": {
           "average_rating": {
             "title": "Average Rating",
             "type": "number"
+          },
+          "detail_meta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail Meta"
           },
           "is_favorite": {
             "title": "Is Favorite",
@@ -886,7 +916,8 @@
               "runtime",
               "language",
               "companion",
-              "budget_tier"
+              "budget_tier",
+              "kpi"
             ],
             "title": "Kind",
             "type": "string"
@@ -914,6 +945,25 @@
               }
             ],
             "title": "Selected Year"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle"
+          },
+          "summary_kpis": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DrilldownKpiStatDTO"
+            },
+            "title": "Summary Kpis",
+            "type": "array"
           },
           "total_watches": {
             "title": "Total Watches",
@@ -3764,7 +3814,8 @@
                 "runtime",
                 "language",
                 "companion",
-                "budget_tier"
+                "budget_tier",
+                "kpi"
               ],
               "title": "Kind",
               "type": "string"
