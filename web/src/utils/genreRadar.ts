@@ -99,3 +99,20 @@ export function createDataPolygon(axes: ReadonlyArray<GenreDatum>, metric: Radar
   });
   return radiiToPolygonPoints(radii);
 }
+
+export type RadarLabelPosition = "top" | "right" | "bottom" | "left";
+
+export function formatRadarAxisLabel(name: string): string {
+  return name.trim().toLowerCase() === "science fiction" ? "Sci-Fi" : name;
+}
+
+export function getRadarLabelPosition(angleDeg: number): RadarLabelPosition {
+  const norm = ((angleDeg % 360) + 360) % 360;
+  if (norm < 15 || norm >= 345) return "top";
+  if (norm > 165 && norm < 195) return "bottom";
+  return norm < 180 ? "right" : "left";
+}
+
+export function getRadarLabelRadius(pos: RadarLabelPosition): number {
+  return pos === "top" || pos === "bottom" ? RADAR_RADIUS + 20 : RADAR_RADIUS + 16;
+}

@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<
   genre: {
     row: "genre-bar-btn",
     btn: "genre-bar-btn",
-    label: "",
+    label: "genre-bar-label",
     meta: "muted",
   },
 };
