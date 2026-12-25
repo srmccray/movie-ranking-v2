@@ -166,7 +166,7 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {tab !== "wrapped" && <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />}
+      <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />
       <TopNavBar
         tab={tab}
         identityLabel={me.email ?? me.owner_id}
