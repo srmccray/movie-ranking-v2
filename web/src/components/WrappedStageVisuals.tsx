@@ -172,12 +172,24 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
         <div className="wrapped-stat-box">
           <div className="wrapped-era-labels">
             <span>{report.era_span.oldest_year}</span>
-            <span className="muted">Era Span</span>
+            <span className="badge">
+              {Math.max(0, report.era_span.newest_year - report.era_span.oldest_year)} yr span
+            </span>
             <span>{report.era_span.newest_year}</span>
           </div>
           <svg aria-hidden="true" width="100%" height="14" viewBox="0 0 240 14">
-            <rect x="0" y="5" width="240" height="4" rx="2" fill="rgba(255,255,255,0.18)" />
-            <rect x="12" y="5" width="216" height="4" rx="2" fill="#fbbf24" />
+            <rect x="12" y="5" width="216" height="4" rx="2" fill="rgba(255,255,255,0.16)" />
+            <line
+              x1="12"
+              y1="7"
+              x2="228"
+              y2="7"
+              stroke="#fbbf24"
+              strokeWidth="4"
+              strokeLinecap="round"
+              pathLength={1}
+              className="wrapped-era-line"
+            />
             <circle cx="12" cy="7" r="5" fill="#fbbf24" />
             <circle cx="228" cy="7" r="5" fill="#38bdf8" />
           </svg>
@@ -209,10 +221,14 @@ export function WrappedEraTimeline({ report }: { report: WrappedResponse }) {
         <div className="wrapped-stat-box">
           <span className="muted">Viewing Venues</span>
           <div className="wrapped-format-meters">
-            {report.format_breakdown.map((f) => {
+            {report.format_breakdown.map((f, idx) => {
               const pct = Math.round((f.count / formatTotal) * 100);
               return (
-                <div key={f.watch_format} className="wrapped-format-row">
+                <div
+                  key={f.watch_format}
+                  className="wrapped-format-row"
+                  style={{ "--stagger-idx": idx } as React.CSSProperties}
+                >
                   <span className="wrapped-format-name watch-format-inline">
                     <WatchFormatIcon format={f.watch_format} />
                     <span>{f.watch_format}</span>
@@ -239,13 +255,36 @@ export function WrappedPodiumCollage({ podium }: { podium: WrappedResponse["podi
       {staggered.map(({ movie, rank, cls }) => (
         <div key={movie.movie_id} className={`wrapped-podium-col ${cls}`}>
           <div className={`wrapped-podium-slot ${cls}`}>
-            <span className="badge wrapped-rank-badge">#{rank}</span>
+            {rank === 1 && (
+              <svg viewBox="0 0 120 120" className="wrapped-podium-starburst" aria-hidden="true">
+                <g stroke="rgba(251, 191, 36, 0.45)" strokeWidth="1.5">
+                  <line x1="60" y1="6" x2="60" y2="28" />
+                  <line x1="60" y1="92" x2="60" y2="114" />
+                  <line x1="6" y1="60" x2="28" y2="60" />
+                  <line x1="92" y1="60" x2="114" y2="60" />
+                  <line x1="22" y1="22" x2="38" y2="38" />
+                  <line x1="82" y1="82" x2="98" y2="98" />
+                  <line x1="98" y1="22" x2="82" y2="38" />
+                  <line x1="38" y1="82" x2="22" y2="98" />
+                </g>
+              </svg>
+            )}
+            <span className="badge wrapped-rank-badge">
+              {rank === 1 ? "♛ #1" : `#${rank}`}
+            </span>
             <div className="wrapped-podium-poster">
-              <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
+              {rank === 1 ? (
+                <div className="wrapped-hit-poster-frame">
+                  <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
+                </div>
+              ) : (
+                <PosterArtwork posterUrl={movie.poster_url} title={movie.title} size="md" />
+              )}
             </div>
             <strong className="wrapped-podium-title">{movie.title}</strong>
             <span className="muted">
-              {movie.rating} ★ {movie.is_favorite ? "· ♥" : ""}
+              {movie.rating} ★ {movie.watch_count > 1 ? `· ${movie.watch_count}×` : ""}
+              {movie.is_favorite ? " · ♥" : ""}
             </span>
           </div>
           <div className={`wrapped-pedestal ${cls}`} aria-hidden="true" />

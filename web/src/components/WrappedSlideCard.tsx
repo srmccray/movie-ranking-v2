@@ -214,6 +214,7 @@ export function WrappedSlideCard({
               <h3 className="wrapped-hero-stat">Deep Cuts</h3>
             )}
             <WrappedEraBookends era={report.era_span} />
+            {report.world_passport && <WrappedWorldPassport passport={report.world_passport} />}
           </div>
           <WrappedEraTimeline report={report} />
         </div>
@@ -224,10 +225,6 @@ export function WrappedSlideCard({
         slideId === "duds" ||
         slideId === "hot_takes" ||
         slideId === "crew") && <WrappedExtraChapterSlide slideId={slideId} report={report} />}
-
-      {slideId === "eras" && report.world_passport && (
-        <WrappedWorldPassport passport={report.world_passport} />
-      )}
 
       {slideId === "podium" && (
         <div className="wrapped-showcase-center">
@@ -241,7 +238,7 @@ export function WrappedSlideCard({
     </div>
 
     {isFinalSlide && (
-      <div className="wrapped-share-bar">
+      <div className={`wrapped-share-bar${slideId === "podium" ? " is-podium-share" : ""}`}>
         <button
           type="button"
           className="btn btn-primary"

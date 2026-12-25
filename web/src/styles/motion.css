@@ -43,6 +43,8 @@
 @keyframes wrapped-triptych-fan { from { opacity: 0; transform: var(--fan-start-transform); } to { opacity: 1; transform: var(--fan-end-transform); } }
 @keyframes wrapped-sweep-x { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
 @keyframes wrapped-podium-rise { from { opacity: 0; transform: scaleY(0.92); } to { opacity: 1; transform: none; } }
+@keyframes wrapped-pedestal-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes wrapped-starburst-spin { from { opacity: 0; transform: scale(0.6) rotate(-18deg); } to { opacity: 0.72; transform: scale(1) rotate(0deg); } }
 @keyframes wrapped-star-ignite { from { opacity: 0.25; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 @keyframes wrapped-star-extinguish { from { opacity: 1; transform: scale(1); } to { opacity: 0.3; transform: scale(0.86); } }
 @keyframes wrapped-foil-sheen { from { transform: translateX(-120%); } to { transform: translateX(130%); } }
@@ -181,13 +183,22 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
 .wrapped-vibe-tag { animation: mr-pill-pop 280ms var(--ease-spring) both; animation-delay: calc(220ms + var(--stagger-idx) * 70ms); }
 
 .wrapped-genre-aura-svg { transform-origin: center; animation: mr-radar-bloom 320ms var(--ease-out-ui) 160ms both; }
-.wrapped-era-stack svg { transform-origin: left center; animation: wrapped-sweep-x 320ms var(--ease-out-ui) 180ms both; }
-.wrapped-format-fill { transform-origin: left center; animation: wrapped-sweep-x 320ms var(--ease-out-ui) 200ms both; }
+.wrapped-era-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mr-curve-draw 620ms var(--ease-chart) 180ms forwards; }
+.wrapped-format-row .wrapped-format-fill { transform-origin: left center; animation: wrapped-sweep-x 420ms var(--ease-chart) both; animation-delay: calc(200ms + var(--stagger-idx) * 140ms); }
+.wrapped-passport-fill { animation: wrapped-sweep-x 480ms var(--ease-chart) 200ms both; }
+.wrapped-passport-stamp { animation: mr-pill-pop 280ms var(--ease-spring) both; animation-delay: calc(220ms + var(--stagger-idx) * 90ms); }
 
-.wrapped-podium-col { transform-origin: bottom center; animation: wrapped-podium-rise 320ms var(--ease-out-ui) both; }
-.wrapped-podium-col.is-third { animation-delay: 80ms; }
-.wrapped-podium-col.is-second { animation-delay: 190ms; }
-.wrapped-podium-col.is-first { animation-delay: 340ms; }
+.wrapped-podium-col { transform-origin: bottom center; animation: wrapped-podium-rise 360ms var(--ease-out-ui) both; }
+.wrapped-podium-col.is-third { animation-delay: 220ms; }
+.wrapped-podium-col.is-second { animation-delay: 720ms; }
+.wrapped-podium-col.is-first { animation-delay: 1280ms; }
+.wrapped-pedestal { animation: wrapped-pedestal-grow 420ms var(--ease-chart) both; }
+.wrapped-pedestal.is-third { animation-delay: 220ms; }
+.wrapped-pedestal.is-second { animation-delay: 720ms; }
+.wrapped-pedestal.is-first { animation-delay: 1280ms; }
+.wrapped-podium-starburst { animation: wrapped-starburst-spin 640ms var(--ease-out-ui) 1360ms both; }
+.wrapped-podium-slot.is-first .wrapped-hit-poster-frame::after { animation: wrapped-foil-sheen 650ms var(--ease-chart) 1420ms both; }
+.wrapped-share-bar.is-podium-share { animation: wrapped-reveal 360ms var(--ease-out-ui) 1500ms both; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:not(:disabled):hover,
