@@ -118,3 +118,4 @@
 | `US-0116` | Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config | Accepted | Robin | FEAT-CI-116 | `PRD-0007` |
 | `US-0117` | Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk | Accepted | Robin | FEAT-CI-117 | `PRD-0007` |
 | `US-0118` | Wire the API alarm email through the reusable deploy so alarms reach a subscriber | Accepted | Sam | FEAT-INFRA-118 | `PRD-0008` |
+| `US-0119` | Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff | Accepted | Robin | FEAT-CI-119 | `PRD-0007` |
