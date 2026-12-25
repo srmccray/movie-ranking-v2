@@ -117,4 +117,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0116 (Complete)**: [`0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config`](complete/0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
 - **TASK-0117 (Complete)**: [`0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk`](complete/0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
 - **TASK-0118 (Complete)**: [`0118-wire-api-alarm-email-through-reusable-deploy`](complete/0118-wire-api-alarm-email-through-reusable-deploy.md)
-- **TASK-0119 (Refined)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](refined/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
+- **TASK-0119 (Complete)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)

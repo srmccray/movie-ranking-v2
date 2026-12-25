@@ -1,7 +1,8 @@
 ---
 id: '0119'
 title: "Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff"
-status: Refined
+status: Complete
+prs: ["#179"]
 created: 2026-12-24
 persona: Robin
 target_bc: core
@@ -54,3 +55,6 @@ Scenario: The PR replacement gate checks a real cdk diff
 1. `uv run pytest`, `uv run spec-ops health`, `uv lock --check`, `platform-ci invariants --all`, `supply-chain` and `specops-guard --check-graph` pass.
 2. CI, including `deploy / pr-aws-preflight`, passes on the PR, and the preflight log shows the real diff.
 3. After merge, main Deploy and CI succeed and `platform-ci smoke-check --check-db` passes.
+
+## Outcome
+The reusable `paths-filter` matches only `infra/**`, so a workflow-only pin bump skips the PR diff steps. The second scenario was verified locally with the 6c37191 step against the live stack: a real `Stack MovieRankingV2Stack` section, no differences, `aws-preflight` OK, and the old failure output now gives `cdk-diff-missing` (#179 comment). platform-ci TASK-0026 proposes running the preflight on caller workflow changes.
