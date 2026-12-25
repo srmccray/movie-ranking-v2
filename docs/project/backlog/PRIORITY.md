@@ -132,4 +132,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0131 (Proposed)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0132 (Complete)**: [`0132-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0132-adopt-tagged-first-party-releases-and-auto-merged-p.md)
 - **TASK-0133 (Complete)**: [`0133-document-release-driving-commit-messages-and-automa`](complete/0133-document-release-driving-commit-messages-and-automa.md)
-- **TASK-0134 (Refined)**: [`0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg`](refined/0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg.md)
+- **TASK-0134 (Complete)**: [`0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg`](complete/0134-run-pr-aws-preflight-on-every-pr-and-keep-auto-merg.md)
