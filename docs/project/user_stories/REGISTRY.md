@@ -120,3 +120,14 @@
 | `US-0118` | Wire the API alarm email through the reusable deploy so alarms reach a subscriber | Accepted | Sam | FEAT-INFRA-118 | `PRD-0008` |
 | `US-0119` | Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff | Accepted | Robin | FEAT-CI-119 | `PRD-0007` |
 | `US-0120` | Adopt the platform-ci AGENTS.md block and sync GEMINI.md and the operating manual | Accepted | Robin | FEAT-CI-120 | `PRD-0007` |
+| `US-0121` | Animate Wrapped Viewing Rhythm weekday bars sequentially with synced count reveals | Accepted | Quinn | FEAT-WRAP-121 | `PRD-0012` |
+| `US-0122` | Enlarge Wrapped Genre Aura poster triptych fanout and slow down genre rank-list cascade | Accepted | Quinn | FEAT-WRAP-122 | `PRD-0012` |
+| `US-0123` | Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters | Accepted | Quinn | FEAT-WRAP-123 | `PRD-0012` |
+| `US-0124` | Render AmbientBackdrop across Wrapped page chrome while preserving opaque story stage | Accepted | Quinn | FEAT-WEB-124 | `PRD-0009` |
+| `US-0125` | Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout | Accepted | Quinn | FEAT-WRAP-125 | `PRD-0012` |
+| `US-0126` | Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale | Accepted | Quinn | FEAT-WRAP-126 | `PRD-0012` |
+| `US-0127` | Fix Genre Breakdown bar-track column alignment and Science Fiction radar vertex positioning | Accepted | Quinn | FEAT-ANAL-127 | `PRD-0003` |
+| `US-0128` | Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity | Accepted | Sam | FEAT-ANAL-128 | `PRD-0003` |
+| `US-0129` | Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating | Accepted | Sam | FEAT-ANAL-129 | `PRD-0003` |
+| `US-0130` | Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites | Accepted | Sam | FEAT-ANAL-130 | `PRD-0003` |
+| `US-0131` | Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns | Accepted | Sam | FEAT-ANAL-131 | `PRD-0003` |

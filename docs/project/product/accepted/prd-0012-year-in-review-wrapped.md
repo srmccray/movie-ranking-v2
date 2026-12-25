@@ -51,6 +51,11 @@ component: analytics
 - [`US-0080`: Generalize Analytics and Wrapped shared visual primitives and deduplicate SVG and rAF animation math](../../user_stories/accepted/us-0080-generalize-analytics-and-wrapped-shared-visual-primitives-and-svg-animation-math.md)
 - [`US-0098`: Unblock Wrapped left/right edge-tap navigation on mobile viewports and eliminate 100vw scrollbar horizontal shift](../../user_stories/accepted/us-0098-fix-wrapped-mobile-edge-tap-zone-stacking-and-full-bleed-scrollbar-alignment.md)
 - [`US-0107`: Anchor Wrapped and Analytics card positions with clean opacity fades and data-only motion](../../user_stories/accepted/us-0107-anchor-wrapped-and-analytics-card-positions-with-cross-fade-and-data-only-motion.md)
+- [`US-0121`: Animate Wrapped Viewing Rhythm weekday bars sequentially with synced count reveals](../../user_stories/accepted/us-0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
+- [`US-0122`: Enlarge Wrapped Genre Aura poster triptych fanout and slow down genre rank-list cascade](../../user_stories/accepted/us-0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
+- [`US-0123`: Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters](../../user_stories/accepted/us-0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
+- [`US-0125`: Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout](../../user_stories/accepted/us-0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
+- [`US-0126`: Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale](../../user_stories/accepted/us-0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)
 
 ## Implementing Backlog Tasks
 
@@ -67,3 +72,8 @@ component: analytics
 - [`TASK-0080`: Generalize Analytics & Wrapped UI primitives (<AnalyticsBarRow>, <PosterCalloutButton>, <WrappedMovieSpotlight>) and deduplicate SVG/rAF math](../../backlog/complete/0080-extract-analytics-bar-row-poster-callout-wrapped-spotlights-and-unify-svg-raf-math.md)
 - [`TASK-0098`: Fix Wrapped mobile edge-tap zone z-index stacking and eliminate 100vw scrollbar horizontal shift](../../backlog/complete/0098-fix-wrapped-mobile-edge-tap-zone-z-index-stacking-and-eliminate-100vw-scrollbar-shift.md)
 - [`TASK-0107`: Remove vertical scoot from Wrapped and Analytics entrances in favor of anchored opacity fades](../../backlog/complete/0107-remove-vertical-scoot-from-wrapped-and-analytics-entrances-in-favor-of-anchored-fades.md)
+- [`TASK-0121`: Animate Wrapped Viewing Rhythm weekday bars sequentially with synced count reveals](../../backlog/proposed/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
+- [`TASK-0122`: Enlarge Wrapped Genre Aura poster triptych fanout and slow down genre rank-list cascade](../../backlog/proposed/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
+- [`TASK-0123`: Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters](../../backlog/proposed/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
+- [`TASK-0125`: Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout](../../backlog/proposed/0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
+- [`TASK-0126`: Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale](../../backlog/proposed/0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)

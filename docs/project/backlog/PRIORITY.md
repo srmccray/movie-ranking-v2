@@ -2,6 +2,16 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0121 (Proposed)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](proposed/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
+- **TASK-0122 (Proposed)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](proposed/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
+- **TASK-0123 (Proposed)**: [`0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography`](proposed/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
+- **TASK-0124 (Proposed)**: [`0124-render-ambient-backdrop-across-wrapped-page-chrome`](proposed/0124-render-ambient-backdrop-across-wrapped-page-chrome.md)
+- **TASK-0125 (Proposed)**: [`0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter`](proposed/0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
+- **TASK-0126 (Proposed)**: [`0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale`](proposed/0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)
+- **TASK-0127 (Proposed)**: [`0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels`](proposed/0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels.md)
+- **TASK-0128 (Proposed)**: [`0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity`](proposed/0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity.md)
+- **TASK-0129 (Proposed)**: [`0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating`](proposed/0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
+- **TASK-0130 (Proposed)**: [`0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites`](proposed/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
 - **TASK-0112 (Complete)**: [`0112-add-uniform-api-monitoring-alarms-from-platform-cdk`](complete/0112-add-uniform-api-monitoring-alarms-from-platform-cdk.md)
 - **TASK-0111 (Complete)**: [`0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac`](complete/0111-cut-infra-over-to-sha-pinned-platform-cdk-zero-replac.md)
 - **TASK-0110 (Complete)**: [`0110-migrate-deploy-canary-pages-mutation-and-audit-workflo`](complete/0110-migrate-deploy-canary-pages-mutation-and-audit-workflo.md)
@@ -119,3 +129,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0118 (Complete)**: [`0118-wire-api-alarm-email-through-reusable-deploy`](complete/0118-wire-api-alarm-email-through-reusable-deploy.md)
 - **TASK-0119 (Complete)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
 - **TASK-0120 (Complete)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
+- **TASK-0131 (Proposed)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
