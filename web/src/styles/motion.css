@@ -135,7 +135,11 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
 
 .wrapped-kinetic-enter { animation: wrapped-reveal 260ms ease-out both; }
 .wrapped-poster-wash { animation: wrapped-ken-burns 8s ease-out forwards; }
-.wrapped-story-card[data-story-paused="true"] .wrapped-poster-wash { animation-play-state: paused; }
+.wrapped-story-card[data-story-paused="true"] .wrapped-poster-wash,
+.wrapped-story-card[data-story-paused="true"] .wrapped-wd-fill,
+.wrapped-story-card[data-story-paused="true"] .wrapped-wd-count { animation-play-state: paused; }
+.wrapped-wd-col.is-active .wrapped-wd-fill { transform-origin: bottom center; animation: mr-bar-grow-y 220ms var(--ease-chart) both; animation-delay: calc(140ms + var(--wd-step-idx) * 190ms); }
+.wrapped-wd-col.is-active .wrapped-wd-count { animation: wrapped-reveal 180ms var(--ease-out-ui) both; animation-delay: calc(220ms + var(--wd-step-idx) * 190ms); }
 
 .wrapped-mosaic-tile,
 .wrapped-bookend-card,

@@ -42,26 +42,35 @@ export function WrappedExtraChapterSlide({
   if (slideId === "rhythm" && report.rhythm) {
     const rhy = report.rhythm;
     const maxWd = Math.max(1, ...rhy.weekday_counts);
+    let activeStep = 0;
     return (
       <div className="wrapped-chapter-split">
         <div className="wrapped-chapter-col">
           <span className="wrapped-kicker">Viewing Rhythm</span>
           <h3 className="wrapped-hero-stat">{rhy.signature_weekday} Nights</h3>
           <div className="wrapped-weekday-strip" aria-hidden="true">
-            {rhy.weekday_counts.map((cnt, idx) => (
-              <div key={WEEKDAY_SHORT[idx]} className="wrapped-wd-col">
-                <span className="wrapped-wd-count">{cnt > 0 ? cnt : ""}</span>
-                <div className="wrapped-wd-track">
-                  <div
-                    className="wrapped-wd-fill"
-                    style={{ height: `${cnt > 0 ? Math.max(14, Math.round((cnt / maxWd) * 100)) : 0}%` }}
-                  />
+            {rhy.weekday_counts.map((cnt, idx) => {
+              const isActive = cnt > 0;
+              const stepIdx = isActive ? activeStep++ : 0;
+              return (
+                <div
+                  key={WEEKDAY_SHORT[idx]}
+                  className={`wrapped-wd-col${isActive ? " is-active" : ""}`}
+                  style={isActive ? ({ "--wd-step-idx": stepIdx } as React.CSSProperties) : undefined}
+                >
+                  <span className="wrapped-wd-count">{isActive ? cnt : ""}</span>
+                  <div className="wrapped-wd-track">
+                    <div
+                      className="wrapped-wd-fill"
+                      style={{ height: `${isActive ? Math.max(14, Math.round((cnt / maxWd) * 100)) : 0}%` }}
+                    />
+                  </div>
+                  <span className="muted" style={{ fontSize: "0.75rem" }}>
+                    {WEEKDAY_SHORT[idx]}
+                  </span>
                 </div>
-                <span className="muted" style={{ fontSize: "0.75rem" }}>
-                  {WEEKDAY_SHORT[idx]}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
         <div className="wrapped-era-stack">
