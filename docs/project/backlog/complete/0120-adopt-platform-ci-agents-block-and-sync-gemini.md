@@ -1,7 +1,8 @@
 ---
 id: '0120'
 title: "Adopt the platform-ci AGENTS.md block and sync GEMINI.md and the operating manual"
-status: Refined
+status: Complete
+prs: ["#182"]
 created: 2026-12-24
 persona: Robin
 target_bc: core

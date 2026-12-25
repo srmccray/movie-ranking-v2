@@ -118,4 +118,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0117 (Complete)**: [`0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk`](complete/0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
 - **TASK-0118 (Complete)**: [`0118-wire-api-alarm-email-through-reusable-deploy`](complete/0118-wire-api-alarm-email-through-reusable-deploy.md)
 - **TASK-0119 (Complete)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
-- **TASK-0120 (Refined)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](refined/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
+- **TASK-0120 (Complete)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
