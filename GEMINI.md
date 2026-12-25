@@ -12,7 +12,11 @@ Welcome to **movie-ranking**, governed by **SpecOps** Project Management as Code
 7. **SpecOps Worktree & Live Fleet Telemetry**: Execute engineering tasks in `.worktrees/task-XXXX` (`uv run spec-ops worktree start TASK-XXXX`) and maintain `.specops/worker.json` lifecycle states (`Executing` -> `Running Preflight` -> `Awaiting CI`) for `spec-ops worker --telemetry` and the Lead Console.
 8. **Single-Commit Candidate Backlog Batching**: Submit candidate backlog additions/updates as one single atomic `docs/` commit and PR rather than per-task commits.
 9. **Shared Platform, Upstream-First**: CI gates, hooks, reusable workflows and composite actions come from `srmccray/platform-ci`; CDK constructs come from `srmccray/platform-cdk` (ADR-0027, ADR-0028). Never re-add local copies. Change upstream first, then bump the 40-char SHA in a dedicated PR: one platform-ci SHA everywhere, `platform-ci hooks install --repo .` after each bump, platform-cdk only at SHAs from its `docs/reference/releases.md`, and a 0-replacement `cdk diff`. Write upstream ADRs repo-qualified ("platform-ci ADR-0014"); their numbers collide with ours.
-10. **Never run `platform-ci bootstrap` without `--check`/`--dry-run`**: it overwrites the customized workflow callers and replaces the `CUSTOM INVARIANTS` block in `AGENTS.md`.
+10. **Never run `platform-ci bootstrap --force`**: it overwrites the customized workflow callers, `dependabot.yml` and `Dockerfile`. `--check` and `--dry-run` are always safe; their only expected drift is those customized files. A plain `bootstrap` writes only `AGENTS.md`: it keeps the `CUSTOM INVARIANTS` block and refreshes the upstream-owned `platform-ci:begin/end` rules (never edit those by hand). Mirror any `AGENTS.md` change to `docs/operating-manual.md` and this file.
+11. **Upstream platform-ci Rules (managed in `AGENTS.md` by `bootstrap`)**:
+   - **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.
+   - **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.
+   - **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.
 
 - **Executable BDD Scenarios (ADR-0006)**: Acceptance tests execute Gherkin scenarios via `pytest-bdd` through public frontdoors without mock backdoors.
 - **Domain-Driven Design (ADR-0007)**: Code is segmented into explicit bounded contexts with pure domain models isolated from infrastructure.

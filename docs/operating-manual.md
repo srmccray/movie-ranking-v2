@@ -69,8 +69,15 @@ These security and supply-chain guardrails are non-negotiable across all autonom
    - Service-owned values stay here: names, SSM prefix, domain, alarm email (`vars.ALERT_EMAIL`), `[tool.platform_ci.*]` config, and the service scripts `scripts/{dev,e2e_harness,export_openapi,bootstrap_ssm,register_oidc_client,export_v1_ratings,migrate_v1_to_v2}.py`.
    - Upstream playbooks: platform-ci `docs/how-to/agent-new-project-onboarding.md` and platform-cdk `docs/reference/constructs.md`.
    - **ADR IDs collide across repos.** platform-ci's ADR-0013/0014/0015 (stdlib core, supply-chain pinning, upstream-first) are not this repo's ADR-0013/0014/0015. Always write them repo-qualified ("platform-ci ADR-0014").
-9. **Never Run `platform-ci bootstrap` Without `--check` or `--dry-run`**:
-   - It would overwrite the customized workflow callers and `Dockerfile`, and replace this `CUSTOM INVARIANTS` block with platform-ci's generic text, deleting invariants 4–9.
+9. **Never Run `platform-ci bootstrap --force`**:
+   - `--force` overwrites the customized workflow callers, `dependabot.yml` and `Dockerfile` with platform-ci's generic templates.
+   - `--check` and `--dry-run` are always safe. Their only expected drift is the customized files above.
+   - A plain `bootstrap` (no `--force`) writes only `AGENTS.md`. It keeps invariants 4–9 and refreshes the `platform-ci:begin/end` rules below, which are owned upstream: never edit them by hand. After it changes `AGENTS.md`, mirror the change to `docs/operating-manual.md` and `GEMINI.md`.
+<!-- platform-ci:begin -->
+- **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.
+- **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.
+- **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.
+<!-- platform-ci:end -->
 <!-- END CUSTOM INVARIANTS -->
 
 ---
