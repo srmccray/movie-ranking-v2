@@ -37,3 +37,19 @@ export function wrappedShowcaseCountClass(count: number): string {
   if (count <= 4) return "is-count-md";
   return "is-count-lg";
 }
+
+export function parseHotTakeMetric(
+  metricLabel: string,
+): { userRating: number; tmdbRating: number; delta: number } | null {
+  const m = /You\s+(\d+(?:\.\d+)?)\s*★\s*vs\s*TMDB\s+(\d+(?:\.\d+)?)\s*★\s*\(([+-]?\d+(?:\.\d+)?)\)/i.exec(
+    metricLabel,
+  );
+  if (!m) return null;
+  const userRating = Number(m[1]);
+  const tmdbRating = Number(m[2]);
+  const delta = Number(m[3]);
+  if (!Number.isFinite(userRating) || !Number.isFinite(tmdbRating) || !Number.isFinite(delta)) {
+    return null;
+  }
+  return { userRating, tmdbRating, delta };
+}
