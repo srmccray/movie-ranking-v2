@@ -1,7 +1,9 @@
 ---
 id: '0121'
 title: "Animate Wrapped Viewing Rhythm weekday bars sequentially with synced count reveals"
-status: Refined
+status: Complete
+prs:
+  - "#186"
 created: 2026-12-24
 persona: Quinn
 target_bc: web

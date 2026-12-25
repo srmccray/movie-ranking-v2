@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0121 (Refined)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](refined/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
-- **TASK-0122 (Refined)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](refined/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
-- **TASK-0123 (Refined)**: [`0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography`](refined/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
-- **TASK-0124 (Refined)**: [`0124-render-ambient-backdrop-across-wrapped-page-chrome`](refined/0124-render-ambient-backdrop-across-wrapped-page-chrome.md)
+- **TASK-0121 (Complete)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](complete/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
+- **TASK-0122 (Complete)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](complete/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
+- **TASK-0123 (Complete)**: [`0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography`](complete/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
+- **TASK-0124 (Complete)**: [`0124-render-ambient-backdrop-across-wrapped-page-chrome`](complete/0124-render-ambient-backdrop-across-wrapped-page-chrome.md)
 - **TASK-0125 (Refined)**: [`0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter`](refined/0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
 - **TASK-0126 (Refined)**: [`0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale`](refined/0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)
 - **TASK-0127 (Refined)**: [`0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels`](refined/0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels.md)
