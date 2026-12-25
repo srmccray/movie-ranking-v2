@@ -71,3 +71,4 @@ component: core
 - [`TASK-0119`: Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff](../../backlog/complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
 - [`TASK-0120`: Adopt the platform-ci AGENTS.md block and sync GEMINI.md and the operating manual](../../backlog/complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
 - [`TASK-0132`: Adopt tagged first-party releases and auto-merged pin bumps](../../backlog/complete/0132-adopt-tagged-first-party-releases-and-auto-merged-p.md)
+- [`TASK-0133`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/refined/0133-document-release-driving-commit-messages-and-automa.md)

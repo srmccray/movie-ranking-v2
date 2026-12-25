@@ -131,3 +131,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0120 (Complete)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
 - **TASK-0131 (Proposed)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0132 (Complete)**: [`0132-adopt-tagged-first-party-releases-and-auto-merged-p`](complete/0132-adopt-tagged-first-party-releases-and-auto-merged-p.md)
+- **TASK-0133 (Refined)**: [`0133-document-release-driving-commit-messages-and-automa`](refined/0133-document-release-driving-commit-messages-and-automa.md)
