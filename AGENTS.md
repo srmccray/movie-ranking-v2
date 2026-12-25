@@ -63,9 +63,9 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 7. **Single-Commit Candidate Backlog Batching**:
    - When building out or updating a candidate backlog (`docs/project/backlog/proposed/`, matching `docs/project/user_stories/`, `PRIORITY.md`, `ROADMAP.md`, and PRD links), submit the entire candidate batch in one single atomic `docs/` commit and PR rather than creating separate commits per candidate item.
 8. **Shared Platform, Upstream-First (platform-ci & platform-cdk)**:
-   - CI gates, git hooks, reusable workflows and composite actions come from `srmccray/platform-ci`; CDK constructs come from `srmccray/platform-cdk` (ADR-0027, ADR-0028). Never re-add local copies of their scripts, hook bodies, workflow logic or constructs. Change the upstream repository first, then bump the 40-char SHA here in a dedicated PR.
+   - CI gates, git hooks, reusable workflows and composite actions come from `srmccray/platform-ci`; CDK constructs come from `srmccray/platform-cdk` (ADR-0027, ADR-0028). Never re-add local copies of their scripts, hook bodies, workflow logic or constructs. Change the upstream repository first; its tagged release then arrives here as an automated `platform-pins/<provider>` PR (ADR-0029, below).
    - Keep every `srmccray/platform-ci` reference (`[tool.uv.sources]`, `uv.lock`, workflow `uses:`) on one SHA, and re-run `uv run platform-ci hooks install --repo .` after each bump (`hooks --check` reports drift).
-   - Pin platform-cdk only to SHAs recorded in its `docs/reference/releases.md`. Write the npm spec by hand as `git+https://github.com/srmccray/platform-cdk.git#<sha>` (never `github:`), and attach a `cdk diff` with 0 replacements and 0 deletions for both stacks (`uv run platform-ci aws-preflight --fail-on-replacement`).
+   - Pin platform-cdk only to tagged releases (the bump workflow does this). Keep the npm spec as `git+https://github.com/srmccray/platform-cdk.git#<sha>` (never `github:`); the PR's `pr-aws-preflight` must show 0 replacements and 0 deletions for both stacks (`--fail-on-replacement`).
    - Service-owned values stay here: names, SSM prefix, domain, alarm email (`vars.ALERT_EMAIL`), `[tool.platform_ci.*]` config, and the service scripts `scripts/{dev,e2e_harness,export_openapi,bootstrap_ssm,register_oidc_client,export_v1_ratings,migrate_v1_to_v2}.py`.
    - Upstream playbooks: platform-ci `docs/how-to/agent-new-project-onboarding.md` and platform-cdk `docs/reference/constructs.md`.
    - **ADR IDs collide across repos.** platform-ci's ADR-0013/0014/0015 (stdlib core, supply-chain pinning, upstream-first) are not this repo's ADR-0013/0014/0015. Always write them repo-qualified ("platform-ci ADR-0014").
@@ -78,6 +78,10 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 - **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.
 - **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.
 <!-- platform-ci:end -->
+10. **Automated First-Party Pin Bumps (ADR-0029, platform-ci ADR-0016)**:
+   - `platform-pins/<provider>` PRs from `srmccray-platform-pins[bot]` move `srmccray/*` SHA pins (with `# <tag>` comments) and lockfiles, and pass `specops-guard --verify-pr` without a `SpecOps-Task` trailer (`first_party_owners`). Non-major bumps auto-merge once every required check passes, including `pr-aws-preflight`; a major bump waits for review. Read the provider's release notes and the `cdk diff` before merging it.
+   - Don't hand-edit first-party SHAs or add a task just to bump one. To pin a specific release, run the **Bump first-party pins** workflow (`workflow_dispatch`), or locally `uv run platform-ci bump-pins --repo srmccray/<name> --sha <sha> --tag <tag>` followed by `uv lock` and `npm --prefix <dir> install --package-lock-only --ignore-scripts`.
+   - Third-party dependencies are unchanged: `open-pull-requests-limit: 0`, a `>= 7 day` cooldown, human-reviewed updates.
 <!-- END CUSTOM INVARIANTS -->
 
 ---
