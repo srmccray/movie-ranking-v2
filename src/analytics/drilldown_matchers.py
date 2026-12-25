@@ -32,6 +32,9 @@ _KPI_LABELS = {
     "watches": "Watch Log",
     "watch_time": "Watch Time & Runtimes",
     "avg_rating": "Rating Leaderboard",
+    "rewatches": "Rewatched Films",
+    "streak": "Best Viewing Streak",
+    "favorites": "Favorite Films ♥",
 }
 
 _WEEKDAY_PLURALS = (

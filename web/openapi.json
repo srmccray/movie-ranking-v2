@@ -935,6 +935,25 @@
             "title": "Scope",
             "type": "string"
           },
+          "secondary_items": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DrilldownMovieItemDTO"
+            },
+            "title": "Secondary Items",
+            "type": "array"
+          },
+          "secondary_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Label"
+          },
           "selected_year": {
             "anyOf": [
               {

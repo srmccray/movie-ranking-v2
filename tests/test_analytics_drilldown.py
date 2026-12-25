@@ -78,6 +78,7 @@ async def test_analytics_drilldown_endpoint_scopes_and_owner_isolation(
         ({"kind": "kpi", "value": "watches"}, "Watch Log"),
         ({"kind": "kpi", "value": "watch_time"}, "Watch Time & Runtimes"),
         ({"kind": "kpi", "value": "avg_rating"}, "Rating Leaderboard"),
+        ({"kind": "kpi", "value": "streak"}, "Best Viewing Streak"),
     ]:
         resp = await auth_client.get(
             "/api/v1/analytics/drilldown", params=params, headers=sam_headers

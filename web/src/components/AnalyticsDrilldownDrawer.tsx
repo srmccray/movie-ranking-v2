@@ -121,6 +121,7 @@ export function AnalyticsDrilldownDrawer({
 
   const canOpenInMovies =
     Boolean(onOpenInMovies) &&
+    (activeDrilldown?.items.length ?? 0) > 0 &&
     canDrilldownOpenInMovies(activeDrilldown?.kind, activeDrilldown?.value);
   const isRatingKpi = activeDrilldown?.kind === "kpi" && activeDrilldown.value === "avg_rating";
   const displayedItems =
@@ -209,7 +210,34 @@ export function AnalyticsDrilldownDrawer({
           )}
 
           {displayedItems.length === 0 ? (
-            <p className="muted">No watched films matched in this time scope.</p>
+            (activeDrilldown.secondary_items?.length ?? 0) > 0 ? (
+              <div className="drawer-content">
+                <h4 className="section-title">
+                  {activeDrilldown.secondary_label ?? "Suggested Films"}
+                </h4>
+                <div className="calibration-grid">
+                  {activeDrilldown.secondary_items!.map((item) => (
+                    <PosterCalloutButton
+                      key={item.movie_id}
+                      posterUrl={item.poster_url}
+                      posterTitle={item.title}
+                      title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
+                      meta={`${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`}
+                      subMeta={item.detail_meta ?? undefined}
+                      ariaLabel={`Inspect ${item.title}`}
+                      onClick={(el) => {
+                        savedScrollTopRef.current = panelRef.current?.scrollTop ?? 0;
+                        lastMovieTriggerRef.current = el;
+                        setNavDirection("push");
+                        void inspectMovie(item.movie_id, el);
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="muted">No watched films matched in this time scope.</p>
+            )
           ) : (
             <div className="calibration-grid">
               {displayedItems.map((item) => (

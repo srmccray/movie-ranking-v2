@@ -183,6 +183,7 @@ describe("Overlay Portals, Exit Choreography, Accordions & Focus Trapping (US-00
             unique_movies: 1,
             average_rating: 5,
             summary_kpis: [],
+            secondary_items: [],
             items: [
               {
                 movie_id: "m1",
