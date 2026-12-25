@@ -1,7 +1,7 @@
 ---
 id: '0127'
 title: "Fix Genre Breakdown bar-track column alignment and Science Fiction radar vertex positioning"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Quinn
 target_bc: web

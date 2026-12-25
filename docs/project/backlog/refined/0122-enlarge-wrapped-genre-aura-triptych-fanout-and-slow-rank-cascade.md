@@ -1,7 +1,7 @@
 ---
 id: '0122'
 title: "Enlarge Wrapped Genre Aura poster triptych fanout and slow down genre rank-list cascade"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Quinn
 target_bc: web
