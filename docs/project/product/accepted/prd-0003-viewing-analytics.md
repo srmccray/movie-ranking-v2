@@ -80,4 +80,4 @@ component: analytics
 - [`TASK-0128`: Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity](../../backlog/complete/0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity.md)
 - [`TASK-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../backlog/complete/0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
 - [`TASK-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../backlog/complete/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
-- [`TASK-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../backlog/refined/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
+- [`TASK-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../backlog/complete/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
