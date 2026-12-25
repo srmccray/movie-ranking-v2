@@ -115,7 +115,7 @@
 ## Milestone 20 (Complete — PRs #178–#180): platform-ci 6c37191 Pin Bump (`PRD-0007`, `US-0119`, `TASK-0119`)
 - **Real PR cdk diff (`TASK-0119`)**: Pin platform-ci to `6c37191` (upstream TASK-0023–TASK-0025) so `pr-aws-preflight` diffs from `infra/` and rejects empty diffs, and `worktree finish` passes the pre-commit graph check.
 
-## Milestone 21 (Refined): Adopt platform-ci Agent Rules (`PRD-0007`, `US-0120`, `TASK-0120`)
+## Milestone 21 (Complete — PRs #181–#183): Adopt platform-ci Agent Rules (`PRD-0007`, `US-0120`, `TASK-0120`)
 - **Managed AGENTS.md block (`TASK-0120`)**: Adopt the `platform-ci:begin/end` rules (platform-ci ADR-0013/0014/0015) exactly as `bootstrap` generates them, correct the bootstrap invariant, and sync GEMINI.md and `docs/operating-manual.md`.
 
 ## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
