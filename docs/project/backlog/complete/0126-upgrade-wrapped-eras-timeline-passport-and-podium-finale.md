@@ -1,7 +1,9 @@
 ---
 id: '0126'
 title: "Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale"
-status: Refined
+status: Complete
+prs:
+  - "#192"
 created: 2026-12-24
 persona: Quinn
 target_bc: web

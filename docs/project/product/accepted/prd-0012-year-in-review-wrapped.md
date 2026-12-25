@@ -75,5 +75,5 @@ component: analytics
 - [`TASK-0121`: Animate Wrapped Viewing Rhythm weekday bars sequentially with synced count reveals](../../backlog/complete/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
 - [`TASK-0122`: Enlarge Wrapped Genre Aura poster triptych fanout and slow down genre rank-list cascade](../../backlog/complete/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
 - [`TASK-0123`: Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters](../../backlog/complete/0123-add-wrapped-hits-duds-and-contrarian-showcase-choreography.md)
-- [`TASK-0125`: Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout](../../backlog/refined/0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
-- [`TASK-0126`: Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale](../../backlog/refined/0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)
+- [`TASK-0125`: Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout](../../backlog/complete/0125-add-wrapped-credits-marquee-fanfare-and-crew-split-meter.md)
+- [`TASK-0126`: Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale](../../backlog/complete/0126-upgrade-wrapped-eras-timeline-passport-and-podium-finale.md)
