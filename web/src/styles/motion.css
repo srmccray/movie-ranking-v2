@@ -43,6 +43,12 @@
 @keyframes wrapped-triptych-fan { from { opacity: 0; transform: var(--fan-start-transform); } to { opacity: 1; transform: var(--fan-end-transform); } }
 @keyframes wrapped-sweep-x { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
 @keyframes wrapped-podium-rise { from { opacity: 0; transform: scaleY(0.92); } to { opacity: 1; transform: none; } }
+@keyframes wrapped-star-ignite { from { opacity: 0.25; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes wrapped-star-extinguish { from { opacity: 1; transform: scale(1); } to { opacity: 0.3; transform: scale(0.86); } }
+@keyframes wrapped-foil-sheen { from { transform: translateX(-120%); } to { transform: translateX(130%); } }
+@keyframes wrapped-dud-drain { from { filter: saturate(1.1); opacity: 0; } to { filter: saturate(0.28) sepia(0.25) hue-rotate(-28deg); opacity: 0.92; } }
+@keyframes wrapped-stamp-slam { from { opacity: 0; transform: scale(1.45) rotate(-8deg); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+@keyframes wrapped-mote-float { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.35; } 50% { transform: translate3d(8px, -16px, 0); opacity: 0.7; } }
 @keyframes mr-aura-drift-a { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 100% { transform: translate3d(4%, 3%, 0) scale(1.08); } }
 @keyframes mr-aura-drift-b { 0% { transform: translate3d(3%, 2%, 0) scale(1.05); } 100% { transform: translate3d(-4%, -3%, 0) scale(0.97); } }
 @keyframes mr-ambient-ken-burns { 0% { transform: scale(1.02) translate3d(-1.5%, -1%, 0); } 100% { transform: scale(1.1) translate3d(1.5%, 1%, 0); } }
@@ -138,7 +144,19 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
 .wrapped-poster-wash { animation: wrapped-ken-burns 8s ease-out forwards; }
 .wrapped-story-card[data-story-paused="true"] .wrapped-poster-wash,
 .wrapped-story-card[data-story-paused="true"] .wrapped-wd-fill,
-.wrapped-story-card[data-story-paused="true"] .wrapped-wd-count { animation-play-state: paused; }
+.wrapped-story-card[data-story-paused="true"] .wrapped-wd-count,
+.wrapped-story-card[data-story-paused="true"] .wrapped-mote { animation-play-state: paused; }
+.wrapped-star-pip.is-lit { animation: wrapped-star-ignite 260ms var(--ease-spring) both; animation-delay: calc(80ms + var(--stagger-idx) * 110ms); }
+.wrapped-star-pip.is-extinguished { animation: wrapped-star-extinguish 280ms var(--ease-out-ui) both; animation-delay: calc(120ms + (4 - var(--stagger-idx)) * 120ms); }
+.wrapped-poster-grid-item.is-hit { animation: wrapped-stagger-rise 320ms var(--ease-out-ui) both; animation-delay: calc(160ms + var(--stagger-idx) * 120ms); }
+.wrapped-poster-grid-item.is-hit .wrapped-hit-poster-frame::after { animation: wrapped-foil-sheen 650ms var(--ease-chart) both; animation-delay: calc(320ms + var(--stagger-idx) * 120ms); }
+.wrapped-mote { animation: wrapped-mote-float 6s ease-in-out infinite; animation-delay: calc(var(--stagger-idx) * 400ms); }
+.wrapped-poster-grid-item.is-dud { animation: wrapped-dud-drain 520ms var(--ease-out-ui) both; animation-delay: calc(160ms + var(--stagger-idx) * 130ms); }
+.wrapped-rough-stamp { animation: wrapped-stamp-slam 340ms var(--ease-spring) 280ms both; }
+.wrapped-versus-slot.is-champion { animation: wrapped-stagger-rise 360ms var(--ease-out-ui) 140ms both; }
+.wrapped-vs-medallion { animation: mr-pop-in 340ms var(--ease-spring) 320ms both; }
+.wrapped-versus-slot.is-hot-take { animation: wrapped-stagger-rise 360ms var(--ease-out-ui) 420ms both; }
+.wrapped-ht-fill { transform-origin: left center; animation: wrapped-sweep-x 460ms var(--ease-chart) 520ms both; }
 .wrapped-wd-col.is-active .wrapped-wd-fill { transform-origin: bottom center; animation: mr-bar-grow-y 220ms var(--ease-chart) both; animation-delay: calc(140ms + var(--wd-step-idx) * 190ms); }
 .wrapped-wd-col.is-active .wrapped-wd-count { animation: wrapped-reveal 180ms var(--ease-out-ui) both; animation-delay: calc(220ms + var(--wd-step-idx) * 190ms); }
 

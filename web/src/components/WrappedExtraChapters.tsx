@@ -1,6 +1,6 @@
 import type { WrappedResponse } from "../api/client";
-import { wrappedShowcaseCountClass } from "../utils/wrappedHelpers";
 import { PosterArtwork } from "./PosterArtwork";
+import { DudsShowcase, HitsShowcase, HotTakesShowcase } from "./WrappedShowcaseChapters";
 import { WrappedMovieSpotlight } from "./WrappedStageVisuals";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -102,89 +102,15 @@ export function WrappedExtraChapterSlide({
   }
 
   if (slideId === "hits" && report.hits) {
-    const hits = report.hits;
-    const countCls = wrappedShowcaseCountClass(hits.movies.length);
-    return (
-      <div className="wrapped-showcase-center">
-        <div className="wrapped-showcase-head">
-          <span className="wrapped-kicker">Pure Gold</span>
-          <h3 className="wrapped-hero-stat">{hits.five_star_count} Five-Star Hits</h3>
-          <p className="wrapped-lead">
-            {hits.hit_rate_pct.toFixed(1)}% of your watches earned a perfect 5 ★ rating.
-          </p>
-        </div>
-        <div className={`wrapped-showcase-posters ${countCls}`} aria-hidden="true">
-          {hits.movies.map((m) => (
-            <div key={m.movie_id} className="wrapped-poster-grid-item">
-              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="md" />
-              <span className="wrapped-poster-caption">{m.title}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <HitsShowcase hits={report.hits} />;
   }
 
   if (slideId === "duds" && report.duds) {
-    const duds = report.duds;
-    const countCls = wrappedShowcaseCountClass(duds.movies.length);
-    return (
-      <div className="wrapped-showcase-center">
-        <div className="wrapped-showcase-head">
-          <span className="wrapped-kicker">Rough Cuts</span>
-          <h3 className="wrapped-hero-stat">{duds.title}</h3>
-          <p className="wrapped-lead">
-            {duds.count} {duds.count === 1 ? "film" : "films"} ({duds.wasted_hours.toFixed(1)}h) ·{" "}
-            {duds.one_and_done_count} marked One &amp; Done.
-          </p>
-        </div>
-        <div className={`wrapped-showcase-posters ${countCls}`} aria-hidden="true">
-          {duds.movies.map((m) => (
-            <div key={m.movie_id} className="wrapped-poster-grid-item">
-              <PosterArtwork posterUrl={m.poster_url} title={m.title} size="md" />
-              <span className="wrapped-poster-caption">{m.title}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <DudsShowcase duds={report.duds} />;
   }
 
   if (slideId === "hot_takes" && report.hot_takes) {
-    const ht = report.hot_takes;
-    const sign = ht.mean_delta > 0 ? "+" : "";
-    return (
-      <div className="wrapped-showcase-center">
-        <div className="wrapped-showcase-head">
-          <span className="wrapped-kicker">Critic Calibration</span>
-          <h3 className="wrapped-hero-stat">{ht.persona_title}</h3>
-          <p className="wrapped-lead">
-            Average delta {sign}
-            {ht.mean_delta.toFixed(2)} ★ vs TMDB across {ht.compared_count} films.
-          </p>
-        </div>
-        <div className="wrapped-versus-grid">
-          {ht.underrated_gem && (
-            <WrappedMovieSpotlight
-              variant="versus"
-              tag="Biggest Champion"
-              title={ht.underrated_gem.title}
-              meta={ht.underrated_gem.metric_label}
-              posterUrl={ht.underrated_gem.poster_url}
-            />
-          )}
-          {ht.hot_take && (
-            <WrappedMovieSpotlight
-              variant="versus"
-              tag="Toughest Hot Take"
-              title={ht.hot_take.title}
-              meta={ht.hot_take.metric_label}
-              posterUrl={ht.hot_take.poster_url}
-            />
-          )}
-        </div>
-      </div>
-    );
+    return <HotTakesShowcase ht={report.hot_takes} />;
   }
 
   if (slideId === "crew" && report.crew) {
