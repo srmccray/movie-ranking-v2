@@ -49,6 +49,7 @@ component: core
 - [`US-0116`: Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config](../../user_stories/accepted/us-0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
 - [`US-0117`: Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk](../../user_stories/accepted/us-0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
 - [`US-0119`: Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff](../../user_stories/accepted/us-0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
+- [`US-0120`: Adopt the platform-ci AGENTS.md block and sync GEMINI.md and the operating manual](../../user_stories/accepted/us-0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
 
 ## Implementing Backlog Tasks
 
@@ -68,3 +69,4 @@ component: core
 - [`TASK-0116`: Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config](../../backlog/complete/0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)
 - [`TASK-0117`: Sync AGENTS.md, GEMINI.md, and .agents skills with platform-ci and platform-cdk](../../backlog/complete/0117-sync-agent-rules-and-skills-with-platform-ci-and-platform-cdk.md)
 - [`TASK-0119`: Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff](../../backlog/complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
+- [`TASK-0120`: Adopt the platform-ci AGENTS.md block and sync GEMINI.md and the operating manual](../../backlog/refined/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
