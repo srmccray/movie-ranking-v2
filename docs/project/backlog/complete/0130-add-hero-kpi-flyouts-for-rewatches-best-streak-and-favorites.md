@@ -1,7 +1,8 @@
 ---
 id: '0130'
 title: "Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites"
-status: Refined
+status: Complete
+prs: ["#198"]
 created: 2026-12-24
 persona: Sam
 target_bc: analytics

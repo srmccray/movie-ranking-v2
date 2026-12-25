@@ -78,6 +78,6 @@ component: analytics
 - [`TASK-0106`: Fix GenreRadarChart label active transform jump and scope global button press scaling](../../backlog/complete/0106-fix-genre-radar-label-active-transform-jump-and-scope-button-press-scaling.md)
 - [`TASK-0127`: Fix Genre Breakdown bar-track column alignment and Science Fiction radar vertex positioning](../../backlog/complete/0127-fix-genre-breakdown-bar-alignment-and-radar-vertex-labels.md)
 - [`TASK-0128`: Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity](../../backlog/complete/0128-add-interactive-with-crew-drilldown-flyout-and-pill-parity.md)
-- [`TASK-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../backlog/refined/0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
-- [`TASK-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../backlog/refined/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
+- [`TASK-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../backlog/complete/0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
+- [`TASK-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../backlog/complete/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
 - [`TASK-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../backlog/proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)

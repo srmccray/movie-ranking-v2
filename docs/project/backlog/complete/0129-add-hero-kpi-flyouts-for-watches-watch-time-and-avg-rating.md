@@ -1,7 +1,8 @@
 ---
 id: '0129'
 title: "Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating"
-status: Refined
+status: Complete
+prs: ["#197"]
 created: 2026-12-24
 persona: Sam
 target_bc: analytics
