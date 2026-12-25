@@ -130,3 +130,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0119 (Complete)**: [`0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff`](complete/0119-bump-platform-ci-to-6c37191-for-real-pr-cdk-diff.md)
 - **TASK-0120 (Complete)**: [`0120-adopt-platform-ci-agents-block-and-sync-gemini`](complete/0120-adopt-platform-ci-agents-block-and-sync-gemini.md)
 - **TASK-0131 (Proposed)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](proposed/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
+- **TASK-0132 (Refined)**: [`0132-adopt-tagged-first-party-releases-and-auto-merged-p`](refined/0132-adopt-tagged-first-party-releases-and-auto-merged-p.md)
