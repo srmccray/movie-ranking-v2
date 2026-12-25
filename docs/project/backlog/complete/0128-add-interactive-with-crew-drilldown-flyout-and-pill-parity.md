@@ -1,7 +1,9 @@
 ---
 id: '0128'
 title: "Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity"
-status: Refined
+status: Complete
+prs:
+  - "#195"
 created: 2026-12-24
 persona: Sam
 target_bc: analytics
