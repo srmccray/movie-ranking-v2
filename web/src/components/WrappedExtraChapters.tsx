@@ -1,5 +1,7 @@
 import type { WrappedResponse } from "../api/client";
+import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { PosterArtwork } from "./PosterArtwork";
+import { WrappedDirectorPosterStack } from "./WrappedChapterPosters";
 import { DudsShowcase, HitsShowcase, HotTakesShowcase } from "./WrappedShowcaseChapters";
 import { WrappedMovieSpotlight } from "./WrappedStageVisuals";
 
@@ -27,6 +29,84 @@ export function WrappedWorldPassport({
             {lang.language.toUpperCase()} · {lang.share_pct.toFixed(0)}%
           </span>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function CrewChapterSlide({ crew }: { crew: NonNullable<WrappedResponse["crew"]> }) {
+  const animated = useAnimatedNumbers({ crewPct: crew.crew_pct, soloPct: crew.solo_pct }, 480);
+  const hasCompanions = crew.companions.length > 0;
+  const header = (
+    <>
+      <span className="wrapped-kicker">Movie Crew &amp; Tags</span>
+      <h3 className="wrapped-hero-stat">
+        {crew.top_companion ? crew.top_companion.name : "Signature Vibes"}
+      </h3>
+      <div className="wrapped-crew-meter" aria-label={`${crew.crew_pct.toFixed(0)}% with crew, ${crew.solo_pct.toFixed(0)}% solo`}>
+        <div className="wrapped-crew-meter-labels">
+          <span>{animated.crewPct.toFixed(0)}% with crew</span>
+          <span>{animated.soloPct.toFixed(0)}% solo</span>
+        </div>
+        <div className="wrapped-crew-track" aria-hidden="true">
+          <div className="wrapped-crew-bar is-crew" style={{ width: `${crew.crew_pct}%` }} />
+          <div className="wrapped-crew-bar is-solo" style={{ width: `${crew.solo_pct}%` }} />
+        </div>
+      </div>
+      {crew.top_companion && (
+        <div className="wrapped-copilot-card">
+          <div className="wrapped-bookend-meta">
+            <span className="wrapped-bookend-tag">Top Co-Pilot</span>
+            <strong>{crew.top_companion.name}</strong>
+            <span className="muted">
+              {crew.top_companion.watch_count}x · {crew.top_companion.average_rating.toFixed(1)} ★
+            </span>
+          </div>
+          <WrappedDirectorPosterStack movies={crew.top_companion.sample_movies} rowIndex={0} />
+        </div>
+      )}
+      {crew.top_tags.length > 0 && (
+        <div className="header-actions" style={!hasCompanions ? { justifyContent: "center" } : undefined}>
+          {crew.top_tags.map((t, idx) => (
+            <span
+              key={t.tag}
+              className={`badge wrapped-vibe-tag${idx < 2 ? " is-top-tag" : ""}`}
+              style={{ "--stagger-idx": idx } as React.CSSProperties}
+            >
+              #{t.tag} ({t.watch_count})
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  );
+
+  if (!hasCompanions) {
+    return <div className="wrapped-showcase-center">{header}</div>;
+  }
+
+  return (
+    <div className="wrapped-chapter-split">
+      <div className="wrapped-chapter-col">{header}</div>
+      <div className="wrapped-cast-grid">
+        {crew.companions.map((c, idx) => {
+          const sample = c.sample_movies[0];
+          return (
+            <div
+              key={c.name}
+              className={`wrapped-cast-card${idx === 0 ? " is-top-billed" : ""}`}
+              style={{ "--stagger-idx": idx } as React.CSSProperties}
+            >
+              {sample && <PosterArtwork posterUrl={sample.poster_url} title={sample.title} size="sm" />}
+              <div className="wrapped-bookend-meta">
+                <strong>{c.name}</strong>
+                <span className="muted">
+                  {c.watch_count}x · {c.average_rating.toFixed(1)} ★
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -114,49 +194,7 @@ export function WrappedExtraChapterSlide({
   }
 
   if (slideId === "crew" && report.crew) {
-    const crew = report.crew;
-    return (
-      <div className="wrapped-chapter-split">
-        <div className="wrapped-chapter-col">
-          <span className="wrapped-kicker">Movie Crew &amp; Tags</span>
-          <h3 className="wrapped-hero-stat">
-            {crew.top_companion ? crew.top_companion.name : "Signature Vibes"}
-          </h3>
-          <p className="wrapped-lead">
-            {crew.crew_pct.toFixed(0)}% with crew · {crew.solo_pct.toFixed(0)}% solo
-          </p>
-          {crew.top_tags.length > 0 && (
-            <div className="header-actions">
-              {crew.top_tags.map((t) => (
-                <span key={t.tag} className="badge">
-                  #{t.tag} ({t.watch_count})
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-        {crew.companions.length > 0 && (
-          <div className="wrapped-cast-grid">
-            {crew.companions.map((c) => {
-              const sample = c.sample_movies[0];
-              return (
-                <div key={c.name} className="wrapped-cast-card">
-                  {sample && (
-                    <PosterArtwork posterUrl={sample.poster_url} title={sample.title} size="sm" />
-                  )}
-                  <div className="wrapped-bookend-meta">
-                    <strong>{c.name}</strong>
-                    <span className="muted">
-                      {c.watch_count}x · {c.average_rating.toFixed(1)} ★
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
+    return <CrewChapterSlide crew={report.crew} />;
   }
 
   return null;
