@@ -1,20 +1,21 @@
 ---
 id: '0163'
-title: "Sync platform-ci AGENTS rules and revalidate unhashed public static assets"
-status: Refined
-created: 2026-12-28
-persona: Robin
-target_bc: core
+title: Sync platform-ci AGENTS rules and revalidate unhashed public static assets
+status: Complete
 dependencies:
-  - TASK-0162
+- TASK-0162
 governing_adrs:
-  - ADR-0001
-  - ADR-0027
-  - ADR-0029
+- ADR-0001
+- ADR-0027
+- ADR-0029
 governing_prds:
-  - PRD-0017
+- PRD-0017
 governing_stories:
-  - US-0163
+- US-0163
+target_bc: core
+persona: Robin
+prs:
+- '#277'
 ---
 
 # TASK-0163: Sync platform-ci AGENTS rules and revalidate unhashed public static assets
