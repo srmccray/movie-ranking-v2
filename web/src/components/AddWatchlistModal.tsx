@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../api/client";
 import { todayDateInput } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
@@ -53,14 +53,26 @@ export function AddWatchlistModal({
   const [error, setError] = useState<string | null>(null);
   const vocab = useLibraryVocabulary(isOpen);
 
-  useEffect(() => {
-    if (!isOpen || !movie) return;
-    setRecommendedDate(movie.initialRecommendedAt || todayDateInput());
-    setRecommendedByText(movie.initialRecommendedByText);
-    setTagsText(movie.initialTagsText);
-    setNotes(movie.initialNotes);
-    setError(null);
-  }, [isOpen, movie]);
+  const syncKey =
+    isOpen && movie
+      ? `${movie.tmdb_id}|${movie.initialRecommendedAt}|${movie.initialRecommendedByText}|${movie.initialTagsText}|${movie.initialNotes}`
+      : "";
+  const [prevSyncKey, setPrevSyncKey] = useState("");
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
+    if (isOpen && movie) {
+      setRecommendedDate(movie.initialRecommendedAt || todayDateInput());
+      setRecommendedByText(movie.initialRecommendedByText);
+      setTagsText(movie.initialTagsText);
+      setNotes(movie.initialNotes);
+      setError(null);
+    } else {
+      setRecommendedByText("");
+      setTagsText("");
+      setNotes("");
+      setError(null);
+    }
+  }
 
   if (!activeMovie) return null;
 
@@ -126,7 +138,11 @@ export function AddWatchlistModal({
         </div>
       )}
     >
-      <form onSubmit={(e) => void handleSubmit(e)} className="inline-selected-form log-watch-form">
+      <form
+        key={syncKey || "closed"}
+        onSubmit={(e) => void handleSubmit(e)}
+        className="inline-selected-form log-watch-form"
+      >
         <div className="log-watch-body">
           {error && (
             <div className="error-banner" role="alert">

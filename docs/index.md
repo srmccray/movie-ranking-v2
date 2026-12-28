@@ -7,6 +7,7 @@ Welcome to **Movie Ranking v2**, structured using the [Diataxis](https://diataxi
 
 ## How-To Guides (Task-Oriented)
 - [Bootstrap & SpecOps Workflow](how-to/bootstrap-project.md)
+- [Curate Watchlist Recommendations & Top Recommenders](how-to/curate-watchlist-recommendations.md)
 - [Migrate v1 Neon Ratings](how-to/migrate-v1-ratings.md)
 - [Deploy Serverless Stack via AWS CDK](how-to/deploy-aws-cdk.md)
 
