@@ -115,12 +115,12 @@ export function ActivityHeatmap({
       </div>
 
       <div className="heatmap-scroll">
-        <div className="heatmap-months" style={{ width: weeks.length * 14 }}>
+        <div className="heatmap-months" style={{ width: `calc(32px + ${weeks.length} * var(--heatmap-step))` }}>
           {monthLabels.map((lbl, idx) => (
             <span
               key={`${lbl.month}-${idx}`}
               className="heatmap-month-label"
-              style={{ left: 32 + lbl.weekIndex * 14 }}
+              style={{ left: `calc(32px + ${lbl.weekIndex} * var(--heatmap-step))` }}
             >
               {lbl.month}
             </span>

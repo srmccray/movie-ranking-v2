@@ -17,7 +17,7 @@ The **Watchlist** tab tracks unseen movie recommendations alongside who recommen
 ## 2. Filter, Pick a Watch & Bulk Edit
 - Use the status chips (**`Unwatched`**, **`Watched`**, **`All`**) or click **`Filters`** to narrow by genre, recommender, or tag.
 - Click **`Pick a Watch`** to randomly select an unwatched recommendation matching your active filters.
-- Switch between **Detailed Feed**, **Compact List** (for inline editing and multi-select bulk recommender/tag enrichment or removal via `PATCH /api/v1/library/watchlist/bulk`), and **Poster Wall**.
+- Switch between **Feed**, **List** (for inline editing and multi-select bulk recommender/tag enrichment or removal via `PATCH /api/v1/library/watchlist/bulk`), and **Poster**.
 
 ## 3. Automatic Watched Sync & Tag Carry-Over
 When you log your first watch for a Watchlist movie (from **Movies**, the **Watchlist** card **`+ Log Watch`** button, or **`MovieDetailDrawer`**):

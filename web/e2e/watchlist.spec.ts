@@ -105,13 +105,13 @@ test("Watchlist lifecycle: add/merge recommender, filter/pick, 3 view modes, aut
   await expectAccessible(page, "watchlist inline details open");
   await watchlistSection.getByRole("button", { name: "Close details" }).first().click();
 
-  await watchlistSection.getByRole("button", { name: "Compact List" }).click();
+  await watchlistSection.getByRole("button", { name: "List", exact: true }).click();
   const compactList = watchlistSection.getByRole("list", { name: "Compact watchlist" });
   await expect(compactList).toBeVisible();
   await expect(compactList.locator("article.compact-watch-row.card")).toHaveCount(2);
   await expectAccessible(page, "watchlist compact list");
 
-  await watchlistSection.getByRole("button", { name: "Poster Wall" }).click();
+  await watchlistSection.getByRole("button", { name: "Poster", exact: true }).click();
   const wall = watchlistSection.getByLabel("Watchlist poster wall");
   await expect(wall).toBeVisible();
   await expect(wall.getByText("On Watchlist")).toHaveCount(0);

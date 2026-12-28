@@ -157,7 +157,7 @@ export function WatchlistToolbar({
             aria-pressed={viewMode === "feed"}
             onClick={() => onViewModeChange("feed")}
           >
-            Detailed Feed
+            Feed
           </button>
           <button
             type="button"
@@ -165,7 +165,7 @@ export function WatchlistToolbar({
             aria-pressed={viewMode === "list"}
             onClick={() => onViewModeChange("list")}
           >
-            Compact List
+            List
           </button>
           <button
             type="button"
@@ -173,7 +173,7 @@ export function WatchlistToolbar({
             aria-pressed={viewMode === "wall"}
             onClick={() => onViewModeChange("wall")}
           >
-            Poster Wall
+            Poster
           </button>
         </div>
 

@@ -147,11 +147,18 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   await page.getByRole("button", { name: /Clear filters/i }).click();
   await expectAccessible(page, "library with favorite toggle");
 
-  // 4f. View mode toggle (Poster Wall <-> Detailed Feed) & mobile thumb-zone BottomNav
-  await page.getByRole("button", { name: "Poster Wall" }).click();
+  // 4f. Desktop single-row toolbar alignment + View mode toggle (Poster <-> Feed) & mobile BottomNav
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const libHeadingBox = await page.locator(".section-header .section-title").first().boundingBox();
+  const libSortBox = await page.getByLabel("Sort by").boundingBox();
+  expect(libHeadingBox).not.toBeNull();
+  expect(libSortBox).not.toBeNull();
+  expect(Math.abs(libHeadingBox!.y - libSortBox!.y)).toBeLessThan(24);
+
+  await page.getByRole("button", { name: "Poster", exact: true }).click();
   await expect(page.locator(".poster-wall-grid")).toBeVisible();
   await expectAccessible(page, "poster wall view mode");
-  await page.getByRole("button", { name: "Detailed Feed" }).click();
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const bottomNav = page.getByRole("navigation", { name: /Mobile navigation/i });

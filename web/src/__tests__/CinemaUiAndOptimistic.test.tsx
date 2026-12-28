@@ -86,12 +86,14 @@ describe("Responsive Cinema UI, View Modes & Optimistic Updates (US-0031)", () =
     await waitFor(() => expect(favBtn).toHaveAttribute("aria-pressed", "true"));
     expect(listWatchCalls).toBe(1);
 
-    // Switch to Poster Wall and back to Detailed Feed
-    await user.click(screen.getByRole("button", { name: "Poster Wall" }));
+    // Verify concise view-mode toggle labels and switch Poster <-> Feed
+    const viewGroup = screen.getByRole("group", { name: "Library view mode" });
+    expect(viewGroup).toHaveTextContent(/Feed.*List.*Poster.*Rank/);
+    await user.click(screen.getByRole("button", { name: "Poster" }));
     expect(
       screen.getByRole("button", { name: /Inspect details for Dune: Part Two/i }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Detailed Feed" }));
+    await user.click(screen.getByRole("button", { name: "Feed" }));
 
     // Failed PATCH rolls back optimistic state and renders alert
     shouldFailPatch = true;

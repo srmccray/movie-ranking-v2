@@ -157,8 +157,8 @@ describe("Watchlist Compact List, Bulk Bar, Poster Wall & MovieDetailDrawer Prov
       />,
     );
 
-    // Switch to Compact List -> horizontal rows matching Movies CompactWatchRow
-    await user.click(screen.getByRole("button", { name: "Compact List" }));
+    // Switch to List -> horizontal rows matching Movies CompactWatchRow
+    await user.click(screen.getByRole("button", { name: "List" }));
     const compactList = screen.getByRole("list", { name: "Compact watchlist" });
     expect(compactList).toHaveClass("compact-watch-list");
     expect(within(compactList).getByText("Dune: Part Two")).toBeInTheDocument();
@@ -199,8 +199,8 @@ describe("Watchlist Compact List, Bulk Bar, Poster Wall & MovieDetailDrawer Prov
       }),
     );
 
-    // Switch to Poster Wall: clean unwatched posters (no On Watchlist overlay) and rating pill on watched
-    await user.click(screen.getByRole("button", { name: "Poster Wall" }));
+    // Switch to Poster: clean unwatched posters (no On Watchlist overlay) and rating pill on watched
+    await user.click(screen.getByRole("button", { name: "Poster" }));
     const wall = screen.getByLabelText("Watchlist poster wall");
     expect(within(wall).queryByText("On Watchlist")).not.toBeInTheDocument();
     expect(within(wall).getByText("9 ★")).toBeInTheDocument();
