@@ -26,6 +26,7 @@ from library.queries import (
     query_recommended_by_map,
     query_watch_events,
 )
+from library.ranking_router import build_ranking_router
 from library.repository import (
     add_watch_to_library,
     delete_watch_from_library,
@@ -62,6 +63,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
     router.include_router(build_movie_detail_router(current_owner_dep))
     router.include_router(build_watchlist_router(current_owner_dep))
     router.include_router(build_export_router(current_owner_dep))
+    router.include_router(build_ranking_router(current_owner_dep))
     router.include_router(build_vocabulary_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)

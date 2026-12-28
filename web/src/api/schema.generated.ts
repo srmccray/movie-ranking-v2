@@ -208,6 +208,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/rankings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rankings */
+        get: operations["get_rankings_api_v1_library_rankings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/rankings/duels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Duel */
+        post: operations["record_duel_api_v1_library_rankings_duels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/rankings/next-duel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Next Duel */
+        get: operations["get_next_duel_api_v1_library_rankings_next_duel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/rankings/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seed Rankings */
+        post: operations["seed_rankings_api_v1_library_rankings_seed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/rankings/{movie_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Reorder Ranking */
+        patch: operations["reorder_ranking_api_v1_library_rankings__movie_id__patch"];
+        trace?: never;
+    };
     "/api/v1/library/rewatch-pick": {
         parameters: {
             query?: never;
@@ -867,6 +952,19 @@ export interface components {
             wasted_hours: number;
         };
         /**
+         * DuelPairDTO
+         * @description Pairwise head-to-head duel matchup.
+         */
+        DuelPairDTO: {
+            left: components["schemas"]["RankedMovieItemDTO"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "binary_insert" | "tier_refinement" | "adjacent_tiebreak";
+            right: components["schemas"]["RankedMovieItemDTO"];
+        };
+        /**
          * EditWatchRequestDTO
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
          */
@@ -1038,6 +1136,20 @@ export interface components {
             share_pct: number;
             /** Watches */
             watches: number;
+        };
+        /**
+         * LeaderboardResponseDTO
+         * @description Scoped #1..#N personal movie leaderboard response.
+         */
+        LeaderboardResponseDTO: {
+            /** Available Years */
+            available_years: number[];
+            /** Items */
+            items: components["schemas"]["RankedMovieItemDTO"][];
+            /** Total Duels */
+            total_duels: number;
+            /** Total Ranked */
+            total_ranked: number;
         };
         /**
          * LibraryEntryDTO
@@ -1327,6 +1439,17 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /**
+         * NextDuelResponseDTO
+         * @description Next recommended head-to-head duel pair for the owner.
+         */
+        NextDuelResponseDTO: {
+            pair: components["schemas"]["DuelPairDTO"] | null;
+            /** Total Duels */
+            total_duels: number;
+            /** Total Ranked */
+            total_ranked: number;
+        };
         /** PeakMonthDTO */
         PeakMonthDTO: {
             /** Month */
@@ -1383,6 +1506,38 @@ export interface components {
             poster_url: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * RankedMovieItemDTO
+         * @description Single movie entry on the owner's personal leaderboard.
+         */
+        RankedMovieItemDTO: {
+            /** Current Rating */
+            current_rating: number;
+            /** Director */
+            director: string | null;
+            /** Duel Losses */
+            duel_losses: number;
+            /** Duel Wins */
+            duel_wins: number;
+            /** Genre Ids */
+            genre_ids: number[];
+            /** Global Rank */
+            global_rank: number;
+            /** Movie Id */
+            movie_id: string;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Scoped Rank */
+            scoped_rank: number;
+            /** Title */
+            title: string;
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Watch Count */
+            watch_count: number;
+            /** Year */
+            year: number | null;
         };
         /** RatingDistPointDTO */
         RatingDistPointDTO: {
@@ -1443,6 +1598,43 @@ export interface components {
             watched_avg_rating: number | null;
             /** Watched Count */
             watched_count: number;
+        };
+        /**
+         * RecordDuelRequestDTO
+         * @description Request payload for recording a duel winner or skipping a matchup.
+         */
+        RecordDuelRequestDTO: {
+            /** Left Movie Id */
+            left_movie_id: string;
+            /** Right Movie Id */
+            right_movie_id: string;
+            /**
+             * Skipped
+             * @default false
+             */
+            skipped: boolean;
+            /** Winner Movie Id */
+            winner_movie_id?: string | null;
+        };
+        /**
+         * RecordDuelResponseDTO
+         * @description Confirmation payload after recording or skipping a duel.
+         */
+        RecordDuelResponseDTO: {
+            /** Recorded */
+            recorded: boolean;
+            /** Skipped */
+            skipped: boolean;
+            /** Total Duels */
+            total_duels: number;
+        };
+        /**
+         * ReorderRankRequestDTO
+         * @description Request payload for manually moving a movie to a target 1-based rank position.
+         */
+        ReorderRankRequestDTO: {
+            /** New Position */
+            new_position: number;
         };
         /** RhythmChapterDTO */
         RhythmChapterDTO: {
@@ -2339,6 +2531,157 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MovieDetailResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rankings_api_v1_library_rankings_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+                genre_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_duel_api_v1_library_rankings_duels_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordDuelRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordDuelResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_next_duel_api_v1_library_rankings_next_duel_get: {
+        parameters: {
+            query?: {
+                exclude?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextDuelResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_rankings_api_v1_library_rankings_seed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardResponseDTO"];
+                };
+            };
+        };
+    };
+    reorder_ranking_api_v1_library_rankings__movie_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                movie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRankRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardResponseDTO"];
                 };
             };
             /** @description Validation Error */
