@@ -1,8 +1,10 @@
 ---
 id: '0161'
 title: "Shorten view-mode chips to Feed/List/Poster/Rank and widen desktop app-shell to 1040px"
-status: Refined
+status: Complete
 created: 2026-12-28
+prs:
+  - "#271"
 persona: Quinn
 target_bc: web
 dependencies:

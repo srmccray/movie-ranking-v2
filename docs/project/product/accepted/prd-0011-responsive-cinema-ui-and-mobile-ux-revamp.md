@@ -84,4 +84,4 @@ component: web
 - [`TASK-0102`: Convert LogWatchModal to unified DrawerShell flyout, in-drawer rewatch push, and mobile visualViewport sheet](../../backlog/complete/0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet.md)
 - [`TASK-0104`: Add AnimatedAccordion fold keyframes, flex-gap compensation, and remove lingering compact editor divider](../../backlog/complete/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
 - [`TASK-0105`: Add opacity fade and ease-in exit curve to Account popover and transient bars](../../backlog/complete/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
-- [`TASK-0161`: Shorten view-mode chips to Feed/List/Poster/Rank and widen desktop app-shell to 1040px](../../backlog/refined/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)
+- [`TASK-0161`: Shorten view-mode chips to Feed/List/Poster/Rank and widen desktop app-shell to 1040px](../../backlog/complete/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)
