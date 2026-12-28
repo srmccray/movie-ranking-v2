@@ -46,6 +46,6 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0154`: Personal Data Vault JSON and CSV export endpoint and Account menu controls](../../backlog/refined/0154-personal-data-vault-json-and-csv-export.md)
-- [`TASK-0155`: Transactional people and tag vocabulary rename/merge/delete API and Account manager flyout](../../backlog/refined/0155-transactional-people-and-tag-vocabulary-manager.md)
-- [`TASK-0156`: Missing-details backfill filters, Playwright E2E WCAG AA suite, and Diataxis documentation refresh](../../backlog/refined/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
+- [`TASK-0154`: Personal Data Vault JSON and CSV export endpoint and Account menu controls](../../backlog/complete/0154-personal-data-vault-json-and-csv-export.md)
+- [`TASK-0155`: Transactional people and tag vocabulary rename/merge/delete API and Account manager flyout](../../backlog/complete/0155-transactional-people-and-tag-vocabulary-manager.md)
+- [`TASK-0156`: Missing-details backfill filters, Playwright E2E WCAG AA suite, and Diataxis documentation refresh](../../backlog/complete/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)

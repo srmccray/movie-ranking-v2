@@ -141,7 +141,7 @@
 - Surface contextual platform chips, 8-chip craft palette, and undated toggle across `LogWatchModal`, cards, compact rows, bulk edits, and filters (`TASK-0151`), plus in-drawer watch editing and clickable credit/person pills (`TASK-0152`).
 - Exclude undated backfills from streaks/heatmap/yearly Wrapped and add Platforms & Standout Craft Analytics (`TASK-0153`).
 
-## Milestone 27 (In Progress): Personal Data Vault Export & Archive Hygiene (`PRD-0015`, `US-0154`–`US-0156`, `TASK-0154`–`TASK-0156`)
+## Milestone 27 (Complete — PRs #258–#260): Personal Data Vault Export & Archive Hygiene (`PRD-0015`, `US-0154`–`US-0156`, `TASK-0154`–`TASK-0156`)
 - Deliver 1-click JSON & CSV Personal Data Vault export in Account menu (`TASK-0154`), transactional People & Tag Vocabulary Manager (`TASK-0155`), and Missing Details backfill filters + Playwright E2E + Diataxis docs (`TASK-0156`).
 
 ## Milestone 28 (Proposed): Standalone Head-to-Head Movie Ranker & Leaderboard (`PRD-0016`, `US-0157`–`US-0159`, `TASK-0157`–`TASK-0159`)
