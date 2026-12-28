@@ -1,8 +1,9 @@
 ---
 id: '0166'
 title: "Extract shared usePaginatedFeed and useInfiniteScrollSentinel hooks"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Quinn
 target_bc: web
 dependencies:
@@ -15,6 +16,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0166
+prs:
+  - '#283'
 ---
 
 # TASK-0166: Extract shared usePaginatedFeed and useInfiniteScrollSentinel hooks
