@@ -28,6 +28,7 @@ from library.domain import (
 )
 from library.models import LibraryEntryModel, WatchEventModel
 from library.queries import get_entry_by_id, get_entry_by_movie_id
+from library.ranking_models import MovieDuelModel, MovieRankModel
 from library.watchlist_models import WatchlistEntryModel
 
 
@@ -367,7 +368,13 @@ async def delete_watch_from_library(
 
 
 async def purge_owner_library(session: AsyncSession, owner_id: OwnerId) -> int:
-    """Delete all watch_events, library_entries, and watchlist_entries for owner_id."""
+    """Delete all watch, library, watchlist, and ranking rows for owner_id."""
+    res_duels = await session.execute(
+        delete(MovieDuelModel).where(MovieDuelModel.owner_id == owner_id.value)
+    )
+    res_ranks = await session.execute(
+        delete(MovieRankModel).where(MovieRankModel.owner_id == owner_id.value)
+    )
     res_watches = await session.execute(
         delete(WatchEventModel).where(WatchEventModel.owner_id == owner_id.value)
     )
@@ -377,7 +384,7 @@ async def purge_owner_library(session: AsyncSession, owner_id: OwnerId) -> int:
     res_watchlist = await session.execute(
         delete(WatchlistEntryModel).where(WatchlistEntryModel.owner_id == owner_id.value)
     )
-    w_count = int(getattr(res_watches, "rowcount", 0) or 0)
-    e_count = int(getattr(res_entries, "rowcount", 0) or 0)
-    wl_count = int(getattr(res_watchlist, "rowcount", 0) or 0)
-    return w_count + e_count + wl_count
+    return sum(
+        int(getattr(res, "rowcount", 0) or 0)
+        for res in (res_duels, res_ranks, res_watches, res_entries, res_watchlist)
+    )
