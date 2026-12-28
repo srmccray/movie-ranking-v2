@@ -2,9 +2,9 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0154 (Proposed)**: [`0154-personal-data-vault-json-and-csv-export`](proposed/0154-personal-data-vault-json-and-csv-export.md)
-- **TASK-0155 (Proposed)**: [`0155-transactional-people-and-tag-vocabulary-manager`](proposed/0155-transactional-people-and-tag-vocabulary-manager.md)
-- **TASK-0156 (Proposed)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](proposed/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
+- **TASK-0154 (Refined)**: [`0154-personal-data-vault-json-and-csv-export`](refined/0154-personal-data-vault-json-and-csv-export.md)
+- **TASK-0155 (Refined)**: [`0155-transactional-people-and-tag-vocabulary-manager`](refined/0155-transactional-people-and-tag-vocabulary-manager.md)
+- **TASK-0156 (Refined)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](refined/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
 - **TASK-0157 (Proposed)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](proposed/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
 - **TASK-0158 (Proposed)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](proposed/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
 - **TASK-0159 (Proposed)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](proposed/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)

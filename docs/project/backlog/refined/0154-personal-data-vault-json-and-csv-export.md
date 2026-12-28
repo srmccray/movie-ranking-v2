@@ -1,7 +1,7 @@
 ---
 id: '0154'
 title: "Personal Data Vault JSON and CSV export endpoint and Account menu controls"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: library
