@@ -1,7 +1,7 @@
 ---
 id: '0140'
 title: "Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: analytics

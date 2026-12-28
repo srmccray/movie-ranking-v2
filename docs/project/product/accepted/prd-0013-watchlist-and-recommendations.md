@@ -48,10 +48,10 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0135`: Watchlist domain aggregate, Alembic schema, catalog overlay, and CRUD API](../../backlog/proposed/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
-- [`TASK-0136`: Filtered watchlist feed, derived watched status, random picker, and movie detail provenance API](../../backlog/proposed/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
-- [`TASK-0137`: Watchlist navigation, contextual mobile + Add CTA, inline composer, and detailed feed](../../backlog/proposed/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
-- [`TASK-0138`: Watchlist search, Unwatched/Watched/All status chips, filter flyout, and Pick a Watch banner](../../backlog/proposed/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
-- [`TASK-0139`: Watchlist compact quick-edit list, bulk enrichment bar, poster wall, and MovieDetailDrawer provenance](../../backlog/proposed/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
-- [`TASK-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links](../../backlog/proposed/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
-- [`TASK-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../backlog/proposed/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- [`TASK-0135`: Watchlist domain aggregate, Alembic schema, catalog overlay, and CRUD API](../../backlog/refined/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
+- [`TASK-0136`: Filtered watchlist feed, derived watched status, random picker, and movie detail provenance API](../../backlog/refined/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
+- [`TASK-0137`: Watchlist navigation, contextual mobile + Add CTA, inline composer, and detailed feed](../../backlog/refined/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
+- [`TASK-0138`: Watchlist search, Unwatched/Watched/All status chips, filter flyout, and Pick a Watch banner](../../backlog/refined/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
+- [`TASK-0139`: Watchlist compact quick-edit list, bulk enrichment bar, poster wall, and MovieDetailDrawer provenance](../../backlog/refined/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
+- [`TASK-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links](../../backlog/refined/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
+- [`TASK-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../backlog/refined/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)

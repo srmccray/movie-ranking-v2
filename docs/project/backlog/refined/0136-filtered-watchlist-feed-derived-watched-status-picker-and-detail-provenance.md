@@ -1,7 +1,7 @@
 ---
 id: '0136'
 title: "Filtered watchlist feed, derived watched status, random picker, and movie detail provenance API"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: library
