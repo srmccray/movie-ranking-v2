@@ -4,7 +4,7 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0162 (Complete)**: [`0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce`](complete/0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce.md)
 - **TASK-0163 (Complete)**: [`0163-sync-platform-ci-agents-rules-and-static-revalidate-paths`](complete/0163-sync-platform-ci-agents-rules-and-static-revalidate-paths.md)
-- **TASK-0164 (Refined)**: [`0164-enable-platform-cdk-cloudfront-security-headers-and-csp`](refined/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
+- **TASK-0164 (Complete)**: [`0164-enable-platform-cdk-cloudfront-security-headers-and-csp`](complete/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
 - **TASK-0165 (Refined)**: [`0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync`](refined/0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync.md)
 - **TASK-0166 (Refined)**: [`0166-extract-shared-paginated-feed-and-infinite-scroll-hooks`](refined/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
 - **TASK-0167 (Refined)**: [`0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities`](refined/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)

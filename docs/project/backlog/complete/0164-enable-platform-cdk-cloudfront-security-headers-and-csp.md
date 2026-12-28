@@ -1,8 +1,9 @@
 ---
 id: '0164'
 title: "Enable platform-cdk CloudFront securityHeaders and CSP in isolated infra PR"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: infra
 dependencies:
@@ -14,6 +15,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0164
+prs:
+  - '#279'
 ---
 
 # TASK-0164: Enable platform-cdk CloudFront securityHeaders and CSP in isolated infra PR
