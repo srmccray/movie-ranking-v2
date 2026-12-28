@@ -228,6 +228,10 @@ export function App() {
                 pickingRewatch={pickingRewatch}
                 onSortChange={changeSort}
                 onFiltersChange={applyFilters}
+                onOpenWatchlistFilters={(nextWatchlistFilters) => {
+                  watchlist.applyFilters(nextWatchlistFilters);
+                  selectTab("watchlist");
+                }}
                 onClearFilters={clearFilters}
                 onPickRewatch={triggerRewatchPick}
                 onDismissRewatchPick={dismissRewatchPick}
@@ -268,6 +272,10 @@ export function App() {
                 picking={watchlist.picking}
                 onSortChange={watchlist.changeSort}
                 onFiltersChange={watchlist.applyFilters}
+                onOpenMoviesFilters={(nextMoviesFilters) => {
+                  applyFilters(nextMoviesFilters);
+                  selectTab("movies");
+                }}
                 onClearFilters={watchlist.clearFilters}
                 onPickWatch={watchlist.triggerPick}
                 onDismissPick={watchlist.dismissPick}
@@ -290,6 +298,10 @@ export function App() {
                   }
                   selectTab("movies");
                 }
+              }}
+              onOpenMoviesFilters={(nextMoviesFilters) => {
+                applyFilters(nextMoviesFilters);
+                selectTab("movies");
               }}
               onOpenInWatchlist={(nextWatchlistFilters) => {
                 watchlist.applyFilters(nextWatchlistFilters);

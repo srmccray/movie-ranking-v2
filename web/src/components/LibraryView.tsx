@@ -7,6 +7,7 @@ import {
   type WatchFeedPage,
   type WatchFilters,
   type WatchSort,
+  type WatchlistFilters,
 } from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
@@ -35,6 +36,7 @@ type Props = {
   pickingRewatch?: boolean;
   onSortChange: (sort: WatchSort) => void;
   onFiltersChange?: (next: WatchFilters) => void;
+  onOpenWatchlistFilters?: (next: WatchlistFilters) => void;
   onClearFilters?: () => void;
   onPickRewatch?: () => Promise<void>;
   onDismissRewatchPick?: () => void;
@@ -62,6 +64,7 @@ export function LibraryView({
   pickingRewatch = false,
   onSortChange,
   onFiltersChange,
+  onOpenWatchlistFilters,
   onClearFilters,
   onPickRewatch,
   onDismissRewatchPick,
@@ -282,6 +285,13 @@ export function LibraryView({
         returnFocusTo={drawerTrigger}
         onRefreshMovie={refreshMovie}
         onLibraryMutated={onRefresh}
+        onFilterLink={(link) => {
+          if (link.target === "movies") {
+            onFiltersChange?.(link.filters);
+          } else {
+            onOpenWatchlistFilters?.(link.filters);
+          }
+        }}
         onClose={closeDrawer}
       />
       <LogWatchModal {...rewatchComposer.modalProps} allowSwitchMovie={false} />
