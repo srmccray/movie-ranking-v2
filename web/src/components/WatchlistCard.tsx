@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { api, type EditWatchlistPayload, type WatchlistItem } from "../api/client";
 import { formatRuntime, todayDateInput } from "../constants";
-import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { PosterArtwork } from "./PosterArtwork";
-import { TokenPillInput } from "./TokenPillInput";
 import {
   parseTagsInput,
   parseWatchedWithInput,
   sortPillsAlphabetically,
 } from "./WatchEnrichmentFields";
 import { WatchPillsRow } from "./WatchPillsRow";
+import { WatchlistEnrichmentFields } from "./WatchlistEnrichmentFields";
 
 type Props = {
   item: WatchlistItem;
@@ -33,7 +32,6 @@ export function WatchlistCard({ item, onUpdated, onLogWatch, onInspectMovie }: P
   const [notes, setNotes] = useState(item.notes ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const vocab = useLibraryVocabulary(detailsOpen);
 
   useEffect(() => {
     setDraftDate(isoDate);
@@ -86,10 +84,12 @@ export function WatchlistCard({ item, onUpdated, onLogWatch, onInspectMovie }: P
     (item.recommended_by?.length ?? 0) > 0 ||
     (item.tags?.length ?? 0) > 0 ||
     Boolean(item.notes?.trim());
-  const peopleSuggestions = vocab.recommended_by?.length
-    ? vocab.recommended_by
-    : vocab.watched_with;
-  const tagSuggestions = vocab.watchlist_tags?.length ? vocab.watchlist_tags : vocab.tags;
+
+  function resetDraftFromItem() {
+    setRecByText(sortPillsAlphabetically(item.recommended_by).join(", "));
+    setTagsText(sortPillsAlphabetically(item.tags).join(", "));
+    setNotes(item.notes ?? "");
+  }
 
   return (
     <article className="card movie-card-visual">
@@ -138,94 +138,69 @@ export function WatchlistCard({ item, onUpdated, onLogWatch, onInspectMovie }: P
               {item.first_watched_at ? ` (${item.first_watched_at.slice(0, 10)})` : ""}
             </span>
           )}
-          <button
-            type="button"
-            className="btn btn-chip"
-            aria-expanded={detailsOpen}
-            disabled={saving}
-            onClick={() => setDetailsOpen((prev) => !prev)}
-          >
-            {detailsOpen ? "Close" : hasDetails ? "✎ Edit details" : "+ Add details"}
-          </button>
           {saving && <LoadingSpinner size="sm" label="Saving..." inline />}
         </div>
 
-        {hasDetails && (
-          <div className="card-enrichment-block">
-            <div className="header-actions">
-              <WatchPillsRow
-                showFormat={false}
-                watchedWith={item.recommended_by}
-                tags={item.tags}
-                companionsFirst
-              />
-            </div>
-            {item.notes && <p className="watch-note-preview">{item.notes}</p>}
+        <div className="card-enrichment-block">
+          <div className="header-actions">
+            <WatchPillsRow
+              showFormat={false}
+              watchedWith={item.recommended_by}
+              tags={item.tags}
+              companionsFirst
+            />
+            <button
+              type="button"
+              className="btn-link"
+              aria-expanded={detailsOpen}
+              disabled={saving}
+              onClick={() => {
+                if (!detailsOpen) resetDraftFromItem();
+                setDetailsOpen((prev) => !prev);
+              }}
+            >
+              {detailsOpen ? "Close details" : hasDetails ? "Edit details" : "+ Details"}
+            </button>
           </div>
-        )}
+          {item.notes && !detailsOpen && <p className="watch-note-preview">{item.notes}</p>}
 
-        <AnimatedAccordion open={detailsOpen}>
-          <div className="card-enrichment-editor">
-            <TokenPillInput
-              label="Recommended by (comma-separated)"
-              inputAriaLabel={`Recommended by for ${item.title}`}
-              placeholder="Alice, Bob"
-              valueText={recByText}
-              disabled={saving}
-              suggestions={peopleSuggestions}
-              parseTokens={parseWatchedWithInput}
-              tokenPrefix="👤 "
-              selectedListAriaLabel="Selected recommenders"
-              removeLabelPrefix="Remove recommender"
-              quickLabel="Quick-add recommenders"
-              onChange={setRecByText}
-            />
-            <TokenPillInput
-              label="Tags (comma-separated)"
-              inputAriaLabel={`Tags for ${item.title}`}
-              placeholder="date-night, sci-fi"
-              valueText={tagsText}
-              disabled={saving}
-              suggestions={tagSuggestions}
-              parseTokens={parseTagsInput}
-              tokenPrefix="#"
-              selectedListAriaLabel="Selected tags"
-              removeLabelPrefix="Remove tag"
-              quickLabel="Quick-add tags"
-              onChange={setTagsText}
-            />
-            <label className="field-row" style={{ marginBottom: 0 }}>
-              <span className="muted">Recommendation notes</span>
-              <textarea
-                className="input"
-                aria-label={`Recommendation notes for ${item.title}`}
-                rows={2}
-                maxLength={1000}
-                value={notes}
+          <AnimatedAccordion open={detailsOpen}>
+            <div className="card-enrichment-editor">
+              <WatchlistEnrichmentFields
+                title={item.title}
+                enabled={detailsOpen}
                 disabled={saving}
-                onChange={(e) => setNotes(e.target.value)}
+                recByText={recByText}
+                tagsText={tagsText}
+                notes={notes}
+                onRecByChange={setRecByText}
+                onTagsChange={setTagsText}
+                onNotesChange={setNotes}
               />
-            </label>
-            <div className="header-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={saving}
-                onClick={() => void handleSaveDetails()}
-              >
-                Save Details
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={saving}
-                onClick={() => setDetailsOpen(false)}
-              >
-                Cancel
-              </button>
+              <div className="header-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={saving}
+                  onClick={() => void handleSaveDetails()}
+                >
+                  Save Details
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={saving}
+                  onClick={() => {
+                    resetDraftFromItem();
+                    setDetailsOpen(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
-          </div>
-        </AnimatedAccordion>
+          </AnimatedAccordion>
+        </div>
 
         {error && (
           <div className="error-banner" role="alert">

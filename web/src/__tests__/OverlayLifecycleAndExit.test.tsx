@@ -96,6 +96,11 @@ describe("Overlay Portals, Exit Choreography, Accordions & Focus Trapping (US-00
       </AnimatedAccordion>,
     );
     expect(screen.getByLabelText("Hidden field")).toBeInTheDocument();
+    expect(document.querySelector(".accordion-shell")).not.toHaveClass("is-settled");
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
+    expect(document.querySelector(".accordion-shell")).toHaveClass("is-settled");
 
     rerender(
       <AnimatedAccordion open={false}>
@@ -104,6 +109,7 @@ describe("Overlay Portals, Exit Choreography, Accordions & Focus Trapping (US-00
     );
     const shell = document.querySelector(".accordion-shell");
     expect(shell).toHaveAttribute("data-state", "closing");
+    expect(shell).not.toHaveClass("is-settled");
     expect(shell).toHaveAttribute("aria-hidden", "true");
 
     act(() => {

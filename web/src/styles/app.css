@@ -52,6 +52,8 @@
 
 .field-row { display: flex; flex-direction: column; gap: 6px; }
 .input { background: var(--bg-canvas); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 0.95rem; }
+.input:focus,
+.input:focus-visible { border-color: var(--star-gold); box-shadow: 0 0 0 2px var(--active-ring); outline: none; }
 .checkbox-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
 
 .poster-frame { aspect-ratio: 2 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-canvas); border: 1px solid var(--border-subtle); flex-shrink: 0; }

@@ -87,6 +87,7 @@
 .accordion-shell[data-state="open"] { animation: mr-accordion-unfold 220ms var(--ease-out-ui) both; }
 .accordion-shell[data-state="closing"] { animation: mr-accordion-fold 220ms var(--ease-out-ui) both; }
 .accordion-inner { overflow: hidden; min-height: 0; }
+.accordion-shell.is-settled > .accordion-inner { overflow: visible; }
 
 .autocomplete-list,
 .token-suggestions-list,
@@ -224,7 +225,7 @@ button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):focus-visible { 
   .bottom-nav-btn.is-accent:not(:disabled):hover { background: var(--accent-solid-hover); border-color: var(--accent-primary); }
   .wrapped-progress-seg:hover { background: var(--star-gold); }
   button.heatmap-cell:not(.heatmap-empty):not(.heatmap-cell-zero):hover { outline: 1px solid var(--star-gold); outline-offset: 1px; }
-  .input:not(:disabled):hover { border-color: var(--input-hover-border); }
+  .input:not(:disabled):not(:focus):not(:focus-visible):hover { border-color: var(--input-hover-border); }
 }
 
 .btn:not(:disabled):active { background: var(--btn-active-hover-bg); border-color: var(--btn-hover-border); }

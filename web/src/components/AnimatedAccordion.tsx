@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "../constants";
 import { useExitPresence } from "../hooks/useExitPresence";
 
 type Props = {
@@ -15,6 +16,7 @@ export function AnimatedAccordion({
   children,
 }: Props) {
   const { mounted, phase, isClosing } = useExitPresence(open, durationMs);
+  const [settled, setSettled] = useState(() => open);
   const shellRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -24,12 +26,25 @@ export function AnimatedAccordion({
     }
   }, [open, isClosing, mounted]);
 
+  useEffect(() => {
+    if (!open || isClosing) {
+      setSettled(false);
+      return;
+    }
+    if (prefersReducedMotion() || durationMs <= 0) {
+      setSettled(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setSettled(true), durationMs);
+    return () => window.clearTimeout(timer);
+  }, [open, isClosing, durationMs]);
+
   if (!mounted) return null;
 
   return (
     <div
       ref={shellRef}
-      className={`accordion-shell ${open && !isClosing ? "is-open" : ""} ${className}`.trim()}
+      className={`accordion-shell ${open && !isClosing ? "is-open" : ""} ${open && !isClosing && settled ? "is-settled" : ""} ${className}`.trim()}
       data-state={phase}
       aria-hidden={isClosing || undefined}
     >

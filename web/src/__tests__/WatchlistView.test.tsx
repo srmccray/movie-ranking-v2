@@ -83,6 +83,15 @@ describe("Watchlist Navigation, Contextual Mobile CTA, Composer & Detailed Feed 
         watchlistItems = [merged];
         return mockJsonResponse(merged, 200);
       }
+      if (url === "/api/v1/library/watchlist/wl_1" && method === "PATCH") {
+        const updated = makeWatchlistItem({
+          recommended_by: ["Alice", "Bob"],
+          tags: ["sci-fi"],
+          notes: "Updated cinema note",
+        });
+        watchlistItems = [updated];
+        return mockJsonResponse(updated, 200);
+      }
       if (url === "/api/v1/library/watches" && method === "POST") {
         watchlistItems = [];
         return mockJsonResponse({
@@ -142,6 +151,17 @@ describe("Watchlist Navigation, Contextual Mobile CTA, Composer & Detailed Feed 
     await waitFor(() => {
       expect(screen.getByText("👤 Bob")).toBeInTheDocument();
     });
+
+    // Inline Edit details link opens inset .enrichment-panel and hides note preview while open
+    const editLink = screen.getByRole("button", { name: "Edit details" });
+    expect(editLink).toHaveClass("btn-link");
+    await user.click(editLink);
+    expect(document.querySelector(".enrichment-panel")).toBeInTheDocument();
+    const notesBox = screen.getByLabelText("Recommendation notes for Dune: Part Two");
+    await user.clear(notesBox);
+    await user.type(notesBox, "Updated cinema note");
+    await user.click(screen.getByRole("button", { name: "Save Details" }));
+    await waitFor(() => expect(screen.getByText("Updated cinema note")).toBeInTheDocument());
 
     // Tap + Log Watch on the WatchlistCard -> logs watch and refreshes Watchlist
     await user.click(screen.getByRole("button", { name: "+ Log Watch" }));
