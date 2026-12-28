@@ -789,6 +789,17 @@
             "title": "Rating Distribution",
             "type": "array"
           },
+          "recommendations": {
+            "$ref": "#/components/schemas/RecommendationsAnalyticsDTO",
+            "default": {
+              "recommenders": [],
+              "total_recommended": 0,
+              "unwatched_count": 0,
+              "unwatched_pct": 0.0,
+              "watched_count": 0,
+              "watched_pct": 0.0
+            }
+          },
           "runtime_buckets": {
             "items": {
               "$ref": "#/components/schemas/RuntimeBucketDTO"
@@ -1042,7 +1053,9 @@
               "language",
               "companion",
               "budget_tier",
-              "kpi"
+              "kpi",
+              "recommender",
+              "recommendation"
             ],
             "title": "Kind",
             "type": "string"
@@ -2810,6 +2823,112 @@
         "title": "RatingDistPointDTO",
         "type": "object"
       },
+      "RecommendationsAnalyticsDTO": {
+        "properties": {
+          "recommenders": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RecommenderStatDTO"
+            },
+            "title": "Recommenders",
+            "type": "array"
+          },
+          "total_recommended": {
+            "default": 0,
+            "title": "Total Recommended",
+            "type": "integer"
+          },
+          "unwatched_count": {
+            "default": 0,
+            "title": "Unwatched Count",
+            "type": "integer"
+          },
+          "unwatched_pct": {
+            "default": 0.0,
+            "title": "Unwatched Pct",
+            "type": "number"
+          },
+          "watched_avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched Avg Rating"
+          },
+          "watched_count": {
+            "default": 0,
+            "title": "Watched Count",
+            "type": "integer"
+          },
+          "watched_pct": {
+            "default": 0.0,
+            "title": "Watched Pct",
+            "type": "number"
+          }
+        },
+        "title": "RecommendationsAnalyticsDTO",
+        "type": "object"
+      },
+      "RecommenderStatDTO": {
+        "properties": {
+          "hit_rate_pct": {
+            "title": "Hit Rate Pct",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "top_movie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchoredMovieDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_recommended": {
+            "title": "Total Recommended",
+            "type": "integer"
+          },
+          "unwatched_count": {
+            "title": "Unwatched Count",
+            "type": "integer"
+          },
+          "watched_avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched Avg Rating"
+          },
+          "watched_count": {
+            "title": "Watched Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "total_recommended",
+          "watched_count",
+          "unwatched_count",
+          "hit_rate_pct",
+          "watched_avg_rating",
+          "top_movie"
+        ],
+        "title": "RecommenderStatDTO",
+        "type": "object"
+      },
       "RhythmChapterDTO": {
         "properties": {
           "longest_movie": {
@@ -4369,7 +4488,9 @@
                 "language",
                 "companion",
                 "budget_tier",
-                "kpi"
+                "kpi",
+                "recommender",
+                "recommendation"
               ],
               "title": "Kind",
               "type": "string"

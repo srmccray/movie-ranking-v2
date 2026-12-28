@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from analytics.dashboard_recommendations import RecommendationsAnalytics
 
 from analytics.domain import AnalyticsWatchSample, GenreStat
 
@@ -217,3 +220,4 @@ class DashboardReport:
     top_tags: tuple[TagCountPoint, ...]
     companions: CompanionAnalytics
     budget_scale: BudgetScaleAnalytics
+    recommendations: RecommendationsAnalytics | None = field(default=None)

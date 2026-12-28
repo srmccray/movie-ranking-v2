@@ -5,6 +5,7 @@ import {
   type AnalyticsDrilldownResponse,
   type AnalyticsScope,
   type DrilldownKind,
+  type WatchlistFilters,
 } from "../api/client";
 import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
@@ -14,6 +15,7 @@ import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
 import { AnalyticsDrilldownDrawer } from "./AnalyticsDrilldownDrawer";
 import { AnalyticsHeroKpiGrid } from "./AnalyticsHeroKpiGrid";
 import { AnalyticsPeopleCards } from "./AnalyticsPeopleCards";
+import { AnalyticsRecommendationsCard } from "./AnalyticsRecommendationsCard";
 import { AnalyticsRhythmAndBellCurve } from "./AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "./GenreRadarChart";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -21,6 +23,7 @@ import { MovieDetailDrawer } from "./MovieDetailDrawer";
 
 type Props = {
   onOpenInMovies?: (kind: DrilldownKind, value: string) => void;
+  onOpenInWatchlist?: (filters: WatchlistFilters) => void;
 };
 
 type ScopeQuery = {
@@ -28,7 +31,7 @@ type ScopeQuery = {
   year?: number;
 };
 
-export function AnalyticsView({ onOpenInMovies }: Props) {
+export function AnalyticsView({ onOpenInMovies, onOpenInWatchlist }: Props) {
   const [query, setQuery] = useState<ScopeQuery>({ scope: "all" });
   const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -211,6 +214,11 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
             onInspectMovie={inspectMovie}
             onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
           />
+          <AnalyticsRecommendationsCard
+            dashboard={dashboard}
+            onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
         </div>
       </div>
 
@@ -221,6 +229,7 @@ export function AnalyticsView({ onOpenInMovies }: Props) {
         error={drilldownError}
         returnFocusTo={drilldownReturnEl}
         onOpenInMovies={onOpenInMovies}
+        onOpenInWatchlist={onOpenInWatchlist}
         onLibraryMutated={() => setReloadSeq((prev) => prev + 1)}
         onClose={() => setDrilldownOpen(false)}
       />

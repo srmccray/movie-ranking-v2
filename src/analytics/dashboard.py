@@ -16,6 +16,11 @@ from analytics.dashboard_models import (
     RatingDistributionPoint,
     WeekdayPoint,
 )
+from analytics.dashboard_recommendations import (
+    AnalyticsWatchlistSample,
+    compute_recommendations_analytics,
+    filter_watchlist_scope,
+)
 from analytics.dashboard_sections import (
     compute_calibration,
     compute_decades,
@@ -114,11 +119,15 @@ def compute_dashboard_report(
     requested_year: int | None,
     reference_date: date,
     genre_names_map: dict[int, str],
+    watchlist_samples: Sequence[AnalyticsWatchlistSample] = (),
 ) -> DashboardReport:
     """Compute all M1-M7 analytics sections in one deterministic pure pass."""
     scoped, selected_year, available_years, act_start, act_end = resolve_time_scope(
         samples, scope=scope, requested_year=requested_year, reference_date=reference_date
     )
+    if watchlist_samples:
+        years_pool = set(available_years) | {w.recommended_date.year for w in watchlist_samples}
+        available_years = tuple(sorted(years_pool, reverse=True))
 
     (
         total_watches,
@@ -203,4 +212,13 @@ def compute_dashboard_report(
         top_tags=top_tags,
         companions=compute_companion_analytics(scoped),
         budget_scale=compute_budget_scale(scoped),
+        recommendations=compute_recommendations_analytics(
+            filter_watchlist_scope(
+                watchlist_samples,
+                scope=scope,
+                selected_year=selected_year,
+                start_date=act_start,
+                end_date=act_end,
+            )
+        ),
     )

@@ -1,4 +1,4 @@
-import type { DrilldownKind, WatchFilters, WatchSort } from "../api/client";
+import type { DrilldownKind, WatchFilters, WatchlistFilters, WatchSort } from "../api/client";
 import type { WatchFormatKey } from "../constants";
 
 export function canDrilldownOpenInMovies(
@@ -72,4 +72,20 @@ export function resolveDrilldownMoviesTarget(
   }
   const next = applyDrilldownToWatchFilters(filters, kind, value);
   return next ? { filters: next } : null;
+}
+
+export function resolveDrilldownWatchlistTarget(
+  kind: DrilldownKind | undefined,
+  value: string | undefined,
+): WatchlistFilters | null {
+  if (!kind || !value) return null;
+  if (kind === "recommender") {
+    return { status: "all", recommended_by: value };
+  }
+  if (kind === "recommendation") {
+    if (value === "__watched__") return { status: "watched" };
+    if (value === "__unwatched__") return { status: "unwatched" };
+    return { status: "all" };
+  }
+  return null;
 }

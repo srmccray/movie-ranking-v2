@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AnalyticsDrilldownResponse, DrilldownKind } from "../api/client";
+import type {
+  AnalyticsDrilldownResponse,
+  DrilldownKind,
+  WatchlistFilters,
+} from "../api/client";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
-import { canDrilldownOpenInMovies } from "../utils/drilldownFilters";
+import {
+  canDrilldownOpenInMovies,
+  resolveDrilldownWatchlistTarget,
+} from "../utils/drilldownFilters";
 import { PosterCalloutButton } from "./AnalyticsPrimitives";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -15,6 +22,7 @@ type Props = {
   error: string | null;
   returnFocusTo: ReturnFocusTarget;
   onOpenInMovies?: (kind: DrilldownKind, value: string) => void;
+  onOpenInWatchlist?: (filters: WatchlistFilters) => void;
   onLibraryMutated?: () => Promise<void> | void;
   onClose: () => void;
 };
@@ -36,6 +44,7 @@ export function AnalyticsDrilldownDrawer({
   error,
   returnFocusTo,
   onOpenInMovies,
+  onOpenInWatchlist,
   onLibraryMutated,
   onClose,
 }: Props) {
@@ -123,6 +132,10 @@ export function AnalyticsDrilldownDrawer({
     Boolean(onOpenInMovies) &&
     (activeDrilldown?.items.length ?? 0) > 0 &&
     canDrilldownOpenInMovies(activeDrilldown?.kind, activeDrilldown?.value);
+  const watchlistTarget = resolveDrilldownWatchlistTarget(
+    activeDrilldown?.kind,
+    activeDrilldown?.value,
+  );
   const isRatingKpi = activeDrilldown?.kind === "kpi" && activeDrilldown.value === "avg_rating";
   const displayedItems =
     isRatingKpi && ratingOrder === "asc" && activeDrilldown
@@ -210,32 +223,7 @@ export function AnalyticsDrilldownDrawer({
           )}
 
           {displayedItems.length === 0 ? (
-            (activeDrilldown.secondary_items?.length ?? 0) > 0 ? (
-              <div className="drawer-content">
-                <h4 className="section-title">
-                  {activeDrilldown.secondary_label ?? "Suggested Films"}
-                </h4>
-                <div className="calibration-grid">
-                  {activeDrilldown.secondary_items!.map((item) => (
-                    <PosterCalloutButton
-                      key={item.movie_id}
-                      posterUrl={item.poster_url}
-                      posterTitle={item.title}
-                      title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
-                      meta={`${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`}
-                      subMeta={item.detail_meta ?? undefined}
-                      ariaLabel={`Inspect ${item.title}`}
-                      onClick={(el) => {
-                        savedScrollTopRef.current = panelRef.current?.scrollTop ?? 0;
-                        lastMovieTriggerRef.current = el;
-                        setNavDirection("push");
-                        void inspectMovie(item.movie_id, el);
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : (
+            (activeDrilldown.secondary_items?.length ?? 0) > 0 ? null : (
               <p className="muted">No watched films matched in this time scope.</p>
             )
           ) : (
@@ -246,7 +234,11 @@ export function AnalyticsDrilldownDrawer({
                   posterUrl={item.poster_url}
                   posterTitle={item.title}
                   title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
-                  meta={`${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`}
+                  meta={
+                    item.watches === 0
+                      ? `Unwatched · Recommended ${item.last_watched_date}`
+                      : `${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`
+                  }
                   subMeta={item.detail_meta ?? undefined}
                   ariaLabel={`Inspect ${item.title}`}
                   onClick={(el) => {
@@ -260,18 +252,63 @@ export function AnalyticsDrilldownDrawer({
             </div>
           )}
 
-          {canOpenInMovies && activeDrilldown && onOpenInMovies && (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                onClose();
-                onOpenInMovies(activeDrilldown.kind, activeDrilldown.value);
-              }}
-            >
-              Open in Movies →
-            </button>
+          {(activeDrilldown.secondary_items?.length ?? 0) > 0 && (
+            <div className="drawer-content">
+              <h4 className="section-title">
+                {activeDrilldown.secondary_label ?? "Suggested Films"}
+              </h4>
+              <div className="calibration-grid">
+                {activeDrilldown.secondary_items!.map((item) => (
+                  <PosterCalloutButton
+                    key={item.movie_id}
+                    posterUrl={item.poster_url}
+                    posterTitle={item.title}
+                    title={`${item.title}${item.year ? ` (${item.year})` : ""}${item.is_favorite ? " ♥" : ""}`}
+                    meta={
+                      item.watches === 0
+                        ? `Unwatched · Recommended ${item.last_watched_date}`
+                        : `${item.watches} ${item.watches === 1 ? "watch" : "watches"} · ${item.average_rating.toFixed(1)} ★ · Last ${item.last_watched_date}`
+                    }
+                    subMeta={item.detail_meta ?? undefined}
+                    ariaLabel={`Inspect ${item.title}`}
+                    onClick={(el) => {
+                      savedScrollTopRef.current = panelRef.current?.scrollTop ?? 0;
+                      lastMovieTriggerRef.current = el;
+                      setNavDirection("push");
+                      void inspectMovie(item.movie_id, el);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
           )}
+
+          <div className="header-actions">
+            {canOpenInMovies && activeDrilldown && onOpenInMovies && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  onClose();
+                  onOpenInMovies(activeDrilldown.kind, activeDrilldown.value);
+                }}
+              >
+                Open in Movies →
+              </button>
+            )}
+            {watchlistTarget && onOpenInWatchlist && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  onClose();
+                  onOpenInWatchlist(watchlistTarget);
+                }}
+              >
+                Open in Watchlist →
+              </button>
+            )}
+          </div>
         </div>
       )}
     </DrawerShell>

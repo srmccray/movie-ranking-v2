@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from analytics.dashboard_models import DashboardScope, DashboardWatchSample
+from analytics.dashboard_recommendations import AnalyticsWatchlistSample
 from analytics.dimensions import resolve_time_scope
 from analytics.domain import best_streak_window
 from analytics.drilldown_matchers import DrilldownKind, match_drilldown_samples
@@ -289,14 +290,27 @@ def compute_drilldown_report(
     requested_year: int | None,
     reference_date: date,
     genre_names_map: dict[int, str],
+    watchlist_samples: Sequence[AnalyticsWatchlistSample] = (),
 ) -> DrilldownReport:
     """Compute time-scoped film drill-down breakdown in one deterministic pure pass."""
-    scoped, selected_year, _, _, _ = resolve_time_scope(
+    scoped, selected_year, _, start_d, end_d = resolve_time_scope(
         samples,
         scope=scope,
         requested_year=requested_year,
         reference_date=reference_date,
     )
+    if kind in ("recommender", "recommendation"):
+        from analytics.drilldown_recommendations import build_recommendation_drilldown
+
+        return build_recommendation_drilldown(
+            watchlist_samples,
+            kind=kind,
+            value=value,
+            scope=scope,
+            selected_year=selected_year,
+            start_date=start_d,
+            end_date=end_d,
+        )
     matched, label = match_drilldown_samples(
         scoped,
         kind=kind,
