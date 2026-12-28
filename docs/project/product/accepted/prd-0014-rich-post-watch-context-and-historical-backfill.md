@@ -52,4 +52,4 @@ component: library
 - [`TASK-0151`: Platform chips, 8-chip standout palette, and undated toggle across Watch composer, cards, compact rows, and filters](../../backlog/complete/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
 - [`TASK-0152`: In-drawer per-watch editing and clickable Director, Cast, Genre, Tag, Companion, and Recommender pills](../../backlog/complete/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
 - [`TASK-0153`: Exclude undated backfills from rhythm/Wrapped and add Platforms & Standout Craft Analytics cards and drilldowns](../../backlog/complete/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
-- [`TASK-0160`: Remove watch_platform tracking from watch input, filters, exports, analytics, and schema](../../backlog/refined/0160-remove-watch-platform-tracking.md)
+- [`TASK-0160`: Remove watch_platform tracking from watch input, filters, exports, analytics, and schema](../../backlog/complete/0160-remove-watch-platform-tracking.md)
