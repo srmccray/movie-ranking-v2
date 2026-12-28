@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
+import { formatRating } from "../constants";
 import { useAnimatedNumberArray } from "../hooks/useAnimatedNumbers";
 import { AnalyticsBarRow } from "./AnalyticsPrimitives";
 
@@ -31,6 +32,7 @@ export function buildBellCurvePaths(
   }
 
   const fmt = (y: number) => Number(y.toFixed(2));
+  const endX = points.length * 100;
   const first = points[0];
   const last = points[points.length - 1];
   let linePath = `M 0,100 C 25,100 25,${fmt(first.y)} ${first.x},${fmt(first.y)}`;
@@ -41,8 +43,8 @@ export function buildBellCurvePaths(
     const cp2x = curr.x - 50;
     linePath += ` C ${cp1x},${fmt(prev.y)} ${cp2x},${fmt(curr.y)} ${curr.x},${fmt(curr.y)}`;
   }
-  linePath += ` C 475,${fmt(last.y)} 475,100 500,100`;
-  const areaPath = `${linePath} L 500,100 L 0,100 Z`;
+  linePath += ` C ${endX - 25},${fmt(last.y)} ${endX - 25},100 ${endX},100`;
+  const areaPath = `${linePath} L ${endX},100 L 0,100 Z`;
   return { linePath, areaPath };
 }
 
@@ -88,6 +90,10 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
           ? `${cal.mean_delta.toFixed(2)} ★ vs TMDB`
           : "Aligned with TMDB";
 
+  const bellColsStyle = {
+    gridTemplateColumns: `repeat(${Math.max(1, bellGeo.points.length)}, minmax(0, 1fr))`,
+  };
+
   return (
     <div className="bento-rhythm-stack">
       <div className="card">
@@ -95,13 +101,13 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
           <h2 className="card-title">Rating Bell Curve</h2>
           <div className="header-actions">
             {dashboard.hero.rating_mode !== null && (
-              <span className="badge">Mode: {dashboard.hero.rating_mode} ★</span>
+              <span className="badge">Mode: {formatRating(dashboard.hero.rating_mode)} ★</span>
             )}
             {calLabel && <span className="badge">{calLabel}</span>}
           </div>
         </div>
         <div className="bell-curve-stage">
-          <div className="bell-counts-row" aria-hidden="true">
+          <div className="bell-counts-row" style={bellColsStyle} aria-hidden="true">
             {bellGeo.points.map((pt) => (
               <span key={pt.rating} className="bell-count">
                 {pt.count}
@@ -112,7 +118,7 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
             {bellGeo.linePath && (
               <svg
                 className="bell-curve-svg"
-                viewBox="0 0 500 100"
+                viewBox={`0 0 ${Math.max(100, bellGeo.points.length * 100)} 100`}
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
@@ -121,9 +127,15 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
                 <path className="bell-curve-line" pathLength={1} d={animatedPaths.linePath} />
               </svg>
             )}
-            <div className="bell-curve-grid" role="list" aria-label="Rating distribution 1 to 5 stars">
+            <div
+              className="bell-curve-grid"
+              style={bellColsStyle}
+              role="list"
+              aria-label="Rating distribution 0.5 to 5 stars"
+            >
               {bellGeo.points.map((pt) => {
                 const isMode = dashboard.hero.rating_mode === pt.rating && pt.count > 0;
+                const ratingLabel = formatRating(pt.rating);
                 const fillEl = (
                   <div
                     className={`bell-fill ${isMode ? "is-mode" : ""} ${pt.count === 0 ? "is-zero" : ""}`}
@@ -137,14 +149,14 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
                   <div
                     key={pt.rating}
                     role="listitem"
-                    aria-label={`${pt.rating} stars: ${pt.count}`}
+                    aria-label={`${ratingLabel} stars: ${pt.count}`}
                     className="bell-bar-zone"
                   >
                     {pt.count > 0 ? (
                       <button
                         type="button"
                         className="bell-bar-btn"
-                        aria-label={`Inspect ${pt.rating} star watches (${pt.count})`}
+                        aria-label={`Inspect ${ratingLabel} star watches (${pt.count})`}
                         onClick={(e) => onDrilldown("rating", String(pt.rating), e.currentTarget)}
                       >
                         {fillEl}
@@ -157,10 +169,10 @@ export function AnalyticsRhythmAndBellCurve({ dashboard, onDrilldown }: Props) {
               })}
             </div>
           </div>
-          <div className="bell-labels-row" aria-hidden="true">
+          <div className="bell-labels-row" style={bellColsStyle} aria-hidden="true">
             {bellGeo.points.map((pt) => (
               <span key={pt.rating} className="bell-label">
-                {pt.rating} ★
+                {formatRating(pt.rating)}★
               </span>
             ))}
           </div>

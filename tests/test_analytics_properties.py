@@ -40,11 +40,11 @@ def test_summary_and_rating_distribution_conservation_invariants(
     assert stats.total_rewatches == stats.total_watches - stats.unique_movies
 
     dist = compute_rating_distribution(samples)
-    assert [r for r, _ in dist] == [1, 2, 3, 4, 5]
+    assert [r for r, _ in dist] == [step / 2.0 for step in range(1, 11)]
     assert sum(c for _, c in dist) == len(samples)
 
     if samples:
-        assert 1.0 <= stats.average_rating <= 5.0
+        assert 0.5 <= stats.average_rating <= 5.0
         assert stats.longest_streak_days >= 1
     else:
         assert stats.average_rating == 0.0

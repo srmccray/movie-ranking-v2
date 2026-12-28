@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from datetime import date
 from typing import Literal
@@ -133,10 +134,20 @@ def _match_calendar_or_rating(
         return matched, f"{target_day.strftime('%b')} {target_day.day}, {target_day.year}"
 
     if kind == "rating":
-        if not clean.isdigit() or not (1 <= int(clean) <= 5):
+        try:
+            parsed_val = float(clean)
+        except ValueError:
             return [], clean
-        target_rating = int(clean)
-        return [s for s in scoped if s.rating == target_rating], f"{target_rating} ★ Watches"
+        if (
+            not math.isfinite(parsed_val)
+            or not (0.5 <= parsed_val <= 5.0)
+            or not math.isclose(
+                parsed_val * 2.0, round(parsed_val * 2.0), rel_tol=0.0, abs_tol=1e-9
+            )
+        ):
+            return [], clean
+        target_rating = round(parsed_val * 2.0) / 2.0
+        return [s for s in scoped if s.rating == target_rating], f"{target_rating:g} ★ Watches"
 
     if kind == "month":
         parsed = _parse_month_target(clean)

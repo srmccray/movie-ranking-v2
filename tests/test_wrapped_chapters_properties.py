@@ -163,8 +163,34 @@ def test_wrapped_extra_chapters_deterministic() -> None:
     # Optimist, Critic, 1-star dud, empty/single-watch, and limit=6 branches
     opt = compute_hot_takes_chapter([s1])
     assert opt is not None and opt.persona_title == "Generous Optimist"
+    assert opt.underrated_gem is not None and "5★ vs TMDB" in opt.underrated_gem.metric_label
+    assert opt.hot_take is None
     crit = compute_hot_takes_chapter([s2])
     assert crit is not None and crit.persona_title == "Sharp-Eyed Critic"
+    assert (
+        crit.hot_take is not None
+        and "1.5★ vs TMDB" in crit.hot_take.metric_label
+        or (crit.hot_take is not None and "★ vs TMDB" in crit.hot_take.metric_label)
+    )
+    assert crit.underrated_gem is None
+    half_take = compute_hot_takes_chapter(
+        [
+            WrappedWatchSample(
+                movie_id="m_half",
+                title="Half",
+                year=2022,
+                poster_url=None,
+                watched_at=datetime(2026, 2, 1, tzinfo=UTC),
+                rating=4.5,
+                vote_average=6.0,
+            )
+        ]
+    )
+    assert (
+        half_take is not None
+        and half_take.underrated_gem is not None
+        and half_take.underrated_gem.metric_label == "You 4.5★ vs TMDB 3.0★ (+1.5)"
+    )
     assert (
         compute_hot_takes_chapter(
             [
@@ -188,11 +214,14 @@ def test_wrapped_extra_chapters_deterministic() -> None:
         year=2021,
         poster_url=None,
         watched_at=datetime(2026, 3, 1, tzinfo=UTC),
-        rating=1,
+        rating=0.5,
         runtime_minutes=90,
+        would_not_rewatch=True,
     )
     duds_1 = compute_duds_chapter([one_star, s2])
     assert duds_1 is not None and duds_1.mode == "one_star" and duds_1.title == "One-Star Duds"
+    assert duds_1.count == 1
+    assert duds_1.one_and_done_count == 2
     assert duds_1.wasted_hours == 1.5
     assert compute_duds_chapter([]) is None
     assert compute_crew_chapter([]) is None

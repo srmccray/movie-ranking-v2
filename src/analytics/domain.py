@@ -175,6 +175,6 @@ def compute_genre_breakdown(
 
 
 def compute_rating_distribution(samples: Sequence[WatchAnalyticsSample]) -> list[tuple[float, int]]:
-    """Return deterministic (rating, count) pairs for ratings 1 through 5."""
-    counts: Counter[float] = Counter(float(s.rating) for s in samples)
-    return [(float(rating), counts.get(float(rating), 0)) for rating in range(1, 6)]
+    """Return deterministic (rating, count) pairs for half-star ratings 0.5 through 5.0."""
+    counts: Counter[float] = Counter(round(float(s.rating) * 2.0) / 2.0 for s in samples)
+    return [(step / 2.0, counts.get(step / 2.0, 0)) for step in range(1, 11)]

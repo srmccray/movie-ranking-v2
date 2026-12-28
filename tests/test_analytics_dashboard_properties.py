@@ -192,11 +192,16 @@ def test_dashboard_edge_cases_calibration_streaks_and_rolling() -> None:
     ]
     assert [(t.tag, t.watches) for t in all_rep.top_tags] == [("blockbuster", 1), ("indie", 1)]
     assert [(p.rating, p.count, p.share_pct) for p in all_rep.rating_distribution] == [
-        (1, 1, 33.4),
-        (2, 0, 0.0),
-        (3, 0, 0.0),
-        (4, 1, 33.3),
-        (5, 1, 33.3),
+        (0.5, 0, 0.0),
+        (1.0, 1, 33.4),
+        (1.5, 0, 0.0),
+        (2.0, 0, 0.0),
+        (2.5, 0, 0.0),
+        (3.0, 0, 0.0),
+        (3.5, 0, 0.0),
+        (4.0, 1, 33.3),
+        (4.5, 0, 0.0),
+        (5.0, 1, 33.3),
     ]
     assert all_rep.monthly_pace[-1].month_key == "2027-03"
     assert all_rep.monthly_pace[-1].label == "Mar"
