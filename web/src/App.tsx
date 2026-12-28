@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, onSessionExpired, type MeResponse } from "./api/client";
+import { api, onLibraryMutated, onSessionExpired, type MeResponse } from "./api/client";
 import { prefersReducedMotion, type NavTabKey } from "./constants";
 import { resolveDrilldownMoviesTarget } from "./utils/drilldownFilters";
 import { AmbientBackdrop } from "./components/AmbientBackdrop";
@@ -44,6 +44,8 @@ export function App() {
     loadWatches,
     loadMore,
     refreshCurrent,
+    markStale: markWatchesStale,
+    ensureLoaded: ensureWatchesLoaded,
     patchWatchOptimistically,
     bulkPatchWatches,
     changeSort,
@@ -55,12 +57,26 @@ export function App() {
   } = useWatchFeed();
 
   const watchlist = useWatchlistFeed();
-  const { resetFeed: resetWatchlistFeed, ensureLoaded: ensureWatchlistLoaded } = watchlist;
+  const { resetFeed: resetWatchlistFeed, ensureLoaded: ensureWatchlistLoaded, markStale: markWatchlistStale } =
+    watchlist;
+  const tabRef = useRef<NavTabKey>(tab);
+  tabRef.current = tab;
 
   const { backdrop, setBackdrop, snapshot, clearBackdropSnapshot } = useBackdropTheme(
     feedPage?.items ?? null,
     hasActiveFilters,
   );
+
+  useEffect(() => {
+    return onLibraryMutated((scope) => {
+      if ((scope === "watches" || scope === "vocabulary") && tabRef.current !== "movies") {
+        markWatchesStale();
+      }
+      if ((scope === "watchlist" || scope === "watches") && tabRef.current !== "watchlist") {
+        markWatchlistStale();
+      }
+    });
+  }, [markWatchesStale, markWatchlistStale]);
 
   useEffect(() => {
     return onSessionExpired(() => {
@@ -73,10 +89,12 @@ export function App() {
   }, [resetFeed, resetWatchlistFeed]);
 
   useEffect(() => {
-    if (me && tab === "watchlist") {
+    if (me && tab === "movies") {
+      ensureWatchesLoaded();
+    } else if (me && tab === "watchlist") {
       ensureWatchlistLoaded();
     }
-  }, [me, tab, ensureWatchlistLoaded]);
+  }, [me, tab, ensureWatchesLoaded, ensureWatchlistLoaded]);
 
   useEffect(() => {
     let active = true;
