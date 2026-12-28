@@ -1,7 +1,7 @@
 ---
 id: '0144'
 title: "Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: web
@@ -35,3 +35,10 @@ Rebuild Watchlist `Compact List` and `Poster Wall` using the exact CSS classes, 
 
 ## Verification Scope
 - Update `WatchlistModesAndDrawer.test.tsx` and `web/e2e/watchlist.spec.ts` to verify Compact List inline date/details/delete, bulk enrichment, clean unwatched Poster Wall cards, and WCAG AA compliance.
+
+## Generative Property Invariants & Mutation Testing Scope
+- Pure frontend UI/CSS slice covered by Vitest and Playwright WCAG 2.1 AA (`@axe-core/playwright`); no Python domain modules modified.
+
+## Definition of Done
+1. `CompactWatchlistList`, `CompactWatchlistRow`, and `WatchlistPosterWallGrid` match `Movies` layout, interactions, and clean unwatched poster presentation.
+2. `npm --prefix web run test:e2e` and full preflight pass with all files `<400` lines.

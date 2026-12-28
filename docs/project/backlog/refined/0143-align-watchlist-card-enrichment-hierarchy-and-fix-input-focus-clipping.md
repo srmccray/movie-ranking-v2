@@ -1,7 +1,7 @@
 ---
 id: '0143'
 title: "Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Quinn
 target_bc: web
@@ -32,3 +32,10 @@ Align `WatchlistCard` with `MovieCard` + `MovieCardDetails` and eliminate clippe
 
 ## Verification Scope
 - Vitest + Playwright WCAG AA verification of `WatchlistCard` details toggle, `.enrichment-panel`, focus/hover styling, and token autocomplete dropdown visibility.
+
+## Generative Property Invariants & Mutation Testing Scope
+- Pure frontend UI/CSS slice covered by Vitest and Playwright WCAG 2.1 AA (`@axe-core/playwright`); no Python domain modules modified.
+
+## Definition of Done
+1. `WatchlistCard` matches `MovieCardDetails` inline hierarchy inside `.enrichment-panel`, and `.input:focus-visible` / settled accordions render without clipping or double borders.
+2. Full Python, Web, Infra, and SpecOps preflight passes with all `.css` files `<300` lines and all `.tsx` files `<400` lines.
