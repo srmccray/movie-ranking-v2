@@ -131,3 +131,18 @@
 - Align `WatchlistToolbar` ordering (`Pick a Watch` -> `.view-mode-toggle` -> `Sort by`), sort-aware section headings, `.library-feed-stage` view transitions, and `40px` `WatchlistFilterBar` status buttons (`TASK-0142`), and tighten toolbar headings/sort copy so the desktop toolbar fits on a single row (`TASK-0145`).
 - Align `WatchlistCard` inline details hierarchy (`.enrichment-panel`, `.btn-link` toggle, hidden note preview while editing) and fix clipped `.input:focus-visible` / `:hover` outlines and accordion suggestion popovers (`TASK-0143`).
 - Rebuild `CompactWatchlistList` / `CompactWatchlistRow` (`compact_list.css` horizontal layout, inline date commit, details accordion, two-step delete) and `WatchlistPosterWallGrid` (`cinema.css` clean borderless poster cards with zero unwatched overlay clutter) (`TASK-0144`).
+
+## Milestone 25 (Proposed): Half-Star Ratings (`0.5–5.0`) & Frictionless Post-Watch Composer (`PRD-0002`, `PRD-0003`, `PRD-0010`, `PRD-0013`, `US-0146`–`US-0149`, `TASK-0146`–`TASK-0149`)
+- Upgrade `Rating` / `WatchEvent` / Alembic `0009` and library API to `0.5–5.0` half-star increments (`TASK-0146`), interactive `<StarRating>` + `4.5 ★` formatting parity (`TASK-0147`), and 10-bucket Bell Curve & Wrapped adaptation (`TASK-0148`).
+- Surface `Format`, `Favorite`, and quick companion chips above the fold in `LogWatchModal`, add direct `Recommended by` attribution on watch log/edit, and offer 1-tap `Watched with [Recommender]` on Watchlist logs (`TASK-0149`).
+
+## Milestone 26 (Proposed): Rich Per-Watch Context, Craft Chips & Historical Backfill (`PRD-0014`, `US-0150`–`US-0153`, `TASK-0150`–`TASK-0153`)
+- Persist `watch_platform`, 8 curated `standout_aspects`, and `has_exact_date` (`Seen previously`) via Alembic `0010` and filter API (`TASK-0150`).
+- Surface contextual platform chips, 8-chip craft palette, and undated toggle across `LogWatchModal`, cards, compact rows, bulk edits, and filters (`TASK-0151`), plus in-drawer watch editing and clickable credit/person pills (`TASK-0152`).
+- Exclude undated backfills from streaks/heatmap/yearly Wrapped and add Platforms & Standout Craft Analytics (`TASK-0153`).
+
+## Milestone 27 (Proposed): Personal Data Vault Export & Archive Hygiene (`PRD-0015`, `US-0154`–`US-0156`, `TASK-0154`–`TASK-0156`)
+- Deliver 1-click JSON & CSV Personal Data Vault export in Account menu (`TASK-0154`), transactional People & Tag Vocabulary Manager (`TASK-0155`), and Missing Details backfill filters + Playwright E2E + Diataxis docs (`TASK-0156`).
+
+## Milestone 28 (Proposed): Standalone Head-to-Head Movie Ranker & Leaderboard (`PRD-0016`, `US-0157`–`US-0159`, `TASK-0157`–`TASK-0159`)
+- Deliver tier-seeded binary-insertion ranking engine (`TASK-0157`), duel & scoped leaderboard API endpoints (`TASK-0158`), and standalone `Rank` Duel Arena & `#1..#N` Leaderboard in `Movies` (`TASK-0159`).

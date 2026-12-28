@@ -2,6 +2,20 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0146 (Proposed)**: [`0146-half-star-rating-domain-schema-and-api`](proposed/0146-half-star-rating-domain-schema-and-api.md)
+- **TASK-0147 (Proposed)**: [`0147-interactive-half-star-rating-control-and-display-parity`](proposed/0147-interactive-half-star-rating-control-and-display-parity.md)
+- **TASK-0148 (Proposed)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](proposed/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
+- **TASK-0149 (Proposed)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](proposed/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
+- **TASK-0150 (Proposed)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](proposed/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
+- **TASK-0151 (Proposed)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](proposed/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
+- **TASK-0152 (Proposed)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](proposed/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
+- **TASK-0153 (Proposed)**: [`0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics`](proposed/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
+- **TASK-0154 (Proposed)**: [`0154-personal-data-vault-json-and-csv-export`](proposed/0154-personal-data-vault-json-and-csv-export.md)
+- **TASK-0155 (Proposed)**: [`0155-transactional-people-and-tag-vocabulary-manager`](proposed/0155-transactional-people-and-tag-vocabulary-manager.md)
+- **TASK-0156 (Proposed)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](proposed/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
+- **TASK-0157 (Proposed)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](proposed/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
+- **TASK-0158 (Proposed)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](proposed/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
+- **TASK-0159 (Proposed)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](proposed/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
 - **TASK-0145 (Complete)**: [`0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping`](complete/0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
 - **TASK-0142 (Complete)**: [`0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls`](complete/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
 - **TASK-0143 (Complete)**: [`0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping`](complete/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)

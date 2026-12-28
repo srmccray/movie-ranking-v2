@@ -30,3 +30,4 @@
 | ADR-0027 | Adopt SHA-Pinned platform-ci Toolkit and Reusable Workflows | Accepted | 2026-12-23 |
 | ADR-0028 | Adopt SHA-Pinned platform-cdk Constructs for Infrastructure | Accepted | 2026-12-24 |
 | ADR-0029 | Adopt Tagged First-Party Releases and Auto-Merged Pin Bumps | Accepted | 2026-12-24 |
+| ADR-0030 | Half-Star Ratings (0.5–5.0), Rich Post-Watch Context, Undated Backfills, and Standalone Head-to-Head Ranking | Accepted | 2026-12-27 |
