@@ -46,7 +46,7 @@ export function RewatchPickBanner({
           role="region"
           aria-label="Rewatch suggestion"
         >
-          <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+          <div className="header-actions row-between">
             <div>
               <strong>Tonight&apos;s Rewatch Pick:</strong>{" "}
               <button

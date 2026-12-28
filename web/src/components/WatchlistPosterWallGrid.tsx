@@ -1,6 +1,5 @@
 import type { WatchlistItem } from "../api/client";
-import { formatRating } from "../constants";
-import { PosterArtwork } from "./PosterArtwork";
+import { PosterWallTile } from "./PosterWallGrid";
 
 type Props = {
   items: WatchlistItem[];
@@ -16,30 +15,15 @@ export function WatchlistPosterWallGrid({ items, loading, onInspectMovie }: Prop
       aria-label="Watchlist poster wall"
     >
       {items.map((item) => (
-        <button
+        <PosterWallTile
           key={item.id}
-          type="button"
-          className="poster-wall-card"
-          aria-label={`Inspect ${item.title}${item.year ? ` (${item.year})` : ""}`}
-          onClick={(e) => onInspectMovie(item.movie_id, e.currentTarget)}
-        >
-          <div className="poster-wall-media">
-            <PosterArtwork posterUrl={item.poster_url} title={item.title} size="wall" />
-            {item.is_watched && (item.current_rating != null || item.is_favorite) && (
-              <div className="poster-wall-badges">
-                {item.current_rating != null && (
-                  <span className="poster-wall-pill">{formatRating(item.current_rating)} ★</span>
-                )}
-                {item.is_favorite && (
-                  <span className="poster-wall-pill" aria-label="Favorite">
-                    ♥
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <span className="poster-wall-title">{item.title}</span>
-        </button>
+          title={item.title}
+          posterUrl={item.poster_url}
+          ariaLabel={`Inspect ${item.title}${item.year ? ` (${item.year})` : ""}`}
+          rating={item.is_watched ? item.current_rating : null}
+          isFavorite={item.is_watched && item.is_favorite}
+          onClick={(triggerEl) => onInspectMovie(item.movie_id, triggerEl)}
+        />
       ))}
     </div>
   );

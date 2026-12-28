@@ -146,7 +146,7 @@ export function WatchlistView({
         )}
         {feedError ? (
           <div className="error-banner" role="alert">
-            <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+            <div className="header-actions row-between">
               <span>{feedError}</span>
               <button
                 type="button"
@@ -242,7 +242,7 @@ export function WatchlistView({
 
         {feedError && (
           <div className="error-banner" role="alert">
-            <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+            <div className="header-actions row-between">
               <span>{feedError}</span>
               <button
                 type="button"

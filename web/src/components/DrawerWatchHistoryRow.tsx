@@ -91,7 +91,7 @@ export function DrawerWatchHistoryRow({
 
   return (
     <li className="drawer-watch-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
-      <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+      <div className="header-actions row-between">
         <div>
           <div>
             Watch #{watchNumber} ·{" "}
@@ -157,7 +157,7 @@ export function DrawerWatchHistoryRow({
 
       {canMutate && (
         <AnimatedAccordion open={editing}>
-          <div className="card-enrichment-editor" style={{ marginTop: 8 }}>
+          <div className="card-enrichment-editor mt-2">
             <div className="header-actions">
               <StarRating
                 value={draftRating}

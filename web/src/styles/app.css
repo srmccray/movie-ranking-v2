@@ -13,6 +13,9 @@
 .app-shell { max-width: 1040px; margin: 0 auto; padding: var(--space-4); }
 .brand-title { margin: 0; font-size: 1.35rem; }
 .header-actions, .tab-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.row-between { justify-content: space-between; width: 100%; }
+.push-end { margin-left: auto; }
+.mt-2 { margin-top: 8px; }
 .tab-nav { margin: var(--space-4) 0; }
 .movies-page-stack { display: flex; flex-direction: column; gap: var(--space-5); }
 

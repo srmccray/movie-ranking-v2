@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { BulkEditWatchesPayload, EditWatchPayload, WatchTile } from "../api/client";
+import { useRangeSelection } from "../hooks/useRangeSelection";
 import { BulkWatchActionBar } from "./BulkWatchActionBar";
 import { CompactWatchRow } from "./CompactWatchRow";
 
@@ -24,51 +25,21 @@ export function CompactWatchList({
   onBulkPatchWatches,
   onRefresh,
 }: Props) {
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [lastClickedId, setLastClickedId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkError, setBulkError] = useState<string | null>(null);
 
   const visibleIds = items.map((t) => t.watch_id);
-  const selectedCount = visibleIds.filter((id) => selectedIds.has(id)).length;
-  const allSelected = visibleIds.length > 0 && selectedCount === visibleIds.length;
-
-  const toggleSelect = useCallback(
-    (watchId: string, shiftKey: boolean) => {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        if (shiftKey && lastClickedId) {
-          const a = visibleIds.indexOf(lastClickedId);
-          const b = visibleIds.indexOf(watchId);
-          if (a >= 0 && b >= 0) {
-            const [lo, hi] = a <= b ? [a, b] : [b, a];
-            const shouldSelect = !prev.has(watchId);
-            for (let i = lo; i <= hi; i += 1) {
-              if (shouldSelect) next.add(visibleIds[i]);
-              else next.delete(visibleIds[i]);
-            }
-            return next;
-          }
-        }
-        if (next.has(watchId)) next.delete(watchId);
-        else next.add(watchId);
-        return next;
-      });
-      setLastClickedId(watchId);
-    },
-    [lastClickedId, visibleIds],
-  );
-
-  function toggleAllLoaded() {
-    if (allSelected) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(visibleIds));
-    }
-  }
+  const {
+    selectedIds,
+    targetIds,
+    selectedCount,
+    allSelected,
+    toggleSelect,
+    toggleAll: toggleAllLoaded,
+    clearSelection,
+  } = useRangeSelection(visibleIds);
 
   async function applyBulk(payload: Omit<BulkEditWatchesPayload, "watch_ids">) {
-    const targetIds = visibleIds.filter((id) => selectedIds.has(id));
     if (targetIds.length === 0 || !onBulkPatchWatches) return;
     setBulkBusy(true);
     setBulkError(null);
@@ -108,7 +79,7 @@ export function CompactWatchList({
           selectedCount={selectedCount}
           busy={bulkBusy}
           onApply={applyBulk}
-          onClear={() => setSelectedIds(new Set())}
+          onClear={clearSelection}
         />
       )}
 

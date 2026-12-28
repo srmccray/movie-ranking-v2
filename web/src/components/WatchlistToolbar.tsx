@@ -52,7 +52,7 @@ export function WatchlistPickBanner({
           role="region"
           aria-label="Watchlist suggestion"
         >
-          <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+          <div className="header-actions row-between">
             <div>
               <strong>Tonight&apos;s Watchlist Pick:</strong>{" "}
               <button

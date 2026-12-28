@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type EditWatchPayload, type WatchTile } from "../api/client";
 import { todayDateInput, WATCH_FORMATS } from "../constants";
+import { useAutoSaveDate } from "../hooks/useAutoSaveDate";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -36,29 +37,18 @@ export function CompactWatchRow({
   onPatchWatch,
   onRefresh,
 }: Props) {
-  const [dateVal, setDateVal] = useState(tile.watched_at.slice(0, 10));
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [draft, setDraft] = useState<WatchEnrichmentDraft>(() => makeEnrichmentDraft(tile));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const dateTimerRef = useRef<number | null>(null);
-  const isTypingDateRef = useRef(false);
   const maxDate = todayDateInput();
   const committedDate = tile.watched_at.slice(0, 10);
 
   useEffect(() => {
-    setDateVal(committedDate);
     if (!detailsOpen) {
       setDraft(makeEnrichmentDraft(tile));
     }
-  }, [tile, committedDate, detailsOpen]);
-
-  useEffect(
-    () => () => {
-      if (dateTimerRef.current !== null) window.clearTimeout(dateTimerRef.current);
-    },
-    [],
-  );
+  }, [tile, detailsOpen]);
 
   async function patch(payload: EditWatchPayload) {
     setBusy(true);
@@ -77,43 +67,17 @@ export function CompactWatchRow({
     }
   }
 
-  function isPlausibleDate(val: string): boolean {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
-    const year = Number(val.slice(0, 4));
-    return year >= 1888 && val <= maxDate;
-  }
-
-  function handleDateChange(nextDate: string) {
-    setDateVal(nextDate);
-    if (dateTimerRef.current !== null) {
-      window.clearTimeout(dateTimerRef.current);
-      dateTimerRef.current = null;
-    }
-    if (!isTypingDateRef.current && isPlausibleDate(nextDate) && nextDate !== committedDate) {
-      dateTimerRef.current = window.setTimeout(() => {
-        dateTimerRef.current = null;
-        void patch({ watched_at: `${nextDate}T12:00:00Z` });
-      }, 120);
-    }
-  }
-
-  function commitDateOrRevert() {
-    isTypingDateRef.current = false;
-    if (dateTimerRef.current !== null) {
-      window.clearTimeout(dateTimerRef.current);
-      dateTimerRef.current = null;
-    }
-    if (isPlausibleDate(dateVal)) {
-      if (dateVal !== committedDate || tile.has_exact_date === false) {
-        void patch({
-          watched_at: `${dateVal}T12:00:00Z`,
-          ...(tile.has_exact_date === false ? { has_exact_date: true } : {}),
-        });
-      }
-    } else {
-      setDateVal(committedDate);
-    }
-  }
+  const { dateVal, handleDateChange, handleDateKeyDown, commitDateOrRevert } = useAutoSaveDate({
+    committedDate,
+    maxDate,
+    forceCommit: tile.has_exact_date === false,
+    onCommit: (nextDate) => {
+      void patch({
+        watched_at: `${nextDate}T12:00:00Z`,
+        ...(tile.has_exact_date === false ? { has_exact_date: true } : {}),
+      });
+    },
+  });
 
   async function handleSaveDetails() {
     await patch(draftToWatchPayload(draft));
@@ -197,14 +161,7 @@ export function CompactWatchRow({
               aria-label={`Watch date for ${tile.title}`}
               value={dateVal}
               max={maxDate}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  commitDateOrRevert();
-                } else if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Delete") {
-                  isTypingDateRef.current = true;
-                }
-              }}
+              onKeyDown={handleDateKeyDown}
               onChange={(e) => handleDateChange(e.target.value)}
               onBlur={commitDateOrRevert}
             />
@@ -272,7 +229,7 @@ export function CompactWatchRow({
       <AnimatedAccordion open={detailsOpen}>
         <div className="compact-row-editor">
           <WatchEnrichmentFields draft={draft} disabled={busy} onChange={setDraft} />
-          <div className="header-actions" style={{ marginTop: 8 }}>
+          <div className="header-actions mt-2">
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void handleSaveDetails()}>
               Save Details
             </button>
