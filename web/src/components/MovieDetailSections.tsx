@@ -1,6 +1,7 @@
 import type { MovieDetailResponse } from "../api/client";
-import { formatRating } from "../constants";
-import { WatchPillsRow } from "./WatchPillsRow";
+import { DrawerWatchHistoryRow, type DrawerFilterTarget } from "./DrawerWatchHistoryRow";
+
+export type { DrawerFilterTarget };
 
 function formatCurrency(amount: number | null | undefined): string | null {
   if (!amount || amount <= 0) return null;
@@ -11,7 +12,13 @@ function formatCurrency(amount: number | null | undefined): string | null {
   }).format(amount);
 }
 
-export function MovieDetailSections({ detail }: { detail: MovieDetailResponse }) {
+type Props = {
+  detail: MovieDetailResponse;
+  onMutated?: () => Promise<void>;
+  onFilterLink?: (link: DrawerFilterTarget) => void;
+};
+
+export function MovieDetailSections({ detail, onMutated, onFilterLink }: Props) {
   const budgetLabel = formatCurrency(detail.budget);
   const revenueLabel = formatCurrency(detail.revenue);
 
@@ -21,16 +28,38 @@ export function MovieDetailSections({ detail }: { detail: MovieDetailResponse })
         <div>
           <h3 className="drawer-section-heading">Recommendation</h3>
           <div className="card" style={{ padding: "12px 14px" }}>
-            <p className="muted" style={{ margin: 0 }}>
+            <div className="header-actions">
               {(detail.recommended_by?.length ?? 0) > 0 ? (
                 <>
-                  Recommended by 👤 <strong>{(detail.recommended_by ?? []).join(", ")}</strong>
+                  <span className="muted">Recommended by</span>
+                  {onFilterLink ? (
+                    (detail.recommended_by ?? []).map((rec) => (
+                      <button
+                        key={rec}
+                        type="button"
+                        className="badge companion-pill tag-pill-btn"
+                        aria-label={`Filter watchlist by recommender ${rec}`}
+                        onClick={() =>
+                          onFilterLink({
+                            target: "watchlist",
+                            filters: { status: "all", recommended_by: rec },
+                          })
+                        }
+                      >
+                        👤 {rec}
+                      </button>
+                    ))
+                  ) : (
+                    <strong>{(detail.recommended_by ?? []).join(", ")}</strong>
+                  )}
                 </>
               ) : (
-                "Saved on Watchlist"
+                <span className="muted">Saved on Watchlist</span>
               )}
-              {detail.recommended_at ? ` on ${detail.recommended_at.slice(0, 10)}` : ""}
-            </p>
+              {detail.recommended_at && (
+                <span className="muted">on {detail.recommended_at.slice(0, 10)}</span>
+              )}
+            </div>
             {detail.recommendation_notes && (
               <p className="watch-note-preview" style={{ marginTop: 8 }}>
                 {detail.recommendation_notes}
@@ -51,11 +80,23 @@ export function MovieDetailSections({ detail }: { detail: MovieDetailResponse })
         <div>
           <h3 className="drawer-section-heading">Top Cast</h3>
           <div className="header-actions">
-            {(detail.top_cast ?? []).map((actor) => (
-              <span key={actor} className="badge">
-                {actor}
-              </span>
-            ))}
+            {(detail.top_cast ?? []).map((actor) =>
+              onFilterLink ? (
+                <button
+                  key={actor}
+                  type="button"
+                  className="badge tag-pill-btn"
+                  aria-label={`Filter movies by cast ${actor}`}
+                  onClick={() => onFilterLink({ target: "movies", filters: { q: actor } })}
+                >
+                  {actor}
+                </button>
+              ) : (
+                <span key={actor} className="badge">
+                  {actor}
+                </span>
+              ),
+            )}
           </div>
         </div>
       )}
@@ -86,26 +127,15 @@ export function MovieDetailSections({ detail }: { detail: MovieDetailResponse })
         ) : (
           <ul className="drawer-watch-list">
             {detail.watches.map((w, idx) => (
-              <li key={w.id} className="drawer-watch-row">
-                <div>
-                  <div>
-                    Watch #{detail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                    <WatchPillsRow
-                      watchFormat={w.watch_format}
-                      wouldNotRewatch={w.would_not_rewatch}
-                      watchedWith={w.watched_with}
-                      showTags={false}
-                      inlineMargin
-                    />
-                  </div>
-                  {w.notes && (
-                    <p className="watch-note-preview" style={{ marginTop: 4 }}>
-                      {w.notes}
-                    </p>
-                  )}
-                </div>
-                <span className="rating-pill">{formatRating(w.rating)} ★</span>
-              </li>
+              <DrawerWatchHistoryRow
+                key={w.id}
+                watch={w}
+                watchNumber={detail.watches.length - idx}
+                detail={detail}
+                canMutate={Boolean(onMutated)}
+                onMutated={onMutated ?? (async () => {})}
+                onFilterLink={onFilterLink}
+              />
             ))}
           </ul>
         )}

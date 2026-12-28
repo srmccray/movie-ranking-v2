@@ -15,6 +15,8 @@ type Props = {
   showCompanions?: boolean;
   companionsFirst?: boolean;
   inlineMargin?: boolean;
+  onTagClick?: (tag: string) => void;
+  onCompanionClick?: (person: string) => void;
 };
 
 export function WatchPillsRow({
@@ -29,6 +31,8 @@ export function WatchPillsRow({
   showCompanions = true,
   companionsFirst = false,
   inlineMargin = false,
+  onTagClick,
+  onCompanionClick,
 }: Props) {
   const sortedTags = showTags ? sortPillsAlphabetically(tags) : [];
   const sortedCompanions = showCompanions ? sortPillsAlphabetically(watchedWith) : [];
@@ -41,16 +45,42 @@ export function WatchPillsRow({
     </span>
   ));
 
-  const tagNodes = sortedTags.map((t) => (
-    <span key={t} className="badge tag-pill" style={pillStyle}>
-      #{t}
-    </span>
-  ));
-  const companionNodes = sortedCompanions.map((person) => (
-    <span key={person} className="badge companion-pill" style={pillStyle}>
-      👤 {person}
-    </span>
-  ));
+  const tagNodes = sortedTags.map((t) =>
+    onTagClick ? (
+      <button
+        key={t}
+        type="button"
+        className="badge tag-pill tag-pill-btn"
+        style={pillStyle}
+        aria-label={`Filter movies by tag #${t}`}
+        onClick={() => onTagClick(t)}
+      >
+        #{t}
+      </button>
+    ) : (
+      <span key={t} className="badge tag-pill" style={pillStyle}>
+        #{t}
+      </span>
+    ),
+  );
+  const companionNodes = sortedCompanions.map((person) =>
+    onCompanionClick ? (
+      <button
+        key={person}
+        type="button"
+        className="badge companion-pill tag-pill-btn"
+        style={pillStyle}
+        aria-label={`Filter movies with ${person}`}
+        onClick={() => onCompanionClick(person)}
+      >
+        👤 {person}
+      </button>
+    ) : (
+      <span key={person} className="badge companion-pill" style={pillStyle}>
+        👤 {person}
+      </span>
+    ),
+  );
 
   return (
     <>

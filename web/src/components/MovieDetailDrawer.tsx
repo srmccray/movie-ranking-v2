@@ -3,10 +3,11 @@ import { api, type MovieDetailResponse } from "../api/client";
 import { formatRuntime } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
+import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { LogWatchFormContent } from "./LogWatchModal";
-import { MovieDetailSections } from "./MovieDetailSections";
+import { MovieDetailSections, type DrawerFilterTarget } from "./MovieDetailSections";
 import { PosterArtwork } from "./PosterArtwork";
 import { WatchPillsRow } from "./WatchPillsRow";
 
@@ -23,6 +24,7 @@ type Props = {
   onEscape?: () => void;
   onRefreshMovie?: (movieId: string) => Promise<void>;
   onLibraryMutated?: () => Promise<void> | void;
+  onFilterLink?: (link: DrawerFilterTarget) => void;
   onClose: () => void;
 };
 
@@ -39,6 +41,7 @@ export function MovieDetailDrawer({
   onEscape,
   onRefreshMovie,
   onLibraryMutated,
+  onFilterLink,
   onClose,
 }: Props) {
   const [favBusy, setFavBusy] = useState(false);
@@ -96,6 +99,21 @@ export function MovieDetailDrawer({
   const inRewatchPush = rewatchMode && Boolean(rewatchComposer.modalProps.movie);
   const hasWatches = (activeDetail?.watches.length ?? 0) > 0;
   const isWatched = hasWatches || (activeDetail?.watch_count ?? 0) > 0;
+
+  function triggerFilterLink(link: DrawerFilterTarget) {
+    onClose();
+    onFilterLink?.(link);
+  }
+
+  const handleRowMutated =
+    onRefreshMovie || onLibraryMutated
+      ? async () => {
+          if (activeDetail) {
+            await onRefreshMovie?.(activeDetail.movie_id);
+          }
+          await onLibraryMutated?.();
+        }
+      : undefined;
 
   return (
     <DrawerShell
@@ -219,22 +237,67 @@ export function MovieDetailDrawer({
                     >
                       {isWatched ? "+ Log Rewatch" : "+ Log Watch"}
                     </button>
-                    {activeDetail.genre_names.map((g) => (
-                      <span key={g} className="badge">
-                        {g}
-                      </span>
-                    ))}
+                    {activeDetail.genre_names.map((g) => {
+                      const genreOpt = TMDB_GENRE_OPTIONS.find(
+                        (opt) => opt.name.toLowerCase() === g.toLowerCase(),
+                      );
+                      return onFilterLink && genreOpt ? (
+                        <button
+                          key={g}
+                          type="button"
+                          className="badge tag-pill-btn"
+                          aria-label={`Filter movies by genre ${g}`}
+                          onClick={() =>
+                            triggerFilterLink({
+                              target: "movies",
+                              filters: { genre_id: genreOpt.id },
+                            })
+                          }
+                        >
+                          {g}
+                        </button>
+                      ) : (
+                        <span key={g} className="badge">
+                          {g}
+                        </span>
+                      );
+                    })}
                     {runtimeLabel && <span className="badge">{runtimeLabel}</span>}
                     {activeDetail.original_language && (
                       <span className="badge">{activeDetail.original_language.toUpperCase()}</span>
                     )}
                     {(activeDetail.tags ?? []).length > 0 && (
-                      <WatchPillsRow showFormat={false} tags={activeDetail.tags} />
+                      <WatchPillsRow
+                        showFormat={false}
+                        tags={activeDetail.tags}
+                        onTagClick={
+                          onFilterLink
+                            ? (tag) => triggerFilterLink({ target: "movies", filters: { tag } })
+                            : undefined
+                        }
+                      />
                     )}
                   </div>
                   {activeDetail.director && (
                     <p className="muted" style={{ margin: 0 }}>
-                      <strong>Director:</strong> {activeDetail.director}
+                      <strong>Director:</strong>{" "}
+                      {onFilterLink ? (
+                        <button
+                          type="button"
+                          className="btn-link"
+                          aria-label={`Filter movies by director ${activeDetail.director}`}
+                          onClick={() =>
+                            triggerFilterLink({
+                              target: "movies",
+                              filters: { q: activeDetail.director! },
+                            })
+                          }
+                        >
+                          {activeDetail.director}
+                        </button>
+                      ) : (
+                        activeDetail.director
+                      )}
                     </p>
                   )}
                   {activeDetail.vote_average !== null && activeDetail.vote_average !== undefined && (
@@ -263,7 +326,11 @@ export function MovieDetailDrawer({
                 </div>
               </div>
 
-              <MovieDetailSections detail={activeDetail} />
+              <MovieDetailSections
+                detail={activeDetail}
+                onMutated={handleRowMutated}
+                onFilterLink={onFilterLink ? triggerFilterLink : undefined}
+              />
             </div>
           )}
         </>

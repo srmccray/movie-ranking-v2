@@ -5,6 +5,7 @@ import {
   type AnalyticsDrilldownResponse,
   type AnalyticsScope,
   type DrilldownKind,
+  type WatchFilters,
   type WatchlistFilters,
 } from "../api/client";
 import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
@@ -23,6 +24,7 @@ import { MovieDetailDrawer } from "./MovieDetailDrawer";
 
 type Props = {
   onOpenInMovies?: (kind: DrilldownKind, value: string) => void;
+  onOpenMoviesFilters?: (filters: WatchFilters) => void;
   onOpenInWatchlist?: (filters: WatchlistFilters) => void;
 };
 
@@ -31,7 +33,11 @@ type ScopeQuery = {
   year?: number;
 };
 
-export function AnalyticsView({ onOpenInMovies, onOpenInWatchlist }: Props) {
+export function AnalyticsView({
+  onOpenInMovies,
+  onOpenMoviesFilters,
+  onOpenInWatchlist,
+}: Props) {
   const [query, setQuery] = useState<ScopeQuery>({ scope: "all" });
   const [dashboard, setDashboard] = useState<AnalyticsDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -242,6 +248,13 @@ export function AnalyticsView({ onOpenInMovies, onOpenInWatchlist }: Props) {
         returnFocusTo={movieInspector.triggerEl}
         onRefreshMovie={movieInspector.refreshMovie}
         onLibraryMutated={() => setReloadSeq((prev) => prev + 1)}
+        onFilterLink={(link) => {
+          if (link.target === "movies") {
+            onOpenMoviesFilters?.(link.filters);
+          } else {
+            onOpenInWatchlist?.(link.filters);
+          }
+        }}
         onClose={movieInspector.closeInspector}
       />
     </section>

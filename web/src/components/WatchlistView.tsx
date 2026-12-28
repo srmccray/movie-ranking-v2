@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   BulkEditWatchlistPayload,
+  WatchFilters,
   WatchlistFilters,
   WatchlistItem,
   WatchlistPage,
@@ -36,6 +37,7 @@ type Props = {
   picking?: boolean;
   onSortChange: (sort: WatchlistSort) => void;
   onFiltersChange?: (next: WatchlistFilters) => void;
+  onOpenMoviesFilters?: (next: WatchFilters) => void;
   onClearFilters?: () => void;
   onPickWatch?: () => Promise<void>;
   onDismissPick?: () => void;
@@ -59,6 +61,7 @@ export function WatchlistView({
   picking = false,
   onSortChange,
   onFiltersChange,
+  onOpenMoviesFilters,
   onClearFilters,
   onPickWatch,
   onDismissPick,
@@ -308,6 +311,13 @@ export function WatchlistView({
         returnFocusTo={drawerTrigger}
         onRefreshMovie={refreshMovie}
         onLibraryMutated={handleWatchSaved}
+        onFilterLink={(link) => {
+          if (link.target === "watchlist") {
+            onFiltersChange?.(link.filters);
+          } else {
+            onOpenMoviesFilters?.(link.filters);
+          }
+        }}
         onClose={closeDrawer}
       />
       <LogWatchModal {...logComposer.modalProps} allowSwitchMovie={false} />
