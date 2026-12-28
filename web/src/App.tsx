@@ -183,7 +183,7 @@ export function App() {
       <AmbientBackdrop backdrop={backdrop} snapshot={snapshot} />
       <TopNavBar
         tab={tab}
-        identityLabel={me.email ?? me.owner_id}
+        identityLabel={me.email ?? me.sub}
         signingOut={signingOut}
         themePreference={themePreference}
         onThemeChange={setTheme}

@@ -15,9 +15,10 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `GET /healthz?check_db=true` | Public | Liveness & optional Neon DB readiness probe |
 | `GET /api/v1/auth/login?return_to=/` | Public | Sets signed PKCE state cookie & redirects to `identity-service` with `idp_hint=google` |
 | `GET /api/v1/auth/callback` | Public | Exchanges code + PKCE verifier; sets `HttpOnly` session cookies & `csrf_token` |
+| `GET /api/v1/auth/resume?return_to=/` | Public | Silently refreshes session via `mr_refresh_token` or redirects to `/api/v1/auth/login` |
 | `POST /api/v1/auth/refresh` | Refresh Cookie + CSRF | Rotates `mr_access_token`, `mr_refresh_token`, and `csrf_token` |
 | `POST /api/v1/auth/logout` | CSRF | Clears session cookies (`204`) |
-| `GET /api/v1/auth/me` | Required | Returns `{owner_id, email}` |
+| `GET /api/v1/auth/me` | Required | Returns `BFFUserResponse` (`{sub, email, roles, ws_id, ws_role, perms}`) |
 | `POST /api/v1/webhooks/identity` | `X-Identity-Signature` | Idempotent `user.deleted` purge receiver |
 
 ## Catalog, Library & WatchEvents

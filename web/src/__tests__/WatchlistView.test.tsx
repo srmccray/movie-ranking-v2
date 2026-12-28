@@ -19,7 +19,7 @@ describe("Watchlist Navigation, Contextual Mobile CTA, Composer & Detailed Feed 
       const method = (init?.method ?? "GET").toUpperCase();
 
       if (url === "/api/v1/auth/me") {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches") && method === "GET") {
         return mockJsonResponse({ page: 1, page_size: 12, total: 1, items: [makeWatchTile()] });

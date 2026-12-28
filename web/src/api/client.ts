@@ -24,7 +24,7 @@ export type {
   WatchlistStatus,
 } from "./watchlistClient";
 
-export type MeResponse = components["schemas"]["AuthMeResponseDTO"];
+export type MeResponse = components["schemas"]["BFFUserResponse"];
 export type MovieSearchResponse = components["schemas"]["MovieSearchResponseDTO"];
 export type MovieSearchResult = components["schemas"]["MovieSearchResultDTO"];
 export type LibraryEntry = components["schemas"]["LibraryEntryDTO"];

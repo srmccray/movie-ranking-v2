@@ -19,7 +19,7 @@ describe("Pattern A Compact Quick-Edit List View (TASK-0055)", () => {
       const method = (init?.method ?? "GET").toUpperCase();
 
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/vocabulary")) {
         return mockJsonResponse({ tags: [{ value: "imax", count: 1 }], watched_with: [{ value: "Alice", count: 1 }] });
