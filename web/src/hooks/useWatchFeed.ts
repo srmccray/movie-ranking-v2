@@ -33,6 +33,7 @@ export function useWatchFeed() {
   const sortRef = useRef<WatchSort>("recent");
   const filtersRef = useRef<WatchFilters>({});
   const feedRef = useRef<WatchFeedPage | null>(null);
+  const staleRef = useRef(false);
   const loadingMoreRef = useRef(false);
   const reqSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -62,6 +63,7 @@ export function useWatchFeed() {
           filtersRef.current,
         );
         if (reqId === reqSeqRef.current) {
+          staleRef.current = false;
           updateFeed(data);
         }
       } catch (err) {
@@ -117,6 +119,17 @@ export function useWatchFeed() {
     const preserveSize = Math.min(100, Math.max(WATCH_FEED_PAGE_SIZE, loadedCount));
     await loadWatches(1, sortRef.current, preserveSize);
   }, [loadWatches]);
+
+  const markStale = useCallback(() => {
+    staleRef.current = true;
+  }, []);
+
+  const ensureLoaded = useCallback(() => {
+    if (staleRef.current) {
+      staleRef.current = false;
+      void refreshCurrent();
+    }
+  }, [refreshCurrent]);
 
   const patchWatchOptimistically = useCallback(
     async (watchId: string, entryId: string, payload: EditWatchPayload) => {
@@ -193,6 +206,7 @@ export function useWatchFeed() {
     reqSeqRef.current += 1;
     sortRef.current = "recent";
     filtersRef.current = {};
+    staleRef.current = false;
     loadingMoreRef.current = false;
     setSort("recent");
     setFilters({});
@@ -207,7 +221,7 @@ export function useWatchFeed() {
   return {
     sort, filters, hasActiveFilters: hasAnyWatchFilter(filters), feedPage, feedError, loadingLib, loadingMore,
     rewatchPick, rewatchPickError, pickingRewatch, setLoadingLib, loadWatches, loadMore,
-    refreshCurrent, patchWatchOptimistically, bulkPatchWatches, changeSort, applyFilters,
+    refreshCurrent, markStale, ensureLoaded, patchWatchOptimistically, bulkPatchWatches, changeSort, applyFilters,
     clearFilters, triggerRewatchPick, dismissRewatchPick, resetFeed,
   };
 }
