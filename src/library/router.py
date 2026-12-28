@@ -17,6 +17,7 @@ from core.owner import OwnerId
 from library.bulk_router import build_bulk_router
 from library.detail_router import build_movie_detail_router
 from library.domain import StandoutAspect, WatchFormat, normalize_rating
+from library.export_router import build_export_router
 from library.queries import (
     WatchFilterParams,
     WatchSortMode,
@@ -59,6 +60,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
     router.include_router(build_bulk_router(current_owner_dep))
     router.include_router(build_movie_detail_router(current_owner_dep))
     router.include_router(build_watchlist_router(current_owner_dep))
+    router.include_router(build_export_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)
     async def log_watch(

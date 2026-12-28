@@ -5199,6 +5199,52 @@
         ]
       }
     },
+    "/api/v1/library/export": {
+      "get": {
+        "operationId": "export_vault_api_v1_library_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/csv": {}
+            },
+            "description": "Downloadable JSON or RFC 4180 CSV backup of library & watchlist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Vault",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/api/v1/library/movies/{movie_id}": {
       "get": {
         "operationId": "get_movie_detail_api_v1_library_movies__movie_id__get",

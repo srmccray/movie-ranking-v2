@@ -299,5 +299,46 @@ export const api = {
     const qs = query.toString();
     return apiFetch<WrappedResponse>(`/api/v1/analytics/wrapped${qs ? `?${qs}` : ""}`);
   },
+  exportVault: async (
+    format: "json" | "csv",
+    allowRefresh = true,
+  ): Promise<{ filename: string; blob: Blob }> => {
+    const url = `/api/v1/library/export?format=${format}`;
+    const resp = await fetch(url, { credentials: "same-origin" });
+    if (resp.status === 401 && allowRefresh) {
+      const refreshed = await refreshSessionOnce();
+      if (refreshed) {
+        return api.exportVault(format, false);
+      }
+      notifySessionExpired();
+    }
+    if (!resp.ok) {
+      let detail = `Export failed (${resp.status})`;
+      try {
+        const problem = (await resp.json()) as { detail?: string };
+        if (problem.detail) detail = problem.detail;
+      } catch {
+        // ignore non-JSON body
+      }
+      throw new Error(detail);
+    }
+    const cd = resp.headers.get("Content-Disposition") ?? "";
+    const match = cd.match(/filename="?([^"]+)"?/i);
+    const filename = match?.[1] ?? `movie-ranking-vault.${format}`;
+    const blob = await resp.blob();
+    return { filename, blob };
+  },
   ...createWatchlistApi({ apiFetch, invalidateCaches: invalidateClientCaches }),
 };
+
+export function triggerBlobDownload(filename: string, blob: Blob): void {
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
