@@ -1,7 +1,7 @@
 ---
 id: '0163'
 title: "Sync platform-ci AGENTS rules and revalidate unhashed public static assets"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Robin
 target_bc: core

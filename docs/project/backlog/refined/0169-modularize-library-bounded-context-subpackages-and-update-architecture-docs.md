@@ -1,7 +1,7 @@
 ---
 id: '0169'
 title: "Modularize src/library into watches, watchlist, rankings, and vault sub-packages"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Robin
 target_bc: library

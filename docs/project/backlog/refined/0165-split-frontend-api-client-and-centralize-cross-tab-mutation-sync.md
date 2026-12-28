@@ -1,7 +1,7 @@
 ---
 id: '0165'
 title: "Split frontend API client and centralize reactive cross-tab mutation sync"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Quinn
 target_bc: web

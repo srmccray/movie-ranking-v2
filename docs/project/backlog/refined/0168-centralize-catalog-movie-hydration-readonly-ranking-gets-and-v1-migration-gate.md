@@ -1,7 +1,7 @@
 ---
 id: '0168'
 title: "Centralize catalog movie hydration, read-only ranking GETs, and v1-migration gate"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Robin
 target_bc: catalog

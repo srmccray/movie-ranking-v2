@@ -2,14 +2,14 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0162 (Proposed)**: [`0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce`](proposed/0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce.md)
-- **TASK-0163 (Proposed)**: [`0163-sync-platform-ci-agents-rules-and-static-revalidate-paths`](proposed/0163-sync-platform-ci-agents-rules-and-static-revalidate-paths.md)
-- **TASK-0164 (Proposed)**: [`0164-enable-platform-cdk-cloudfront-security-headers-and-csp`](proposed/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
-- **TASK-0165 (Proposed)**: [`0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync`](proposed/0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync.md)
-- **TASK-0166 (Proposed)**: [`0166-extract-shared-paginated-feed-and-infinite-scroll-hooks`](proposed/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
-- **TASK-0167 (Proposed)**: [`0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities`](proposed/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)
-- **TASK-0168 (Proposed)**: [`0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate`](proposed/0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate.md)
-- **TASK-0169 (Proposed)**: [`0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs`](proposed/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)
+- **TASK-0162 (Refined)**: [`0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce`](refined/0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce.md)
+- **TASK-0163 (Refined)**: [`0163-sync-platform-ci-agents-rules-and-static-revalidate-paths`](refined/0163-sync-platform-ci-agents-rules-and-static-revalidate-paths.md)
+- **TASK-0164 (Refined)**: [`0164-enable-platform-cdk-cloudfront-security-headers-and-csp`](refined/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
+- **TASK-0165 (Refined)**: [`0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync`](refined/0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync.md)
+- **TASK-0166 (Refined)**: [`0166-extract-shared-paginated-feed-and-infinite-scroll-hooks`](refined/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
+- **TASK-0167 (Refined)**: [`0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities`](refined/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)
+- **TASK-0168 (Refined)**: [`0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate`](refined/0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate.md)
+- **TASK-0169 (Refined)**: [`0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs`](refined/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)
 - **TASK-0161 (Complete)**: [`0161-concise-view-mode-labels-and-1040px-desktop-app-shell`](complete/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)
 - **TASK-0160 (Complete)**: [`0160-remove-watch-platform-tracking`](complete/0160-remove-watch-platform-tracking.md)
 - **TASK-0159 (Complete)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](complete/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
