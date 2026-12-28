@@ -152,3 +152,12 @@
 
 ## Milestone 30 (Complete — PR #271): Single-Row Desktop Library Toolbar & 1040px Cinema Shell (`PRD-0011`, `PRD-0013`, `PRD-0016`, `US-0161`, `TASK-0161`)
 - Shorten view-mode chips to `Feed | List | Poster | Rank` / `Feed | List | Poster`, widen `.app-shell` to `1040px`, and scale desktop `ActivityHeatmap` cells proportionally (`TASK-0161`).
+
+## Milestone 31 (Proposed): Upstream Platform Alignment & Edge Hardening (`PRD-0017`, `US-0162`–`US-0164`, `TASK-0162`–`TASK-0164`)
+- Adopt upstream `identity_client.build_bff_router` (`v0.4.0`), sync `platform-ci` rules & `static-revalidate-paths` (`v0.6.0`), and enable CloudFront `securityHeaders` + CSP (`v0.4.0`) in an isolated infra PR.
+
+## Milestone 32 (Proposed): Frontend API Modularization, Reactive Sync & Deduplication (`PRD-0017`, `US-0165`–`US-0167`, `TASK-0165`–`TASK-0167`)
+- Split `web/src/api/client.ts` with `onLibraryMutated` cross-tab sync, extract `usePaginatedFeed` & `useInfiniteScrollSentinel`, and unify range selection, auto-save date, poster-wall tiles, and layout utilities.
+
+## Milestone 33 (Proposed): Backend Bounded-Context Modularization & Read-Path Hygiene (`PRD-0017`, `US-0168`–`US-0169`, `TASK-0168`–`TASK-0169`)
+- Centralize `ensure_rich_catalog_movie`, make steady-state `GET /rankings*` read-only, gate `v1-migration` off in production, and organize `src/library/` into `watches/`, `watchlist/`, `rankings/`, and `vault/` sub-packages.

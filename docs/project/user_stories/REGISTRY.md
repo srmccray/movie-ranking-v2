@@ -158,3 +158,11 @@
 | `US-0159` | Launch standalone Duel Arena and #1..#N Ranked Leaderboard from Movies | Accepted | Quinn | FEAT-WEB-159 | `PRD-0016` |
 | `US-0160` | Streamline watch input and analytics by removing watch platform tracking | Accepted | Quinn | FEAT-LIBR-160 | `PRD-0014` |
 | `US-0161` | Keep desktop Movies and Watchlist toolbars on one row with concise view-mode chips and 1040px shell | Accepted | Quinn | FEAT-WEB-161 | `PRD-0011` |
+| `US-0162` | Adopt upstream identity-client Cookie BFF and owner policy | Accepted | Robin | FEAT-COMP-162 | `PRD-0017` |
+| `US-0163` | Sync platform-ci constitution and revalidate unhashed static assets | Accepted | Robin | FEAT-CORE-163 | `PRD-0017` |
+| `US-0164` | Attach CloudFront security response headers and CSP | Accepted | Robin | FEAT-INFR-164 | `PRD-0017` |
+| `US-0165` | Modularize frontend API client and reactive cross-tab cache sync | Accepted | Quinn | FEAT-WEB-165 | `PRD-0017` |
+| `US-0166` | Unify paginated feed and infinite-scroll hooks across Movies and Watchlist | Accepted | Quinn | FEAT-WEB-166 | `PRD-0017` |
+| `US-0167` | Unify compact range selection, auto-save date, poster wall, and layout utilities | Accepted | Quinn | FEAT-WEB-167 | `PRD-0017` |
+| `US-0168` | Centralize catalog hydration, read-only ranking GETs, and production migration gate | Accepted | Robin | FEAT-CATL-168 | `PRD-0017` |
+| `US-0169` | Modularize library sub-packages and codify CQRS read boundary | Accepted | Robin | FEAT-LIBR-169 | `PRD-0017` |

@@ -17,3 +17,4 @@
 | [`PRD-0014`](accepted/prd-0014-rich-post-watch-context-and-historical-backfill.md) | Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill | Accepted | Sam | `library` |
 | [`PRD-0015`](accepted/prd-0015-personal-data-vault-and-vocabulary-hygiene.md) | Personal Data Vault Export and Vocabulary Hygiene | Accepted | Sam | `library` |
 | [`PRD-0016`](accepted/prd-0016-standalone-head-to-head-movie-ranker.md) | Standalone Head-to-Head Movie Ranker and Personal Leaderboard | Accepted | Sam | `library` |
+| [`PRD-0017`](accepted/prd-0017-platform-alignment-frontend-deduplication-and-bc-modularization.md) | Upstream Platform Alignment, Frontend Deduplication, and Bounded-Context Modularization | Accepted | Robin | `core` |
