@@ -1,3 +1,5 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import type * as apigwv2 from "aws-cdk-lib/aws-apigatewayv2";
 import type * as cloudfront from "aws-cdk-lib/aws-cloudfront";
@@ -16,6 +18,23 @@ import {
 import type { Construct } from "constructs";
 
 const SERVICE_NAME = "movie-ranking-v2";
+
+export const CSP_FILE = path.join(__dirname, "..", "csp.json");
+
+/** Load `infra/csp.json` as a CloudFront ResponseHeadersPolicy header string. */
+export function sitePolicy(file = CSP_FILE): {
+  header: string;
+  reportOnly: boolean;
+} {
+  const policy = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    reportOnly: boolean;
+    directives: Record<string, string[]>;
+  };
+  const header = Object.entries(policy.directives)
+    .map(([name, sources]) => [name, ...sources].join(" "))
+    .join("; ");
+  return { header, reportOnly: policy.reportOnly };
+}
 
 export interface MovieRankingStackProps extends cdk.StackProps {
   stage?: string;
@@ -75,6 +94,7 @@ export class MovieRankingStack extends cdk.Stack {
     this.apiFunction = fn;
     this.liveAlias = liveAlias;
 
+    const csp = sitePolicy();
     const edge = createEdgeRouting(this, {
       serviceName: SERVICE_NAME,
       stage,
@@ -83,6 +103,10 @@ export class MovieRankingStack extends cdk.Stack {
       domainName: props.domainName,
       hostedZoneName: props.hostedZoneName,
       hostedZoneId: props.hostedZoneId,
+      securityHeaders: {
+        contentSecurityPolicy: csp.header,
+        reportOnly: csp.reportOnly,
+      },
       certificateArn: props.certificateArn,
     });
     this.httpApi = edge.httpApi;
