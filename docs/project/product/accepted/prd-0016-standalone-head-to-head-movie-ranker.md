@@ -44,6 +44,6 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0157`: Pure tier-seeded head-to-head ranking domain engine, Alembic schema, and Hypothesis/Mutmut tests](../../backlog/refined/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
-- [`TASK-0158`: Head-to-head duel pair, record/skip, manual reorder, and scoped leaderboard API endpoints](../../backlog/refined/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
-- [`TASK-0159`: Standalone Duel Arena and #1..#N Leaderboard view mode in Movies with Playwright E2E & WCAG AA verification](../../backlog/refined/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
+- [`TASK-0157`: Pure tier-seeded head-to-head ranking domain engine, Alembic schema, and Hypothesis/Mutmut tests](../../backlog/complete/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
+- [`TASK-0158`: Head-to-head duel pair, record/skip, manual reorder, and scoped leaderboard API endpoints](../../backlog/complete/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
+- [`TASK-0159`: Standalone Duel Arena and #1..#N Leaderboard view mode in Movies with Playwright E2E & WCAG AA verification](../../backlog/complete/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
