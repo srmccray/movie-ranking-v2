@@ -14,3 +14,4 @@
 | [`PRD-0010`](accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md) | Low-Friction Watch Enrichment, Tags, and Favorites | Accepted | Sam | `library` |
 | [`PRD-0011`](accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md) | Responsive Cinema UI and Mobile UX Revamp | Accepted | Quinn | `web` |
 | [`PRD-0012`](accepted/prd-0012-year-in-review-wrapped.md) | Year in Review (Wrapped) | Accepted | Sam | `analytics` |
+| [`PRD-0013`](accepted/prd-0013-watchlist-and-recommendations.md) | Watchlist and Recommendations | Accepted | Sam | `library` |

@@ -131,3 +131,10 @@
 | `US-0129` | Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating | Accepted | Sam | FEAT-ANAL-129 | `PRD-0003` |
 | `US-0130` | Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites | Accepted | Sam | FEAT-ANAL-130 | `PRD-0003` |
 | `US-0131` | Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns | Accepted | Sam | FEAT-ANAL-131 | `PRD-0003` |
+| `US-0135` | Watchlist domain persistence, catalog overlay, and CRUD API | Accepted | Sam | FEAT-LIBR-135 | `PRD-0013` |
+| `US-0136` | Filtered watchlist feed, derived watched status, random picker, and detail provenance API | Accepted | Sam | FEAT-LIBR-136 | `PRD-0013` |
+| `US-0137` | Watchlist navigation, contextual mobile + Add CTA, inline composer, and detailed feed | Accepted | Quinn | FEAT-WEB-137 | `PRD-0013` |
+| `US-0138` | Watchlist search, status chips, filter flyout, and Pick a Watch banner | Accepted | Sam | FEAT-WEB-138 | `PRD-0013` |
+| `US-0139` | Watchlist compact quick-edit list, bulk action bar, poster wall, and MovieDetailDrawer provenance | Accepted | Sam | FEAT-WEB-139 | `PRD-0013` |
+| `US-0140` | Analytics Recommendations & Top Recommenders Bento card, drilldown flyouts, and Watchlist cross-links | Accepted | Sam | FEAT-ANAL-140 | `PRD-0013` |
+| `US-0141` | Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh | Accepted | Robin | FEAT-WEB-141 | `PRD-0013` |
