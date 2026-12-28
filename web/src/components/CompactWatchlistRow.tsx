@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type EditWatchlistPayload, type WatchlistItem } from "../api/client";
-import { formatRuntime, todayDateInput } from "../constants";
+import { formatRating, formatRuntime, todayDateInput } from "../constants";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -174,7 +174,7 @@ export function CompactWatchlistRow({
             </button>
           ) : (
             <span className="badge rating-pill">
-              Watched{item.current_rating ? ` · ${item.current_rating} ★` : ""}
+              Watched{item.current_rating ? ` · ${formatRating(item.current_rating)} ★` : ""}
             </span>
           )}
 

@@ -1,4 +1,5 @@
 import type { WatchTile } from "../api/client";
+import { formatRating } from "../constants";
 import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
@@ -20,7 +21,7 @@ export function PosterWallGrid({ items, onInspectMovie }: Props) {
           <div className="poster-wall-media">
             <PosterArtwork posterUrl={tile.poster_url} title={tile.title} size="wall" />
             <div className="poster-wall-badges">
-              <span className="poster-wall-pill">{tile.rating} ★</span>
+              <span className="poster-wall-pill">{formatRating(tile.rating)} ★</span>
               {tile.is_favorite && (
                 <span className="poster-wall-pill" aria-label="Favorite">
                   ♥
