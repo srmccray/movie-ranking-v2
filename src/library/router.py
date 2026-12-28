@@ -16,7 +16,7 @@ from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_router import build_bulk_router
 from library.detail_router import build_movie_detail_router
-from library.domain import StandoutAspect, WatchFormat, normalize_rating
+from library.domain import MissingDetailFilter, StandoutAspect, WatchFormat, normalize_rating
 from library.export_router import build_export_router
 from library.queries import (
     WatchFilterParams,
@@ -132,6 +132,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         watch_platform: str | None = Query(default=None, max_length=48),
         standout_aspect: StandoutAspect | None = Query(default=None),
         has_exact_date: bool | None = Query(default=None),
+        missing: MissingDetailFilter | None = Query(default=None),
         exclude_would_not_rewatch: bool = Query(default=False),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
@@ -160,6 +161,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 watch_platform=watch_platform,
                 standout_aspect=standout_aspect,
                 has_exact_date=has_exact_date,
+                missing=missing,
                 exclude_would_not_rewatch=exclude_would_not_rewatch,
             ),
         )

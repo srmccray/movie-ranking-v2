@@ -3,6 +3,7 @@ import type { WatchFilters } from "../api/client";
 import { standoutAspectLabel } from "../constants";
 import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
 import { LibraryFilterFlyout } from "./LibraryFilterFlyout";
+import { MISSING_DETAIL_LABELS } from "./MissingDetailsFilterSection";
 
 type Props = {
   filters: WatchFilters;
@@ -57,6 +58,7 @@ export function LibraryFilterBar({
     Boolean(filters.watch_platform),
     Boolean(filters.standout_aspect),
     filters.has_exact_date !== undefined,
+    Boolean(filters.missing),
   ].filter(Boolean).length;
 
   const activePills: ActivePill[] = [];
@@ -169,6 +171,15 @@ export function LibraryFilterBar({
       label: filters.has_exact_date ? "Dated watches only" : "Seen previously only",
       removeLabel: "Remove date precision filter",
       onRemove: () => onFiltersChange({ ...filters, has_exact_date: undefined }),
+    });
+  }
+  if (filters.missing) {
+    const missingLabel = MISSING_DETAIL_LABELS[filters.missing];
+    activePills.push({
+      key: "missing",
+      label: missingLabel,
+      removeLabel: `Remove ${missingLabel} filter`,
+      onRemove: () => onFiltersChange({ ...filters, missing: undefined }),
     });
   }
 

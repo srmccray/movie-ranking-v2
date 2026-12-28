@@ -5,6 +5,7 @@ import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
 import { DrawerShell } from "./DrawerShell";
+import { MissingDetailsFilterSection } from "./MissingDetailsFilterSection";
 import { WatchFormatIcon } from "./WatchFormatIcon";
 
 const RATING_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
@@ -290,6 +291,11 @@ export function LibraryFilterFlyout({
           </button>
         </div>
       </div>
+
+      <MissingDetailsFilterSection
+        value={draft.missing}
+        onChange={(missing) => setDraft({ ...draft, missing })}
+      />
 
       <div className="filter-modal-section">
         <span className="muted">What Stood Out</span>

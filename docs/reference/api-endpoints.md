@@ -24,13 +24,16 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/movies/search?q=...&page=1` | Required | Search TMDB / fake catalog enriched with caller's library summary (`watch_count`, `current_rating`) and Watchlist status (`on_watchlist`) |
-| `POST /api/v1/library/watches` | Required | Log watch/rewatch (`tmdb_id`, `rating 1..5`, optional `watched_at`, `notes`, `would_not_rewatch`, `watch_format` [`theater \| home \| airplane`], `watched_with`, `is_favorite`, `tags`) |
-| `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `watched_with`, `watch_format` [`theater \| home \| airplane`], `exclude_would_not_rewatch`) |
+| `POST /api/v1/library/watches` | Required | Log watch/rewatch (`tmdb_id`, half-star `rating 0.5..5.0`, optional `watched_at`, `has_exact_date`, `notes`, `would_not_rewatch`, `watch_format` [`theater \| home \| airplane`], `watch_platform`, `standout_aspects`, `watched_with`, `recommended_by`, `is_favorite`, `tags`) |
+| `GET /api/v1/library/watches` | Required | Paginated per-watch feed (`page`, `page_size`, `sort` [`recent \| oldest \| rating \| title \| year`], `q`, `rating`, `min_rating`, `genre_id`, `rewatches_only`, `favorites_only`, `tag`, `watched_with`, `watch_format` [`theater \| home \| airplane`], `watch_platform`, `standout_aspect`, `has_exact_date`, `missing` [`format \| platform \| companions \| notes_or_aspects \| undated_or_migrated`], `exclude_would_not_rewatch`) |
 | `GET /api/v1/library/rewatch-pick` | Required | Picks a random eligible rewatch (`4+ ★` by default, excluding `would_not_rewatch` entries) |
-| `GET /api/v1/library/vocabulary` | Required | Owner-scoped `{tags, watched_with, watchlist_tags, recommended_by}` frequencies ordered by usage count descending |
+| `GET /api/v1/library/vocabulary` | Required | Owner-scoped `{tags, watched_with, watchlist_tags, recommended_by, watch_platforms}` frequencies ordered by usage count descending |
+| `POST /api/v1/library/vocabulary/rename` | Required | Transactionally rename or merge a `person` or `tag` token across `Movies` and `Watchlist` |
+| `POST /api/v1/library/vocabulary/delete` | Required | Transactionally delete a `person` or `tag` token across `Movies` and `Watchlist` |
+| `GET /api/v1/library/export` | Required | Download owner-scoped Personal Data Vault backup (`?format=json` nested bundle or `?format=csv` RFC 4180 CSV) |
 | `GET /api/v1/library/movies/{movie_id}` | Required | Rich movie detail drawer payload served strictly from Postgres (`0` outbound TMDB calls), including Watchlist provenance (`watchlist_id`, `recommended_at`, `recommended_by`, `recommendation_notes`) when saved |
-| `PATCH /api/v1/library/watches/bulk` | Required | Transactional batch update (`watch_format`, `add_tags`, `add_watched_with`, `is_favorite`, `would_not_rewatch`) across 1–100 owner watches |
-| `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating`, `watched_at`, `notes`, `would_not_rewatch`, `watch_format`, `watched_with`, `is_favorite`, or `tags` |
+| `PATCH /api/v1/library/watches/bulk` | Required | Transactional batch update (`watch_format`, `watch_platform`, `add_standout_aspects`, `add_tags`, `add_watched_with`, `is_favorite`, `would_not_rewatch`) across 1–100 owner watches |
+| `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating`, `watched_at`, `has_exact_date`, `notes`, `would_not_rewatch`, `watch_format`, `watch_platform`, `standout_aspects`, `watched_with`, `recommended_by`, `is_favorite`, or `tags` |
 | `DELETE /api/v1/library/watches/{watch_id}` | Required | Remove watch (and parent entry if sole watch) |
 
 ## Watchlist & Recommendations (`/api/v1/library/watchlist*`)
@@ -47,7 +50,7 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/v1/analytics/dashboard?scope=all\|rolling_12m\|year&year=YYYY` | Required | Single-query M1–M7 Bento analytics payload (dynamic `available_years`, KPIs, rhythm, bell curve, decades, critic calibration, poster-anchored auteurs/cast, companions, budget scale, formats, runtime, language, tags, and `recommendations` Watched/Unwatched split + Top Recommenders) from Postgres |
-| `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag\|day\|rating\|month\|weekday\|format\|runtime\|language\|companion\|budget_tier\|kpi\|recommender\|recommendation&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched & Watchlist film breakdown across all 17 analytics dimensions (`0` TMDB calls) |
+| `GET /api/v1/analytics/drilldown?kind=genre\|director\|cast\|decade\|tag\|day\|rating\|month\|weekday\|format\|platform\|aspect\|runtime\|language\|companion\|budget_tier\|kpi\|recommender\|recommendation&value=...&scope=all\|rolling_12m\|year&year=YYYY` | Required | Time-scoped watched & Watchlist film breakdown across all 19 analytics dimensions (`0` TMDB calls) |
 | `GET /api/v1/analytics/wrapped?year=YYYY&scope=year\|all` | Required | Deterministic 10-chapter Year in Review report (`available_years`, bookends, poster galleries, rhythm, 5-star hits, duds/tough watches, hot takes, crew/tags, world passport, archetype, podium) from Postgres (`0` TMDB calls) |
 | `POST /api/v1/imports/v1-migration` | Required | Idempotently import verified v1 JSON bundle and re-pull fresh TMDB stats |
 | `GET /api/v1/imports/v1-migration/verify` | Required | Compute persisted `movie_count`, `ranking_count`, and SHA-256 checksum |

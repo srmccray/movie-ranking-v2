@@ -21,6 +21,7 @@ export function hasAnyWatchFilter(filters: WatchFilters): boolean {
       filters.watch_platform?.trim() ||
       filters.standout_aspect ||
       filters.has_exact_date !== undefined ||
+      filters.missing ||
       filters.exclude_would_not_rewatch,
   );
 }

@@ -10,6 +10,13 @@ from typing import Literal, cast
 WatchSource = Literal["manual", "v1_migration"]
 WatchFormat = Literal["theater", "home", "airplane"]
 VocabularyKind = Literal["tag", "person"]
+MissingDetailFilter = Literal[
+    "format",
+    "platform",
+    "companions",
+    "notes_or_aspects",
+    "undated_or_migrated",
+]
 StandoutAspect = Literal[
     "direction",
     "acting",

@@ -199,6 +199,7 @@ export const api = {
     if (filters?.has_exact_date !== undefined) {
       params.set("has_exact_date", String(filters.has_exact_date));
     }
+    if (filters?.missing) params.set("missing", filters.missing);
     if (filters?.exclude_would_not_rewatch) params.set("exclude_would_not_rewatch", "true");
     return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
   },
