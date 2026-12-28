@@ -156,3 +156,4 @@
 | `US-0157` | Maintain tier-seeded head-to-head personal movie rank ordering in pure domain logic | Accepted | Sam | FEAT-LIBR-157 | `PRD-0016` |
 | `US-0158` | Query optimal head-to-head duel pairs, record outcomes, and view scoped #1..#N leaderboards via API | Accepted | Sam | FEAT-LIBR-158 | `PRD-0016` |
 | `US-0159` | Launch standalone Duel Arena and #1..#N Ranked Leaderboard from Movies | Accepted | Quinn | FEAT-WEB-159 | `PRD-0016` |
+| `US-0160` | Streamline watch input and analytics by removing watch platform tracking | Accepted | Quinn | FEAT-LIBR-160 | `PRD-0014` |
