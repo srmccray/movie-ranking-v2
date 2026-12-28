@@ -7,11 +7,18 @@ import { PosterArtwork } from "./PosterArtwork";
 type Props = {
   onSelect: (movie: MovieSearchResult) => void;
   inputRef?: RefObject<HTMLInputElement>;
+  placeholder?: string;
+  ariaLabel?: string;
 };
 
 const DEBOUNCE_MS = 300;
 
-export function MovieAutocomplete({ onSelect, inputRef }: Props) {
+export function MovieAutocomplete({
+  onSelect,
+  inputRef,
+  placeholder = "Start typing a movie title to log...",
+  ariaLabel = "Search movies to add",
+}: Props) {
   const listboxId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<MovieSearchResult[]>([]);
@@ -118,7 +125,7 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
           ref={inputRef}
           type="text"
           className="input autocomplete-input"
-          placeholder="Start typing a movie title to log..."
+          placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {
@@ -142,7 +149,7 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
             }
           }}
           role="combobox"
-          aria-label="Search movies to add"
+          aria-label={ariaLabel}
           aria-autocomplete="list"
           aria-expanded={showResults}
           aria-controls={showResults ? listboxId : undefined}
@@ -194,6 +201,9 @@ export function MovieAutocomplete({ onSelect, inputRef }: Props) {
               </div>
               {movie.watch_count > 0 && (
                 <span className="badge">Watched {movie.watch_count}x</span>
+              )}
+              {movie.on_watchlist && movie.watch_count === 0 && (
+                <span className="badge companion-pill">On Watchlist</span>
               )}
             </li>
           ))}

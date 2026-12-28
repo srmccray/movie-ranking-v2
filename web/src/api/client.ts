@@ -1,5 +1,16 @@
 import { WATCH_FEED_PAGE_SIZE } from "../constants";
 import type { components, operations } from "./schema.generated";
+import { createWatchlistApi } from "./watchlistClient";
+
+export type {
+  AddWatchlistPayload,
+  EditWatchlistPayload,
+  WatchlistFilters,
+  WatchlistItem,
+  WatchlistPage,
+  WatchlistSort,
+  WatchlistStatus,
+} from "./watchlistClient";
 
 export type MeResponse = components["schemas"]["AuthMeResponseDTO"];
 export type MovieSearchResponse = components["schemas"]["MovieSearchResponseDTO"];
@@ -50,6 +61,16 @@ export function onSessionExpired(listener: SessionExpiredListener): () => void {
   return () => {
     sessionExpiredListeners.delete(listener);
   };
+}
+
+function invalidateClientCaches(movieId?: string): void {
+  if (movieId) {
+    movieDetailCache.delete(movieId);
+  } else {
+    movieDetailCache.clear();
+  }
+  drilldownCache.clear();
+  vocabularyCache = null;
 }
 
 function notifySessionExpired(): void {
@@ -270,4 +291,5 @@ export const api = {
     const qs = query.toString();
     return apiFetch<WrappedResponse>(`/api/v1/analytics/wrapped${qs ? `?${qs}` : ""}`);
   },
+  ...createWatchlistApi({ apiFetch, invalidateCaches: invalidateClientCaches }),
 };

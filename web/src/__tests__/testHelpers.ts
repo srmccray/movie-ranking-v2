@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type {
   AnalyticsDashboardResponse,
   MovieDetailResponse,
+  WatchlistItem,
   WatchTile,
   WrappedResponse,
 } from "../api/client";
@@ -262,4 +263,34 @@ export function createMockApiFetch(
     }
     return mockJsonResponse({ detail: "Not found" }, 404);
   });
+}
+
+export function makeWatchlistItem(overrides: Partial<WatchlistItem> = {}): WatchlistItem {
+  return {
+    id: "wl_1",
+    movie_id: "mov_1",
+    tmdb_id: 693134,
+    title: "Dune: Part Two",
+    year: 2024,
+    poster_url: null,
+    genre_names: ["Science Fiction"],
+    runtime_minutes: 166,
+    director: "Denis Villeneuve",
+    top_cast: ["Timothée Chalamet", "Zendaya"],
+    overview: "Paul Atreides unites with the Fremen.",
+    vote_average: 8.2,
+    vote_count: 5000,
+    recommended_at: "2026-12-20T12:00:00Z",
+    recommended_by: ["Alice"],
+    tags: ["sci-fi"],
+    notes: "Must watch in IMAX",
+    is_watched: false,
+    library_entry_id: null,
+    current_rating: null,
+    watch_count: 0,
+    first_watched_at: null,
+    last_watched_at: null,
+    is_favorite: false,
+    ...overrides,
+  };
 }

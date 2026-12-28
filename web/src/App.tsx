@@ -7,13 +7,16 @@ import { AnalyticsView } from "./components/AnalyticsView";
 import { BottomNav } from "./components/BottomNav";
 import { BrandLogo } from "./components/BrandLogo";
 import { InlineAddMoviePanel } from "./components/InlineAddMoviePanel";
+import { InlineAddWatchlistPanel } from "./components/InlineAddWatchlistPanel";
 import { LibraryView } from "./components/LibraryView";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { TopNavBar } from "./components/TopNavBar";
+import { WatchlistView } from "./components/WatchlistView";
 import { YearInReviewView } from "./components/YearInReviewView";
 import { useBackdropTheme } from "./hooks/useBackdropTheme";
 import { useTheme } from "./hooks/useTheme";
 import { useWatchFeed } from "./hooks/useWatchFeed";
+import { useWatchlistFeed } from "./hooks/useWatchlistFeed";
 
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -23,6 +26,7 @@ export function App() {
   const [signingOut, setSigningOut] = useState(false);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const watchlistSearchInputRef = useRef<HTMLInputElement | null>(null);
   const { preference: themePreference, setTheme } = useTheme();
 
   const {
@@ -50,6 +54,9 @@ export function App() {
     resetFeed,
   } = useWatchFeed();
 
+  const watchlist = useWatchlistFeed();
+  const { resetFeed: resetWatchlistFeed, ensureLoaded: ensureWatchlistLoaded } = watchlist;
+
   const { backdrop, setBackdrop, snapshot, clearBackdropSnapshot } = useBackdropTheme(
     feedPage?.items ?? null,
     hasActiveFilters,
@@ -59,10 +66,17 @@ export function App() {
     return onSessionExpired(() => {
       setMe(null);
       resetFeed();
+      resetWatchlistFeed();
       setSessionNotice("Your session expired. Please sign in again.");
       setAuthChecked(true);
     });
-  }, [resetFeed]);
+  }, [resetFeed, resetWatchlistFeed]);
+
+  useEffect(() => {
+    if (me && tab === "watchlist") {
+      ensureWatchlistLoaded();
+    }
+  }, [me, tab, ensureWatchlistLoaded]);
 
   useEffect(() => {
     let active = true;
@@ -183,6 +197,7 @@ export function App() {
             setMe(null);
             clearBackdropSnapshot();
             resetFeed();
+            watchlist.resetFeed();
           } finally {
             setSigningOut(false);
           }
@@ -195,7 +210,10 @@ export function App() {
             <div className="movies-page-stack">
               <InlineAddMoviePanel
                 searchInputRef={searchInputRef}
-                onSaved={() => refreshCurrent()}
+                onSaved={async () => {
+                  watchlist.markStale();
+                  await refreshCurrent();
+                }}
               />
               <LibraryView
                 pageData={feedPage}
@@ -213,11 +231,41 @@ export function App() {
                 onClearFilters={clearFilters}
                 onPickRewatch={triggerRewatchPick}
                 onDismissRewatchPick={dismissRewatchPick}
-                onPatchWatch={patchWatchOptimistically}
-                onBulkPatchWatches={bulkPatchWatches}
-                onRefresh={refreshCurrent}
+                onPatchWatch={async (watchId, entryId, payload) => {
+                  watchlist.markStale();
+                  await patchWatchOptimistically(watchId, entryId, payload);
+                }}
+                onBulkPatchWatches={async (payload) => {
+                  watchlist.markStale();
+                  await bulkPatchWatches(payload);
+                }}
+                onRefresh={async () => {
+                  watchlist.markStale();
+                  await refreshCurrent();
+                }}
                 onRetry={() => loadWatches(1, sort)}
                 onLoadMore={loadMore}
+              />
+            </div>
+          )}
+          {tab === "watchlist" && (
+            <div className="movies-page-stack">
+              <InlineAddWatchlistPanel
+                searchInputRef={watchlistSearchInputRef}
+                existingItems={watchlist.feedPage?.items}
+                onSaved={() => watchlist.refreshCurrent()}
+              />
+              <WatchlistView
+                pageData={watchlist.feedPage}
+                feedError={watchlist.feedError}
+                loading={watchlist.loading}
+                hasActiveFilters={watchlist.hasActiveFilters}
+                sort={watchlist.sort}
+                filters={watchlist.filters}
+                onClearFilters={watchlist.clearFilters}
+                onRefresh={watchlist.refreshCurrent}
+                onRetry={() => watchlist.loadWatchlist(1, watchlist.sort)}
+                onWatchLogged={refreshCurrent}
               />
             </div>
           )}
@@ -247,6 +295,16 @@ export function App() {
           window.setTimeout(() => {
             searchInputRef.current?.focus();
             searchInputRef.current?.scrollIntoView({
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+              block: "center",
+            });
+          }, 0);
+        }}
+        onQuickAddWatchlist={() => {
+          selectTab("watchlist");
+          window.setTimeout(() => {
+            watchlistSearchInputRef.current?.focus();
+            watchlistSearchInputRef.current?.scrollIntoView({
               behavior: prefersReducedMotion() ? "auto" : "smooth",
               block: "center",
             });
