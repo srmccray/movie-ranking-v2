@@ -1,8 +1,10 @@
 ---
 id: '0141'
 title: "Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh"
-status: Refined
+status: Complete
 created: 2026-12-27
+prs:
+  - "#230"
 persona: Robin
 target_bc: web
 dependencies:

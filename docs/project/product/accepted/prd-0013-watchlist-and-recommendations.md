@@ -54,4 +54,4 @@ component: library
 - [`TASK-0138`: Watchlist search, Unwatched/Watched/All status chips, filter flyout, and Pick a Watch banner](../../backlog/complete/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
 - [`TASK-0139`: Watchlist compact quick-edit list, bulk enrichment bar, poster wall, and MovieDetailDrawer provenance](../../backlog/complete/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
 - [`TASK-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links](../../backlog/complete/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
-- [`TASK-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../backlog/refined/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- [`TASK-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../backlog/complete/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)

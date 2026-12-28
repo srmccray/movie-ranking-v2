@@ -8,7 +8,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0138 (Complete)**: [`0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner`](complete/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
 - **TASK-0139 (Complete)**: [`0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance`](complete/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
 - **TASK-0140 (Complete)**: [`0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links`](complete/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
-- **TASK-0141 (Refined)**: [`0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs`](refined/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- **TASK-0141 (Complete)**: [`0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs`](complete/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
 - **TASK-0131 (Complete)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](complete/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0121 (Complete)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](complete/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
 - **TASK-0122 (Complete)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](complete/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)
