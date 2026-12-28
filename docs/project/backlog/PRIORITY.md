@@ -2,9 +2,9 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0157 (Refined)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](refined/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
-- **TASK-0158 (Refined)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](refined/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
-- **TASK-0159 (Refined)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](refined/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
+- **TASK-0159 (Complete)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](complete/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
+- **TASK-0158 (Complete)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](complete/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
+- **TASK-0157 (Complete)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](complete/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
 - **TASK-0156 (Complete)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](complete/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
 - **TASK-0155 (Complete)**: [`0155-transactional-people-and-tag-vocabulary-manager`](complete/0155-transactional-people-and-tag-vocabulary-manager.md)
 - **TASK-0154 (Complete)**: [`0154-personal-data-vault-json-and-csv-export`](complete/0154-personal-data-vault-json-and-csv-export.md)

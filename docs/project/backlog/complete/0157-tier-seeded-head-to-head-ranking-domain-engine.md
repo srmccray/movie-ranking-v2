@@ -1,7 +1,9 @@
 ---
 id: '0157'
 title: "Pure tier-seeded head-to-head ranking domain engine, Alembic schema, and Hypothesis/Mutmut tests"
-status: Refined
+status: Complete
+prs:
+  - "#263"
 created: 2026-12-27
 persona: Sam
 target_bc: library
