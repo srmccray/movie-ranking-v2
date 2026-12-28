@@ -1,13 +1,21 @@
 import type { EditWatchPayload, LogWatchPayload, WatchTile } from "../api/client";
-import { WATCH_FORMATS, type WatchFormatKey } from "../constants";
+import {
+  WATCH_FORMATS,
+  type StandoutAspectKey,
+  type WatchFormatKey,
+} from "../constants";
 import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TokenPillInput } from "./TokenPillInput";
 import { WatchFormatIcon } from "./WatchFormatIcon";
+import { WatchPlatformAndAspectsControls } from "./WatchPlatformAndAspectsControls";
 
 export type WatchEnrichmentDraft = {
   notes: string;
   wouldNotRewatch: boolean;
   watchFormat: WatchFormatKey | "";
+  watchPlatform: string;
+  standoutAspects: StandoutAspectKey[];
+  hasExactDate: boolean;
   isFavorite: boolean;
   tagsText: string;
   watchedWithText: string;
@@ -18,6 +26,8 @@ type Props = {
   draft: WatchEnrichmentDraft;
   disabled?: boolean;
   showPrimaryControls?: boolean;
+  showPlatformAndAspects?: boolean;
+  showUndatedToggle?: boolean;
   onChange: (next: WatchEnrichmentDraft) => void;
 };
 
@@ -65,6 +75,9 @@ export function makeEnrichmentDraft(tile: WatchTile): WatchEnrichmentDraft {
     notes: tile.notes ?? "",
     wouldNotRewatch: Boolean(tile.would_not_rewatch),
     watchFormat: tile.watch_format ?? "",
+    watchPlatform: tile.watch_platform ?? "",
+    standoutAspects: [...(tile.standout_aspects ?? [])],
+    hasExactDate: tile.has_exact_date ?? true,
     isFavorite: Boolean(tile.is_favorite),
     tagsText: sortPillsAlphabetically(tile.tags).join(", "),
     watchedWithText: sortPillsAlphabetically(tile.watched_with).join(", "),
@@ -77,6 +90,9 @@ export function draftToWatchPayload(draft: WatchEnrichmentDraft): EditWatchPaylo
     notes: draft.notes.trim() || null,
     would_not_rewatch: draft.wouldNotRewatch,
     watch_format: draft.watchFormat || null,
+    watch_platform: draft.watchPlatform.trim() || null,
+    standout_aspects: draft.standoutAspects,
+    has_exact_date: draft.hasExactDate,
     is_favorite: draft.isFavorite,
     tags: parseTagsInput(draft.tagsText),
     watched_with: parseWatchedWithInput(draft.watchedWithText),
@@ -90,6 +106,9 @@ export function applyDraftToLogWatchPayload(
 ): LogWatchPayload {
   const payload: LogWatchPayload = { ...base };
   if (draft.watchFormat) payload.watch_format = draft.watchFormat;
+  if (draft.watchPlatform.trim()) payload.watch_platform = draft.watchPlatform.trim();
+  if (draft.standoutAspects.length > 0) payload.standout_aspects = draft.standoutAspects;
+  if (!draft.hasExactDate) payload.has_exact_date = false;
   if (draft.notes.trim()) payload.notes = draft.notes.trim();
   if (draft.wouldNotRewatch) payload.would_not_rewatch = true;
   if (draft.isFavorite) payload.is_favorite = true;
@@ -106,6 +125,8 @@ export function WatchEnrichmentFields({
   draft,
   disabled = false,
   showPrimaryControls = true,
+  showPlatformAndAspects = true,
+  showUndatedToggle = true,
   onChange,
 }: Props) {
   const vocab = useLibraryVocabulary();
@@ -160,7 +181,32 @@ export function WatchEnrichmentFields({
           />
           <span>One &amp; Done (Would not rewatch)</span>
         </label>
+
+        {showUndatedToggle && (
+          <label className="checkbox-pill">
+            <input
+              type="checkbox"
+              checked={!draft.hasExactDate}
+              disabled={disabled}
+              onChange={(e) => onChange({ ...draft, hasExactDate: !e.target.checked })}
+            />
+            <span>Seen previously (no exact date)</span>
+          </label>
+        )}
       </div>
+
+      {showPlatformAndAspects && (
+        <WatchPlatformAndAspectsControls
+          watchFormat={draft.watchFormat}
+          watchPlatform={draft.watchPlatform}
+          standoutAspects={draft.standoutAspects}
+          disabled={disabled}
+          onPlatformChange={(nextPlatform) => onChange({ ...draft, watchPlatform: nextPlatform })}
+          onStandoutAspectsChange={(nextAspects) =>
+            onChange({ ...draft, standoutAspects: nextAspects })
+          }
+        />
+      )}
 
       <TokenPillInput
         label="Watched with (comma-separated)"

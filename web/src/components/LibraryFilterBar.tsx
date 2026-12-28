@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { WatchFilters } from "../api/client";
+import { standoutAspectLabel } from "../constants";
 import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
 import { LibraryFilterFlyout } from "./LibraryFilterFlyout";
 
@@ -53,6 +54,9 @@ export function LibraryFilterBar({
     Boolean(filters.tag),
     Boolean(filters.watched_with),
     Boolean(filters.watch_format),
+    Boolean(filters.watch_platform),
+    Boolean(filters.standout_aspect),
+    filters.has_exact_date !== undefined,
   ].filter(Boolean).length;
 
   const activePills: ActivePill[] = [];
@@ -140,6 +144,31 @@ export function LibraryFilterBar({
       label: `Format: ${label}`,
       removeLabel: `Remove ${label} format filter`,
       onRemove: () => onFiltersChange({ ...filters, watch_format: undefined }),
+    });
+  }
+  if (filters.watch_platform) {
+    activePills.push({
+      key: "watch_platform",
+      label: `Platform: ${filters.watch_platform}`,
+      removeLabel: `Remove ${filters.watch_platform} platform filter`,
+      onRemove: () => onFiltersChange({ ...filters, watch_platform: undefined }),
+    });
+  }
+  if (filters.standout_aspect) {
+    const aspectLabel = standoutAspectLabel(filters.standout_aspect);
+    activePills.push({
+      key: "standout_aspect",
+      label: `Standout: ${aspectLabel}`,
+      removeLabel: `Remove ${aspectLabel} standout filter`,
+      onRemove: () => onFiltersChange({ ...filters, standout_aspect: undefined }),
+    });
+  }
+  if (filters.has_exact_date !== undefined) {
+    activePills.push({
+      key: "has_exact_date",
+      label: filters.has_exact_date ? "Dated watches only" : "Seen previously only",
+      removeLabel: "Remove date precision filter",
+      onRemove: () => onFiltersChange({ ...filters, has_exact_date: undefined }),
     });
   }
 

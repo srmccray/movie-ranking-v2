@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { BulkEditWatchesPayload } from "../api/client";
-import { WATCH_FORMATS } from "../constants";
+import { STANDOUT_ASPECTS, WATCH_FORMATS, type StandoutAspectKey } from "../constants";
 import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { WatchFormatIcon } from "./WatchFormatIcon";
@@ -15,6 +15,7 @@ type Props = {
 export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Props) {
   const [tagInput, setTagInput] = useState("");
   const [crewInput, setCrewInput] = useState("");
+  const [aspectInput, setAspectInput] = useState<StandoutAspectKey | "">("");
   const lastCountRef = useRef(0);
   if (selectedCount > 0) {
     lastCountRef.current = selectedCount;
@@ -116,6 +117,42 @@ export function BulkWatchActionBar({ selectedCount, busy, onApply, onClear }: Pr
           onClick={() => void onApply({ is_favorite: true })}
         >
           Mark ♥ Favorite
+        </button>
+
+        <form
+          className="bulk-bar-inline-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!aspectInput) return;
+            void onApply({ add_standout_aspects: [aspectInput] }).then(() => setAspectInput(""));
+          }}
+        >
+          <select
+            className="input bulk-bar-input"
+            aria-label="Bulk add standout aspect"
+            value={aspectInput}
+            disabled={busy}
+            onChange={(e) => setAspectInput(e.target.value as StandoutAspectKey | "")}
+          >
+            <option value="">+ Standout...</option>
+            {STANDOUT_ASPECTS.map((aspect) => (
+              <option key={aspect.value} value={aspect.value}>
+                {aspect.label}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="btn btn-chip" disabled={busy || !aspectInput}>
+            Add Standout
+          </button>
+        </form>
+
+        <button
+          type="button"
+          className="btn btn-chip"
+          disabled={busy}
+          onClick={() => void onApply({ has_exact_date: false })}
+        >
+          Mark Seen Previously
         </button>
 
         <button type="button" className="btn" disabled={busy} onClick={onClear}>

@@ -6,6 +6,7 @@ import {
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 import { WatchFormatIcon } from "./WatchFormatIcon";
+import { WatchPlatformAndAspectsControls } from "./WatchPlatformAndAspectsControls";
 
 type Props = {
   enrichment: WatchEnrichmentDraft;
@@ -67,6 +68,19 @@ export function LogWatchQuickControls({
           {enrichment.isFavorite ? "♥ Favorite" : "♡ Mark Favorite"}
         </button>
       </div>
+
+      <WatchPlatformAndAspectsControls
+        watchFormat={enrichment.watchFormat}
+        watchPlatform={enrichment.watchPlatform}
+        standoutAspects={enrichment.standoutAspects}
+        disabled={disabled}
+        onPlatformChange={(nextPlatform) =>
+          onEnrichmentChange({ ...enrichment, watchPlatform: nextPlatform })
+        }
+        onStandoutAspectsChange={(nextAspects) =>
+          onEnrichmentChange({ ...enrichment, standoutAspects: nextAspects })
+        }
+      />
 
       {recommendedBy.length > 0 && (
         <div className="enrichment-row">

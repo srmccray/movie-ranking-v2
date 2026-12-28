@@ -118,17 +118,33 @@ export function LogWatchFormContent({
             />
           </div>
 
-          <label className="field-row">
+          <div className="field-row">
             <span className="muted">Watch Date</span>
-            <input
-              type="date"
-              className="input"
-              value={watchDate}
-              max={maxDate}
-              onChange={(e) => onWatchDateChange(e.target.value)}
-              required
-            />
-          </label>
+            {enrichment.hasExactDate ? (
+              <input
+                type="date"
+                className="input"
+                aria-label="Watch Date"
+                value={watchDate}
+                max={maxDate}
+                onChange={(e) => onWatchDateChange(e.target.value)}
+                required
+              />
+            ) : (
+              <span className="badge">Seen previously</span>
+            )}
+            <label className="checkbox-pill">
+              <input
+                type="checkbox"
+                checked={!enrichment.hasExactDate}
+                disabled={saving}
+                onChange={(e) =>
+                  onEnrichmentChange({ ...enrichment, hasExactDate: !e.target.checked })
+                }
+              />
+              <span>Seen previously (no exact date)</span>
+            </label>
+          </div>
         </div>
 
         <LogWatchQuickControls
@@ -155,6 +171,8 @@ export function LogWatchFormContent({
             draft={enrichment}
             disabled={saving}
             showPrimaryControls={false}
+            showPlatformAndAspects={false}
+            showUndatedToggle={false}
             onChange={onEnrichmentChange}
           />
         </AnimatedAccordion>
