@@ -4,7 +4,7 @@ import { formatRating } from "../constants";
 import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import { LoadingSpinner } from "./LoadingSpinner";
 
-export type LibraryViewMode = "feed" | "list" | "wall";
+export type LibraryViewMode = "feed" | "list" | "wall" | "rank";
 
 const SORT_HEADINGS: Record<WatchSort, string> = {
   recent: "Recently Watched",
@@ -109,7 +109,12 @@ export function LibraryToolbar({
   onViewModeChange: (mode: LibraryViewMode) => void;
   onPickRewatch?: () => Promise<void>;
 }) {
-  const heading = hasActiveFilters ? "Filtered Watches" : SORT_HEADINGS[sort];
+  const heading =
+    viewMode === "rank"
+      ? "Personal Rankings"
+      : hasActiveFilters
+        ? "Filtered Watches"
+        : SORT_HEADINGS[sort];
 
   return (
     <div className="section-header">
@@ -141,6 +146,7 @@ export function LibraryToolbar({
               ["feed", "Detailed Feed"],
               ["list", "Compact List"],
               ["wall", "Poster Wall"],
+              ["rank", "Rank"],
             ] as const
           ).map(([mode, label]) => (
             <button
@@ -155,20 +161,22 @@ export function LibraryToolbar({
           ))}
         </div>
 
-        <label className="sort-control">
-          <span className="muted">Sort by</span>
-          <select
-            className="input"
-            value={sort}
-            onChange={(e) => onSortChange(e.target.value as WatchSort)}
-          >
-            <option value="recent">Recent Watches</option>
-            <option value="oldest">Oldest Watches</option>
-            <option value="rating">Highest Rated</option>
-            <option value="title">Title (A–Z)</option>
-            <option value="year">Release Year</option>
-          </select>
-        </label>
+        {viewMode !== "rank" && (
+          <label className="sort-control">
+            <span className="muted">Sort by</span>
+            <select
+              className="input"
+              value={sort}
+              onChange={(e) => onSortChange(e.target.value as WatchSort)}
+            >
+              <option value="recent">Recent Watches</option>
+              <option value="oldest">Oldest Watches</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="year">Release Year</option>
+            </select>
+          </label>
+        )}
       </div>
     </div>
   );

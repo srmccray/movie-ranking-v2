@@ -1,6 +1,16 @@
 import { WATCH_FEED_PAGE_SIZE } from "../constants";
 import type { components, operations } from "./schema.generated";
+import { createRankingApi } from "./rankingClient";
 import { createWatchlistApi } from "./watchlistClient";
+
+export type {
+  DuelPair,
+  LeaderboardResponse,
+  NextDuelResponse,
+  RankedMovieItem,
+  RecordDuelPayload,
+  RecordDuelResponse,
+} from "./rankingClient";
 
 export type {
   AddWatchlistPayload,
@@ -353,6 +363,7 @@ export const api = {
     const blob = await resp.blob();
     return { filename, blob };
   },
+  ...createRankingApi({ apiFetch }),
   ...createWatchlistApi({ apiFetch, invalidateCaches: invalidateClientCaches }),
 };
 

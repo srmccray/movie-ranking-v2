@@ -20,6 +20,7 @@ import { LogWatchModal } from "./LogWatchModal";
 import { MovieCard } from "./MovieCard";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { PosterWallGrid } from "./PosterWallGrid";
+import { RankArenaView } from "./RankArenaView";
 
 export type { WatchSort, LibraryViewMode };
 
@@ -207,7 +208,11 @@ export function LibraryView({
         />
 
         <div key={viewMode} className="library-feed-stage">
-          {viewMode === "wall" ? (
+          {viewMode === "rank" ? (
+            <RankArenaView
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            />
+          ) : viewMode === "wall" ? (
             <PosterWallGrid
               items={pageData.items}
               onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
@@ -255,26 +260,30 @@ export function LibraryView({
           </div>
         )}
 
-        <div className="feed-scroll-footer">
-          <span className="muted">
-            Showing {pageData.items.length} of {pageData.total}
-          </span>
+        {viewMode !== "rank" && (
+          <div className="feed-scroll-footer">
+            <span className="muted">
+              Showing {pageData.items.length} of {pageData.total}
+            </span>
 
-          <div className="header-actions">
-            {hasMore && onLoadMore && (
-              <button type="button" className="btn" disabled={loadingMore} onClick={() => void onLoadMore()}>
-                {loadingMore ? <LoadingSpinner size="sm" label="Loading more watches..." inline /> : "Load more watches"}
-              </button>
-            )}
-            {showBackToTop && (
-              <button type="button" className="btn" onClick={scrollToTop}>
-                Back to top
-              </button>
-            )}
+            <div className="header-actions">
+              {hasMore && onLoadMore && (
+                <button type="button" className="btn" disabled={loadingMore} onClick={() => void onLoadMore()}>
+                  {loadingMore ? <LoadingSpinner size="sm" label="Loading more watches..." inline /> : "Load more watches"}
+                </button>
+              )}
+              {showBackToTop && (
+                <button type="button" className="btn" onClick={scrollToTop}>
+                  Back to top
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {hasMore && <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />}
+        {viewMode !== "rank" && hasMore && (
+          <div ref={sentinelRef} data-testid="feed-scroll-sentinel" aria-hidden="true" />
+        )}
       </div>
 
       <MovieDetailDrawer
