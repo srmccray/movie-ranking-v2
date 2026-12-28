@@ -91,14 +91,22 @@ test("Watchlist lifecycle: add/merge recommender, filter/pick, 3 view modes, aut
     watchlistSection.getByRole("button", { name: "Arrival", exact: true }),
   ).toBeVisible();
 
-  // 6. Switch to Compact List and Poster Wall + inspect MovieDetailDrawer provenance
+  // 6. Verify inline Edit details accordion, Compact List, and clean Poster Wall + MovieDetailDrawer provenance
+  await watchlistSection.getByRole("button", { name: "Edit details" }).first().click();
+  await expect(watchlistSection.locator(".enrichment-panel")).toBeVisible();
+  await expectAccessible(page, "watchlist inline details open");
+  await watchlistSection.getByRole("button", { name: "Close details" }).first().click();
+
   await watchlistSection.getByRole("button", { name: "Compact List" }).click();
-  await expect(watchlistSection.getByRole("list", { name: "Compact watchlist" })).toBeVisible();
+  const compactList = watchlistSection.getByRole("list", { name: "Compact watchlist" });
+  await expect(compactList).toBeVisible();
+  await expect(compactList.locator("article.compact-watch-row.card")).toHaveCount(2);
   await expectAccessible(page, "watchlist compact list");
 
   await watchlistSection.getByRole("button", { name: "Poster Wall" }).click();
   const wall = watchlistSection.getByLabel("Watchlist poster wall");
   await expect(wall).toBeVisible();
+  await expect(wall.getByText("On Watchlist")).toHaveCount(0);
   await expectAccessible(page, "watchlist poster wall");
 
   await wall.getByRole("button", { name: /Inspect Dune: Part Two/i }).click();

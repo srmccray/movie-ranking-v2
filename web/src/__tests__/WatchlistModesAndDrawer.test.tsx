@@ -157,21 +157,23 @@ describe("Watchlist Compact List, Bulk Bar, Poster Wall & MovieDetailDrawer Prov
       />,
     );
 
-    // Switch to Compact List
+    // Switch to Compact List -> horizontal rows matching Movies CompactWatchRow
     await user.click(screen.getByRole("button", { name: "Compact List" }));
     const compactList = screen.getByRole("list", { name: "Compact watchlist" });
+    expect(compactList).toHaveClass("compact-watch-list");
     expect(within(compactList).getByText("Dune: Part Two")).toBeInTheDocument();
 
-    // Inline quick edit on first row
+    // Inline quick edit on first row via Details accordion
     const rows = within(compactList).getAllByRole("listitem");
-    await user.click(within(rows[0]).getByRole("button", { name: "Edit" }));
-    const notesInput = screen.getByLabelText("Edit notes for Dune: Part Two");
+    expect(rows[0]).toHaveClass("compact-watch-row", "card");
+    await user.click(within(rows[0]).getByRole("button", { name: "Edit details for Dune: Part Two" }));
+    const notesInput = screen.getByLabelText("Recommendation notes for Dune: Part Two");
     await user.clear(notesInput);
     await user.type(notesInput, "Updated 70mm note");
-    await user.click(within(rows[0]).getByRole("button", { name: "Save" }));
+    await user.click(within(rows[0]).getByRole("button", { name: "Save Details" }));
     await waitFor(() => expect(patchCalls).toHaveLength(1));
 
-    // Bulk select both and add recommender + tag
+    // Bulk select both and add recommender
     await user.click(screen.getByLabelText("Select all visible watchlist items"));
     const bulkBar = screen.getByRole("region", { name: "Bulk watchlist actions" });
     expect(within(bulkBar).getByText("2 selected")).toBeInTheDocument();
@@ -197,10 +199,10 @@ describe("Watchlist Compact List, Bulk Bar, Poster Wall & MovieDetailDrawer Prov
       }),
     );
 
-    // Switch to Poster Wall and inspect unwatched item
+    // Switch to Poster Wall: clean unwatched posters (no On Watchlist overlay) and rating pill on watched
     await user.click(screen.getByRole("button", { name: "Poster Wall" }));
     const wall = screen.getByLabelText("Watchlist poster wall");
-    expect(within(wall).getByText("On Watchlist")).toBeInTheDocument();
+    expect(within(wall).queryByText("On Watchlist")).not.toBeInTheDocument();
     expect(within(wall).getByText("9 ★")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Inspect Dune: Part Two (2024)" }));

@@ -83,25 +83,16 @@ export function CompactWatchlistList({
   }
 
   return (
-    <div className={loading ? "grid-busy" : ""} aria-busy={loading}>
-      <BulkWatchlistActionBar
-        selectedCount={selectedCount}
-        busy={bulkBusy}
-        onApply={applyBulk}
-        onClear={() => setSelectedIds(new Set())}
-      />
-
-      {bulkError && (
-        <div className="error-banner" role="alert">
-          {bulkError}
-        </div>
-      )}
-
-      <div className="compact-list-shell card">
-        <div className="compact-list-header">
-          <label className="compact-check">
+    <div
+      className={`compact-watch-list ${loading ? "grid-busy" : ""}`.trim()}
+      aria-busy={loading}
+    >
+      {onBulkPatchWatchlist && items.length > 0 && (
+        <div className="compact-select-header">
+          <label className="compact-select-all-label">
             <input
               type="checkbox"
+              className="compact-select-checkbox"
               checked={allSelected}
               aria-label="Select all visible watchlist items"
               onChange={toggleAll}
@@ -109,24 +100,43 @@ export function CompactWatchlistList({
             <span className="muted">
               {selectedCount > 0
                 ? `${selectedCount} of ${visibleIds.length} selected`
-                : "Select all (Shift-click for range)"}
+                : `Select all loaded (${items.length})`}
             </span>
           </label>
         </div>
+      )}
 
-        <div className="compact-list-rows" role="list" aria-label="Compact watchlist">
-          {items.map((item) => (
-            <CompactWatchlistRow
-              key={item.id}
-              item={item}
-              selected={selectedIds.has(item.id)}
-              onToggleSelect={toggleSelect}
-              onInspectMovie={onInspectMovie}
-              onLogWatch={onLogWatch}
-              onUpdated={onUpdated}
-            />
-          ))}
+      {bulkError && (
+        <div className="error-banner" role="alert">
+          {bulkError}
         </div>
+      )}
+
+      {onBulkPatchWatchlist && (
+        <BulkWatchlistActionBar
+          selectedCount={selectedCount}
+          busy={bulkBusy}
+          onApply={applyBulk}
+          onClear={() => setSelectedIds(new Set())}
+        />
+      )}
+
+      <div
+        className="compact-watch-list"
+        role="list"
+        aria-label="Compact watchlist"
+      >
+        {items.map((item) => (
+          <CompactWatchlistRow
+            key={item.id}
+            item={item}
+            selected={selectedIds.has(item.id)}
+            onToggleSelect={toggleSelect}
+            onInspectMovie={onInspectMovie}
+            onLogWatch={onLogWatch}
+            onUpdated={onUpdated}
+          />
+        ))}
       </div>
     </div>
   );
