@@ -141,3 +141,4 @@
 | `US-0142` | Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies | Accepted | Quinn | FEAT-WEB-142 | `PRD-0013` |
 | `US-0143` | Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers | Accepted | Quinn | FEAT-WEB-143 | `PRD-0013` |
 | `US-0144` | Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies | Accepted | Sam | FEAT-WEB-144 | `PRD-0013` |
+| `US-0145` | Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping | Accepted | Quinn | FEAT-WEB-145 | `PRD-0013` |
