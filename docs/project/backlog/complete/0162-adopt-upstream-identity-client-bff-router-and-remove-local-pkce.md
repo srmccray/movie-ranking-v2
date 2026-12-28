@@ -1,8 +1,10 @@
 ---
 id: '0162'
 title: "Replace local Cookie BFF and PKCE with upstream identity_client.build_bff_router"
-status: Refined
+status: Complete
 created: 2026-12-28
+prs:
+  - "#275"
 persona: Robin
 target_bc: composition
 dependencies:
