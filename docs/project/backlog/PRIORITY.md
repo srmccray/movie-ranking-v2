@@ -2,9 +2,9 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0142 (Proposed)**: [`0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls`](proposed/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
-- **TASK-0143 (Proposed)**: [`0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping`](proposed/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
-- **TASK-0144 (Proposed)**: [`0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall`](proposed/0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
+- **TASK-0142 (Refined)**: [`0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls`](refined/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
+- **TASK-0143 (Refined)**: [`0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping`](refined/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
+- **TASK-0144 (Refined)**: [`0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall`](refined/0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
 - **TASK-0135 (Complete)**: [`0135-watchlist-domain-persistence-catalog-overlay-and-crud`](complete/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
 - **TASK-0136 (Complete)**: [`0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance`](complete/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
 - **TASK-0137 (Complete)**: [`0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed`](complete/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)

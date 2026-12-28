@@ -1,7 +1,7 @@
 ---
 id: '0142'
 title: "Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Quinn
 target_bc: web
@@ -34,3 +34,10 @@ Bring `WatchlistToolbar`, `WatchlistView`, and `WatchlistFilterBar` into 1:1 vis
 
 ## Verification Scope
 - Vitest tests for toolbar ordering, view-mode spacing/stage fade, sort headings, and `40px` filter bar status buttons; update Playwright selectors in `web/e2e/watchlist.spec.ts` if needed.
+
+## Generative Property Invariants & Mutation Testing Scope
+- Pure frontend UI/CSS slice covered by Vitest and Playwright WCAG 2.1 AA (`@axe-core/playwright`); no Python domain modules modified.
+
+## Definition of Done
+1. `WatchlistToolbar`, `WatchlistView`, and `WatchlistFilterBar` match `Movies` layout, spacing, headings, and `40px` control heights.
+2. Full Python, Web, Infra, and SpecOps preflight passes with all files `<400` lines.
