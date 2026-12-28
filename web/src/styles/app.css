@@ -128,3 +128,24 @@
 
 @media (max-width: 767px) { .input { font-size: 1rem; } }
 @media (max-width: 480px) { .movie-list-grid { grid-template-columns: 1fr; } }
+
+.rank-arena-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.duel-arena-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.duel-card { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); }
+.duel-card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.duel-card-body { display: flex; align-items: center; gap: var(--space-3); }
+.duel-prefer-btn { width: 100%; justify-content: center; }
+.rank-leaderboard-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rank-leaderboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.rank-leaderboard-left { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.rank-position-badge { min-width: 38px; justify-content: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) {
+  .duel-arena-grid { grid-template-columns: 1fr; }
+}

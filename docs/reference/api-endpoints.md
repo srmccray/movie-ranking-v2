@@ -35,6 +35,11 @@ All errors follow **RFC 7807** (`application/problem+json`) with `X-Request-ID` 
 | `PATCH /api/v1/library/watches/bulk` | Required | Transactional batch update (`watch_format`, `watch_platform`, `add_standout_aspects`, `add_tags`, `add_watched_with`, `is_favorite`, `would_not_rewatch`) across 1–100 owner watches |
 | `PATCH /api/v1/library/watches/{watch_id}` | Required | Edit specific watch `rating`, `watched_at`, `has_exact_date`, `notes`, `would_not_rewatch`, `watch_format`, `watch_platform`, `standout_aspects`, `watched_with`, `recommended_by`, `is_favorite`, or `tags` |
 | `DELETE /api/v1/library/watches/{watch_id}` | Required | Remove watch (and parent entry if sole watch) |
+| `GET /api/v1/library/rankings` | Required | Scoped `#1..#N` personal leaderboard (`year`, `genre_id`) with automatic tier seeding |
+| `POST /api/v1/library/rankings/seed` | Required | Explicitly tier-seed unranked watched movies into `movie_ranks` |
+| `GET /api/v1/library/rankings/next-duel` | Required | Next binary-insertion duel pair (`exclude=idA:idB` session skips) |
+| `POST /api/v1/library/rankings/duels` | Required | Record head-to-head duel winner or skip matchup (`left_movie_id`, `right_movie_id`, `winner_movie_id`, `skipped`) |
+| `PATCH /api/v1/library/rankings/{movie_id}` | Required | Manually move a ranked movie to `new_position` (`1..N`) |
 
 ## Watchlist & Recommendations (`/api/v1/library/watchlist*`)
 | Method & Path | Auth | Description |
