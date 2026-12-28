@@ -1,7 +1,8 @@
 ---
 id: '0143'
 title: "Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers"
-status: Refined
+status: Complete
+prs: ["#235"]
 created: 2026-12-27
 persona: Quinn
 target_bc: web
