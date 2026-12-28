@@ -5784,6 +5784,29 @@
           },
           {
             "in": "query",
+            "name": "missing",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "format",
+                    "platform",
+                    "companions",
+                    "notes_or_aspects",
+                    "undated_or_migrated"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Missing"
+            }
+          },
+          {
+            "in": "query",
             "name": "exclude_would_not_rewatch",
             "required": false,
             "schema": {

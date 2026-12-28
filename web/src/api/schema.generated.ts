@@ -2487,6 +2487,7 @@ export interface operations {
                 watch_platform?: string | null;
                 standout_aspect?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe") | null;
                 has_exact_date?: boolean | null;
+                missing?: ("format" | "platform" | "companions" | "notes_or_aspects" | "undated_or_migrated") | null;
                 exclude_would_not_rewatch?: boolean;
             };
             header?: never;
