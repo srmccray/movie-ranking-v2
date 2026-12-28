@@ -5,6 +5,8 @@ export type WatchlistItem = components["schemas"]["WatchlistItemDTO"];
 export type WatchlistPage = components["schemas"]["WatchlistPageDTO"];
 export type AddWatchlistPayload = components["schemas"]["AddWatchlistRequestDTO"];
 export type EditWatchlistPayload = components["schemas"]["EditWatchlistRequestDTO"];
+export type BulkEditWatchlistPayload = components["schemas"]["BulkEditWatchlistRequestDTO"];
+export type BulkEditWatchlistResponse = components["schemas"]["BulkEditWatchlistResponseDTO"];
 export type WatchlistSort = NonNullable<
   NonNullable<operations["list_watchlist_api_v1_library_watchlist_get"]["parameters"]["query"]>["sort"]
 >;
@@ -84,6 +86,17 @@ export function createWatchlistApi({ apiFetch, invalidateCaches }: WatchlistRequ
         method: "DELETE",
       });
       invalidateCaches();
+    },
+    bulkEditWatchlist: async (
+      payload: BulkEditWatchlistPayload,
+    ): Promise<BulkEditWatchlistResponse> => {
+      const res = await apiFetch<BulkEditWatchlistResponse>("/api/v1/library/watchlist/bulk", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      invalidateCaches();
+      return res;
     },
   };
 }

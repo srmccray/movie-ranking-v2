@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
@@ -70,6 +70,28 @@ class WatchlistPageDTO(BaseModel):
     unwatched_total: int
     watched_total: int
     items: list[WatchlistItemDTO]
+
+
+class BulkEditWatchlistRequestDTO(BaseModel):
+    """Request body for transactional bulk Watchlist updates or deletion."""
+
+    watchlist_ids: list[str] = Field(min_length=1, max_length=200)
+    add_recommended_by: list[str] = Field(default_factory=list, max_length=20)
+    add_tags: list[str] = Field(default_factory=list, max_length=20)
+    delete: bool = False
+
+    @model_validator(mode="after")
+    def _validate_operation(self) -> BulkEditWatchlistRequestDTO:
+        if not self.delete and not self.add_recommended_by and not self.add_tags:
+            raise ValueError("Provide add_recommended_by, add_tags, or delete=true.")
+        return self
+
+
+class BulkEditWatchlistResponseDTO(BaseModel):
+    """Summary counts returned from transactional bulk Watchlist updates."""
+
+    updated_count: int
+    deleted_count: int
 
 
 def serialize_watchlist_item(

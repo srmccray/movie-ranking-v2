@@ -296,6 +296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/watchlist/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Bulk Edit Watchlist */
+        patch: operations["bulk_edit_watchlist_api_v1_library_watchlist_bulk_patch"];
+        trace?: never;
+    };
     "/api/v1/library/watchlist/pick": {
         parameters: {
             query?: never;
@@ -504,6 +521,33 @@ export interface components {
             updated_count: number;
             /** Updated Watch Ids */
             updated_watch_ids: string[];
+        };
+        /**
+         * BulkEditWatchlistRequestDTO
+         * @description Request body for transactional bulk Watchlist updates or deletion.
+         */
+        BulkEditWatchlistRequestDTO: {
+            /** Add Recommended By */
+            add_recommended_by?: string[];
+            /** Add Tags */
+            add_tags?: string[];
+            /**
+             * Delete
+             * @default false
+             */
+            delete: boolean;
+            /** Watchlist Ids */
+            watchlist_ids: string[];
+        };
+        /**
+         * BulkEditWatchlistResponseDTO
+         * @description Summary counts returned from transactional bulk Watchlist updates.
+         */
+        BulkEditWatchlistResponseDTO: {
+            /** Deleted Count */
+            deleted_count: number;
+            /** Updated Count */
+            updated_count: number;
         };
         /** CalibrationHighlightDTO */
         CalibrationHighlightDTO: {
@@ -2308,6 +2352,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WatchlistItemDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_edit_watchlist_api_v1_library_watchlist_bulk_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkEditWatchlistRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkEditWatchlistResponseDTO"];
                 };
             };
             /** @description Validation Error */

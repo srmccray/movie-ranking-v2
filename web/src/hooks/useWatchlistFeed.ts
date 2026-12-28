@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import {
   api,
+  type BulkEditWatchlistPayload,
   type WatchlistFilters,
   type WatchlistItem,
   type WatchlistPage,
@@ -133,6 +134,14 @@ export function useWatchlistFeed() {
     await loadWatchlist(1, sortRef.current, preserveSize);
   }, [loadWatchlist]);
 
+  const bulkPatchWatchlist = useCallback(
+    async (payload: BulkEditWatchlistPayload) => {
+      await api.bulkEditWatchlist(payload);
+      await refreshCurrent();
+    },
+    [refreshCurrent],
+  );
+
   const changeSort = useCallback(
     (nextSort: WatchlistSort) => {
       sortRef.current = nextSort;
@@ -217,6 +226,7 @@ export function useWatchlistFeed() {
     loadWatchlist,
     loadMore,
     refreshCurrent,
+    bulkPatchWatchlist,
     changeSort,
     applyFilters,
     clearFilters,

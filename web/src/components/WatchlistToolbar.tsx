@@ -3,6 +3,8 @@ import type { WatchlistItem, WatchlistSort, WatchlistStatus } from "../api/clien
 import { setInertOnElement, useExitPresence } from "../hooks/useExitPresence";
 import { LoadingSpinner } from "./LoadingSpinner";
 
+export type WatchlistViewMode = "feed" | "list" | "wall";
+
 const STATUS_HEADINGS: Record<WatchlistStatus, string> = {
   unwatched: "Unwatched Recommendations",
   watched: "Watched Recommendations",
@@ -94,9 +96,11 @@ export function WatchlistToolbar({
   status,
   loading,
   sort,
+  viewMode,
   hasNonStatusFilters,
   picking,
   onSortChange,
+  onViewModeChange,
   onPickWatch,
 }: {
   total: number;
@@ -104,9 +108,11 @@ export function WatchlistToolbar({
   status: WatchlistStatus;
   loading: boolean;
   sort: WatchlistSort;
+  viewMode: WatchlistViewMode;
   hasNonStatusFilters: boolean;
   picking: boolean;
   onSortChange: (sort: WatchlistSort) => void;
+  onViewModeChange: (mode: WatchlistViewMode) => void;
   onPickWatch?: () => Promise<void>;
 }) {
   const heading = hasNonStatusFilters ? "Filtered Recommendations" : STATUS_HEADINGS[status];
@@ -120,6 +126,33 @@ export function WatchlistToolbar({
         {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
       </div>
       <div className="header-actions">
+        <div className="view-mode-group" role="group" aria-label="Watchlist view mode">
+          <button
+            type="button"
+            className={`btn btn-chip ${viewMode === "feed" ? "btn-active" : ""}`}
+            aria-pressed={viewMode === "feed"}
+            onClick={() => onViewModeChange("feed")}
+          >
+            Detailed Feed
+          </button>
+          <button
+            type="button"
+            className={`btn btn-chip ${viewMode === "list" ? "btn-active" : ""}`}
+            aria-pressed={viewMode === "list"}
+            onClick={() => onViewModeChange("list")}
+          >
+            Compact List
+          </button>
+          <button
+            type="button"
+            className={`btn btn-chip ${viewMode === "wall" ? "btn-active" : ""}`}
+            aria-pressed={viewMode === "wall"}
+            onClick={() => onViewModeChange("wall")}
+          >
+            Poster Wall
+          </button>
+        </div>
+
         {onPickWatch && (
           <button
             type="button"
