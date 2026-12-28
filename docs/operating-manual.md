@@ -77,6 +77,7 @@ These security and supply-chain guardrails are non-negotiable across all autonom
 - **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.
 - **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.
 - **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.
+- **Automated First-Party Pin Bumps (`platform-ci ADR-0016`)**: Use conventional commits and `bump-pins.yml` with `first_party_owners`.
 <!-- platform-ci:end -->
 <!-- END CUSTOM INVARIANTS -->
 
