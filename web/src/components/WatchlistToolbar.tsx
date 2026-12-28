@@ -11,6 +11,15 @@ const STATUS_HEADINGS: Record<WatchlistStatus, string> = {
   all: "All Recommendations",
 };
 
+const UNWATCHED_SORT_HEADINGS: Record<WatchlistSort, string> = {
+  recent: "Unwatched Recommendations",
+  oldest: "Oldest Recommendations",
+  tmdb_rating: "Highest TMDB Score",
+  runtime: "Shortest Runtime",
+  title: "Watchlist (A–Z)",
+  year: "By Release Year",
+};
+
 export function WatchlistPickBanner({
   pickItem,
   pickError,
@@ -115,7 +124,11 @@ export function WatchlistToolbar({
   onViewModeChange: (mode: WatchlistViewMode) => void;
   onPickWatch?: () => Promise<void>;
 }) {
-  const heading = hasNonStatusFilters ? "Filtered Recommendations" : STATUS_HEADINGS[status];
+  const heading = hasNonStatusFilters
+    ? "Filtered Recommendations"
+    : status === "unwatched"
+      ? UNWATCHED_SORT_HEADINGS[sort]
+      : STATUS_HEADINGS[status];
 
   return (
     <div className="section-header">
@@ -126,7 +139,18 @@ export function WatchlistToolbar({
         {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
       </div>
       <div className="header-actions">
-        <div className="view-mode-group" role="group" aria-label="Watchlist view mode">
+        {onPickWatch && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={picking || unwatchedTotal === 0}
+            onClick={() => void onPickWatch()}
+          >
+            {picking ? <LoadingSpinner size="sm" label="Picking..." inline /> : "Pick a Watch"}
+          </button>
+        )}
+
+        <div className="view-mode-toggle" role="group" aria-label="Watchlist view mode">
           <button
             type="button"
             className={`btn btn-chip ${viewMode === "feed" ? "btn-active" : ""}`}
@@ -152,17 +176,6 @@ export function WatchlistToolbar({
             Poster Wall
           </button>
         </div>
-
-        {onPickWatch && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={picking || unwatchedTotal === 0}
-            onClick={() => void onPickWatch()}
-          >
-            {picking ? <LoadingSpinner size="sm" label="Picking..." inline /> : "Pick a Watch"}
-          </button>
-        )}
 
         <label className="sort-control">
           <span className="muted">Sort by</span>

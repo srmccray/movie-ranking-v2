@@ -132,7 +132,7 @@ export function WatchlistFilterBar({
                 <button
                   key={statusKey}
                   type="button"
-                  className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                  className={`btn ${active ? "btn-active" : ""}`}
                   aria-pressed={active}
                   onClick={() =>
                     onFiltersChange({
