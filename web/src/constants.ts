@@ -21,6 +21,10 @@ export const WATCH_FORMATS: ReadonlyArray<{ value: WatchFormatKey; label: string
 
 export const WATCH_FEED_PAGE_SIZE = 12;
 
+export function formatRating(rating: number): string {
+  return Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
+}
+
 export function formatRuntime(minutes: number | null | undefined): string | null {
   if (!minutes || minutes <= 0) return null;
   const hrs = Math.floor(minutes / 60);

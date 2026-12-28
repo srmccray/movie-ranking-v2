@@ -1,4 +1,5 @@
 import type { WatchlistItem } from "../api/client";
+import { formatRating } from "../constants";
 import { PosterArtwork } from "./PosterArtwork";
 
 type Props = {
@@ -27,7 +28,7 @@ export function WatchlistPosterWallGrid({ items, loading, onInspectMovie }: Prop
             {item.is_watched && (item.current_rating != null || item.is_favorite) && (
               <div className="poster-wall-badges">
                 {item.current_rating != null && (
-                  <span className="poster-wall-pill">{item.current_rating} ★</span>
+                  <span className="poster-wall-pill">{formatRating(item.current_rating)} ★</span>
                 )}
                 {item.is_favorite && (
                   <span className="poster-wall-pill" aria-label="Favorite">

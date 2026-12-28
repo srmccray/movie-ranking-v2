@@ -1,4 +1,5 @@
 import type { MovieDetailResponse } from "../api/client";
+import { formatRating } from "../constants";
 import { WatchPillsRow } from "./WatchPillsRow";
 
 function formatCurrency(amount: number | null | undefined): string | null {
@@ -103,7 +104,7 @@ export function MovieDetailSections({ detail }: { detail: MovieDetailResponse })
                     </p>
                   )}
                 </div>
-                <span className="rating-pill">{w.rating} ★</span>
+                <span className="rating-pill">{formatRating(w.rating)} ★</span>
               </li>
             ))}
           </ul>

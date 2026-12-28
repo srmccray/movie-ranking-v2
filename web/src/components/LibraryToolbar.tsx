@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import type { LibraryEntry, WatchSort } from "../api/client";
+import { formatRating } from "../constants";
 import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import { LoadingSpinner } from "./LoadingSpinner";
 
@@ -56,7 +57,7 @@ export function RewatchPickBanner({
                 {displayPick.title}
               </button>
               {displayPick.year ? ` (${displayPick.year})` : ""} ·{" "}
-              <span className="rating-pill">{displayPick.current_rating} ★</span>
+              <span className="rating-pill">{formatRating(displayPick.current_rating)} ★</span>
             </div>
             <div className="header-actions">
               {onLogRewatch && (
