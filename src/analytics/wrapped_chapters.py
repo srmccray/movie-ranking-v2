@@ -65,15 +65,16 @@ def _unique_posters(
 
 
 def compute_rhythm_chapter(scoped: Sequence[WrappedWatchSample]) -> RhythmChapter | None:
-    """Compute Viewing Rhythm chapter when at least 2 watches exist."""
-    if len(scoped) < 2:
+    """Compute Viewing Rhythm chapter when at least 2 dated watches exist."""
+    dated = [s for s in scoped if s.has_exact_date]
+    if len(dated) < 2:
         return None
-    wd_counts = Counter(s.watched_date.weekday() for s in scoped)
+    wd_counts = Counter(s.watched_date.weekday() for s in dated)
     counts_tuple = tuple(wd_counts.get(i, 0) for i in range(7))
     top_wd = max(range(7), key=lambda i: (counts_tuple[i], -i))
 
     by_day: dict[str, list[WrappedWatchSample]] = defaultdict(list)
-    for s in scoped:
+    for s in dated:
         by_day[s.watched_date.isoformat()].append(s)
     marathon = None
     multi_days = [(day, items) for day, items in by_day.items() if len(items) >= 2]

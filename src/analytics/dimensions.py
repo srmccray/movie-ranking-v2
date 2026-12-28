@@ -75,7 +75,7 @@ def resolve_time_scope(
     default_to_latest_active_year: bool = False,
 ) -> tuple[list[AnalyticsWatchSample], int | None, tuple[int, ...], date, date]:
     """Filter watch samples by scope and compute available_years + activity bounds."""
-    years_pool = {s.watched_date.year for s in samples}
+    years_pool = {s.watched_date.year for s in samples if s.has_exact_date}
     if include_reference_year:
         years_pool.add(reference_date.year)
     available_years = tuple(sorted(years_pool, reverse=True))
@@ -90,11 +90,11 @@ def resolve_time_scope(
             selected_year = reference_date.year
         start_d = date(selected_year, 1, 1)
         end_d = date(selected_year, 12, 31)
-        scoped = [s for s in samples if s.watched_date.year == selected_year]
+        scoped = [s for s in samples if s.has_exact_date and s.watched_date.year == selected_year]
         return scoped, selected_year, available_years, start_d, end_d
 
     if scope == "rolling_12m":
-        scoped = [s for s in samples if start_d <= s.watched_date <= end_d]
+        scoped = [s for s in samples if s.has_exact_date and start_d <= s.watched_date <= end_d]
         return scoped, None, available_years, start_d, end_d
 
     return list(samples), None, available_years, start_d, end_d
@@ -110,7 +110,7 @@ def compute_basic_watch_totals(
     total_minutes = sum(s.runtime_minutes or 0 for s in scoped)
     total_hours = round(total_minutes / 60.0, 1)
     avg_rating = round(sum(s.rating for s in scoped) / total_watches, 2) if total_watches else 0.0
-    streak = longest_streak({s.watched_date for s in scoped})
+    streak = longest_streak({s.watched_date for s in scoped if s.has_exact_date})
     return (
         total_watches,
         unique_movies,

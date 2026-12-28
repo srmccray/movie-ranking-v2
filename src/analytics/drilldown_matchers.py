@@ -8,6 +8,7 @@ from datetime import date
 from typing import Literal
 
 from analytics.dashboard_companions_scale import BUDGET_TIER_SPECS, match_budget_tier
+from analytics.dashboard_craft_platforms import ASPECT_LABELS
 from analytics.dashboard_models import DashboardWatchSample
 from analytics.dimensions import RUNTIME_BUCKETS, movie_decade
 
@@ -22,6 +23,8 @@ DrilldownKind = Literal[
     "month",
     "weekday",
     "format",
+    "platform",
+    "aspect",
     "runtime",
     "language",
     "companion",
@@ -130,7 +133,7 @@ def _match_calendar_or_rating(
             target_day = date.fromisoformat(clean)
         except ValueError:
             return [], clean
-        matched = [s for s in scoped if s.watched_date == target_day]
+        matched = [s for s in scoped if s.has_exact_date and s.watched_date == target_day]
         return matched, f"{target_day.strftime('%b')} {target_day.day}, {target_day.year}"
 
     if kind == "rating":
@@ -154,13 +157,19 @@ def _match_calendar_or_rating(
         if parsed is None:
             return [], clean
         yr, mo, label = parsed
-        matched = [s for s in scoped if s.watched_date.year == yr and s.watched_date.month == mo]
+        matched = [
+            s
+            for s in scoped
+            if s.has_exact_date and s.watched_date.year == yr and s.watched_date.month == mo
+        ]
         return matched, label
 
     if not clean.isdigit() or not (0 <= int(clean) <= 6):
         return [], clean
     wd = int(clean)
-    return [s for s in scoped if s.watched_date.weekday() == wd], _WEEKDAY_PLURALS[wd]
+    return [
+        s for s in scoped if s.has_exact_date and s.watched_date.weekday() == wd
+    ], _WEEKDAY_PLURALS[wd]
 
 
 def match_drilldown_samples(
@@ -195,6 +204,20 @@ def match_drilldown_samples(
         low = clean.lower()
         matched = [s for s in scoped if (s.watch_format or "").strip().lower() == low]
         return matched, _FORMAT_LABELS.get(low, f"{clean.capitalize()} Watches")
+
+    if kind == "platform":
+        low = clean.lower()
+        matched = [s for s in scoped if (s.watch_platform or "").strip().lower() == low]
+        display = next(
+            (" ".join((s.watch_platform or "").strip().split()) for s in matched),
+            clean,
+        )
+        return matched, f"{display} Watches"
+
+    if kind == "aspect":
+        low = clean.lower()
+        matched = [s for s in scoped if any(a.strip().lower() == low for a in s.standout_aspects)]
+        return matched, f"Standout: {ASPECT_LABELS.get(low, clean.capitalize())}"
 
     if kind == "runtime":
         bucket = next((b for b in RUNTIME_BUCKETS if b[0] == clean), None)

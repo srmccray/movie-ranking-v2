@@ -114,7 +114,7 @@ def _build_kpi_presentation(
     total_watches = len(matched)
     unique_movies = len(items)
     if kpi_key == "watches":
-        dates = [s.watched_date for s in matched]
+        dates = [s.watched_date for s in matched if s.has_exact_date]
         subtitle = f"{min(dates).isoformat()} → {max(dates).isoformat()}" if dates else None
         latest_ts = {
             mid: max(w.watched_at for w in group).timestamp() for mid, group in by_movie.items()
@@ -221,10 +221,20 @@ def _build_kpi_presentation(
         )
 
     if kpi_key == "streak":
-        win = best_streak_window({s.watched_date for s in matched})
-        assert win is not None
+        dated_matched = [s for s in matched if s.has_exact_date]
+        win = best_streak_window({s.watched_date for s in dated_matched})
+        if win is None:
+            return (
+                [],
+                0,
+                0.0,
+                "No dated watches in this scope yet.",
+                (DrilldownKpiStat("Best Streak", "0d"),),
+                None,
+                (),
+            )
         start_d, end_d, streak_len = win
-        streak_samples = [s for s in matched if start_d <= s.watched_date <= end_d]
+        streak_samples = [s for s in dated_matched if start_d <= s.watched_date <= end_d]
         by_streak_movie: dict[str, list[DashboardWatchSample]] = defaultdict(list)
         for s in streak_samples:
             by_streak_movie[s.movie_id].append(s)
