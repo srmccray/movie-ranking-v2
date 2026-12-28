@@ -1,7 +1,9 @@
 ---
 id: '0151'
 title: "Platform chips, 8-chip standout palette, and undated toggle across Watch composer, cards, compact rows, and filters"
-status: Refined
+status: Complete
+prs:
+  - "#253"
 created: 2026-12-27
 persona: Quinn
 target_bc: web

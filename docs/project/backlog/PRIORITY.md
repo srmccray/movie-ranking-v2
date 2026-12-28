@@ -2,16 +2,16 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0150 (Refined)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](refined/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
-- **TASK-0151 (Refined)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](refined/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
-- **TASK-0152 (Refined)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](refined/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
-- **TASK-0153 (Refined)**: [`0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics`](refined/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
 - **TASK-0154 (Proposed)**: [`0154-personal-data-vault-json-and-csv-export`](proposed/0154-personal-data-vault-json-and-csv-export.md)
 - **TASK-0155 (Proposed)**: [`0155-transactional-people-and-tag-vocabulary-manager`](proposed/0155-transactional-people-and-tag-vocabulary-manager.md)
 - **TASK-0156 (Proposed)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](proposed/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
 - **TASK-0157 (Proposed)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](proposed/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
 - **TASK-0158 (Proposed)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](proposed/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
 - **TASK-0159 (Proposed)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](proposed/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
+- **TASK-0153 (Complete)**: [`0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics`](complete/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
+- **TASK-0152 (Complete)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](complete/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
+- **TASK-0151 (Complete)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](complete/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
+- **TASK-0150 (Complete)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](complete/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
 - **TASK-0149 (Complete)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](complete/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
 - **TASK-0148 (Complete)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](complete/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
 - **TASK-0147 (Complete)**: [`0147-interactive-half-star-rating-control-and-display-parity`](complete/0147-interactive-half-star-rating-control-and-display-parity.md)

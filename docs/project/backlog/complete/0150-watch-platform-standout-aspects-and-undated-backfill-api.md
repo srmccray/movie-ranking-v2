@@ -1,7 +1,9 @@
 ---
 id: '0150'
 title: "Rich post-watch domain, Alembic schema, vocabulary, and filter API"
-status: Refined
+status: Complete
+prs:
+  - "#252"
 created: 2026-12-27
 persona: Sam
 target_bc: library
