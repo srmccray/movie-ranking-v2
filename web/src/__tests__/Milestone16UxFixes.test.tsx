@@ -26,6 +26,7 @@ function makeTile(overrides: Partial<WatchTile> = {}): WatchTile {
     notes: "Great IMAX sound",
     would_not_rewatch: false,
     watch_format: "theater",
+    has_exact_date: true,
     watched_with: [],
     is_favorite: false,
     tags: [],

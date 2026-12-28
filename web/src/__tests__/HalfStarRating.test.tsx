@@ -91,6 +91,7 @@ describe("Half-Star <StarRating> & Formatting Parity (US-0147)", () => {
                 rating: 3.5,
                 source: "manual",
                 would_not_rewatch: false,
+                has_exact_date: true,
                 watched_with: [],
               },
             ],

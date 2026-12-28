@@ -77,6 +77,7 @@ only_mutate = [
     "src/core/time.py",
     "src/catalog/domain.py",
     "src/library/domain.py",
+    "src/library/enrichment_domain.py",
     "src/library/watchlist_domain.py",
     "src/analytics/domain.py",
     "src/analytics/dashboard.py",

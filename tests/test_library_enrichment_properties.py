@@ -2,20 +2,31 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from core.owner import OwnerId
 from library.domain import (
     MAX_COMPANION_LEN,
+    MAX_WATCH_PLATFORM_LEN,
     MAX_WATCHED_WITH,
+    VALID_STANDOUT_ASPECTS,
     VALID_WATCH_FORMATS,
+    LibraryEntryAggregate,
+    WatchRecord,
+    aggregate_platforms,
     aggregate_vocabulary,
     merge_entry_tags,
+    merge_standout_aspects,
     merge_watched_with,
     normalize_entry_tags,
+    normalize_standout_aspects,
     normalize_watch_format,
     normalize_watch_notes,
+    normalize_watch_platform,
     normalize_watched_with,
 )
 
@@ -151,3 +162,82 @@ def test_enrichment_normalization_and_vocabulary_boundaries() -> None:
     )
     assert tags == (("sci-fi", 2), ("date-night", 1))
     assert comps == (("Alice", 2), ("Bob", 1))
+
+
+@given(
+    raw=st.lists(
+        st.sampled_from([*VALID_STANDOUT_ASPECTS, "VISUALS", "  score ", ""]),
+        max_size=10,
+    )
+)
+def test_normalize_standout_aspects_canonical_order_and_idempotent(raw: list[str]) -> None:
+    norm = normalize_standout_aspects(raw)
+    assert len(norm) == len(set(norm))
+    assert normalize_standout_aspects(norm) == norm
+    indices = [VALID_STANDOUT_ASPECTS.index(a) for a in norm]
+    assert indices == sorted(indices)
+    assert merge_standout_aspects(norm, raw) == norm
+
+
+@given(raw=st.text(min_size=0, max_size=64))
+def test_normalize_watch_platform_bounds(raw: str) -> None:
+    collapsed = " ".join(raw.strip().split())
+    if len(collapsed) > MAX_WATCH_PLATFORM_LEN:
+        with pytest.raises(ValueError, match="cannot exceed"):
+            normalize_watch_platform(raw)
+    else:
+        assert normalize_watch_platform(raw) == (collapsed or None)
+
+
+@given(
+    rows=st.lists(
+        st.one_of(st.none(), st.sampled_from(["Netflix", "netflix", "IMAX", "Max", "   "])),
+        max_size=8,
+    )
+)
+def test_aggregate_platforms_invariants(rows: list[str | None]) -> None:
+    agg = aggregate_platforms(rows)
+    assert all(cnt >= 1 for _, cnt in agg)
+    assert len({name.lower() for name, _ in agg}) == len(agg)
+    assert [name for name, _ in agg] == [
+        name for name, _ in sorted(agg, key=lambda kv: (-kv[1], kv[0].lower(), kv[0]))
+    ]
+
+
+def test_rich_watch_context_boundaries_and_edit_watch() -> None:
+    assert normalize_standout_aspects(None) == ()
+    assert normalize_watch_platform(None) is None and normalize_watch_platform("   ") is None
+    assert normalize_watch_platform("  Dolby   Cinema ") == "Dolby Cinema"
+    with pytest.raises(ValueError, match="Unsupported standout_aspect"):
+        normalize_standout_aspects(["bad-aspect"])
+
+    w = WatchRecord(
+        id="w1",
+        watched_at=datetime(2026, 1, 1, tzinfo=UTC),
+        rating=4.5,
+        watch_platform=" IMAX ",
+        standout_aspects=("ending", "direction"),
+        has_exact_date=False,
+    )
+    assert w.watch_platform == "IMAX"
+    assert w.standout_aspects == ("direction", "ending")
+    assert w.has_exact_date is False
+
+    entry = LibraryEntryAggregate.create_initial(
+        entry_id="e1", owner_id=OwnerId("usr_1"), movie_id="m1", watch=w
+    )
+    preserved = entry.edit_watch("w1", rating=5.0)
+    assert preserved.watches[0].watch_platform == "IMAX"
+    assert preserved.watches[0].standout_aspects == ("direction", "ending")
+    assert preserved.watches[0].has_exact_date is False
+
+    edited = entry.edit_watch(
+        "w1",
+        watch_platform="  ",
+        watch_platform_provided=True,
+        standout_aspects=["visuals"],
+        has_exact_date=True,
+    )
+    assert edited.watches[0].watch_platform is None
+    assert edited.watches[0].standout_aspects == ("visuals",)
+    assert edited.watches[0].has_exact_date is True

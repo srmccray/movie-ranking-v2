@@ -3,110 +3,70 @@
 from __future__ import annotations
 
 import math
-import re
-from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal, cast
 
 from core.owner import OwnerId
 from core.time import normalize_utc
+from library.enrichment_domain import (
+    MAX_COMPANION_LEN,
+    MAX_ENTRY_TAGS,
+    MAX_TAG_LEN,
+    MAX_WATCH_NOTES_LEN,
+    MAX_WATCH_PLATFORM_LEN,
+    MAX_WATCHED_WITH,
+    VALID_STANDOUT_ASPECT_SET,
+    VALID_STANDOUT_ASPECTS,
+    VALID_WATCH_FORMATS,
+    StandoutAspect,
+    WatchFormat,
+    WatchSource,
+    aggregate_platforms,
+    aggregate_vocabulary,
+    merge_entry_tags,
+    merge_standout_aspects,
+    merge_watched_with,
+    normalize_entry_tags,
+    normalize_standout_aspects,
+    normalize_watch_format,
+    normalize_watch_notes,
+    normalize_watch_platform,
+    normalize_watched_with,
+)
 
-WatchSource = Literal["manual", "v1_migration"]
-WatchFormat = Literal["theater", "home", "airplane"]
-VALID_WATCH_FORMATS: frozenset[str] = frozenset({"theater", "home", "airplane"})
+__all__ = [
+    "MAX_COMPANION_LEN",
+    "MAX_ENTRY_TAGS",
+    "MAX_TAG_LEN",
+    "MAX_WATCHED_WITH",
+    "MAX_WATCH_NOTES_LEN",
+    "MAX_WATCH_PLATFORM_LEN",
+    "VALID_HALF_STAR_RATINGS",
+    "VALID_STANDOUT_ASPECTS",
+    "VALID_STANDOUT_ASPECT_SET",
+    "VALID_WATCH_FORMATS",
+    "LibraryEntryAggregate",
+    "Rating",
+    "StandoutAspect",
+    "WatchFormat",
+    "WatchRecord",
+    "WatchSource",
+    "aggregate_platforms",
+    "aggregate_vocabulary",
+    "merge_entry_tags",
+    "merge_standout_aspects",
+    "merge_watched_with",
+    "normalize_entry_tags",
+    "normalize_rating",
+    "normalize_standout_aspects",
+    "normalize_watch_format",
+    "normalize_watch_notes",
+    "normalize_watch_platform",
+    "normalize_watched_with",
+]
+
 VALID_HALF_STAR_RATINGS: tuple[float, ...] = tuple(step / 2.0 for step in range(1, 11))
-MAX_WATCH_NOTES_LEN = 1000
-MAX_ENTRY_TAGS = 12
-MAX_TAG_LEN = 32
-MAX_WATCHED_WITH = 12
-MAX_COMPANION_LEN = 32
-_TAG_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
-
-
-def normalize_watch_format(raw: str | None) -> WatchFormat | None:
-    """Validate and normalize optional watch format slug."""
-    if raw is None:
-        return None
-    cleaned = raw.strip().lower()
-    if not cleaned:
-        return None
-    if cleaned not in VALID_WATCH_FORMATS:
-        raise ValueError(
-            f"Unsupported watch_format '{raw}'. Must be one of {sorted(VALID_WATCH_FORMATS)}."
-        )
-    return cast(WatchFormat, cleaned)
-
-
-def normalize_watch_notes(raw: str | None) -> str | None:
-    """Trim optional watch notes and enforce maximum length."""
-    if raw is None:
-        return None
-    cleaned = raw.strip()
-    if not cleaned:
-        return None
-    if len(cleaned) > MAX_WATCH_NOTES_LEN:
-        raise ValueError(f"Watch notes cannot exceed {MAX_WATCH_NOTES_LEN} characters.")
-    return cleaned
-
-
-def normalize_entry_tags(raw: Sequence[str] | None) -> tuple[str, ...]:
-    """Normalize, validate, and deduplicate LibraryEntry tags preserving order."""
-    if not raw:
-        return ()
-    seen: set[str] = set()
-    result: list[str] = []
-    for item in raw:
-        slug = re.sub(r"[\s_]+", "-", item.strip().lower())
-        slug = re.sub(r"[^a-z0-9-]+", "", slug).strip("-")
-        if not slug:
-            continue
-        if len(slug) > MAX_TAG_LEN or not _TAG_SLUG_RE.match(slug):
-            raise ValueError(f"Tag '{item}' must be <= {MAX_TAG_LEN} slug characters.")
-        if slug not in seen:
-            seen.add(slug)
-            result.append(slug)
-    if len(result) > MAX_ENTRY_TAGS:
-        raise ValueError(f"A library entry cannot have more than {MAX_ENTRY_TAGS} tags.")
-    return tuple(result)
-
-
-def normalize_watched_with(raw: Sequence[str] | None) -> tuple[str, ...]:
-    """Trim, validate, and case-insensitively deduplicate per-watch companions."""
-    if not raw:
-        return ()
-    seen: set[str] = set()
-    result: list[str] = []
-    for item in raw:
-        cleaned = " ".join(item.strip().split())
-        if not cleaned:
-            continue
-        if len(cleaned) > MAX_COMPANION_LEN:
-            raise ValueError(f"Companion '{item}' cannot exceed {MAX_COMPANION_LEN} characters.")
-        key = cleaned.lower()
-        if key not in seen:
-            seen.add(key)
-            result.append(cleaned)
-    if len(result) > MAX_WATCHED_WITH:
-        raise ValueError(f"A watch event cannot have more than {MAX_WATCHED_WITH} companions.")
-    return tuple(result)
-
-
-def merge_entry_tags(
-    existing: Sequence[str] | None, additions: Sequence[str] | None
-) -> tuple[str, ...]:
-    """Merge existing tags with additions, deduplicating and enforcing MAX_ENTRY_TAGS."""
-    combined = list(existing or ()) + list(additions or ())
-    return normalize_entry_tags(combined)
-
-
-def merge_watched_with(
-    existing: Sequence[str] | None, additions: Sequence[str] | None
-) -> tuple[str, ...]:
-    """Merge existing companions with additions, deduplicating and enforcing MAX_WATCHED_WITH."""
-    combined = list(existing or ()) + list(additions or ())
-    return normalize_watched_with(combined)
 
 
 def normalize_rating(raw: int | float) -> float:
@@ -145,6 +105,9 @@ class WatchRecord:
     notes: str | None = None
     would_not_rewatch: bool = False
     watch_format: WatchFormat | None = None
+    watch_platform: str | None = None
+    standout_aspects: tuple[StandoutAspect, ...] = ()
+    has_exact_date: bool = True
     watched_with: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -154,6 +117,11 @@ class WatchRecord:
         object.__setattr__(self, "watched_at", normalize_utc(self.watched_at))
         object.__setattr__(self, "notes", normalize_watch_notes(self.notes))
         object.__setattr__(self, "watch_format", normalize_watch_format(self.watch_format))
+        object.__setattr__(self, "watch_platform", normalize_watch_platform(self.watch_platform))
+        object.__setattr__(
+            self, "standout_aspects", normalize_standout_aspects(self.standout_aspects)
+        )
+        object.__setattr__(self, "has_exact_date", bool(self.has_exact_date))
         object.__setattr__(self, "watched_with", normalize_watched_with(self.watched_with))
 
 
@@ -244,6 +212,10 @@ class LibraryEntryAggregate:
         would_not_rewatch: bool | None = None,
         watch_format: str | None = None,
         watch_format_provided: bool = False,
+        watch_platform: str | None = None,
+        watch_platform_provided: bool = False,
+        standout_aspects: Sequence[str] | None = None,
+        has_exact_date: bool | None = None,
         watched_with: Sequence[str] | None = None,
         is_favorite: bool | None = None,
         tags: Sequence[str] | None = None,
@@ -271,6 +243,19 @@ class LibraryEntryAggregate:
                             normalize_watch_format(watch_format)
                             if watch_format_provided
                             else w.watch_format
+                        ),
+                        watch_platform=(
+                            normalize_watch_platform(watch_platform)
+                            if watch_platform_provided
+                            else w.watch_platform
+                        ),
+                        standout_aspects=(
+                            normalize_standout_aspects(standout_aspects)
+                            if standout_aspects is not None
+                            else w.standout_aspects
+                        ),
+                        has_exact_date=(
+                            has_exact_date if has_exact_date is not None else w.has_exact_date
                         ),
                         watched_with=normalize_watched_with(watched_with)
                         if watched_with is not None
@@ -305,32 +290,3 @@ class LibraryEntryAggregate:
             is_favorite=self.is_favorite,
             tags=self.tags,
         )
-
-
-def aggregate_vocabulary(
-    entry_tags_rows: Sequence[Sequence[str]],
-    watch_companions_rows: Sequence[Sequence[str]],
-) -> tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]:
-    """Aggregate owner tag and companion frequencies deterministically."""
-    tag_counts: Counter[str] = Counter()
-    for raw_tags in entry_tags_rows:
-        for slug in normalize_entry_tags(raw_tags):
-            tag_counts[slug] += 1
-
-    comp_counts: Counter[str] = Counter()
-    comp_display: dict[str, str] = {}
-    for raw_comps in watch_companions_rows:
-        for name in normalize_watched_with(raw_comps):
-            key = name.lower()
-            comp_display.setdefault(key, name)
-            comp_counts[key] += 1
-
-    sorted_tags = tuple(sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0])))
-    sorted_comps = tuple(
-        (comp_display[k], cnt)
-        for k, cnt in sorted(
-            comp_counts.items(),
-            key=lambda kv: (-kv[1], kv[0], comp_display[kv[0]]),
-        )
-    )
-    return sorted_tags, sorted_comps

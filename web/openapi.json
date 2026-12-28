@@ -288,6 +288,30 @@
       "BulkEditWatchesRequestDTO": {
         "description": "Payload for PATCH /api/v1/library/watches/bulk.",
         "properties": {
+          "add_standout_aspects": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "direction",
+                    "acting",
+                    "screenplay",
+                    "visuals",
+                    "score",
+                    "pacing",
+                    "ending",
+                    "vibe"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Add Standout Aspects"
+          },
           "add_tags": {
             "anyOf": [
               {
@@ -315,6 +339,17 @@
               }
             ],
             "title": "Add Watched With"
+          },
+          "has_exact_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Exact Date"
           },
           "is_favorite": {
             "anyOf": [
@@ -351,6 +386,17 @@
             "minItems": 1,
             "title": "Watch Ids",
             "type": "array"
+          },
+          "watch_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Platform"
           },
           "would_not_rewatch": {
             "anyOf": [
@@ -1197,6 +1243,17 @@
       "EditWatchRequestDTO": {
         "description": "Request body for PATCH /api/v1/library/watches/{watch_id}.",
         "properties": {
+          "has_exact_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Exact Date"
+          },
           "is_favorite": {
             "anyOf": [
               {
@@ -1246,6 +1303,30 @@
             ],
             "title": "Recommended By"
           },
+          "standout_aspects": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "direction",
+                    "acting",
+                    "screenplay",
+                    "visuals",
+                    "score",
+                    "pacing",
+                    "ending",
+                    "vibe"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standout Aspects"
+          },
           "tags": {
             "anyOf": [
               {
@@ -1276,6 +1357,18 @@
             ],
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
+          },
+          "watch_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional streaming service or theatrical format (max 48 chars).",
+            "title": "Watch Platform"
           },
           "watched_at": {
             "anyOf": [
@@ -1947,6 +2040,13 @@
             "title": "Tags",
             "type": "array"
           },
+          "watch_platforms": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItemDTO"
+            },
+            "title": "Watch Platforms",
+            "type": "array"
+          },
           "watched_with": {
             "items": {
               "$ref": "#/components/schemas/VocabularyItemDTO"
@@ -1972,6 +2072,11 @@
       "LogWatchRequestDTO": {
         "description": "Request body for POST /api/v1/library/watches.",
         "properties": {
+          "has_exact_date": {
+            "default": true,
+            "title": "Has Exact Date",
+            "type": "boolean"
+          },
           "is_favorite": {
             "anyOf": [
               {
@@ -2014,6 +2119,30 @@
             ],
             "title": "Recommended By"
           },
+          "standout_aspects": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "direction",
+                    "acting",
+                    "screenplay",
+                    "visuals",
+                    "score",
+                    "pacing",
+                    "ending",
+                    "vibe"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standout Aspects"
+          },
           "tags": {
             "anyOf": [
               {
@@ -2049,6 +2178,18 @@
             ],
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
+          },
+          "watch_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional streaming service or theatrical format (max 48 chars).",
+            "title": "Watch Platform"
           },
           "watched_at": {
             "anyOf": [
@@ -3434,6 +3575,11 @@
       "WatchEventDTO": {
         "description": "Serialized watch/rewatch event.",
         "properties": {
+          "has_exact_date": {
+            "default": true,
+            "title": "Has Exact Date",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3461,6 +3607,23 @@
             "title": "Source",
             "type": "string"
           },
+          "standout_aspects": {
+            "items": {
+              "enum": [
+                "direction",
+                "acting",
+                "screenplay",
+                "visuals",
+                "score",
+                "pacing",
+                "ending",
+                "vibe"
+              ],
+              "type": "string"
+            },
+            "title": "Standout Aspects",
+            "type": "array"
+          },
           "watch_format": {
             "anyOf": [
               {
@@ -3477,6 +3640,17 @@
             ],
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
+          },
+          "watch_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Platform"
           },
           "watched_at": {
             "format": "date-time",
@@ -3562,6 +3736,11 @@
             "title": "Genre Names",
             "type": "array"
           },
+          "has_exact_date": {
+            "default": true,
+            "title": "Has Exact Date",
+            "type": "boolean"
+          },
           "is_favorite": {
             "default": false,
             "title": "Is Favorite",
@@ -3623,6 +3802,23 @@
             "title": "Source",
             "type": "string"
           },
+          "standout_aspects": {
+            "items": {
+              "enum": [
+                "direction",
+                "acting",
+                "screenplay",
+                "visuals",
+                "score",
+                "pacing",
+                "ending",
+                "vibe"
+              ],
+              "type": "string"
+            },
+            "title": "Standout Aspects",
+            "type": "array"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -3666,6 +3862,17 @@
           "watch_number": {
             "title": "Watch Number",
             "type": "integer"
+          },
+          "watch_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Platform"
           },
           "watched_at": {
             "format": "date-time",
@@ -5206,6 +5413,65 @@
                 }
               ],
               "title": "Watch Format"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watch_platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 48,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watch Platform"
+            }
+          },
+          {
+            "in": "query",
+            "name": "standout_aspect",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "direction",
+                    "acting",
+                    "screenplay",
+                    "visuals",
+                    "score",
+                    "pacing",
+                    "ending",
+                    "vibe"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Standout Aspect"
+            }
+          },
+          {
+            "in": "query",
+            "name": "has_exact_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has Exact Date"
             }
           },
           {
