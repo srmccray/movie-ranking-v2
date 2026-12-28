@@ -12,7 +12,6 @@ WatchFormat = Literal["theater", "home", "airplane"]
 VocabularyKind = Literal["tag", "person"]
 MissingDetailFilter = Literal[
     "format",
-    "platform",
     "companions",
     "notes_or_aspects",
     "undated_or_migrated",
@@ -44,7 +43,6 @@ MAX_ENTRY_TAGS = 12
 MAX_TAG_LEN = 32
 MAX_WATCHED_WITH = 12
 MAX_COMPANION_LEN = 32
-MAX_WATCH_PLATFORM_LEN = 48
 _TAG_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 
@@ -60,18 +58,6 @@ def normalize_watch_format(raw: str | None) -> WatchFormat | None:
             f"Unsupported watch_format '{raw}'. Must be one of {sorted(VALID_WATCH_FORMATS)}."
         )
     return cast(WatchFormat, cleaned)
-
-
-def normalize_watch_platform(raw: str | None) -> str | None:
-    """Trim, collapse whitespace, and bound optional watch_platform length."""
-    if raw is None:
-        return None
-    cleaned = " ".join(raw.strip().split())
-    if not cleaned:
-        return None
-    if len(cleaned) > MAX_WATCH_PLATFORM_LEN:
-        raise ValueError(f"watch_platform cannot exceed {MAX_WATCH_PLATFORM_LEN} characters.")
-    return cleaned
 
 
 def normalize_standout_aspects(raw: Sequence[str] | None) -> tuple[StandoutAspect, ...]:
@@ -168,26 +154,6 @@ def merge_watched_with(
     """Merge existing companions with additions, deduplicating and enforcing MAX_WATCHED_WITH."""
     combined = list(existing or ()) + list(additions or ())
     return normalize_watched_with(combined)
-
-
-def aggregate_platforms(platforms: Sequence[str | None]) -> tuple[tuple[str, int], ...]:
-    """Aggregate case-insensitive owner platform frequencies deterministically."""
-    counts: Counter[str] = Counter()
-    display: dict[str, str] = {}
-    for raw in platforms:
-        norm = normalize_watch_platform(raw)
-        if norm is None:
-            continue
-        key = norm.lower()
-        display.setdefault(key, norm)
-        counts[key] += 1
-    return tuple(
-        (display[k], cnt)
-        for k, cnt in sorted(
-            counts.items(),
-            key=lambda kv: (-kv[1], kv[0], display[kv[0]]),
-        )
-    )
 
 
 def aggregate_vocabulary(

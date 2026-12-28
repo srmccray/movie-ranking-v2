@@ -6,7 +6,7 @@ import {
   type WatchEnrichmentDraft,
 } from "./WatchEnrichmentFields";
 import { WatchFormatIcon } from "./WatchFormatIcon";
-import { WatchPlatformAndAspectsControls } from "./WatchPlatformAndAspectsControls";
+import { WatchStandoutAspectsControls } from "./WatchStandoutAspectsControls";
 
 type Props = {
   enrichment: WatchEnrichmentDraft;
@@ -69,15 +69,10 @@ export function LogWatchQuickControls({
         </button>
       </div>
 
-      <WatchPlatformAndAspectsControls
-        watchFormat={enrichment.watchFormat}
-        watchPlatform={enrichment.watchPlatform}
+      <WatchStandoutAspectsControls
         standoutAspects={enrichment.standoutAspects}
         disabled={disabled}
-        onPlatformChange={(nextPlatform) =>
-          onEnrichmentChange({ ...enrichment, watchPlatform: nextPlatform })
-        }
-        onStandoutAspectsChange={(nextAspects) =>
+        onAspectsChange={(nextAspects) =>
           onEnrichmentChange({ ...enrichment, standoutAspects: nextAspects })
         }
       />

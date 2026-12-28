@@ -57,14 +57,12 @@ def _build_vocab_dto(
     watched_with: tuple[tuple[str, int], ...],
     wl_tags: tuple[tuple[str, int], ...],
     wl_recs: tuple[tuple[str, int], ...],
-    watch_platforms: tuple[tuple[str, int], ...],
 ) -> LibraryVocabularyDTO:
     return LibraryVocabularyDTO(
         tags=[VocabularyItemDTO(value=v, count=c) for v, c in tags],
         watched_with=[VocabularyItemDTO(value=v, count=c) for v, c in watched_with],
         watchlist_tags=[VocabularyItemDTO(value=v, count=c) for v, c in wl_tags],
         recommended_by=[VocabularyItemDTO(value=v, count=c) for v, c in wl_recs],
-        watch_platforms=[VocabularyItemDTO(value=v, count=c) for v, c in watch_platforms],
     )
 
 

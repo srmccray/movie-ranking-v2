@@ -28,7 +28,6 @@ class AnalyticsWatchSample:
     vote_count: int | None = None
     original_language: str | None = None
     watch_format: str | None = None
-    watch_platform: str | None = None
     standout_aspects: tuple[str, ...] = ()
     has_exact_date: bool = True
     would_not_rewatch: bool = False

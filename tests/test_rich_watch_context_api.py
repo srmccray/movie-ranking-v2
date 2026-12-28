@@ -1,4 +1,4 @@
-"""Blackbox frontdoor tests for watch_platform, standout_aspects, and has_exact_date (US-0150)."""
+"""Blackbox frontdoor tests for standout_aspects and has_exact_date (US-0150, US-0160)."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
     )
     assert bad_aspect.status_code == 422
 
-    # 2. Log dated theatrical IMAX watch with canonicalized standout_aspects
+    # 2. Log dated theatrical watch with canonicalized standout_aspects
     c1 = await auth_client.post(
         "/api/v1/library/watches",
         json={
@@ -41,7 +41,6 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
             "rating": 4.5,
             "watched_at": "2026-12-20T12:00:00Z",
             "watch_format": "theater",
-            "watch_platform": "  IMAX   ",
             "standout_aspects": ["score", "visuals", "visuals"],
             "has_exact_date": True,
         },
@@ -49,11 +48,11 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
     )
     assert c1.status_code == 201
     w1 = c1.json()["watches"][0]
-    assert w1["watch_platform"] == "IMAX"
+    assert "watch_platform" not in w1
     assert w1["standout_aspects"] == ["visuals", "score"]
     assert w1["has_exact_date"] is True
 
-    # 3. Log undated backfill on Criterion
+    # 3. Log undated backfill
     c2 = await auth_client.post(
         "/api/v1/library/watches",
         json={
@@ -61,7 +60,6 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
             "rating": 4.0,
             "watched_at": "2020-01-01T12:00:00Z",
             "watch_format": "home",
-            "watch_platform": "Criterion",
             "standout_aspects": ["direction", "acting"],
             "has_exact_date": False,
         },
@@ -69,23 +67,14 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
     )
     assert c2.status_code == 201
     w2 = c2.json()["watches"][0]
-    assert w2["watch_platform"] == "Criterion"
     assert w2["has_exact_date"] is False
 
-    # 4. Vocabulary returns watch_platforms counts (case-insensitive)
+    # 4. Vocabulary does not expose removed watch_platforms field
     vocab = await auth_client.get("/api/v1/library/vocabulary", headers=sam_headers)
     assert vocab.status_code == 200
-    plats = {item["value"]: item["count"] for item in vocab.json()["watch_platforms"]}
-    assert plats == {"Criterion": 1, "IMAX": 1}
+    assert "watch_platforms" not in vocab.json()
 
-    # 5. Feed filters: watch_platform, standout_aspect, has_exact_date
-    by_plat = await auth_client.get(
-        "/api/v1/library/watches?watch_platform=imax", headers=sam_headers
-    )
-    assert by_plat.status_code == 200
-    assert by_plat.json()["total"] == 1
-    assert by_plat.json()["items"][0]["watch_id"] == w1["id"]
-
+    # 5. Feed filters: standout_aspect, has_exact_date
     by_aspect = await auth_client.get(
         "/api/v1/library/watches?standout_aspect=score", headers=sam_headers
     )
@@ -103,12 +92,11 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
     # 6. Patch individual watch and bulk-patch both watches
     patched = await auth_client.patch(
         f"/api/v1/library/watches/{w1['id']}",
-        json={"watch_platform": "Dolby Cinema", "standout_aspects": ["ending"]},
+        json={"standout_aspects": ["ending"]},
         headers=sam_headers,
     )
     assert patched.status_code == 200
     pw1 = patched.json()["watches"][0]
-    assert pw1["watch_platform"] == "Dolby Cinema"
     assert pw1["standout_aspects"] == ["ending"]
 
     bulk = await auth_client.patch(
@@ -121,7 +109,9 @@ async def test_rich_watch_context_crud_bulk_vocabulary_and_filters(
 
 
 @pytest.mark.asyncio
-async def test_alembic_0010_adds_rich_context_columns_with_defaults(tmp_path: Path) -> None:
+async def test_alembic_0012_drops_watch_platform_and_preserves_rich_context(
+    tmp_path: Path,
+) -> None:
     db_file = tmp_path / "rich_ctx_mig.db"
     db_url = f"sqlite+aiosqlite:///{db_file}"
     cfg = make_alembic_config(db_url)
@@ -169,16 +159,19 @@ async def test_alembic_0010_adds_rich_context_columns_with_defaults(tmp_path: Pa
     )
     try:
         async with sessionmaker2() as session:
+            cols = [
+                r[1]
+                for r in (await session.execute(text("PRAGMA table_info(watch_events)"))).fetchall()
+            ]
+            assert "watch_platform" not in cols
             row = (
                 await session.execute(
                     text(
-                        "SELECT watch_platform, standout_aspects, has_exact_date "
-                        "FROM watch_events WHERE id = 'w1'"
+                        "SELECT standout_aspects, has_exact_date FROM watch_events WHERE id = 'w1'"
                     )
                 )
             ).one()
-            assert row[0] is None
-            assert row[1] == "[]"
-            assert bool(row[2]) is True
+            assert row[0] == "[]"
+            assert bool(row[1]) is True
     finally:
         await engine2.dispose()

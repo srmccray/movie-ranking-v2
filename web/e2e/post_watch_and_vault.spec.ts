@@ -20,7 +20,6 @@ test("Post-watch context, backfill filters, vocabulary manager, vault export & W
   await fiveStar.click();
   await fiveStar.press("ArrowLeft");
   await dialog.getByRole("button", { name: /Theater/i }).click();
-  await dialog.getByRole("button", { name: "IMAX", exact: true }).click();
   await dialog.getByRole("button", { name: "Visuals", exact: true }).click();
   await dialog.getByRole("button", { name: "+ Add details" }).click();
   await dialog.getByLabel("Watched with", { exact: true }).fill("alice");
@@ -95,9 +94,9 @@ test("Post-watch context, backfill filters, vocabulary manager, vault export & W
   const csvDownload = await csvDownloadPromise;
   expect(csvDownload.suggestedFilename()).toBe("movie-ranking-vault.csv");
 
-  // 7. Open Analytics -> verify Platforms & Screenings and What Stood Out cards + WCAG AA
+  // 7. Open Analytics -> verify What Stood Out card (and no Platforms & Screenings) + WCAG AA
   await page.getByRole("button", { name: "Analytics" }).first().click();
-  await expect(page.getByRole("heading", { name: "Platforms & Screenings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What Stood Out (Craft & Vibes)" })).toBeVisible();
-  await expectAccessible(page, "analytics with platforms and standout craft");
+  await expect(page.getByRole("heading", { name: "Platforms & Screenings" })).toHaveCount(0);
+  await expectAccessible(page, "analytics with standout craft");
 });

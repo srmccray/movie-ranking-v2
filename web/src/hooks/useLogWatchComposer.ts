@@ -13,7 +13,6 @@ export const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   notes: "",
   wouldNotRewatch: false,
   watchFormat: "home",
-  watchPlatform: "",
   standoutAspects: [],
   hasExactDate: true,
   isFavorite: false,

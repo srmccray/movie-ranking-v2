@@ -34,26 +34,6 @@ export const STANDOUT_ASPECTS: ReadonlyArray<{ value: StandoutAspectKey; label: 
   { value: "vibe", label: "Vibe" },
 ];
 
-export const HOME_STARTER_PLATFORMS = [
-  "Netflix",
-  "Max",
-  "Prime Video",
-  "Apple TV+",
-  "Hulu",
-  "Criterion",
-  "Disney+",
-  "4K / Blu-ray",
-  "VOD / Rental",
-] as const;
-
-export const THEATER_STARTER_PLATFORMS = [
-  "Standard",
-  "IMAX",
-  "Dolby Cinema",
-  "35mm / 70mm",
-  "Alamo / Dine-In",
-] as const;
-
 export function standoutAspectLabel(key: string): string {
   return STANDOUT_ASPECTS.find((a) => a.value === key)?.label ?? key;
 }

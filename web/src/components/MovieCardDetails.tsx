@@ -56,7 +56,6 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
       <div className="header-actions">
         <WatchPillsRow
           watchFormat={tile.watch_format}
-          watchPlatform={tile.watch_platform}
           standoutAspects={tile.standout_aspects}
           wouldNotRewatch={tile.would_not_rewatch}
           tags={tile.tags}
@@ -75,7 +74,6 @@ export function MovieCardDetails({ tile, saving, onUpdated, onPatchWatch, onErro
             ? "Close details"
             : tile.notes ||
                 tile.would_not_rewatch ||
-                tile.watch_platform ||
                 tile.standout_aspects?.length ||
                 tile.tags?.length ||
                 tile.watched_with?.length

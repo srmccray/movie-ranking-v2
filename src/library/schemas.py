@@ -18,7 +18,6 @@ from library.domain import (
     normalize_rating,
     normalize_standout_aspects,
     normalize_watch_format,
-    normalize_watch_platform,
 )
 from library.models import LibraryEntryModel, WatchEventModel
 from library.watchlist_models import WatchlistEntryModel
@@ -30,12 +29,6 @@ def _validate_watch_format(value: object) -> WatchFormat | None:
     raise ValueError("watch_format must be a string or null.")
 
 
-def _validate_watch_platform(value: object) -> str | None:
-    if value is None or isinstance(value, str):
-        return normalize_watch_platform(value)
-    raise ValueError("watch_platform must be a string or null.")
-
-
 def _validate_standout_aspects(value: object) -> list[StandoutAspect] | None:
     if value is None:
         return None
@@ -45,7 +38,6 @@ def _validate_standout_aspects(value: object) -> list[StandoutAspect] | None:
 
 
 NormalizedWatchFormat = Annotated[WatchFormat | None, BeforeValidator(_validate_watch_format)]
-NormalizedWatchPlatform = Annotated[str | None, BeforeValidator(_validate_watch_platform)]
 ValidatedStandoutAspects = Annotated[
     list[StandoutAspect] | None, BeforeValidator(_validate_standout_aspects)
 ]
@@ -62,9 +54,6 @@ class LogWatchRequestDTO(BaseModel):
     would_not_rewatch: bool = False
     watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
-    )
-    watch_platform: NormalizedWatchPlatform = Field(
-        default=None, description="Optional streaming service or theatrical format (max 48 chars)."
     )
     standout_aspects: ValidatedStandoutAspects = None
     has_exact_date: bool = True
@@ -83,9 +72,6 @@ class EditWatchRequestDTO(BaseModel):
     would_not_rewatch: bool | None = None
     watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
-    )
-    watch_platform: NormalizedWatchPlatform = Field(
-        default=None, description="Optional streaming service or theatrical format (max 48 chars)."
     )
     standout_aspects: ValidatedStandoutAspects = None
     has_exact_date: bool | None = None
@@ -107,7 +93,6 @@ class WatchEventDTO(BaseModel):
     watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
-    watch_platform: str | None = None
     standout_aspects: list[StandoutAspect] = Field(default_factory=list)
     has_exact_date: bool = True
     watched_with: list[str] = Field(default_factory=list)
@@ -156,7 +141,6 @@ class LibraryVocabularyDTO(BaseModel):
     watched_with: list[VocabularyItemDTO]
     watchlist_tags: list[VocabularyItemDTO] = Field(default_factory=list)
     recommended_by: list[VocabularyItemDTO] = Field(default_factory=list)
-    watch_platforms: list[VocabularyItemDTO] = Field(default_factory=list)
 
 
 class WatchTileDTO(BaseModel):
@@ -182,7 +166,6 @@ class WatchTileDTO(BaseModel):
     watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
-    watch_platform: str | None = None
     standout_aspects: list[StandoutAspect] = Field(default_factory=list)
     has_exact_date: bool = True
     watched_with: list[str] = Field(default_factory=list)
@@ -250,7 +233,6 @@ def _serialize_watches(watches: Sequence[WatchEventModel]) -> list[WatchEventDTO
             notes=w.notes,
             would_not_rewatch=bool(w.would_not_rewatch),
             watch_format=cast(WatchFormat | None, w.watch_format),
-            watch_platform=w.watch_platform,
             standout_aspects=cast(list[StandoutAspect], list(w.standout_aspects or [])),
             has_exact_date=bool(w.has_exact_date),
             watched_with=list(w.watched_with or []),
@@ -287,7 +269,6 @@ def serialize_watch_tile(
         notes=watch.notes,
         would_not_rewatch=bool(watch.would_not_rewatch),
         watch_format=cast(WatchFormat | None, watch.watch_format),
-        watch_platform=watch.watch_platform,
         standout_aspects=cast(list[StandoutAspect], list(watch.standout_aspects or [])),
         has_exact_date=bool(watch.has_exact_date),
         watched_with=list(watch.watched_with or []),

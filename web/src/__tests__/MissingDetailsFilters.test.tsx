@@ -13,8 +13,9 @@ describe("MissingDetailsFilterSection & LibraryFilterBar", () => {
     const onChange = vi.fn();
     render(<MissingDetailsFilterSection value={undefined} onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Missing platform" }));
-    expect(onChange).toHaveBeenCalledWith("platform");
+    expect(screen.queryByRole("button", { name: "Missing platform" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Missing format" }));
+    expect(onChange).toHaveBeenCalledWith("format");
     cleanup();
 
     const onFiltersChange = vi.fn();

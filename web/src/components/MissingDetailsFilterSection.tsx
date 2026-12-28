@@ -7,7 +7,6 @@ export const MISSING_DETAIL_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   { value: "format", label: "Missing format" },
-  { value: "platform", label: "Missing platform" },
   { value: "companions", label: "Missing companions" },
   { value: "notes_or_aspects", label: "Missing notes/aspects" },
   { value: "undated_or_migrated", label: "Undated / Migrated" },
@@ -15,7 +14,6 @@ export const MISSING_DETAIL_OPTIONS: ReadonlyArray<{
 
 export const MISSING_DETAIL_LABELS: Record<MissingDetailValue, string> = {
   format: "Missing format",
-  platform: "Missing platform",
   companions: "Missing companions",
   notes_or_aspects: "Missing notes/aspects",
   undated_or_migrated: "Undated / Migrated",

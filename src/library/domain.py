@@ -14,7 +14,6 @@ from library.enrichment_domain import (
     MAX_ENTRY_TAGS,
     MAX_TAG_LEN,
     MAX_WATCH_NOTES_LEN,
-    MAX_WATCH_PLATFORM_LEN,
     MAX_WATCHED_WITH,
     VALID_STANDOUT_ASPECT_SET,
     VALID_STANDOUT_ASPECTS,
@@ -24,7 +23,6 @@ from library.enrichment_domain import (
     VocabularyKind,
     WatchFormat,
     WatchSource,
-    aggregate_platforms,
     aggregate_vocabulary,
     delete_entry_tag,
     delete_person_token,
@@ -35,7 +33,6 @@ from library.enrichment_domain import (
     normalize_standout_aspects,
     normalize_watch_format,
     normalize_watch_notes,
-    normalize_watch_platform,
     normalize_watched_with,
     rename_entry_tag,
     rename_person_token,
@@ -47,7 +44,6 @@ __all__ = [
     "MAX_TAG_LEN",
     "MAX_WATCHED_WITH",
     "MAX_WATCH_NOTES_LEN",
-    "MAX_WATCH_PLATFORM_LEN",
     "VALID_HALF_STAR_RATINGS",
     "VALID_STANDOUT_ASPECTS",
     "VALID_STANDOUT_ASPECT_SET",
@@ -60,7 +56,6 @@ __all__ = [
     "WatchFormat",
     "WatchRecord",
     "WatchSource",
-    "aggregate_platforms",
     "aggregate_vocabulary",
     "delete_entry_tag",
     "delete_person_token",
@@ -72,7 +67,6 @@ __all__ = [
     "normalize_standout_aspects",
     "normalize_watch_format",
     "normalize_watch_notes",
-    "normalize_watch_platform",
     "normalize_watched_with",
     "rename_entry_tag",
     "rename_person_token",
@@ -117,7 +111,6 @@ class WatchRecord:
     notes: str | None = None
     would_not_rewatch: bool = False
     watch_format: WatchFormat | None = None
-    watch_platform: str | None = None
     standout_aspects: tuple[StandoutAspect, ...] = ()
     has_exact_date: bool = True
     watched_with: tuple[str, ...] = ()
@@ -129,7 +122,6 @@ class WatchRecord:
         object.__setattr__(self, "watched_at", normalize_utc(self.watched_at))
         object.__setattr__(self, "notes", normalize_watch_notes(self.notes))
         object.__setattr__(self, "watch_format", normalize_watch_format(self.watch_format))
-        object.__setattr__(self, "watch_platform", normalize_watch_platform(self.watch_platform))
         object.__setattr__(
             self, "standout_aspects", normalize_standout_aspects(self.standout_aspects)
         )
@@ -224,8 +216,6 @@ class LibraryEntryAggregate:
         would_not_rewatch: bool | None = None,
         watch_format: str | None = None,
         watch_format_provided: bool = False,
-        watch_platform: str | None = None,
-        watch_platform_provided: bool = False,
         standout_aspects: Sequence[str] | None = None,
         has_exact_date: bool | None = None,
         watched_with: Sequence[str] | None = None,
@@ -255,11 +245,6 @@ class LibraryEntryAggregate:
                             normalize_watch_format(watch_format)
                             if watch_format_provided
                             else w.watch_format
-                        ),
-                        watch_platform=(
-                            normalize_watch_platform(watch_platform)
-                            if watch_platform_provided
-                            else w.watch_platform
                         ),
                         standout_aspects=(
                             normalize_standout_aspects(standout_aspects)

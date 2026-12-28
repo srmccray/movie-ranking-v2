@@ -29,7 +29,6 @@ function makeDrawerWatchDraft(watch: WatchItem, detail: MovieDetailResponse): Wa
     notes: watch.notes ?? "",
     wouldNotRewatch: Boolean(watch.would_not_rewatch),
     watchFormat: watch.watch_format ?? "",
-    watchPlatform: watch.watch_platform ?? "",
     standoutAspects: [...(watch.standout_aspects ?? [])],
     hasExactDate: watch.has_exact_date ?? true,
     isFavorite: Boolean(detail.is_favorite),
@@ -99,7 +98,6 @@ export function DrawerWatchHistoryRow({
             {watch.has_exact_date === false ? "Seen previously" : watch.watched_at.slice(0, 10)}
             <WatchPillsRow
               watchFormat={watch.watch_format}
-              watchPlatform={watch.watch_platform}
               standoutAspects={watch.standout_aspects}
               wouldNotRewatch={watch.would_not_rewatch}
               watchedWith={watch.watched_with}

@@ -77,11 +77,6 @@ class WatchEventModel(Base):
             "watch_format IS NULL OR watch_format IN ('theater', 'home', 'airplane')",
             name="ck_watch_events_watch_format",
         ),
-        CheckConstraint(
-            "watch_platform IS NULL OR "
-            "(length(watch_platform) >= 1 AND length(watch_platform) <= 48)",
-            name="ck_watch_events_watch_platform",
-        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
@@ -98,7 +93,6 @@ class WatchEventModel(Base):
     notes: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     would_not_rewatch: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     watch_format: Mapped[str | None] = mapped_column(String(24), nullable=True)
-    watch_platform: Mapped[str | None] = mapped_column(String(48), nullable=True)
     standout_aspects: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     has_exact_date: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     watched_with: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)

@@ -1,6 +1,6 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import {
   createMockApiFetch,
@@ -9,12 +9,17 @@ import {
   setTestCsrfCookie,
 } from "./testHelpers";
 
-describe("Platform Chips, 8-Chip Standout Palette & Undated Toggle UI (US-0151)", () => {
+describe("8-Chip Standout Palette & Undated Toggle UI (US-0151, US-0160)", () => {
   beforeEach(() => {
     setTestCsrfCookie();
   });
 
-  it("captures Theater platform chip, 8-chip standout aspects, and Seen previously toggle in LogWatchModal", async () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("captures format, 8-chip standout aspects, and Seen previously toggle without platform controls", async () => {
     const user = userEvent.setup();
     const postPayloads: unknown[] = [];
 
@@ -65,9 +70,12 @@ describe("Platform Chips, 8-Chip Standout Palette & Undated Toggle UI (US-0151)"
     await user.click(await screen.findByRole("option", { name: /Arrival/i }));
 
     await user.click(screen.getByRole("radio", { name: "4 stars" }));
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    expect(screen.queryByRole("button", { name: "Netflix" })).toBeNull();
+    expect(screen.queryByLabelText("Custom platform")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Theater" }));
-    expect(screen.getByRole("button", { name: "IMAX" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "IMAX" }));
+    expect(screen.queryByRole("button", { name: "IMAX" })).toBeNull();
+    expect(screen.queryByLabelText("Custom platform")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Visuals" }));
     await user.click(screen.getByRole("button", { name: "Score" }));
     await user.click(screen.getByRole("checkbox", { name: /Seen previously/i }));
@@ -78,13 +86,13 @@ describe("Platform Chips, 8-Chip Standout Palette & Undated Toggle UI (US-0151)"
       tmdb_id: 329865,
       rating: 4,
       watch_format: "theater",
-      watch_platform: "IMAX",
       standout_aspects: ["visuals", "score"],
       has_exact_date: false,
     });
+    expect(postPayloads[0]).not.toHaveProperty("watch_platform");
   });
 
-  it("displays platform, standout craft pills, Seen previously, and supports filtering", async () => {
+  it("displays standout craft pills, Seen previously, and supports filtering without platform filter", async () => {
     const user = userEvent.setup();
     const watchRequests: string[] = [];
 
@@ -101,7 +109,6 @@ describe("Platform Chips, 8-Chip Standout Palette & Undated Toggle UI (US-0151)"
             watch_id: "w_ctx",
             title: "Blade Runner 2049",
             watch_format: "theater",
-            watch_platform: "IMAX",
             standout_aspects: ["visuals", "score"],
             has_exact_date: false,
           }),
@@ -110,29 +117,25 @@ describe("Platform Chips, 8-Chip Standout Palette & Undated Toggle UI (US-0151)"
     );
 
     render(<App />);
-    expect(await screen.findByText("IMAX")).toBeInTheDocument();
-    expect(screen.getByText("✦ Visuals")).toBeInTheDocument();
+    expect(await screen.findByText("✦ Visuals")).toBeInTheDocument();
     expect(screen.getByText("✦ Score")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /currently Seen previously/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^Filters/i }));
+    expect(screen.queryByLabelText("Filter by platform")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Missing platform" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Visuals" }));
-    await user.type(screen.getByLabelText("Filter by platform"), "IMAX");
     await user.click(screen.getByRole("button", { name: "Seen previously only" }));
     await user.click(screen.getByRole("button", { name: "Show Results" }));
 
     await waitFor(() =>
       expect(
         watchRequests.some(
-          (u) =>
-            u.includes("watch_platform=IMAX") &&
-            u.includes("standout_aspect=visuals") &&
-            u.includes("has_exact_date=false"),
+          (u) => u.includes("standout_aspect=visuals") && u.includes("has_exact_date=false"),
         ),
       ).toBe(true),
     );
     const activeBar = screen.getByRole("region", { name: "Active filters" });
-    expect(within(activeBar).getByText("Platform: IMAX")).toBeInTheDocument();
     expect(within(activeBar).getByText("Standout: Visuals")).toBeInTheDocument();
     expect(within(activeBar).getByText("Seen previously only")).toBeInTheDocument();
   });

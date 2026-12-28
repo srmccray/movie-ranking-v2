@@ -14,7 +14,7 @@ Keep your movie history portable, consistent, and richly annotated without clutt
 
 ## 2. Backfill Missing Details & Edit Watch History
 1. Click **Filters** on **Movies** and scroll to **Missing Details**.
-2. Choose **Missing format**, **Missing platform**, **Missing companions**, **Missing notes/aspects**, or **Undated / Migrated** to surface watches ready for quick enrichment in **Detailed Feed** or **Compact List** bulk edit.
+2. Choose **Missing format**, **Missing companions**, **Missing notes/aspects**, or **Undated / Migrated** to surface watches ready for quick enrichment in **Detailed Feed** or **Compact List** bulk edit.
 3. Click any movie title to open **`MovieDetailDrawer`**, where you can edit or delete individual watches inline and click Director, Cast, Genre, `#tag`, Companion, or Recommender pills to filter **Movies** or **Watchlist**.
 
 ## 3. Clean Up People & Tags Transactionally

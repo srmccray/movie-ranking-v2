@@ -5,7 +5,6 @@ import { WatchFormatBadge } from "./WatchFormatIcon";
 
 type Props = {
   watchFormat?: string | null;
-  watchPlatform?: string | null;
   standoutAspects?: readonly string[];
   wouldNotRewatch?: boolean;
   tags?: readonly string[];
@@ -21,7 +20,6 @@ type Props = {
 
 export function WatchPillsRow({
   watchFormat,
-  watchPlatform,
   standoutAspects,
   wouldNotRewatch = false,
   tags,
@@ -85,11 +83,6 @@ export function WatchPillsRow({
   return (
     <>
       {showFormat && <WatchFormatBadge format={watchFormat} style={formatStyle} />}
-      {watchPlatform && (
-        <span className="badge platform-pill" style={pillStyle}>
-          {watchPlatform}
-        </span>
-      )}
       {aspectNodes}
       {wouldNotRewatch && (
         <span className="badge one-done-pill" style={pillStyle}>

@@ -1,4 +1,4 @@
-"""Hypothesis property tests for Platforms, Standout Craft, and undated timeline exclusion."""
+"""Hypothesis property tests for Standout Craft and undated timeline exclusion."""
 
 from __future__ import annotations
 
@@ -8,42 +8,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from analytics.dashboard import compute_dashboard_report
-from analytics.dashboard_craft_platforms import (
-    ASPECT_LABELS,
-    compute_platform_breakdown,
-    compute_standout_breakdown,
-)
+from analytics.dashboard_craft import ASPECT_LABELS, compute_standout_breakdown
 from analytics.domain import AnalyticsWatchSample, compute_activity_days, compute_summary_stats
 from analytics.drilldown import compute_drilldown_report
 from analytics.wrapped import compute_wrapped_report
-
-
-@given(
-    plat_rows=st.lists(
-        st.one_of(st.none(), st.sampled_from(["IMAX", "imax", "Netflix", "Criterion", "  "])),
-        max_size=10,
-    ),
-    ratings=st.lists(st.sampled_from([1.0, 2.5, 4.0, 4.5, 5.0]), min_size=10, max_size=10),
-)
-def test_platform_breakdown_invariants(plat_rows: list[str | None], ratings: list[float]) -> None:
-    samples = [
-        AnalyticsWatchSample(
-            movie_id=f"m{i}",
-            title=f"Film {i}",
-            watched_at=datetime(2026, 12, 1, tzinfo=UTC),
-            rating=ratings[i],
-            watch_platform=p,
-        )
-        for i, p in enumerate(plat_rows)
-    ]
-    pts = compute_platform_breakdown(samples)
-    if not pts:
-        assert all(not p or not p.strip() for p in plat_rows)
-    else:
-        assert len({pt.platform.lower() for pt in pts}) == len(pts)
-        assert all(pt.watches >= 1 for pt in pts)
-        assert round(sum(pt.share_pct for pt in pts), 1) == 100.0
-        assert [pt.watches for pt in pts] == sorted((pt.watches for pt in pts), reverse=True)
 
 
 @given(
@@ -80,7 +48,6 @@ def test_undated_watches_excluded_from_timelines_and_included_in_all_time_stats(
         genre_ids=(18,),
         runtime_minutes=120,
         watch_format="theater",
-        watch_platform="IMAX",
         standout_aspects=("visuals", "score"),
         has_exact_date=True,
     )
@@ -93,7 +60,6 @@ def test_undated_watches_excluded_from_timelines_and_included_in_all_time_stats(
         genre_ids=(18,),
         runtime_minutes=90,
         watch_format="home",
-        watch_platform="Criterion",
         standout_aspects=("visuals", "direction"),
         has_exact_date=False,
     )
@@ -116,7 +82,6 @@ def test_undated_watches_excluded_from_timelines_and_included_in_all_time_stats(
     assert report.available_years == (2026,)
     assert sum(m.watches for m in report.monthly_pace) == 1
     assert sum(w.watches for w in report.weekday_cadence) == 1
-    assert [p.platform for p in report.platforms] == ["Criterion", "IMAX"]
     assert report.standout_aspects[0].aspect == "visuals"
     assert report.standout_aspects[0].watches == 2
 
@@ -142,18 +107,7 @@ def test_undated_watches_excluded_from_timelines_and_included_in_all_time_stats(
     assert wrapped_all.first_watch is not None and wrapped_all.first_watch.movie_id == "m_dated"
     assert wrapped_all.rhythm is None
 
-    # Drilldown matchers for platform, aspect, and undated streak
-    plat_dd = compute_drilldown_report(
-        [dated, undated],
-        kind="platform",
-        value="imax",
-        scope="all",
-        requested_year=None,
-        reference_date=date(2026, 12, 15),
-        genre_names_map={18: "Drama"},
-    )
-    assert plat_dd.label == "IMAX Watches" and plat_dd.total_watches == 1
-
+    # Drilldown matchers for aspect and undated streak
     aspect_dd = compute_drilldown_report(
         [dated, undated],
         kind="aspect",
@@ -177,14 +131,13 @@ def test_undated_watches_excluded_from_timelines_and_included_in_all_time_stats(
     assert undated_streak.total_watches == 0
 
 
-def test_platform_and_standout_tie_breaking_normalization_and_limits() -> None:
+def test_standout_tie_breaking_normalization_and_limits() -> None:
     samples = [
         AnalyticsWatchSample(
             movie_id="m1",
             title="A",
             watched_at=datetime(2026, 12, 1, tzinfo=UTC),
             rating=3.0,
-            watch_platform="  Apple   TV+  ",
             standout_aspects=("score", "SCORE", "vibe"),
         ),
         AnalyticsWatchSample(
@@ -192,7 +145,6 @@ def test_platform_and_standout_tie_breaking_normalization_and_limits() -> None:
             title="B",
             watched_at=datetime(2026, 12, 2, tzinfo=UTC),
             rating=5.0,
-            watch_platform="apple tv+",
             standout_aspects=("ending", "score"),
         ),
         AnalyticsWatchSample(
@@ -200,7 +152,6 @@ def test_platform_and_standout_tie_breaking_normalization_and_limits() -> None:
             title="C",
             watched_at=datetime(2026, 12, 3, tzinfo=UTC),
             rating=4.5,
-            watch_platform="Netflix",
             standout_aspects=("pacing",),
         ),
         AnalyticsWatchSample(
@@ -208,20 +159,9 @@ def test_platform_and_standout_tie_breaking_normalization_and_limits() -> None:
             title="D",
             watched_at=datetime(2026, 12, 4, tzinfo=UTC),
             rating=4.5,
-            watch_platform="Criterion",
             standout_aspects=("pacing",),
         ),
     ]
-    # 2 watches for Apple TV+ (avg 4.0), 1 for Criterion (4.5), 1 for Netflix (4.5)
-    # Tie on 1 watch & 4.5 avg breaks alphabetically: Criterion before Netflix.
-    all_plats = compute_platform_breakdown(samples)
-    assert [(p.platform, p.watches, p.average_rating) for p in all_plats] == [
-        ("Apple TV+", 2, 4.0),
-        ("Criterion", 1, 4.5),
-        ("Netflix", 1, 4.5),
-    ]
-    assert len(compute_platform_breakdown(samples, limit=2)) == 2
-
     # Standout: score has 2 watches (deduped in m1 -> avg (3.0+5.0)/2 = 4.0)
     # pacing has 2 watches (avg 4.5) -> pacing ranks above score due to higher avg_rating!
     # ending (1 watch, 5.0) ranks above vibe (1 watch, 3.0).

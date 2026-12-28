@@ -123,7 +123,6 @@ export function CompactWatchRow({
   const hasDetails =
     Boolean(tile.notes?.trim()) ||
     Boolean(tile.would_not_rewatch) ||
-    Boolean(tile.watch_platform?.trim()) ||
     (tile.standout_aspects?.length ?? 0) > 0 ||
     (tile.watched_with?.length ?? 0) > 0 ||
     (tile.tags?.length ?? 0) > 0;
@@ -260,7 +259,6 @@ export function CompactWatchRow({
         <div className="compact-row-pills">
           <WatchPillsRow
             showFormat={false}
-            watchPlatform={tile.watch_platform}
             standoutAspects={tile.standout_aspects}
             wouldNotRewatch={tile.would_not_rewatch}
             watchedWith={tile.watched_with}

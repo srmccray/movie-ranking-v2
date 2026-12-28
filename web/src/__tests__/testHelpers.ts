@@ -94,7 +94,6 @@ export function makeWatchTile(overrides: Partial<WatchTile> = {}): WatchTile {
     notes: null,
     would_not_rewatch: false,
     watch_format: null,
-    watch_platform: null,
     standout_aspects: [],
     has_exact_date: true,
     watched_with: [],
@@ -198,7 +197,6 @@ export function makeDashboardPayload(
       companions: [],
     },
     budget_scale: { tiers: [], lowest_budget_gem: null, biggest_box_office: null },
-    platforms: [],
     standout_aspects: [],
     recommendations: {
       total_recommended: 0,

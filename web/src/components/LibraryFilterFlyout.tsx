@@ -91,7 +91,6 @@ export function LibraryFilterFlyout({
   const [draft, setDraft] = useState<WatchFilters>(filters);
   const [tagDraft, setTagDraft] = useState(filters.tag ?? "");
   const [watchedWithDraft, setWatchedWithDraft] = useState(filters.watched_with ?? "");
-  const [platformDraft, setPlatformDraft] = useState(filters.watch_platform ?? "");
   const vocab = useLibraryVocabulary(open);
 
   useEffect(() => {
@@ -99,7 +98,6 @@ export function LibraryFilterFlyout({
     setDraft(filters);
     setTagDraft(filters.tag ?? "");
     setWatchedWithDraft(filters.watched_with ?? "");
-    setPlatformDraft(filters.watch_platform ?? "");
   }, [open, filters]);
 
   const ratingValue =
@@ -114,7 +112,6 @@ export function LibraryFilterFlyout({
       ...draft,
       tag: tagDraft.trim() || undefined,
       watched_with: watchedWithDraft.trim() || undefined,
-      watch_platform: platformDraft.trim() || undefined,
     });
     onClose();
   }
@@ -329,17 +326,6 @@ export function LibraryFilterFlyout({
           })}
         </div>
       </div>
-
-      <VocabularyQuickFilterSection
-        label="Platform / Screening"
-        inputAriaLabel="Filter by platform"
-        placeholder="e.g. IMAX, Netflix, Criterion"
-        groupAriaLabel="Quick filter by platform"
-        prefix=""
-        value={platformDraft}
-        items={vocab.watch_platforms ?? []}
-        onChange={setPlatformDraft}
-      />
 
       <VocabularyQuickFilterSection
         label="Tag"

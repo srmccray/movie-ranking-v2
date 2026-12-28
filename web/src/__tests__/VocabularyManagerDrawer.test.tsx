@@ -15,7 +15,6 @@ describe("VocabularyManagerDrawer", () => {
       watched_with: [{ value: "alice", count: 3 }],
       watchlist_tags: [],
       recommended_by: [],
-      watch_platforms: [],
     });
     const renameSpy = vi.spyOn(api, "renameVocabulary").mockResolvedValue({
       kind: "person",
@@ -28,7 +27,6 @@ describe("VocabularyManagerDrawer", () => {
         watched_with: [{ value: "Alice", count: 3 }],
         watchlist_tags: [],
         recommended_by: [],
-        watch_platforms: [],
       },
     });
     const deleteSpy = vi.spyOn(api, "deleteVocabulary").mockResolvedValue({
@@ -42,7 +40,6 @@ describe("VocabularyManagerDrawer", () => {
         watched_with: [{ value: "Alice", count: 3 }],
         watchlist_tags: [],
         recommended_by: [],
-        watch_platforms: [],
       },
     });
     const onMutated = vi.fn();

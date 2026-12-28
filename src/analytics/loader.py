@@ -40,7 +40,6 @@ async def load_owner_watch_samples(
             WatchEventModel.watched_with,
             MovieModel.budget,
             MovieModel.revenue,
-            WatchEventModel.watch_platform,
             WatchEventModel.standout_aspects,
             WatchEventModel.has_exact_date,
         )
@@ -71,9 +70,8 @@ async def load_owner_watch_samples(
             watched_with=tuple(str(w) for w in (r[17] or ())),
             budget=int(r[18]) if r[18] is not None else None,
             revenue=int(r[19]) if r[19] is not None else None,
-            watch_platform=str(r[20]) if r[20] is not None else None,
-            standout_aspects=tuple(str(a) for a in (r[21] or ())),
-            has_exact_date=bool(r[22]),
+            standout_aspects=tuple(str(a) for a in (r[20] or ())),
+            has_exact_date=bool(r[21]),
         )
         for r in rows
     ]

@@ -97,7 +97,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 notes=body.notes,
                 would_not_rewatch=body.would_not_rewatch,
                 watch_format=body.watch_format,
-                watch_platform=body.watch_platform,
                 standout_aspects=body.standout_aspects,
                 has_exact_date=body.has_exact_date,
                 watched_with=body.watched_with,
@@ -131,7 +130,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         tag: str | None = Query(default=None, max_length=64),
         watched_with: str | None = Query(default=None, max_length=64),
         watch_format: WatchFormat | None = Query(default=None),
-        watch_platform: str | None = Query(default=None, max_length=48),
         standout_aspect: StandoutAspect | None = Query(default=None),
         has_exact_date: bool | None = Query(default=None),
         missing: MissingDetailFilter | None = Query(default=None),
@@ -160,7 +158,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 tag=tag,
                 watched_with=watched_with,
                 watch_format=watch_format,
-                watch_platform=watch_platform,
                 standout_aspect=standout_aspect,
                 has_exact_date=has_exact_date,
                 missing=missing,
@@ -213,7 +210,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryVocabularyDTO:
-        tags, watched_with, wl_tags, wl_recs, watch_platforms = await query_owner_vocabulary(
+        tags, watched_with, wl_tags, wl_recs = await query_owner_vocabulary(
             session, owner_id=owner_id
         )
         return LibraryVocabularyDTO(
@@ -221,7 +218,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             watched_with=[VocabularyItemDTO(value=v, count=c) for v, c in watched_with],
             watchlist_tags=[VocabularyItemDTO(value=v, count=c) for v, c in wl_tags],
             recommended_by=[VocabularyItemDTO(value=v, count=c) for v, c in wl_recs],
-            watch_platforms=[VocabularyItemDTO(value=v, count=c) for v, c in watch_platforms],
         )
 
     @router.patch("/watches/{watch_id}", response_model=LibraryEntryDTO)
@@ -243,8 +239,6 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 would_not_rewatch=body.would_not_rewatch,
                 watch_format=body.watch_format,
                 watch_format_provided="watch_format" in body.model_fields_set,
-                watch_platform=body.watch_platform,
-                watch_platform_provided="watch_platform" in body.model_fields_set,
                 standout_aspects=body.standout_aspects,
                 has_exact_date=body.has_exact_date,
                 watched_with=body.watched_with,
