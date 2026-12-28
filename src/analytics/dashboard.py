@@ -7,6 +7,10 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 
 from analytics.dashboard_companions_scale import compute_budget_scale, compute_companion_analytics
+from analytics.dashboard_craft_platforms import (
+    compute_platform_breakdown,
+    compute_standout_breakdown,
+)
 from analytics.dashboard_models import (
     DashboardReport,
     DashboardScope,
@@ -91,7 +95,7 @@ def _compute_monthly_pace(
     reference_date: date,
 ) -> tuple[MonthlyPacePoint, ...]:
     counts: Counter[tuple[int, int]] = Counter(
-        (s.watched_date.year, s.watched_date.month) for s in scoped
+        (s.watched_date.year, s.watched_date.month) for s in scoped if s.has_exact_date
     )
     months: list[tuple[int, int]] = []
     if scope == "year" and selected_year is not None:
@@ -146,7 +150,7 @@ def compute_dashboard_report(
     rating_mode = (
         max(rating_counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if rating_counts else None
     )
-    dates_set = {s.watched_date for s in scoped}
+    dates_set = {s.watched_date for s in scoped if s.has_exact_date}
     fav_movies = len({s.movie_id for s in scoped if s.is_favorite})
     rewatched_list = compute_rewatched_movies(scoped)
 
@@ -178,7 +182,7 @@ def compute_dashboard_report(
         for (r, c), pct in zip(raw_dist, dist_pcts, strict=True)
     )
 
-    weekday_counts = Counter(s.watched_date.weekday() for s in scoped)
+    weekday_counts = Counter(s.watched_date.weekday() for s in scoped if s.has_exact_date)
     weekday_cadence = tuple(
         WeekdayPoint(weekday_index=idx, label=WEEKDAY_ABBR[idx], watches=weekday_counts.get(idx, 0))
         for idx in range(7)
@@ -212,6 +216,8 @@ def compute_dashboard_report(
         top_tags=top_tags,
         companions=compute_companion_analytics(scoped),
         budget_scale=compute_budget_scale(scoped),
+        platforms=compute_platform_breakdown(scoped),
+        standout_aspects=compute_standout_breakdown(scoped),
         recommendations=compute_recommendations_analytics(
             filter_watchlist_scope(
                 watchlist_samples,

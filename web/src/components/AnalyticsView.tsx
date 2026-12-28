@@ -12,6 +12,7 @@ import { useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AnalyticsCompanionsAndScale } from "./AnalyticsCompanionsAndScale";
+import { AnalyticsCraftAndPlatformsCards } from "./AnalyticsCraftAndPlatformsCards";
 import { AnalyticsDeepDiveCards } from "./AnalyticsDeepDiveCards";
 import { AnalyticsDrilldownDrawer } from "./AnalyticsDrilldownDrawer";
 import { AnalyticsHeroKpiGrid } from "./AnalyticsHeroKpiGrid";
@@ -198,6 +199,11 @@ export function AnalyticsView({
             onInspectMovie={inspectMovie}
             onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
           />
+          <AnalyticsCraftAndPlatformsCards
+            section="left"
+            dashboard={dashboard}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
           <AnalyticsPeopleCards
             dashboard={dashboard}
             onInspectMovie={inspectMovie}
@@ -213,6 +219,11 @@ export function AnalyticsView({
             section="right"
             dashboard={dashboard}
             onInspectMovie={inspectMovie}
+            onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
+          />
+          <AnalyticsCraftAndPlatformsCards
+            section="right"
+            dashboard={dashboard}
             onDrilldown={(kind, value, el) => void openDrilldown(kind, value, el)}
           />
           <AnalyticsCompanionsAndScale

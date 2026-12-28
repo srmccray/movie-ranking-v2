@@ -658,6 +658,11 @@ export interface components {
             languages: components["schemas"]["LanguagePointDTO"][];
             /** Monthly Pace */
             monthly_pace: components["schemas"]["MonthlyPaceDTO"][];
+            /**
+             * Platforms
+             * @default []
+             */
+            platforms: components["schemas"]["PlatformBreakdownDTO"][];
             /** Rating Distribution */
             rating_distribution: components["schemas"]["RatingDistPointDTO"][];
             /**
@@ -680,6 +685,11 @@ export interface components {
             scope: "all" | "rolling_12m" | "year";
             /** Selected Year */
             selected_year: number | null;
+            /**
+             * Standout Aspects
+             * @default []
+             */
+            standout_aspects: components["schemas"]["StandoutAspectPointDTO"][];
             /** Top Cast */
             top_cast: components["schemas"]["AnchoredPersonDTO"][];
             /** Top Directors */
@@ -756,7 +766,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "platform" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
             /** Label */
             label: string;
             /**
@@ -1286,6 +1296,17 @@ export interface components {
             /** Watch Count */
             watch_count: number;
         };
+        /** PlatformBreakdownDTO */
+        PlatformBreakdownDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Platform */
+            platform: string;
+            /** Share Pct */
+            share_pct: number;
+            /** Watches */
+            watches: number;
+        };
         /** PodiumMovieDTO */
         PodiumMovieDTO: {
             /** Is Favorite */
@@ -1384,6 +1405,19 @@ export interface components {
         };
         /** RuntimeBucketDTO */
         RuntimeBucketDTO: {
+            /** Average Rating */
+            average_rating: number;
+            /** Label */
+            label: string;
+            /** Share Pct */
+            share_pct: number;
+            /** Watches */
+            watches: number;
+        };
+        /** StandoutAspectPointDTO */
+        StandoutAspectPointDTO: {
+            /** Aspect */
+            aspect: string;
             /** Average Rating */
             average_rating: number;
             /** Label */
@@ -1919,7 +1953,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "platform" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;

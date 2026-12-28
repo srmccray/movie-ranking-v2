@@ -1,5 +1,5 @@
 import type { DrilldownKind, WatchFilters, WatchlistFilters, WatchSort } from "../api/client";
-import type { WatchFormatKey } from "../constants";
+import type { StandoutAspectKey, WatchFormatKey } from "../constants";
 
 export function canDrilldownOpenInMovies(
   kind: DrilldownKind | undefined,
@@ -10,6 +10,8 @@ export function canDrilldownOpenInMovies(
     kind === "tag" ||
     kind === "rating" ||
     kind === "format" ||
+    kind === "platform" ||
+    kind === "aspect" ||
     kind === "director" ||
     kind === "cast" ||
     (kind === "companion" && value !== "__solo__" && value !== "__crew__") ||
@@ -34,6 +36,12 @@ export function applyDrilldownToWatchFilters(
   }
   if (kind === "format") {
     return { ...filters, watch_format: value as WatchFormatKey };
+  }
+  if (kind === "platform") {
+    return { ...filters, watch_platform: value };
+  }
+  if (kind === "aspect") {
+    return { ...filters, standout_aspect: value as StandoutAspectKey };
   }
   if (kind === "rating") {
     return { ...filters, rating: Number(value), min_rating: undefined };

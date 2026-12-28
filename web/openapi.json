@@ -828,6 +828,14 @@
             "title": "Monthly Pace",
             "type": "array"
           },
+          "platforms": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PlatformBreakdownDTO"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
           "rating_distribution": {
             "items": {
               "$ref": "#/components/schemas/RatingDistPointDTO"
@@ -872,6 +880,14 @@
               }
             ],
             "title": "Selected Year"
+          },
+          "standout_aspects": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StandoutAspectPointDTO"
+            },
+            "title": "Standout Aspects",
+            "type": "array"
           },
           "top_cast": {
             "items": {
@@ -1095,6 +1111,8 @@
               "month",
               "weekday",
               "format",
+              "platform",
+              "aspect",
               "runtime",
               "language",
               "companion",
@@ -2889,6 +2907,34 @@
         "title": "PersonStatDTO",
         "type": "object"
       },
+      "PlatformBreakdownDTO": {
+        "properties": {
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "platform",
+          "watches",
+          "share_pct",
+          "average_rating"
+        ],
+        "title": "PlatformBreakdownDTO",
+        "type": "object"
+      },
       "PodiumMovieDTO": {
         "properties": {
           "is_favorite": {
@@ -3185,6 +3231,39 @@
           "average_rating"
         ],
         "title": "RuntimeBucketDTO",
+        "type": "object"
+      },
+      "StandoutAspectPointDTO": {
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string"
+          },
+          "average_rating": {
+            "title": "Average Rating",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share_pct": {
+            "title": "Share Pct",
+            "type": "number"
+          },
+          "watches": {
+            "title": "Watches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aspect",
+          "label",
+          "watches",
+          "share_pct",
+          "average_rating"
+        ],
+        "title": "StandoutAspectPointDTO",
         "type": "object"
       },
       "TagCountDTO": {
@@ -4733,6 +4812,8 @@
                 "month",
                 "weekday",
                 "format",
+                "platform",
+                "aspect",
                 "runtime",
                 "language",
                 "companion",

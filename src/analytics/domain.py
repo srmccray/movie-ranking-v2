@@ -28,6 +28,9 @@ class AnalyticsWatchSample:
     vote_count: int | None = None
     original_language: str | None = None
     watch_format: str | None = None
+    watch_platform: str | None = None
+    standout_aspects: tuple[str, ...] = ()
+    has_exact_date: bool = True
     would_not_rewatch: bool = False
     is_favorite: bool = False
     tags: tuple[str, ...] = ()
@@ -125,7 +128,7 @@ def compute_summary_stats(samples: Sequence[WatchAnalyticsSample]) -> SummarySta
     total_rewatches = max(0, total_watches - unique_movies)
     avg_rating = round(sum(s.rating for s in samples) / total_watches, 2)
     total_runtime = sum(s.runtime_minutes or 0 for s in samples)
-    streak = longest_streak({s.watched_date for s in samples})
+    streak = longest_streak({s.watched_date for s in samples if s.has_exact_date})
     return SummaryStats(
         unique_movies=unique_movies,
         total_watches=total_watches,
@@ -145,6 +148,8 @@ def compute_activity_days(
     """Count watches per UTC calendar day within [start_date, end_date]."""
     counts: Counter[date] = Counter()
     for sample in samples:
+        if not sample.has_exact_date:
+            continue
         day = sample.watched_date
         if start_date <= day <= end_date:
             counts[day] += 1

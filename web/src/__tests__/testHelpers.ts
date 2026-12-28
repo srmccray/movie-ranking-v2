@@ -198,6 +198,8 @@ export function makeDashboardPayload(
       companions: [],
     },
     budget_scale: { tiers: [], lowest_budget_gem: null, biggest_box_office: null },
+    platforms: [],
+    standout_aspects: [],
     recommendations: {
       total_recommended: 0,
       watched_count: 0,

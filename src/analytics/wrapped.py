@@ -233,13 +233,18 @@ def compute_wrapped_report(
         streak,
     ) = compute_basic_watch_totals(scoped)
 
-    month_counts: Counter[int] = Counter(s.watched_date.month for s in scoped)
-    top_month_num, top_month_count = min(month_counts.items(), key=lambda pair: (-pair[1], pair[0]))
-    peak_month = PeakMonth(
-        month=top_month_num,
-        month_name=calendar.month_name[top_month_num],
-        watch_count=top_month_count,
-    )
+    dated_scoped = [s for s in scoped if s.has_exact_date]
+    peak_month = None
+    if dated_scoped:
+        month_counts: Counter[int] = Counter(s.watched_date.month for s in dated_scoped)
+        top_month_num, top_month_count = min(
+            month_counts.items(), key=lambda pair: (-pair[1], pair[0])
+        )
+        peak_month = PeakMonth(
+            month=top_month_num,
+            month_name=calendar.month_name[top_month_num],
+            watch_count=top_month_count,
+        )
 
     base_genres = tuple(compute_genre_breakdown(scoped, genre_names_map)[:6])
     genres, top_genre_posters = curate_genre_posters(scoped, base_genres, triptych_limit=3)
@@ -249,7 +254,7 @@ def compute_wrapped_report(
         total_rewatches=total_rewatches,
         average_rating=avg_rating,
     )
-    first_watch, latest_watch = select_bookends(scoped)
+    first_watch, latest_watch = select_bookends(dated_scoped)
     opening_posters = select_opening_posters(scoped, limit=8)
     top_directors = _compute_people_stats(scoped, is_cast=False, limit=3)
     top_cast = _compute_people_stats(scoped, is_cast=True, limit=5)
@@ -262,7 +267,7 @@ def compute_wrapped_report(
         for fmt, count in sorted(fmt_counts.items(), key=lambda item: (-item[1], item[0]))
     )
     podium = _compute_podium(scoped)
-    rhythm = compute_rhythm_chapter(scoped)
+    rhythm = compute_rhythm_chapter(dated_scoped)
     hits = compute_hits_chapter(scoped)
     duds = compute_duds_chapter(scoped)
     hot_takes = compute_hot_takes_chapter(scoped)

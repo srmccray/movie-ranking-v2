@@ -120,6 +120,21 @@ class FormatBreakdownDTO(_AnalyticsDTO):
     average_rating: float
 
 
+class PlatformBreakdownDTO(_AnalyticsDTO):
+    platform: str
+    watches: int
+    share_pct: float
+    average_rating: float
+
+
+class StandoutAspectPointDTO(_AnalyticsDTO):
+    aspect: str
+    label: str
+    watches: int
+    share_pct: float
+    average_rating: float
+
+
 class RuntimeBucketDTO(_AnalyticsDTO):
     label: str
     watches: int
@@ -209,6 +224,8 @@ class DashboardResponseDTO(_AnalyticsDTO):
     top_tags: list[TagCountDTO]
     companions: CompanionAnalyticsDTO
     budget_scale: BudgetScaleAnalyticsDTO
+    platforms: list[PlatformBreakdownDTO] = []
+    standout_aspects: list[StandoutAspectPointDTO] = []
     recommendations: RecommendationsAnalyticsDTO = RecommendationsAnalyticsDTO()
 
 
