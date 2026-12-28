@@ -18,13 +18,13 @@ component: library
 
 - There is no UI or API way to export all watched movies, watch events, and watchlist items to JSON or CSV.
 - Typo tokens (`alice` vs `Alice`, `#scifi` vs `#sci-fi`) cannot be renamed or merged across `Movies` and `Watchlist` in one atomic operation.
-- There is no filter to surface older watches missing format/platform, companions, or standout aspects/notes for backfill.
+- There is no filter to surface older watches missing format, companions, or standout aspects/notes for backfill.
 
 ## What good looks like
 
 1. Account menu provides 1-click **Export Library & Watchlist** downloads in `JSON` (full nested bundle) and `CSV` (watch log rows) covering all post-watch and watchlist fields.
 2. Account menu provides **Manage People & Tags** to rename, merge, or remove tokens transactionally across `watched_with`, `recommended_by`, `library_entries.tags`, and `watchlist_entries.tags`.
-3. `Movies` filter flyout includes **Missing Details** backfill filters (`Missing format/platform`, `Missing companions`, `Missing aspects/notes`, `Undated / Migrated`).
+3. `Movies` filter flyout includes **Missing Details** backfill filters (`Missing format`, `Missing companions`, `Missing notes/aspects`, `Undated / Migrated`).
 
 ## What this does not do
 
@@ -33,9 +33,9 @@ component: library
 
 ## Checkable Outcomes
 
-1. `GET /api/v1/library/export?format=json` and `?format=csv` return downloadable owner-scoped backups containing every `WatchEvent` field (rating, platform, aspects, undated flag, companions, tags, notes) and `Watchlist` entries with HTTP `200`.
+1. `GET /api/v1/library/export?format=json` and `?format=csv` return downloadable owner-scoped backups containing every `WatchEvent` field (rating, format, aspects, undated flag, companions, tags, notes) and `Watchlist` entries with HTTP `200`.
 2. `POST /api/v1/library/vocabulary/rename` and `/delete` atomically update or remove matching people and tags across both `library` and `watchlist` tables and return affected counts.
-3. `GET /api/v1/library/watches?missing=...` returns only watches matching the requested missing-detail criterion (`format`, `platform`, `companions`, `notes_or_aspects`, `undated_or_migrated`).
+3. `GET /api/v1/library/watches?missing=...` returns only watches matching the requested missing-detail criterion (`format`, `companions`, `notes_or_aspects`, `undated_or_migrated`).
 4. Account menu export, vocabulary manager, and backfill filters pass Playwright E2E and WCAG AA axe checks alongside updated Diataxis documentation.
 
 ## Linked User Stories
