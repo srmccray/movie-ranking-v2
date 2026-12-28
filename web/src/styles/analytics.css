@@ -81,15 +81,15 @@
 
 .bell-curve-stage { display: flex; flex-direction: column; gap: 6px; padding-top: var(--space-1); }
 .bell-counts-row,
-.bell-labels-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); text-align: center; }
+.bell-labels-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .bell-counts-row { min-height: 24px; align-items: end; }
 .bell-plot-stage { position: relative; height: 96px; border-bottom: 1px solid var(--border-subtle); }
 .bell-curve-svg { position: absolute; inset: 0; width: 100%; height: 96px; pointer-events: none; z-index: 2; overflow: visible; }
 .bell-curve-area { fill: var(--bell-area-fill); }
 .bell-curve-halo { fill: none; stroke: var(--bg-surface); stroke-width: 5.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bell-curve-line { fill: none; stroke: var(--star-gold); stroke-width: 2.75; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.bell-curve-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); align-items: end; height: 96px; }
-.bell-bar-zone { width: 100%; height: 96px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 6px; position: relative; z-index: 1; }
+.bell-curve-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; align-items: end; height: 96px; }
+.bell-bar-zone { width: 100%; height: 96px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 2px; position: relative; z-index: 1; }
 .bell-bar-btn { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
 .bell-bar-btn:hover .bell-fill,
 .bell-bar-btn:focus-visible .bell-fill { filter: brightness(1.12); }
@@ -106,5 +106,5 @@
 .pace-col-btn:focus-visible .pace-fill { filter: brightness(1.14); }
 .pace-track { width: 100%; height: 76px; border-radius: var(--radius-sm); background: var(--bg-elevated); display: flex; align-items: flex-end; overflow: hidden; }
 .pace-fill { width: 100%; background: linear-gradient(180deg, var(--accent-sky), var(--accent-primary)); border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
-.bell-count, .pace-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); min-height: 16px; }
-.bell-label, .pace-label { font-size: 0.72rem; color: var(--text-secondary); }
+.bell-count, .pace-count { font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); min-height: 16px; }
+.bell-label, .pace-label { font-size: 0.68rem; color: var(--text-secondary); white-space: nowrap; }

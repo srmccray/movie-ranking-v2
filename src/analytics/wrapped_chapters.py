@@ -137,17 +137,17 @@ def compute_hits_chapter(scoped: Sequence[WrappedWatchSample]) -> HitsChapter | 
 
 
 def compute_duds_chapter(scoped: Sequence[WrappedWatchSample]) -> DudsChapter | None:
-    """Compute 1-Star Duds with 2-star/would_not_rewatch fallback, else None."""
+    """Compute 1-Star Duds with <=2.0/would_not_rewatch fallback, else None."""
     if not scoped:
         return None
-    one_stars = [s for s in scoped if s.rating == 1]
+    one_stars = [s for s in scoped if s.rating <= 1.0]
     one_and_done = sum(1 for s in scoped if s.would_not_rewatch)
     if one_stars:
         pool = one_stars
         mode: Literal["one_star", "tough_watches"] = "one_star"
         title = "One-Star Duds"
     else:
-        tough = [s for s in scoped if s.rating == 2 or s.would_not_rewatch]
+        tough = [s for s in scoped if s.rating <= 2.0 or s.would_not_rewatch]
         if not tough:
             return None
         pool = tough
@@ -188,7 +188,7 @@ def compute_hot_takes_chapter(scoped: Sequence[WrappedWatchSample]) -> HotTakesC
             title=s.title,
             year=s.year,
             poster_url=s.poster_url,
-            metric_label=f"You {s.rating}★ vs TMDB {tmdb_five:.1f}★ (+{d:.1f})",
+            metric_label=f"You {s.rating:g}★ vs TMDB {tmdb_five:.1f}★ (+{d:.1f})",
         )
     take = None
     if neg:
@@ -198,7 +198,7 @@ def compute_hot_takes_chapter(scoped: Sequence[WrappedWatchSample]) -> HotTakesC
             title=s.title,
             year=s.year,
             poster_url=s.poster_url,
-            metric_label=f"You {s.rating}★ vs TMDB {tmdb_five:.1f}★ ({d:.1f})",
+            metric_label=f"You {s.rating:g}★ vs TMDB {tmdb_five:.1f}★ ({d:.1f})",
         )
     return HotTakesChapter(
         persona_title=persona,

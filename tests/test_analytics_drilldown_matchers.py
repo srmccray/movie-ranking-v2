@@ -146,6 +146,7 @@ def test_drilldown_extended_dimensions_and_invalid_inputs() -> None:
         ("day", "2026-12-19", "Dec 19, 2026", 1),
         ("day", "bad-date", "bad-date", 0),
         ("rating", "4", "4 ★ Watches", 1),
+        ("rating", "4.5", "4.5 ★ Watches", 0),
         ("rating", "9", "9", 0),
         ("month", "2026-12", "Dec 2026", 1),
         ("month", "2026-13", "2026-13", 0),

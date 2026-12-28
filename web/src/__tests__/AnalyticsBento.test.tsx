@@ -238,5 +238,15 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
     expect(geo.linePath).toContain("M 0,100");
     expect(geo.linePath).toContain("475,100 500,100");
     expect(geo.areaPath).toMatch(/L 500,100 L 0,100 Z$/);
+    const geo10 = buildBellCurveGeometry(
+      [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((r) => ({
+        rating: r,
+        count: r === 4.5 ? 6 : 0,
+      })),
+    );
+    expect(geo10.maxCount).toBe(6);
+    expect(geo10.points[8].heightPct).toBe(100);
+    expect(geo10.linePath).toContain("975,100 1000,100");
+    expect(geo10.areaPath).toMatch(/L 1000,100 L 0,100 Z$/);
   });
 });

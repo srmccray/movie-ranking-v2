@@ -43,7 +43,7 @@ def then_zero_states(ctx: dict[str, Any]) -> None:
     assert body["activity_days"] == []
     assert body["genres"] == []
     buckets = body["rating_distribution"]
-    assert len(buckets) == 5
+    assert len(buckets) == 10
     assert all(b["count"] == 0 for b in buckets)
 
 
