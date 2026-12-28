@@ -1,7 +1,8 @@
 ---
 id: '0145'
 title: "Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping"
-status: Refined
+status: Complete
+prs: ["#239"]
 created: 2026-12-27
 persona: Quinn
 target_bc: web

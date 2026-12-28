@@ -2,7 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0145 (Refined)**: [`0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping`](refined/0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
+- **TASK-0145 (Complete)**: [`0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping`](complete/0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
 - **TASK-0142 (Complete)**: [`0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls`](complete/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
 - **TASK-0143 (Complete)**: [`0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping`](complete/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
 - **TASK-0144 (Complete)**: [`0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall`](complete/0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
