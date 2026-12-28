@@ -1,7 +1,9 @@
 ---
 id: '0135'
 title: "Watchlist domain aggregate, Alembic schema, catalog overlay, and CRUD API"
-status: Refined
+status: Complete
+prs:
+  - "#221"
 created: 2026-12-27
 persona: Sam
 target_bc: library
