@@ -291,6 +291,10 @@ export function App() {
                   selectTab("movies");
                 }
               }}
+              onOpenInWatchlist={(nextWatchlistFilters) => {
+                watchlist.applyFilters(nextWatchlistFilters);
+                selectTab("watchlist");
+              }}
             />
           )}
           {tab === "wrapped" && <YearInReviewView />}

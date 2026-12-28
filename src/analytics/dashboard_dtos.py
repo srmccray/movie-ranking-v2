@@ -163,6 +163,26 @@ class BudgetScaleAnalyticsDTO(_AnalyticsDTO):
     biggest_box_office: AnchoredMovieDTO | None
 
 
+class RecommenderStatDTO(_AnalyticsDTO):
+    name: str
+    total_recommended: int
+    watched_count: int
+    unwatched_count: int
+    hit_rate_pct: float
+    watched_avg_rating: float | None
+    top_movie: AnchoredMovieDTO | None
+
+
+class RecommendationsAnalyticsDTO(_AnalyticsDTO):
+    total_recommended: int = 0
+    watched_count: int = 0
+    unwatched_count: int = 0
+    watched_pct: float = 0.0
+    unwatched_pct: float = 0.0
+    watched_avg_rating: float | None = None
+    recommenders: list[RecommenderStatDTO] = []
+
+
 class DashboardResponseDTO(_AnalyticsDTO):
     """Consolidated M1-M7 Bento analytics payload."""
 
@@ -189,8 +209,15 @@ class DashboardResponseDTO(_AnalyticsDTO):
     top_tags: list[TagCountDTO]
     companions: CompanionAnalyticsDTO
     budget_scale: BudgetScaleAnalyticsDTO
+    recommendations: RecommendationsAnalyticsDTO = RecommendationsAnalyticsDTO()
 
 
 def report_to_dto(report: DashboardReport) -> DashboardResponseDTO:
     """Convert pure DashboardReport dataclass into DashboardResponseDTO."""
+    if report.recommendations is None:
+        payload = {
+            f: getattr(report, f) for f in report.__dataclass_fields__ if f != "recommendations"
+        }
+        payload["recommendations"] = RecommendationsAnalyticsDTO()
+        return DashboardResponseDTO.model_validate(payload)
     return DashboardResponseDTO.model_validate(report)

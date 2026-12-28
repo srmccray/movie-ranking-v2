@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from analytics.dashboard_models import DashboardScope
 from analytics.drilldown import DrilldownKind, compute_drilldown_report
-from analytics.loader import load_owner_watch_samples
+from analytics.loader import load_owner_watch_samples, load_owner_watchlist_samples
 from catalog.domain import TMDB_GENRE_NAMES
 from core.database import get_db_session
 from core.owner import OwnerId
@@ -79,6 +79,7 @@ def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
     ) -> DrilldownResponseDTO:
         ref_date = today or datetime.now(UTC).date()
         samples = await load_owner_watch_samples(session, owner_id)
+        watchlist_samples = await load_owner_watchlist_samples(session, owner_id)
         report = compute_drilldown_report(
             samples,
             kind=kind,
@@ -87,6 +88,7 @@ def build_drilldown_router(current_owner_dep: Callable[..., Awaitable[OwnerId]])
             requested_year=year,
             reference_date=ref_date,
             genre_names_map=TMDB_GENRE_NAMES,
+            watchlist_samples=watchlist_samples,
         )
         return DrilldownResponseDTO.model_validate(report)
 

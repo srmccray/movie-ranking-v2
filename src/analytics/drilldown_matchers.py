@@ -26,6 +26,8 @@ DrilldownKind = Literal[
     "companion",
     "budget_tier",
     "kpi",
+    "recommender",
+    "recommendation",
 ]
 
 _KPI_LABELS = {

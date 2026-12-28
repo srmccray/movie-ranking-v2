@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalyticsRhythmAndBellCurve } from "../components/AnalyticsRhythmAndBellCurve";
 import { GenreRadarChart } from "../components/GenreRadarChart";
 import { useAnimatedNumberArray, useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
+import { makeDashboardPayload } from "./testHelpers";
 
 function NumberProbe({ values }: { values: { count: number; avg: number } }) {
   const animated = useAnimatedNumbers(values, 540);
@@ -104,10 +105,7 @@ describe("Motion System & 60fps Interpolation (US-0060 / US-0072)", () => {
     const bellRes = render(
       <AnalyticsRhythmAndBellCurve
         onDrilldown={vi.fn()}
-        dashboard={{
-          scope: "all",
-          selected_year: null,
-          available_years: [2026],
+        dashboard={makeDashboardPayload({
           hero: {
             total_watches: 5,
             unique_movies: 5,
@@ -122,10 +120,6 @@ describe("Motion System & 60fps Interpolation (US-0060 / US-0072)", () => {
             favorites_count: 1,
             most_rewatched_movie: null,
           },
-          activity_days: [],
-          activity_start_date: "2026-01-01",
-          activity_end_date: "2026-12-31",
-          genres: [],
           rating_distribution: [
             { rating: 1, count: 0, share_pct: 0 },
             { rating: 2, count: 1, share_pct: 20 },
@@ -133,42 +127,7 @@ describe("Motion System & 60fps Interpolation (US-0060 / US-0072)", () => {
             { rating: 4, count: 1, share_pct: 20 },
             { rating: 5, count: 0, share_pct: 0 },
           ],
-          monthly_pace: [],
-          weekday_cadence: [],
-          decades: [],
-          golden_decade: null,
-          top_directors: [],
-          top_cast: [],
-          top_rewatched: [],
-          formats: [],
-          runtime_buckets: [],
-          critic_calibration: {
-            compared_count: 0,
-            mean_delta: null,
-            higher_pct: 0,
-            aligned_pct: 0,
-            lower_pct: 0,
-            underrated_gem: null,
-            hot_take: null,
-            consensus_favorite: null,
-          },
-          languages: [],
-          top_tags: [],
-          companions: {
-            solo_watches: 0,
-            solo_avg_rating: 0,
-            crew_watches: 0,
-            crew_avg_rating: 0,
-            solo_pct: 0,
-            crew_pct: 0,
-            companions: [],
-          },
-          budget_scale: {
-            tiers: [],
-            lowest_budget_gem: null,
-            biggest_box_office: null,
-          },
-        }}
+        })}
       />,
     );
     expect(bellRes.container.querySelector(".bell-curve-line")).toHaveAttribute("pathLength", "1");

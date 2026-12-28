@@ -654,6 +654,17 @@ export interface components {
             monthly_pace: components["schemas"]["MonthlyPaceDTO"][];
             /** Rating Distribution */
             rating_distribution: components["schemas"]["RatingDistPointDTO"][];
+            /**
+             * @default {
+             *       "recommenders": [],
+             *       "total_recommended": 0,
+             *       "unwatched_count": 0,
+             *       "unwatched_pct": 0,
+             *       "watched_count": 0,
+             *       "watched_pct": 0
+             *     }
+             */
+            recommendations: components["schemas"]["RecommendationsAnalyticsDTO"];
             /** Runtime Buckets */
             runtime_buckets: components["schemas"]["RuntimeBucketDTO"][];
             /**
@@ -739,7 +750,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
             /** Label */
             label: string;
             /**
@@ -1275,6 +1286,57 @@ export interface components {
             /** Share Pct */
             share_pct: number;
         };
+        /** RecommendationsAnalyticsDTO */
+        RecommendationsAnalyticsDTO: {
+            /**
+             * Recommenders
+             * @default []
+             */
+            recommenders: components["schemas"]["RecommenderStatDTO"][];
+            /**
+             * Total Recommended
+             * @default 0
+             */
+            total_recommended: number;
+            /**
+             * Unwatched Count
+             * @default 0
+             */
+            unwatched_count: number;
+            /**
+             * Unwatched Pct
+             * @default 0
+             */
+            unwatched_pct: number;
+            /** Watched Avg Rating */
+            watched_avg_rating?: number | null;
+            /**
+             * Watched Count
+             * @default 0
+             */
+            watched_count: number;
+            /**
+             * Watched Pct
+             * @default 0
+             */
+            watched_pct: number;
+        };
+        /** RecommenderStatDTO */
+        RecommenderStatDTO: {
+            /** Hit Rate Pct */
+            hit_rate_pct: number;
+            /** Name */
+            name: string;
+            top_movie: components["schemas"]["AnchoredMovieDTO"] | null;
+            /** Total Recommended */
+            total_recommended: number;
+            /** Unwatched Count */
+            unwatched_count: number;
+            /** Watched Avg Rating */
+            watched_avg_rating: number | null;
+            /** Watched Count */
+            watched_count: number;
+        };
         /** RhythmChapterDTO */
         RhythmChapterDTO: {
             longest_movie: components["schemas"]["MovieHighlightDTO"] | null;
@@ -1802,7 +1864,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;
