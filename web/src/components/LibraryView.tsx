@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   api,
   type BulkEditWatchesPayload,
@@ -10,6 +10,7 @@ import {
   type WatchlistFilters,
 } from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
+import { useInfiniteScrollSentinel } from "../hooks/useInfiniteScrollSentinel";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { CompactWatchList } from "./CompactWatchList";
@@ -75,7 +76,6 @@ export function LibraryView({
   onRetry,
   onLoadMore,
 }: Props) {
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [viewMode, setViewMode] = useState<LibraryViewMode>("feed");
   const {
     open: drawerOpen,
@@ -90,25 +90,7 @@ export function LibraryView({
   const rewatchComposer = useLogWatchComposer(onRefresh);
 
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
-
-  useEffect(() => {
-    if (!hasMore || !onLoadMore || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-    const target = sentinelRef.current;
-    if (!target) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          void onLoadMore();
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasMore, onLoadMore, pageData?.items.length]);
+  const sentinelRef = useInfiniteScrollSentinel(hasMore, onLoadMore, pageData?.items.length);
 
   if (loading && !pageData) {
     return (
