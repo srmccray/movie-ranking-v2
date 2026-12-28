@@ -117,6 +117,7 @@ export function WatchlistView({
         year: item.year ?? null,
         poster_url: item.poster_url ?? null,
         watch_count: item.watch_count,
+        recommended_by: item.recommended_by,
       },
       triggerEl,
     );

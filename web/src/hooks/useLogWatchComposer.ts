@@ -5,6 +5,7 @@ import type { ReturnFocusTarget } from "./useDialogLifecycle";
 import type { SelectedWatchMovie } from "../components/LogWatchModal";
 import {
   applyDraftToLogWatchPayload,
+  sortPillsAlphabetically,
   type WatchEnrichmentDraft,
 } from "../components/WatchEnrichmentFields";
 
@@ -15,6 +16,7 @@ export const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   isFavorite: false,
   tagsText: "",
   watchedWithText: "",
+  recommendedByText: "",
 };
 
 export function useLogWatchComposer(
@@ -38,7 +40,10 @@ export function useLogWatchComposer(
     setRating(0);
     setWatchDate(todayDateInput());
     setShowDetails(false);
-    setEnrichment(DEFAULT_NEW_WATCH_ENRICHMENT);
+    setEnrichment({
+      ...DEFAULT_NEW_WATCH_ENRICHMENT,
+      recommendedByText: sortPillsAlphabetically(movie.recommended_by).join(", "),
+    });
     setError(null);
   }, []);
 
@@ -53,7 +58,7 @@ export function useLogWatchComposer(
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!selected || rating < 1 || rating > 5) return;
+      if (!selected || rating < 0.5 || rating > 5) return;
       setSaving(true);
       setError(null);
       try {

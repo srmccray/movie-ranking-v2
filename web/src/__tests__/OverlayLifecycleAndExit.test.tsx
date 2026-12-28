@@ -134,6 +134,7 @@ describe("Overlay Portals, Exit Choreography, Accordions & Focus Trapping (US-00
           isFavorite: false,
           tagsText: "",
           watchedWithText: "",
+          recommendedByText: "",
         }}
         saving={false}
         error={null}

@@ -40,6 +40,7 @@ class LogWatchRequestDTO(BaseModel):
     watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
+    recommended_by: list[str] | None = None
 
 
 class EditWatchRequestDTO(BaseModel):
@@ -55,6 +56,7 @@ class EditWatchRequestDTO(BaseModel):
     watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
+    recommended_by: list[str] | None = None
 
 
 class WatchEventDTO(BaseModel):
@@ -97,6 +99,7 @@ class LibraryEntryDTO(BaseModel):
     last_watched_at: datetime
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
+    recommended_by: list[str] = Field(default_factory=list)
     watches: list[WatchEventDTO]
 
 
@@ -142,6 +145,7 @@ class WatchTileDTO(BaseModel):
     watched_with: list[str] = Field(default_factory=list)
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
+    recommended_by: list[str] = Field(default_factory=list)
 
 
 class WatchFeedPageDTO(BaseModel):
@@ -214,6 +218,8 @@ def serialize_watch_tile(
     entry: LibraryEntryModel,
     movie: MovieModel,
     watch_number: int,
+    *,
+    recommended_by: Sequence[str] = (),
 ) -> WatchTileDTO:
     """Serialize a WatchEventModel + parent entry + movie into WatchTileDTO."""
     return WatchTileDTO(
@@ -238,10 +244,16 @@ def serialize_watch_tile(
         watched_with=list(watch.watched_with or []),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
+        recommended_by=list(recommended_by),
     )
 
 
-def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntryDTO:
+def serialize_entry(
+    entry: LibraryEntryModel,
+    movie: MovieModel,
+    *,
+    recommended_by: Sequence[str] = (),
+) -> LibraryEntryDTO:
     """Serialize a LibraryEntryModel + MovieModel into LibraryEntryDTO."""
     return LibraryEntryDTO(
         id=entry.id,
@@ -266,6 +278,7 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
         last_watched_at=normalize_utc(entry.last_watched_at),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),
+        recommended_by=list(recommended_by),
         watches=_serialize_watches(entry.watches),
     )
 

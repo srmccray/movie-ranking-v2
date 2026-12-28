@@ -11,6 +11,7 @@ from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_schemas import BulkEditWatchesRequestDTO, BulkEditWatchesResponseDTO
+from library.queries import query_recommended_by_map
 from library.repository import bulk_update_watches_in_library
 from library.schemas import serialize_entry
 
@@ -49,11 +50,17 @@ def build_bulk_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> A
             raise NotFoundProblem("One or more watch events were not found.")
 
         updated_ids, entry_pairs = result
+        rec_map = await query_recommended_by_map(
+            session, owner_id=owner_id, movie_ids=[movie.id for _, movie in entry_pairs]
+        )
         await session.commit()
         return BulkEditWatchesResponseDTO(
             updated_count=len(updated_ids),
             updated_watch_ids=updated_ids,
-            entries=[serialize_entry(entry, movie) for entry, movie in entry_pairs],
+            entries=[
+                serialize_entry(entry, movie, recommended_by=rec_map.get(movie.id, ()))
+                for entry, movie in entry_pairs
+            ],
         )
 
     return router

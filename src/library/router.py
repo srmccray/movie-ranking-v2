@@ -22,6 +22,7 @@ from library.queries import (
     WatchSortMode,
     pick_random_rewatch_candidate,
     query_owner_vocabulary,
+    query_recommended_by_map,
     query_watch_events,
 )
 from library.repository import (
@@ -39,6 +40,7 @@ from library.schemas import (
     serialize_entry,
     serialize_watch_tile,
 )
+from library.watchlist_repository import sync_watch_recommendation_provenance
 from library.watchlist_router import build_watchlist_router
 
 
@@ -93,10 +95,18 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 is_favorite=body.is_favorite,
                 tags=body.tags,
             )
+            recs = await sync_watch_recommendation_provenance(
+                session,
+                owner_id=owner_id,
+                movie_id=movie_model.id,
+                recommended_by=body.recommended_by,
+                replace=False,
+                fallback_recommended_at=watched_at,
+            )
         except ValueError as exc:
             raise ValidationProblem(str(exc)) from exc
         await session.commit()
-        return serialize_entry(entry, movie_model)
+        return serialize_entry(entry, movie_model, recommended_by=recs)
 
     @router.get("/watches", response_model=WatchFeedPageDTO)
     async def list_watches_feed(
@@ -140,12 +150,23 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                 exclude_would_not_rewatch=exclude_would_not_rewatch,
             ),
         )
+        rec_map = await query_recommended_by_map(
+            session,
+            owner_id=owner_id,
+            movie_ids=[movie.id for _, _, movie, _ in rows],
+        )
         return WatchFeedPageDTO(
             page=page,
             page_size=page_size,
             total=total,
             items=[
-                serialize_watch_tile(watch, entry, movie, watch_num)
+                serialize_watch_tile(
+                    watch,
+                    entry,
+                    movie,
+                    watch_num,
+                    recommended_by=rec_map.get(movie.id, ()),
+                )
                 for watch, entry, movie, watch_num in rows
             ],
         )
@@ -165,7 +186,10 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         )
         if picked is None:
             raise NotFoundProblem("No qualifying high-rated movies found for a rewatch pick.")
-        return serialize_entry(picked[0], picked[1])
+        rec_map = await query_recommended_by_map(
+            session, owner_id=owner_id, movie_ids=[picked[1].id]
+        )
+        return serialize_entry(picked[0], picked[1], recommended_by=rec_map.get(picked[1].id, ()))
 
     @router.get("/vocabulary", response_model=LibraryVocabularyDTO)
     async def get_library_vocabulary(
@@ -209,8 +233,21 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             raise ValidationProblem(str(exc)) from exc
         if pair is None:
             raise NotFoundProblem(f"Watch '{watch_id}' not found.")
+        try:
+            recs = await sync_watch_recommendation_provenance(
+                session,
+                owner_id=owner_id,
+                movie_id=pair[1].id,
+                recommended_by=(
+                    body.recommended_by if "recommended_by" in body.model_fields_set else None
+                ),
+                replace=True,
+                fallback_recommended_at=pair[0].first_watched_at,
+            )
+        except ValueError as exc:
+            raise ValidationProblem(str(exc)) from exc
         await session.commit()
-        return serialize_entry(pair[0], pair[1])
+        return serialize_entry(pair[0], pair[1], recommended_by=recs)
 
     @router.delete("/watches/{watch_id}", status_code=status.HTTP_204_NO_CONTENT)
     async def delete_watch(

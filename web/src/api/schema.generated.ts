@@ -810,6 +810,8 @@ export interface components {
             notes?: string | null;
             /** Rating */
             rating?: number | null;
+            /** Recommended By */
+            recommended_by?: string[] | null;
             /** Tags */
             tags?: string[] | null;
             /**
@@ -999,6 +1001,8 @@ export interface components {
             overview?: string | null;
             /** Poster Url */
             poster_url: string | null;
+            /** Recommended By */
+            recommended_by?: string[];
             /** Revenue */
             revenue?: number | null;
             /** Runtime Minutes */
@@ -1047,6 +1051,8 @@ export interface components {
             notes?: string | null;
             /** Rating */
             rating: number;
+            /** Recommended By */
+            recommended_by?: string[] | null;
             /** Tags */
             tags?: string[] | null;
             /** Tmdb Id */
@@ -1575,6 +1581,8 @@ export interface components {
             poster_url: string | null;
             /** Rating */
             rating: number;
+            /** Recommended By */
+            recommended_by?: string[];
             /** Runtime Minutes */
             runtime_minutes?: number | null;
             /**

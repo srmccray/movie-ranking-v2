@@ -11,11 +11,13 @@ export type WatchEnrichmentDraft = {
   isFavorite: boolean;
   tagsText: string;
   watchedWithText: string;
+  recommendedByText: string;
 };
 
 type Props = {
   draft: WatchEnrichmentDraft;
   disabled?: boolean;
+  showPrimaryControls?: boolean;
   onChange: (next: WatchEnrichmentDraft) => void;
 };
 
@@ -47,6 +49,17 @@ export function parseWatchedWithInput(watchedWithText: string): string[] {
   return out;
 }
 
+export function togglePersonInText(currentText: string, person: string): string {
+  const existing = parseWatchedWithInput(currentText);
+  const target = person.trim().toLowerCase();
+  if (!target) return existing.join(", ");
+  const has = existing.some((p) => p.toLowerCase() === target);
+  const next = has
+    ? existing.filter((p) => p.toLowerCase() !== target)
+    : [...existing, person.trim().replace(/\s+/g, " ")];
+  return next.join(", ");
+}
+
 export function makeEnrichmentDraft(tile: WatchTile): WatchEnrichmentDraft {
   return {
     notes: tile.notes ?? "",
@@ -55,6 +68,7 @@ export function makeEnrichmentDraft(tile: WatchTile): WatchEnrichmentDraft {
     isFavorite: Boolean(tile.is_favorite),
     tagsText: sortPillsAlphabetically(tile.tags).join(", "),
     watchedWithText: sortPillsAlphabetically(tile.watched_with).join(", "),
+    recommendedByText: sortPillsAlphabetically(tile.recommended_by).join(", "),
   };
 }
 
@@ -66,6 +80,7 @@ export function draftToWatchPayload(draft: WatchEnrichmentDraft): EditWatchPaylo
     is_favorite: draft.isFavorite,
     tags: parseTagsInput(draft.tagsText),
     watched_with: parseWatchedWithInput(draft.watchedWithText),
+    recommended_by: parseWatchedWithInput(draft.recommendedByText),
   };
 }
 
@@ -82,48 +97,59 @@ export function applyDraftToLogWatchPayload(
   if (parsedTags.length > 0) payload.tags = parsedTags;
   const parsedWatchedWith = parseWatchedWithInput(draft.watchedWithText);
   if (parsedWatchedWith.length > 0) payload.watched_with = parsedWatchedWith;
+  const parsedRecommendedBy = parseWatchedWithInput(draft.recommendedByText);
+  if (parsedRecommendedBy.length > 0) payload.recommended_by = parsedRecommendedBy;
   return payload;
 }
 
-export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Props) {
+export function WatchEnrichmentFields({
+  draft,
+  disabled = false,
+  showPrimaryControls = true,
+  onChange,
+}: Props) {
   const vocab = useLibraryVocabulary();
 
   return (
     <div className="enrichment-panel">
-      <div className="enrichment-row">
-        <span className="muted">Format:</span>
-        <div className="format-chips" role="group" aria-label="Watch format">
-          {WATCH_FORMATS.map((fmt) => {
-            const active = draft.watchFormat === fmt.value;
-            return (
-              <button
-                key={fmt.value}
-                type="button"
-                className={`btn btn-chip ${active ? "btn-active" : ""}`}
-                aria-pressed={active}
-                disabled={disabled}
-                onClick={() =>
-                  onChange({ ...draft, watchFormat: active ? "" : fmt.value })
-                }
-              >
-                <WatchFormatIcon format={fmt.value} />
-                <span>{fmt.label}</span>
-              </button>
-            );
-          })}
+      {showPrimaryControls && (
+        <div className="enrichment-row">
+          <span className="muted">Format:</span>
+          <div className="format-chips" role="group" aria-label="Watch format">
+            {WATCH_FORMATS.map((fmt) => {
+              const active = draft.watchFormat === fmt.value;
+              return (
+                <button
+                  key={fmt.value}
+                  type="button"
+                  className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                  aria-pressed={active}
+                  disabled={disabled}
+                  onClick={() =>
+                    onChange({ ...draft, watchFormat: active ? "" : fmt.value })
+                  }
+                >
+                  <WatchFormatIcon format={fmt.value} />
+                  <span>{fmt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="enrichment-row">
-        <button
-          type="button"
-          className={`btn btn-chip ${draft.isFavorite ? "btn-active" : ""}`}
-          aria-pressed={draft.isFavorite}
-          disabled={disabled}
-          onClick={() => onChange({ ...draft, isFavorite: !draft.isFavorite })}
-        >
-          {draft.isFavorite ? "♥ Favorite" : "♡ Mark Favorite"}
-        </button>
+        {showPrimaryControls && (
+          <button
+            type="button"
+            className={`btn btn-chip ${draft.isFavorite ? "btn-active" : ""}`}
+            aria-pressed={draft.isFavorite}
+            disabled={disabled}
+            onClick={() => onChange({ ...draft, isFavorite: !draft.isFavorite })}
+          >
+            {draft.isFavorite ? "♥ Favorite" : "♡ Mark Favorite"}
+          </button>
+        )}
 
         <label className="checkbox-pill">
           <input
@@ -164,6 +190,21 @@ export function WatchEnrichmentFields({ draft, disabled = false, onChange }: Pro
         removeLabelPrefix="Remove tag"
         quickLabel="Quick-add tags"
         onChange={(nextText) => onChange({ ...draft, tagsText: nextText })}
+      />
+
+      <TokenPillInput
+        label="Recommended by (comma-separated)"
+        inputAriaLabel="Recommended by"
+        placeholder="Alice, Bob"
+        valueText={draft.recommendedByText}
+        disabled={disabled}
+        suggestions={vocab.recommended_by ?? []}
+        parseTokens={parseWatchedWithInput}
+        tokenPrefix="👤 "
+        selectedListAriaLabel="Selected recommenders"
+        removeLabelPrefix="Remove recommender"
+        quickLabel="Quick-add recommenders"
+        onChange={(nextText) => onChange({ ...draft, recommendedByText: nextText })}
       />
 
       <label className="field-row" style={{ marginBottom: 0 }}>
