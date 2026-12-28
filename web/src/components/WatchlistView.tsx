@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type {
   BulkEditWatchlistPayload,
   WatchFilters,
@@ -8,6 +8,7 @@ import type {
   WatchlistSort,
 } from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
+import { useInfiniteScrollSentinel } from "../hooks/useInfiniteScrollSentinel";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { CompactWatchlistList } from "./CompactWatchlistList";
@@ -72,7 +73,6 @@ export function WatchlistView({
   onWatchLogged,
 }: Props) {
   const [viewMode, setViewMode] = useState<WatchlistViewMode>("feed");
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const {
     open: drawerOpen,
     detail: detailData,
@@ -93,24 +93,7 @@ export function WatchlistView({
 
   const logComposer = useLogWatchComposer(handleWatchSaved);
   const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
-
-  useEffect(() => {
-    if (!hasMore || !onLoadMore || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-    const target = sentinelRef.current;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          void onLoadMore();
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasMore, onLoadMore, pageData?.items.length]);
+  const sentinelRef = useInfiniteScrollSentinel(hasMore, onLoadMore, pageData?.items.length);
 
   function openLogWatch(item: WatchlistItem, triggerEl: HTMLElement) {
     logComposer.openForMovie(
