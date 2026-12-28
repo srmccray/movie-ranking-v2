@@ -53,7 +53,7 @@ component: core
 - [`TASK-0162`: Replace local Cookie BFF and PKCE with upstream identity_client.build_bff_router](../../backlog/complete/0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce.md)
 - [`TASK-0163`: Sync platform-ci AGENTS rules and static-revalidate-paths](../../backlog/complete/0163-sync-platform-ci-agents-rules-and-static-revalidate-paths.md)
 - [`TASK-0164`: Enable platform-cdk CloudFront securityHeaders and CSP](../../backlog/complete/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
-- [`TASK-0165`: Split frontend API client and centralize cross-tab mutation sync](../../backlog/refined/0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync.md)
+- [`TASK-0165`: Split frontend API client and centralize cross-tab mutation sync](../../backlog/complete/0165-split-frontend-api-client-and-centralize-cross-tab-mutation-sync.md)
 - [`TASK-0166`: Extract shared usePaginatedFeed and useInfiniteScrollSentinel hooks](../../backlog/refined/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
 - [`TASK-0167`: Unify compact range selection, auto-save date, poster wall, and CSS utilities](../../backlog/refined/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)
 - [`TASK-0168`: Centralize catalog hydration, read-only ranking GETs, and v1-migration gate](../../backlog/refined/0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate.md)
