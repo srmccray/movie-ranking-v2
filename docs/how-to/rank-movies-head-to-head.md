@@ -8,7 +8,7 @@ diataxis_type: how-to
 Break ties among similarly rated movies using the standalone **Rank** mode without slowing down daily watch logging.
 
 ## 1. Launch Rank Mode from Movies
-1. Open the **Movies** tab and click **Rank** in the view-mode toggle (`Detailed Feed | Compact List | Poster Wall | Rank`).
+1. Open the **Movies** tab and click **Rank** in the view-mode toggle (`Feed | List | Poster | Rank`).
 2. Newly logged watches are automatically tier-seeded into `#1..#N` based on their `0.5–5.0 ★` rating.
 
 ## 2. Run Head-to-Head Duels

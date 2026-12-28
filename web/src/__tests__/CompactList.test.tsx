@@ -89,7 +89,7 @@ describe("Pattern A Compact Quick-Edit List View (TASK-0055)", () => {
     render(<App />);
     expect(await screen.findByText("Dune: Part Two")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Compact List" }));
+    await user.click(screen.getByRole("button", { name: "List" }));
     expect(screen.getByLabelText("Compact row for Dune: Part Two")).toBeInTheDocument();
 
     // Auto-save inline date change without separate Save button

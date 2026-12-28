@@ -143,9 +143,9 @@ export function LibraryToolbar({
         <div className="view-mode-toggle" role="group" aria-label="Library view mode">
           {(
             [
-              ["feed", "Detailed Feed"],
-              ["list", "Compact List"],
-              ["wall", "Poster Wall"],
+              ["feed", "Feed"],
+              ["list", "List"],
+              ["wall", "Poster"],
               ["rank", "Rank"],
             ] as const
           ).map(([mode, label]) => (

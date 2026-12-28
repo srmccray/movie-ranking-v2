@@ -137,7 +137,7 @@ describe("Compact List Multi-Select & Sticky Bulk Action Bar (TASK-0056)", () =>
 
     render(<App />);
     expect(await screen.findByText("Dune: Part Two")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Compact List" }));
+    await user.click(screen.getByRole("button", { name: "List" }));
 
     await user.click(screen.getByLabelText(/Select all loaded/i));
     expect(screen.getByText("2 selected")).toBeInTheDocument();
