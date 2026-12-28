@@ -104,8 +104,11 @@ export function CompactWatchRow({
       dateTimerRef.current = null;
     }
     if (isPlausibleDate(dateVal)) {
-      if (dateVal !== committedDate) {
-        void patch({ watched_at: `${dateVal}T12:00:00Z` });
+      if (dateVal !== committedDate || tile.has_exact_date === false) {
+        void patch({
+          watched_at: `${dateVal}T12:00:00Z`,
+          ...(tile.has_exact_date === false ? { has_exact_date: true } : {}),
+        });
       }
     } else {
       setDateVal(committedDate);
@@ -120,6 +123,8 @@ export function CompactWatchRow({
   const hasDetails =
     Boolean(tile.notes?.trim()) ||
     Boolean(tile.would_not_rewatch) ||
+    Boolean(tile.watch_platform?.trim()) ||
+    (tile.standout_aspects?.length ?? 0) > 0 ||
     (tile.watched_with?.length ?? 0) > 0 ||
     (tile.tags?.length ?? 0) > 0;
   const hasPills = hasDetails;
@@ -176,23 +181,35 @@ export function CompactWatchRow({
           >
             {tile.is_favorite ? "♥" : "♡"}
           </button>
-          <input
-            type="date"
-            className="input compact-date-input"
-            aria-label={`Watch date for ${tile.title}`}
-            value={dateVal}
-            max={maxDate}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commitDateOrRevert();
-              } else if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Delete") {
-                isTypingDateRef.current = true;
-              }
-            }}
-            onChange={(e) => handleDateChange(e.target.value)}
-            onBlur={commitDateOrRevert}
-          />
+          {tile.has_exact_date === false ? (
+            <button
+              type="button"
+              className="btn btn-chip compact-fmt-btn"
+              aria-label={`Set exact watch date for ${tile.title}`}
+              disabled={busy}
+              onClick={() => void patch({ has_exact_date: true })}
+            >
+              Seen previously
+            </button>
+          ) : (
+            <input
+              type="date"
+              className="input compact-date-input"
+              aria-label={`Watch date for ${tile.title}`}
+              value={dateVal}
+              max={maxDate}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitDateOrRevert();
+                } else if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Delete") {
+                  isTypingDateRef.current = true;
+                }
+              }}
+              onChange={(e) => handleDateChange(e.target.value)}
+              onBlur={commitDateOrRevert}
+            />
+          )}
           <div className="compact-format-group" role="group" aria-label={`Format for ${tile.title}`}>
             {WATCH_FORMATS.map((fmt) => {
               const active = tile.watch_format === fmt.value;
@@ -243,6 +260,8 @@ export function CompactWatchRow({
         <div className="compact-row-pills">
           <WatchPillsRow
             showFormat={false}
+            watchPlatform={tile.watch_platform}
+            standoutAspects={tile.standout_aspects}
             wouldNotRewatch={tile.would_not_rewatch}
             watchedWith={tile.watched_with}
             tags={tile.tags}

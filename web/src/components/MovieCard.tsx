@@ -56,7 +56,10 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
 
   async function handleSaveDate() {
     if (!draftDate) return;
-    await applyPatch({ watched_at: `${draftDate}T12:00:00Z` }, "Failed to update date");
+    await applyPatch(
+      { watched_at: `${draftDate}T12:00:00Z`, has_exact_date: true },
+      "Failed to update date",
+    );
     setEditingDate(false);
   }
 
@@ -142,14 +145,18 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
             <button
               type="button"
               className="btn-link"
-              aria-label={`Edit watch date for ${tile.title}, currently ${isoDate}`}
+              aria-label={
+                tile.has_exact_date === false
+                  ? `Edit watch date for ${tile.title}, currently Seen previously`
+                  : `Edit watch date for ${tile.title}, currently ${isoDate}`
+              }
               disabled={saving}
               onClick={() => {
                 setDraftDate(isoDate);
                 setEditingDate(true);
               }}
             >
-              Watched {isoDate}
+              {tile.has_exact_date === false ? "Seen previously" : `Watched ${isoDate}`}
             </button>
           ) : (
             <div className="header-actions">

@@ -18,6 +18,9 @@ export function hasAnyWatchFilter(filters: WatchFilters): boolean {
       filters.tag?.trim() ||
       filters.watched_with?.trim() ||
       filters.watch_format ||
+      filters.watch_platform?.trim() ||
+      filters.standout_aspect ||
+      filters.has_exact_date !== undefined ||
       filters.exclude_would_not_rewatch,
   );
 }
@@ -60,6 +63,18 @@ export function applyOptimisticWatchPatch(
         sameWatch && payload.watch_format !== undefined
           ? payload.watch_format
           : tile.watch_format,
+      watch_platform:
+        sameWatch && payload.watch_platform !== undefined
+          ? payload.watch_platform
+          : tile.watch_platform,
+      standout_aspects:
+        sameWatch && payload.standout_aspects != null
+          ? payload.standout_aspects
+          : tile.standout_aspects,
+      has_exact_date:
+        sameWatch && payload.has_exact_date != null
+          ? payload.has_exact_date
+          : tile.has_exact_date,
       watched_with:
         sameWatch && payload.watched_with != null
           ? payload.watched_with
@@ -108,6 +123,9 @@ export function reconcileUpdatedEntryInFeed(
             notes: matchedWatch.notes ?? null,
             would_not_rewatch: Boolean(matchedWatch.would_not_rewatch),
             watch_format: matchedWatch.watch_format ?? null,
+            watch_platform: matchedWatch.watch_platform ?? null,
+            standout_aspects: matchedWatch.standout_aspects ?? [],
+            has_exact_date: matchedWatch.has_exact_date ?? true,
             watched_with: matchedWatch.watched_with ?? [],
           }
         : {}),
@@ -139,6 +157,9 @@ export function reconcileBulkEntriesInFeed(
       ...(w
         ? {
             watch_format: w.watch_format ?? null,
+            watch_platform: w.watch_platform ?? null,
+            standout_aspects: w.standout_aspects ?? [],
+            has_exact_date: w.has_exact_date ?? true,
             would_not_rewatch: Boolean(w.would_not_rewatch),
             watched_with: w.watched_with ?? [],
           }

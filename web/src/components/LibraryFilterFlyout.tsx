@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { VocabularyItem, WatchFilters } from "../api/client";
-import { WATCH_FORMATS } from "../constants";
+import { STANDOUT_ASPECTS, WATCH_FORMATS } from "../constants";
 import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TMDB_GENRE_OPTIONS } from "../utils/genreRadar";
@@ -90,6 +90,7 @@ export function LibraryFilterFlyout({
   const [draft, setDraft] = useState<WatchFilters>(filters);
   const [tagDraft, setTagDraft] = useState(filters.tag ?? "");
   const [watchedWithDraft, setWatchedWithDraft] = useState(filters.watched_with ?? "");
+  const [platformDraft, setPlatformDraft] = useState(filters.watch_platform ?? "");
   const vocab = useLibraryVocabulary(open);
 
   useEffect(() => {
@@ -97,6 +98,7 @@ export function LibraryFilterFlyout({
     setDraft(filters);
     setTagDraft(filters.tag ?? "");
     setWatchedWithDraft(filters.watched_with ?? "");
+    setPlatformDraft(filters.watch_platform ?? "");
   }, [open, filters]);
 
   const ratingValue =
@@ -111,6 +113,7 @@ export function LibraryFilterFlyout({
       ...draft,
       tag: tagDraft.trim() || undefined,
       watched_with: watchedWithDraft.trim() || undefined,
+      watch_platform: platformDraft.trim() || undefined,
     });
     onClose();
   }
@@ -259,8 +262,78 @@ export function LibraryFilterFlyout({
           >
             Hide One &amp; Done
           </button>
+          <button
+            type="button"
+            className={`btn btn-chip ${draft.has_exact_date === false ? "btn-active" : ""}`}
+            aria-pressed={draft.has_exact_date === false}
+            onClick={() =>
+              setDraft({
+                ...draft,
+                has_exact_date: draft.has_exact_date === false ? undefined : false,
+              })
+            }
+          >
+            Seen previously only
+          </button>
+          <button
+            type="button"
+            className={`btn btn-chip ${draft.has_exact_date === true ? "btn-active" : ""}`}
+            aria-pressed={draft.has_exact_date === true}
+            onClick={() =>
+              setDraft({
+                ...draft,
+                has_exact_date: draft.has_exact_date === true ? undefined : true,
+              })
+            }
+          >
+            Dated watches only
+          </button>
         </div>
       </div>
+
+      <div className="filter-modal-section">
+        <span className="muted">What Stood Out</span>
+        <div className="filter-pill-grid" role="group" aria-label="Filter by standout aspect">
+          <button
+            type="button"
+            className={`btn btn-chip ${draft.standout_aspect === undefined ? "btn-active" : ""}`}
+            aria-pressed={draft.standout_aspect === undefined}
+            onClick={() => setDraft({ ...draft, standout_aspect: undefined })}
+          >
+            All Aspects
+          </button>
+          {STANDOUT_ASPECTS.map((aspect) => {
+            const active = draft.standout_aspect === aspect.value;
+            return (
+              <button
+                key={aspect.value}
+                type="button"
+                className={`btn btn-chip ${active ? "btn-active" : ""}`}
+                aria-pressed={active}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    standout_aspect: active ? undefined : aspect.value,
+                  })
+                }
+              >
+                {aspect.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <VocabularyQuickFilterSection
+        label="Platform / Screening"
+        inputAriaLabel="Filter by platform"
+        placeholder="e.g. IMAX, Netflix, Criterion"
+        groupAriaLabel="Quick filter by platform"
+        prefix=""
+        value={platformDraft}
+        items={vocab.watch_platforms ?? []}
+        onChange={setPlatformDraft}
+      />
 
       <VocabularyQuickFilterSection
         label="Tag"
