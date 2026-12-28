@@ -1232,6 +1232,20 @@
             ],
             "title": "Rating"
           },
+          "recommended_by": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended By"
+          },
           "tags": {
             "anyOf": [
               {
@@ -1803,6 +1817,13 @@
             ],
             "title": "Poster Url"
           },
+          "recommended_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recommended By",
+            "type": "array"
+          },
           "revenue": {
             "anyOf": [
               {
@@ -1978,6 +1999,20 @@
             "minimum": 0.5,
             "title": "Rating",
             "type": "number"
+          },
+          "recommended_by": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended By"
           },
           "tags": {
             "anyOf": [
@@ -3561,6 +3596,13 @@
           "rating": {
             "title": "Rating",
             "type": "number"
+          },
+          "recommended_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recommended By",
+            "type": "array"
           },
           "runtime_minutes": {
             "anyOf": [

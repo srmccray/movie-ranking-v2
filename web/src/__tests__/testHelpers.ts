@@ -97,6 +97,7 @@ export function makeWatchTile(overrides: Partial<WatchTile> = {}): WatchTile {
     watched_with: [],
     is_favorite: false,
     tags: [],
+    recommended_by: [],
     ...overrides,
   };
 }

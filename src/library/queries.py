@@ -361,3 +361,24 @@ async def query_owner_vocabulary(
     pooled_tags, pooled_people = aggregate_vocabulary([*lib_tags, *wl_tags], [*lib_comps, *wl_recs])
     scoped_wl_tags, scoped_wl_recs = aggregate_vocabulary(wl_tags, wl_recs)
     return pooled_tags, pooled_people, scoped_wl_tags, scoped_wl_recs
+
+
+async def query_recommended_by_map(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    movie_ids: Sequence[str],
+) -> dict[str, list[str]]:
+    """Batch-fetch recommended_by lists keyed by movie_id for an owner."""
+    unique_ids = list(dict.fromkeys(mid for mid in movie_ids if mid))
+    if not unique_ids:
+        return {}
+    rows = (
+        await session.execute(
+            select(WatchlistEntryModel.movie_id, WatchlistEntryModel.recommended_by).where(
+                WatchlistEntryModel.owner_id == owner_id.value,
+                WatchlistEntryModel.movie_id.in_(unique_ids),
+            )
+        )
+    ).all()
+    return {str(mid): list(recs or ()) for mid, recs in rows}

@@ -139,6 +139,7 @@ export function MovieDetailDrawer({
           maxDate={rewatchComposer.modalProps.maxDate}
           showDetails={rewatchComposer.modalProps.showDetails}
           enrichment={rewatchComposer.modalProps.enrichment}
+          recommendedBy={activeDetail.recommended_by}
           saving={rewatchComposer.modalProps.saving}
           error={rewatchComposer.modalProps.error}
           firstStarRef={firstStarRef}
@@ -209,6 +210,7 @@ export function MovieDetailDrawer({
                             year: activeDetail.year ?? null,
                             poster_url: activeDetail.poster_url ?? null,
                             watch_count: activeDetail.watch_count,
+                            recommended_by: activeDetail.recommended_by,
                           },
                           e.currentTarget,
                         );

@@ -3,6 +3,7 @@ import type { ReturnFocusTarget } from "../hooks/useDialogLifecycle";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { LogWatchQuickControls } from "./LogWatchQuickControls";
 import { PosterArtwork } from "./PosterArtwork";
 import { StarRating } from "./StarRating";
 import { WatchEnrichmentFields, type WatchEnrichmentDraft } from "./WatchEnrichmentFields";
@@ -13,6 +14,7 @@ export type SelectedWatchMovie = {
   year: number | null;
   poster_url: string | null;
   watch_count: number;
+  recommended_by?: string[];
 };
 
 type FormProps = {
@@ -22,6 +24,7 @@ type FormProps = {
   maxDate: string;
   showDetails: boolean;
   enrichment: WatchEnrichmentDraft;
+  recommendedBy?: readonly string[];
   saving: boolean;
   error: string | null;
   firstStarRef: RefObject<HTMLButtonElement>;
@@ -40,6 +43,7 @@ export function LogWatchFormContent({
   maxDate,
   showDetails,
   enrichment,
+  recommendedBy = [],
   saving,
   error,
   firstStarRef,
@@ -127,6 +131,13 @@ export function LogWatchFormContent({
           </label>
         </div>
 
+        <LogWatchQuickControls
+          enrichment={enrichment}
+          recommendedBy={recommendedBy}
+          disabled={saving}
+          onEnrichmentChange={onEnrichmentChange}
+        />
+
         <div className="log-watch-details-row">
           <button
             type="button"
@@ -143,6 +154,7 @@ export function LogWatchFormContent({
           <WatchEnrichmentFields
             draft={enrichment}
             disabled={saving}
+            showPrimaryControls={false}
             onChange={onEnrichmentChange}
           />
         </AnimatedAccordion>
@@ -152,7 +164,7 @@ export function LogWatchFormContent({
         <button type="button" className="btn" disabled={saving} onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="btn btn-primary" disabled={saving || rating < 1}>
+        <button type="submit" className="btn btn-primary" disabled={saving || rating < 0.5}>
           {saving ? <LoadingSpinner size="sm" label="Saving..." inline /> : "Save Watch"}
         </button>
       </div>
@@ -255,6 +267,7 @@ export function LogWatchModal({
         maxDate={maxDate}
         showDetails={showDetails}
         enrichment={enrichment}
+        recommendedBy={activeMovie.recommended_by}
         saving={saving}
         error={error}
         firstStarRef={firstStarRef}

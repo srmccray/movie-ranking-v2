@@ -67,6 +67,7 @@ describe("Milestone 16 Wave 1 UX Fixes (US-0102..US-0104)", () => {
           isFavorite: false,
           tagsText: "",
           watchedWithText: "",
+          recommendedByText: "",
         }}
         saving={false}
         error={null}

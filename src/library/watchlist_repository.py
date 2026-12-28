@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
+from library.domain import merge_watched_with, normalize_watched_with
 from library.models import LibraryEntryModel
 from library.queries import get_entry_by_movie_id
 from library.watchlist_domain import AlreadyWatchedMovieError, WatchlistEntryAggregate
@@ -197,3 +199,59 @@ async def bulk_modify_watchlist_entries(
         model.updated_at = now
     await session.flush()
     return len(models), 0
+
+
+async def sync_watch_recommendation_provenance(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    movie_id: str,
+    recommended_by: Sequence[str] | None,
+    replace: bool,
+    fallback_recommended_at: datetime,
+) -> list[str]:
+    """Persist or return recommender provenance on WatchlistEntryModel during watch log/edit."""
+    existing = await session.scalar(
+        select(WatchlistEntryModel).where(
+            WatchlistEntryModel.owner_id == owner_id.value,
+            WatchlistEntryModel.movie_id == movie_id,
+        )
+    )
+    if recommended_by is None:
+        return list(existing.recommended_by or []) if existing is not None else []
+
+    norm = normalize_watched_with(recommended_by)
+    if existing is None:
+        if not norm:
+            return []
+        now = datetime.now(UTC)
+        agg = WatchlistEntryAggregate.create(
+            watchlist_id=str(uuid.uuid4()),
+            owner_id=owner_id,
+            movie_id=movie_id,
+            recommended_at=fallback_recommended_at,
+            recommended_by=norm,
+            tags=(),
+            notes=None,
+        )
+        model = WatchlistEntryModel(
+            id=agg.id,
+            owner_id=owner_id.value,
+            movie_id=movie_id,
+            recommended_at=agg.recommended_at,
+            recommended_by=list(agg.recommended_by),
+            tags=list(agg.tags),
+            notes=agg.notes,
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(model)
+        await session.flush()
+        return list(agg.recommended_by)
+
+    next_recs = list(norm) if replace else list(merge_watched_with(existing.recommended_by, norm))
+    updated = _to_aggregate(existing).edit(recommended_by=next_recs)
+    existing.recommended_by = list(updated.recommended_by)
+    existing.updated_at = datetime.now(UTC)
+    await session.flush()
+    return list(existing.recommended_by)
