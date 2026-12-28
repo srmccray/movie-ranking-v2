@@ -80,7 +80,18 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
     await user.click(within(topNav).getByRole("button", { name: "Watchlist" }));
 
     await screen.findByText("Unwatched (2)");
-    expect(screen.getByRole("button", { name: "Unwatched (2)" })).toHaveAttribute("aria-pressed", "true");
+    const unwatchedBtn = screen.getByRole("button", { name: "Unwatched (2)" });
+    expect(unwatchedBtn).toHaveAttribute("aria-pressed", "true");
+    expect(unwatchedBtn).toHaveClass("btn");
+    expect(unwatchedBtn).not.toHaveClass("btn-chip");
+
+    const pickBtn = screen.getByRole("button", { name: "Pick a Watch" });
+    const viewModeGroup = screen.getByRole("group", { name: "Watchlist view mode" });
+    const sortSelect = screen.getByLabelText("Sort by");
+    expect(viewModeGroup).toHaveClass("view-mode-toggle");
+    expect(pickBtn.compareDocumentPosition(viewModeGroup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(viewModeGroup.compareDocumentPosition(sortSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector(".library-feed-stage")).toBeInTheDocument();
 
     // Switch to Watched status chip
     await user.click(screen.getByRole("button", { name: "Watched (1)" }));
@@ -127,10 +138,11 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
       expect(screen.queryByText("Genre: Science Fiction")).not.toBeInTheDocument();
     });
 
-    // Change sort mode to Shortest Runtime
+    // Change sort mode to Shortest Runtime -> updates heading & API query
     await user.selectOptions(screen.getByLabelText("Sort by"), "runtime");
     await waitFor(() => {
       expect(requestedUrls.some((u) => u.includes("sort=runtime"))).toBe(true);
     });
+    expect(screen.getByRole("heading", { name: /Shortest Runtime/i })).toBeInTheDocument();
   });
 });

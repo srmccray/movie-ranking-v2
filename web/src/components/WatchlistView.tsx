@@ -222,34 +222,36 @@ export function WatchlistView({
           onPickWatch={onPickWatch}
         />
 
-        {viewMode === "list" ? (
-          <CompactWatchlistList
-            items={pageData.items}
-            loading={loading}
-            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-            onLogWatch={openLogWatch}
-            onBulkPatchWatchlist={onBulkPatchWatchlist}
-            onUpdated={onRefresh}
-          />
-        ) : viewMode === "wall" ? (
-          <WatchlistPosterWallGrid
-            items={pageData.items}
-            loading={loading}
-            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-          />
-        ) : (
-          <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-            {pageData.items.map((item) => (
-              <WatchlistCard
-                key={item.id}
-                item={item}
-                onUpdated={onRefresh}
-                onLogWatch={openLogWatch}
-                onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-              />
-            ))}
-          </div>
-        )}
+        <div key={viewMode} className="library-feed-stage">
+          {viewMode === "list" ? (
+            <CompactWatchlistList
+              items={pageData.items}
+              loading={loading}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+              onLogWatch={openLogWatch}
+              onBulkPatchWatchlist={onBulkPatchWatchlist}
+              onUpdated={onRefresh}
+            />
+          ) : viewMode === "wall" ? (
+            <WatchlistPosterWallGrid
+              items={pageData.items}
+              loading={loading}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            />
+          ) : (
+            <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+              {pageData.items.map((item) => (
+                <WatchlistCard
+                  key={item.id}
+                  item={item}
+                  onUpdated={onRefresh}
+                  onLogWatch={openLogWatch}
+                  onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
         {feedError && (
           <div className="error-banner" role="alert">
