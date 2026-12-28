@@ -144,5 +144,5 @@
 ## Milestone 27 (Complete — PRs #258–#260): Personal Data Vault Export & Archive Hygiene (`PRD-0015`, `US-0154`–`US-0156`, `TASK-0154`–`TASK-0156`)
 - Deliver 1-click JSON & CSV Personal Data Vault export in Account menu (`TASK-0154`), transactional People & Tag Vocabulary Manager (`TASK-0155`), and Missing Details backfill filters + Playwright E2E + Diataxis docs (`TASK-0156`).
 
-## Milestone 28 (Proposed): Standalone Head-to-Head Movie Ranker & Leaderboard (`PRD-0016`, `US-0157`–`US-0159`, `TASK-0157`–`TASK-0159`)
+## Milestone 28 (In Progress): Standalone Head-to-Head Movie Ranker & Leaderboard (`PRD-0016`, `US-0157`–`US-0159`, `TASK-0157`–`TASK-0159`)
 - Deliver tier-seeded binary-insertion ranking engine (`TASK-0157`), duel & scoped leaderboard API endpoints (`TASK-0158`), and standalone `Rank` Duel Arena & `#1..#N` Leaderboard in `Movies` (`TASK-0159`).

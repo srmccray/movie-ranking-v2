@@ -1,7 +1,7 @@
 ---
 id: '0159'
 title: "Standalone Duel Arena and #1..#N Leaderboard view mode in Movies with Playwright E2E & WCAG AA verification"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Quinn
 target_bc: web
