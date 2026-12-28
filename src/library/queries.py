@@ -20,6 +20,7 @@ from library.domain import (
     normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
+from library.watchlist_models import WatchlistEntryModel
 
 WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
 _RNG = random.SystemRandom()
@@ -46,10 +47,11 @@ async def lookup_library_overlays_by_tmdb(
     owner_id: OwnerId,
     tmdb_ids: Sequence[int],
 ) -> dict[int, LibrarySearchOverlay]:
-    """Return owner library summary overlays keyed by TMDB ID."""
+    """Return owner library and watchlist summary overlays keyed by TMDB ID."""
     if not tmdb_ids:
         return {}
-    stmt = (
+    id_list = list(tmdb_ids)
+    lib_stmt = (
         select(
             MovieModel.tmdb_id,
             LibraryEntryModel.id,
@@ -59,18 +61,44 @@ async def lookup_library_overlays_by_tmdb(
         .join(LibraryEntryModel, LibraryEntryModel.movie_id == MovieModel.id)
         .where(
             LibraryEntryModel.owner_id == owner_id.value,
-            MovieModel.tmdb_id.in_(list(tmdb_ids)),
+            MovieModel.tmdb_id.in_(id_list),
         )
     )
-    rows = (await session.execute(stmt)).all()
-    return {
-        int(tmdb_id): LibrarySearchOverlay(
+    wl_stmt = (
+        select(MovieModel.tmdb_id, WatchlistEntryModel.id)
+        .join(WatchlistEntryModel, WatchlistEntryModel.movie_id == MovieModel.id)
+        .where(
+            WatchlistEntryModel.owner_id == owner_id.value,
+            MovieModel.tmdb_id.in_(id_list),
+        )
+    )
+    lib_rows = (await session.execute(lib_stmt)).all()
+    wl_rows = (await session.execute(wl_stmt)).all()
+
+    overlays: dict[int, LibrarySearchOverlay] = {}
+    for tmdb_id, entry_id, rating, watch_count in lib_rows:
+        overlays[int(tmdb_id)] = LibrarySearchOverlay(
             entry_id=str(entry_id),
             current_rating=int(rating),
             watch_count=int(watch_count),
         )
-        for tmdb_id, entry_id, rating, watch_count in rows
-    }
+    for tmdb_id, watchlist_id in wl_rows:
+        tid = int(tmdb_id)
+        prev = overlays.get(tid)
+        if prev is not None:
+            overlays[tid] = LibrarySearchOverlay(
+                entry_id=prev.entry_id,
+                current_rating=prev.current_rating,
+                watch_count=prev.watch_count,
+                watchlist_id=str(watchlist_id),
+                on_watchlist=True,
+            )
+        else:
+            overlays[tid] = LibrarySearchOverlay(
+                watchlist_id=str(watchlist_id),
+                on_watchlist=True,
+            )
+    return overlays
 
 
 async def get_entry_by_id(
@@ -302,8 +330,13 @@ async def query_owner_vocabulary(
     session: AsyncSession,
     *,
     owner_id: OwnerId,
-) -> tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]:
-    """Return owner-scoped tag and watched_with companion frequencies."""
+) -> tuple[
+    tuple[tuple[str, int], ...],
+    tuple[tuple[str, int], ...],
+    tuple[tuple[str, int], ...],
+    tuple[tuple[str, int], ...],
+]:
+    """Return pooled (tags, people) and watchlist-scoped (tags, recommenders)."""
     tag_rows = (
         await session.scalars(
             select(LibraryEntryModel.tags).where(LibraryEntryModel.owner_id == owner_id.value)
@@ -314,7 +347,17 @@ async def query_owner_vocabulary(
             select(WatchEventModel.watched_with).where(WatchEventModel.owner_id == owner_id.value)
         )
     ).all()
-    return aggregate_vocabulary(
-        [list(r or ()) for r in tag_rows],
-        [list(r or ()) for r in companion_rows],
-    )
+    wl_rows = (
+        await session.execute(
+            select(WatchlistEntryModel.tags, WatchlistEntryModel.recommended_by).where(
+                WatchlistEntryModel.owner_id == owner_id.value
+            )
+        )
+    ).all()
+    lib_tags = [list(r or ()) for r in tag_rows]
+    lib_comps = [list(r or ()) for r in companion_rows]
+    wl_tags = [list(r[0] or ()) for r in wl_rows]
+    wl_recs = [list(r[1] or ()) for r in wl_rows]
+    pooled_tags, pooled_people = aggregate_vocabulary([*lib_tags, *wl_tags], [*lib_comps, *wl_recs])
+    scoped_wl_tags, scoped_wl_recs = aggregate_vocabulary(wl_tags, wl_recs)
+    return pooled_tags, pooled_people, scoped_wl_tags, scoped_wl_recs

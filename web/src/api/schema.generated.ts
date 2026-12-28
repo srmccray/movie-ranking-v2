@@ -278,6 +278,41 @@ export interface paths {
         patch: operations["edit_watch_api_v1_library_watches__watch_id__patch"];
         trace?: never;
     };
+    "/api/v1/library/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add To Watchlist */
+        post: operations["add_to_watchlist_api_v1_library_watchlist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/watchlist/{watchlist_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove From Watchlist */
+        delete: operations["remove_from_watchlist_api_v1_library_watchlist__watchlist_id__delete"];
+        options?: never;
+        head?: never;
+        /** Edit Watchlist Item */
+        patch: operations["edit_watchlist_item_api_v1_library_watchlist__watchlist_id__patch"];
+        trace?: never;
+    };
     "/api/v1/movies/search": {
         parameters: {
             query?: never;
@@ -342,6 +377,22 @@ export interface components {
              * Format: date
              */
             date: string;
+        };
+        /**
+         * AddWatchlistRequestDTO
+         * @description Request body for POST /api/v1/library/watchlist.
+         */
+        AddWatchlistRequestDTO: {
+            /** Notes */
+            notes?: string | null;
+            /** Recommended At */
+            recommended_at?: string | null;
+            /** Recommended By */
+            recommended_by?: string[] | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Tmdb Id */
+            tmdb_id: number;
         };
         /** AnchoredMovieDTO */
         AnchoredMovieDTO: {
@@ -700,6 +751,20 @@ export interface components {
             /** Would Not Rewatch */
             would_not_rewatch?: boolean | null;
         };
+        /**
+         * EditWatchlistRequestDTO
+         * @description Request body for PATCH /api/v1/library/watchlist/{watchlist_id}.
+         */
+        EditWatchlistRequestDTO: {
+            /** Notes */
+            notes?: string | null;
+            /** Recommended At */
+            recommended_at?: string | null;
+            /** Recommended By */
+            recommended_by?: string[] | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
         /** EraSpanDTO */
         EraSpanDTO: {
             /** Newest Poster Url */
@@ -886,13 +951,17 @@ export interface components {
         };
         /**
          * LibraryVocabularyDTO
-         * @description Owner-scoped reusable tags and watched_with companions ordered by frequency.
+         * @description Owner-scoped reusable tags, companions, and watchlist vocabularies ordered by frequency.
          */
         LibraryVocabularyDTO: {
+            /** Recommended By */
+            recommended_by?: components["schemas"]["VocabularyItemDTO"][];
             /** Tags */
             tags: components["schemas"]["VocabularyItemDTO"][];
             /** Watched With */
             watched_with: components["schemas"]["VocabularyItemDTO"][];
+            /** Watchlist Tags */
+            watchlist_tags?: components["schemas"]["VocabularyItemDTO"][];
         };
         /**
          * LogWatchRequestDTO
@@ -1055,6 +1124,11 @@ export interface components {
             genre_names: string[];
             /** Library Entry Id */
             library_entry_id?: string | null;
+            /**
+             * On Watchlist
+             * @default false
+             */
+            on_watchlist: boolean;
             /** Overview */
             overview?: string | null;
             /** Poster Url */
@@ -1074,6 +1148,8 @@ export interface components {
              * @default 0
              */
             watch_count: number;
+            /** Watchlist Id */
+            watchlist_id?: string | null;
             /** Year */
             year: number | null;
         };
@@ -1406,6 +1482,72 @@ export interface components {
              * @default false
              */
             would_not_rewatch: boolean;
+            /** Year */
+            year: number | null;
+        };
+        /**
+         * WatchlistItemDTO
+         * @description Serialized Watchlist recommendation with derived watched status.
+         */
+        WatchlistItemDTO: {
+            /** Current Rating */
+            current_rating?: number | null;
+            /** Director */
+            director?: string | null;
+            /** First Watched At */
+            first_watched_at?: string | null;
+            /** Genre Names */
+            genre_names: string[];
+            /** Id */
+            id: string;
+            /**
+             * Is Favorite
+             * @default false
+             */
+            is_favorite: boolean;
+            /**
+             * Is Watched
+             * @default false
+             */
+            is_watched: boolean;
+            /** Last Watched At */
+            last_watched_at?: string | null;
+            /** Library Entry Id */
+            library_entry_id?: string | null;
+            /** Movie Id */
+            movie_id: string;
+            /** Notes */
+            notes?: string | null;
+            /** Overview */
+            overview?: string | null;
+            /** Poster Url */
+            poster_url: string | null;
+            /**
+             * Recommended At
+             * Format: date-time
+             */
+            recommended_at: string;
+            /** Recommended By */
+            recommended_by?: string[];
+            /** Runtime Minutes */
+            runtime_minutes?: number | null;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Top Cast */
+            top_cast?: string[];
+            /** Vote Average */
+            vote_average?: number | null;
+            /** Vote Count */
+            vote_count?: number | null;
+            /**
+             * Watch Count
+             * @default 0
+             */
+            watch_count: number;
             /** Year */
             year: number | null;
         };
@@ -2054,6 +2196,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryEntryDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_to_watchlist_api_v1_library_watchlist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWatchlistRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistItemDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_from_watchlist_api_v1_library_watchlist__watchlist_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_watchlist_item_api_v1_library_watchlist__watchlist_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditWatchlistRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistItemDTO"];
                 };
             };
             /** @description Validation Error */

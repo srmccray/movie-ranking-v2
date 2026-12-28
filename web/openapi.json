@@ -20,6 +20,72 @@
         "title": "ActivityDayDTO",
         "type": "object"
       },
+      "AddWatchlistRequestDTO": {
+        "description": "Request body for POST /api/v1/library/watchlist.",
+        "properties": {
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "recommended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended At"
+          },
+          "recommended_by": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended By"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "tmdb_id": {
+            "minimum": 1.0,
+            "title": "Tmdb Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tmdb_id"
+        ],
+        "title": "AddWatchlistRequestDTO",
+        "type": "object"
+      },
       "AnchoredMovieDTO": {
         "properties": {
           "average_rating": {
@@ -1166,6 +1232,64 @@
         "title": "EditWatchRequestDTO",
         "type": "object"
       },
+      "EditWatchlistRequestDTO": {
+        "description": "Request body for PATCH /api/v1/library/watchlist/{watchlist_id}.",
+        "properties": {
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "recommended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended At"
+          },
+          "recommended_by": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended By"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "title": "EditWatchlistRequestDTO",
+        "type": "object"
+      },
       "EraSpanDTO": {
         "properties": {
           "newest_poster_url": {
@@ -1714,8 +1838,15 @@
         "type": "object"
       },
       "LibraryVocabularyDTO": {
-        "description": "Owner-scoped reusable tags and watched_with companions ordered by frequency.",
+        "description": "Owner-scoped reusable tags, companions, and watchlist vocabularies ordered by frequency.",
         "properties": {
+          "recommended_by": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItemDTO"
+            },
+            "title": "Recommended By",
+            "type": "array"
+          },
           "tags": {
             "items": {
               "$ref": "#/components/schemas/VocabularyItemDTO"
@@ -1728,6 +1859,13 @@
               "$ref": "#/components/schemas/VocabularyItemDTO"
             },
             "title": "Watched With",
+            "type": "array"
+          },
+          "watchlist_tags": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItemDTO"
+            },
+            "title": "Watchlist Tags",
             "type": "array"
           }
         },
@@ -2275,6 +2413,11 @@
             ],
             "title": "Library Entry Id"
           },
+          "on_watchlist": {
+            "default": false,
+            "title": "On Watchlist",
+            "type": "boolean"
+          },
           "overview": {
             "anyOf": [
               {
@@ -2342,6 +2485,17 @@
             "default": 0,
             "title": "Watch Count",
             "type": "integer"
+          },
+          "watchlist_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watchlist Id"
           },
           "year": {
             "anyOf": [
@@ -3273,6 +3427,221 @@
           "total_watches"
         ],
         "title": "WatchTileDTO",
+        "type": "object"
+      },
+      "WatchlistItemDTO": {
+        "description": "Serialized Watchlist recommendation with derived watched status.",
+        "properties": {
+          "current_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Rating"
+          },
+          "director": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Director"
+          },
+          "first_watched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Watched At"
+          },
+          "genre_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Genre Names",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "is_watched": {
+            "default": false,
+            "title": "Is Watched",
+            "type": "boolean"
+          },
+          "last_watched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Watched At"
+          },
+          "library_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Entry Id"
+          },
+          "movie_id": {
+            "title": "Movie Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overview"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "recommended_at": {
+            "format": "date-time",
+            "title": "Recommended At",
+            "type": "string"
+          },
+          "recommended_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recommended By",
+            "type": "array"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tmdb_id": {
+            "title": "Tmdb Id",
+            "type": "integer"
+          },
+          "top_cast": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Cast",
+            "type": "array"
+          },
+          "vote_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Average"
+          },
+          "vote_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Count"
+          },
+          "watch_count": {
+            "default": 0,
+            "title": "Watch Count",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "movie_id",
+          "tmdb_id",
+          "title",
+          "year",
+          "poster_url",
+          "genre_names",
+          "recommended_at"
+        ],
+        "title": "WatchlistItemDTO",
         "type": "object"
       },
       "WebhookReceiptDTO": {
@@ -4711,6 +5080,135 @@
         "summary": "Edit Watch",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/api/v1/library/watchlist": {
+      "post": {
+        "operationId": "add_to_watchlist_api_v1_library_watchlist_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWatchlistRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItemDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add To Watchlist",
+        "tags": [
+          "library",
+          "watchlist"
+        ]
+      }
+    },
+    "/api/v1/library/watchlist/{watchlist_id}": {
+      "delete": {
+        "operationId": "remove_from_watchlist_api_v1_library_watchlist__watchlist_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "title": "Watchlist Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove From Watchlist",
+        "tags": [
+          "library",
+          "watchlist"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_watchlist_item_api_v1_library_watchlist__watchlist_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "title": "Watchlist Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditWatchlistRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItemDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Watchlist Item",
+        "tags": [
+          "library",
+          "watchlist"
         ]
       }
     },

@@ -106,10 +106,12 @@ class VocabularyItemDTO(BaseModel):
 
 
 class LibraryVocabularyDTO(BaseModel):
-    """Owner-scoped reusable tags and watched_with companions ordered by frequency."""
+    """Owner-scoped reusable tags, companions, and watchlist vocabularies ordered by frequency."""
 
     tags: list[VocabularyItemDTO]
     watched_with: list[VocabularyItemDTO]
+    watchlist_tags: list[VocabularyItemDTO] = Field(default_factory=list)
+    recommended_by: list[VocabularyItemDTO] = Field(default_factory=list)
 
 
 class WatchTileDTO(BaseModel):

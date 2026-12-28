@@ -22,6 +22,7 @@ if str(_SRC) not in sys.path:
 import catalog.models  # noqa: E402, F401
 import composition.webhooks  # noqa: E402, F401
 import library.models  # noqa: E402, F401
+import library.watchlist_models  # noqa: E402, F401
 from core.config import get_settings  # noqa: E402
 from core.database import Base, prepare_async_database_url  # noqa: E402
 

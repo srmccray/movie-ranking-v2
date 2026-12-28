@@ -14,11 +14,13 @@ from core.owner import OwnerId
 
 @dataclass(frozen=True, slots=True)
 class LibrarySearchOverlay:
-    """Owner library summary attached to catalog search results."""
+    """Owner library and watchlist summary attached to catalog search results."""
 
-    entry_id: str
-    current_rating: int
-    watch_count: int
+    entry_id: str | None = None
+    current_rating: int | None = None
+    watch_count: int = 0
+    watchlist_id: str | None = None
+    on_watchlist: bool = False
 
 
 LibraryOverlayLookup = Callable[
