@@ -2062,8 +2062,15 @@
             "title": "Budget"
           },
           "current_rating": {
-            "title": "Current Rating",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Rating"
           },
           "director": {
             "anyOf": [
@@ -2077,13 +2084,27 @@
             "title": "Director"
           },
           "entry_id": {
-            "title": "Entry Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Id"
           },
           "first_watched_at": {
-            "format": "date-time",
-            "title": "First Watched At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Watched At"
           },
           "genre_names": {
             "items": {
@@ -2120,9 +2141,16 @@
             "type": "boolean"
           },
           "last_watched_at": {
-            "format": "date-time",
-            "title": "Last Watched At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Watched At"
           },
           "movie_id": {
             "title": "Movie Id",
@@ -2160,6 +2188,36 @@
               }
             ],
             "title": "Poster Url"
+          },
+          "recommendation_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Notes"
+          },
+          "recommended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended At"
+          },
+          "recommended_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recommended By",
+            "type": "array"
           },
           "release_date": {
             "anyOf": [
@@ -2250,6 +2308,7 @@
             "title": "Vote Count"
           },
           "watch_count": {
+            "default": 0,
             "title": "Watch Count",
             "type": "integer"
           },
@@ -2259,6 +2318,17 @@
             },
             "title": "Watches",
             "type": "array"
+          },
+          "watchlist_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watchlist Id"
           },
           "year": {
             "anyOf": [
@@ -2274,16 +2344,11 @@
         },
         "required": [
           "movie_id",
-          "entry_id",
           "tmdb_id",
           "title",
           "year",
           "poster_url",
           "genre_names",
-          "current_rating",
-          "watch_count",
-          "first_watched_at",
-          "last_watched_at",
           "watches"
         ],
         "title": "MovieDetailResponseDTO",
@@ -3642,6 +3707,48 @@
           "recommended_at"
         ],
         "title": "WatchlistItemDTO",
+        "type": "object"
+      },
+      "WatchlistPageDTO": {
+        "description": "Paginated Watchlist feed response with filtered unwatched/watched counts.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistItemDTO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unwatched_total": {
+            "title": "Unwatched Total",
+            "type": "integer"
+          },
+          "watched_total": {
+            "title": "Watched Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "unwatched_total",
+          "watched_total",
+          "items"
+        ],
+        "title": "WatchlistPageDTO",
         "type": "object"
       },
       "WebhookReceiptDTO": {
@@ -5084,6 +5191,162 @@
       }
     },
     "/api/v1/library/watchlist": {
+      "get": {
+        "operationId": "list_watchlist_api_v1_library_watchlist_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "unwatched",
+              "enum": [
+                "unwatched",
+                "watched",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "enum": [
+                "recent",
+                "oldest",
+                "tmdb_rating",
+                "runtime",
+                "title",
+                "year"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "genre_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Genre Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recommended_by",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recommended By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistPageDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Watchlist",
+        "tags": [
+          "library",
+          "watchlist"
+        ]
+      },
       "post": {
         "operationId": "add_to_watchlist_api_v1_library_watchlist_post",
         "requestBody": {
@@ -5119,6 +5382,108 @@
           }
         },
         "summary": "Add To Watchlist",
+        "tags": [
+          "library",
+          "watchlist"
+        ]
+      }
+    },
+    "/api/v1/library/watchlist/pick": {
+      "get": {
+        "operationId": "pick_watchlist_movie_api_v1_library_watchlist_pick_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "genre_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Genre Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recommended_by",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recommended By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItemDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pick Watchlist Movie",
         "tags": [
           "library",
           "watchlist"

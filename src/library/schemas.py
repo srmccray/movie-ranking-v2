@@ -13,6 +13,7 @@ from catalog.models import MovieModel
 from core.time import normalize_utc
 from library.domain import WatchFormat, WatchSource, normalize_watch_format
 from library.models import LibraryEntryModel, WatchEventModel
+from library.watchlist_models import WatchlistEntryModel
 
 
 def _validate_watch_format(value: object) -> WatchFormat | None:
@@ -155,7 +156,7 @@ class MovieDetailResponseDTO(BaseModel):
     """Rich movie detail drawer payload served strictly from Postgres."""
 
     movie_id: str
-    entry_id: str
+    entry_id: str | None = None
     tmdb_id: int
     title: str
     year: int | None
@@ -175,13 +176,17 @@ class MovieDetailResponseDTO(BaseModel):
     imdb_id: str | None = None
     imdb_url: str | None = None
     original_language: str | None = None
-    current_rating: int
-    watch_count: int
-    first_watched_at: datetime
-    last_watched_at: datetime
+    current_rating: int | None = None
+    watch_count: int = 0
+    first_watched_at: datetime | None = None
+    last_watched_at: datetime | None = None
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
     watches: list[WatchEventDTO]
+    watchlist_id: str | None = None
+    recommended_at: datetime | None = None
+    recommended_by: list[str] = Field(default_factory=list)
+    recommendation_notes: str | None = None
 
 
 def _serialize_watches(watches: Sequence[WatchEventModel]) -> list[WatchEventDTO]:
@@ -264,12 +269,23 @@ def serialize_entry(entry: LibraryEntryModel, movie: MovieModel) -> LibraryEntry
     )
 
 
-def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> MovieDetailResponseDTO:
-    """Serialize rich cached MovieModel metadata + owner watches for the detail drawer."""
+def serialize_movie_detail(
+    entry: LibraryEntryModel | None,
+    movie: MovieModel,
+    watchlist_entry: WatchlistEntryModel | None = None,
+) -> MovieDetailResponseDTO:
+    """Serialize rich cached MovieModel metadata + watches + optional Watchlist provenance."""
     imdb_url = f"https://www.imdb.com/title/{movie.imdb_id}/" if movie.imdb_id else None
+    tags = (
+        list(entry.tags or [])
+        if entry is not None
+        else list(watchlist_entry.tags or [])
+        if watchlist_entry is not None
+        else []
+    )
     return MovieDetailResponseDTO(
         movie_id=movie.id,
-        entry_id=entry.id,
+        entry_id=entry.id if entry is not None else None,
         tmdb_id=movie.tmdb_id,
         title=movie.title,
         year=movie.year,
@@ -289,11 +305,19 @@ def serialize_movie_detail(entry: LibraryEntryModel, movie: MovieModel) -> Movie
         imdb_id=movie.imdb_id,
         imdb_url=imdb_url,
         original_language=movie.original_language,
-        current_rating=entry.current_rating,
-        watch_count=entry.watch_count,
-        first_watched_at=normalize_utc(entry.first_watched_at),
-        last_watched_at=normalize_utc(entry.last_watched_at),
-        is_favorite=bool(entry.is_favorite),
-        tags=list(entry.tags or []),
-        watches=_serialize_watches(entry.watches),
+        current_rating=entry.current_rating if entry is not None else None,
+        watch_count=entry.watch_count if entry is not None else 0,
+        first_watched_at=normalize_utc(entry.first_watched_at) if entry is not None else None,
+        last_watched_at=normalize_utc(entry.last_watched_at) if entry is not None else None,
+        is_favorite=bool(entry.is_favorite) if entry is not None else False,
+        tags=tags,
+        watches=_serialize_watches(entry.watches) if entry is not None else [],
+        watchlist_id=watchlist_entry.id if watchlist_entry is not None else None,
+        recommended_at=(
+            normalize_utc(watchlist_entry.recommended_at) if watchlist_entry is not None else None
+        ),
+        recommended_by=(
+            list(watchlist_entry.recommended_by or []) if watchlist_entry is not None else []
+        ),
+        recommendation_notes=(watchlist_entry.notes if watchlist_entry is not None else None),
     )

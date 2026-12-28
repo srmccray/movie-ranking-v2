@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +15,13 @@ from core.database import get_db_session
 from core.errors import ConflictProblem, NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.watchlist_domain import AlreadyWatchedMovieError
+from library.watchlist_queries import (
+    WatchlistFilterParams,
+    WatchlistSortMode,
+    WatchlistStatusFilter,
+    pick_random_watchlist_candidate,
+    query_watchlist_entries,
+)
 from library.watchlist_repository import (
     delete_watchlist_entry,
     update_watchlist_entry,
@@ -24,6 +31,7 @@ from library.watchlist_schemas import (
     AddWatchlistRequestDTO,
     EditWatchlistRequestDTO,
     WatchlistItemDTO,
+    WatchlistPageDTO,
     serialize_watchlist_item,
 )
 
@@ -42,6 +50,63 @@ def build_watchlist_router(
 ) -> APIRouter:
     """Create the owner-scoped Watchlist CRUD router."""
     router = APIRouter(prefix="/watchlist", tags=["watchlist"])
+
+    @router.get("", response_model=WatchlistPageDTO)
+    async def list_watchlist(
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=20, ge=1, le=100),
+        status: WatchlistStatusFilter = Query(default="unwatched"),
+        sort: WatchlistSortMode = Query(default="recent"),
+        q: str | None = Query(default=None, max_length=120),
+        genre_id: int | None = Query(default=None, ge=1),
+        tag: str | None = Query(default=None, max_length=64),
+        recommended_by: str | None = Query(default=None, max_length=64),
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> WatchlistPageDTO:
+        rows, total, unwatched_total, watched_total = await query_watchlist_entries(
+            session,
+            owner_id=owner_id,
+            page=page,
+            page_size=page_size,
+            sort=sort,
+            filters=WatchlistFilterParams(
+                status=status,
+                q=q,
+                genre_id=genre_id,
+                tag=tag,
+                recommended_by=recommended_by,
+            ),
+        )
+        return WatchlistPageDTO(
+            page=page,
+            page_size=page_size,
+            total=total,
+            unwatched_total=unwatched_total,
+            watched_total=watched_total,
+            items=[serialize_watchlist_item(wl, movie, lib) for wl, movie, lib in rows],
+        )
+
+    @router.get("/pick", response_model=WatchlistItemDTO)
+    async def pick_watchlist_movie(
+        q: str | None = Query(default=None, max_length=120),
+        genre_id: int | None = Query(default=None, ge=1),
+        tag: str | None = Query(default=None, max_length=64),
+        recommended_by: str | None = Query(default=None, max_length=64),
+        owner_id: OwnerId = Depends(current_owner_dep),
+        session: AsyncSession = Depends(get_db_session),
+    ) -> WatchlistItemDTO:
+        picked = await pick_random_watchlist_candidate(
+            session,
+            owner_id=owner_id,
+            q=q,
+            genre_id=genre_id,
+            tag=tag,
+            recommended_by=recommended_by,
+        )
+        if picked is None:
+            raise NotFoundProblem("No matching unwatched movies found on your watchlist.")
+        return serialize_watchlist_item(picked[0], picked[1])
 
     @router.post("", response_model=WatchlistItemDTO, status_code=status.HTTP_201_CREATED)
     async def add_to_watchlist(
