@@ -1,8 +1,9 @@
 ---
 id: '0165'
 title: "Split frontend API client and centralize reactive cross-tab mutation sync"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Quinn
 target_bc: web
 dependencies:
@@ -15,6 +16,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0165
+prs:
+  - '#281'
 ---
 
 # TASK-0165: Split frontend API client and centralize reactive cross-tab mutation sync
