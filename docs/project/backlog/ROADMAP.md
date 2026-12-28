@@ -132,7 +132,7 @@
 - Align `WatchlistCard` inline details hierarchy (`.enrichment-panel`, `.btn-link` toggle, hidden note preview while editing) and fix clipped `.input:focus-visible` / `:hover` outlines and accordion suggestion popovers (`TASK-0143`).
 - Rebuild `CompactWatchlistList` / `CompactWatchlistRow` (`compact_list.css` horizontal layout, inline date commit, details accordion, two-step delete) and `WatchlistPosterWallGrid` (`cinema.css` clean borderless poster cards with zero unwatched overlay clutter) (`TASK-0144`).
 
-## Milestone 25 (In Progress): Half-Star Ratings (`0.5–5.0`) & Frictionless Post-Watch Composer (`PRD-0002`, `PRD-0003`, `PRD-0010`, `PRD-0013`, `US-0146`–`US-0149`, `TASK-0146`–`TASK-0149`)
+## Milestone 25 (Complete — PRs #246–#249): Half-Star Ratings (`0.5–5.0`) & Frictionless Post-Watch Composer (`PRD-0002`, `PRD-0003`, `PRD-0010`, `PRD-0013`, `US-0146`–`US-0149`, `TASK-0146`–`TASK-0149`)
 - Upgrade `Rating` / `WatchEvent` / Alembic `0009` and library API to `0.5–5.0` half-star increments (`TASK-0146`), interactive `<StarRating>` + `4.5 ★` formatting parity (`TASK-0147`), and 10-bucket Bell Curve & Wrapped adaptation (`TASK-0148`).
 - Surface `Format`, `Favorite`, and quick companion chips above the fold in `LogWatchModal`, add direct `Recommended by` attribution on watch log/edit, and offer 1-tap `Watched with [Recommender]` on Watchlist logs (`TASK-0149`).
 

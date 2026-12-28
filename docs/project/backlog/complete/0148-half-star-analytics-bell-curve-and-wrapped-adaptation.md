@@ -1,7 +1,8 @@
 ---
 id: '0148'
 title: "Upgrade Analytics 10-bucket half-star Bell Curve, Calibration, drilldowns, and Wrapped"
-status: Refined
+status: Complete
+prs: ["#248"]
 created: 2026-12-27
 persona: Sam
 target_bc: analytics
