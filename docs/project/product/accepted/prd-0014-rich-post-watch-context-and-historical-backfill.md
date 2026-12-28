@@ -48,7 +48,7 @@ component: library
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0150`: Rich post-watch domain, Alembic schema, vocabulary, and filter API](../../backlog/proposed/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
-- [`TASK-0151`: Platform chips, 8-chip standout palette, and undated toggle across Watch composer, cards, compact rows, and filters](../../backlog/proposed/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
-- [`TASK-0152`: In-drawer per-watch editing and clickable Director, Cast, Genre, Tag, Companion, and Recommender pills](../../backlog/proposed/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
-- [`TASK-0153`: Exclude undated backfills from rhythm/Wrapped and add Platforms & Standout Craft Analytics cards and drilldowns](../../backlog/proposed/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
+- [`TASK-0150`: Rich post-watch domain, Alembic schema, vocabulary, and filter API](../../backlog/refined/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
+- [`TASK-0151`: Platform chips, 8-chip standout palette, and undated toggle across Watch composer, cards, compact rows, and filters](../../backlog/refined/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
+- [`TASK-0152`: In-drawer per-watch editing and clickable Director, Cast, Genre, Tag, Companion, and Recommender pills](../../backlog/refined/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
+- [`TASK-0153`: Exclude undated backfills from rhythm/Wrapped and add Platforms & Standout Craft Analytics cards and drilldowns](../../backlog/refined/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)

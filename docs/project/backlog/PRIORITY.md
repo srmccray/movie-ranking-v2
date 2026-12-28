@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0150 (Proposed)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](proposed/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
-- **TASK-0151 (Proposed)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](proposed/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
-- **TASK-0152 (Proposed)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](proposed/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
-- **TASK-0153 (Proposed)**: [`0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics`](proposed/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
+- **TASK-0150 (Refined)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](refined/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
+- **TASK-0151 (Refined)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](refined/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
+- **TASK-0152 (Refined)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](refined/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
+- **TASK-0153 (Refined)**: [`0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics`](refined/0153-undated-rhythm-exclusion-and-platforms-standout-craft-analytics.md)
 - **TASK-0154 (Proposed)**: [`0154-personal-data-vault-json-and-csv-export`](proposed/0154-personal-data-vault-json-and-csv-export.md)
 - **TASK-0155 (Proposed)**: [`0155-transactional-people-and-tag-vocabulary-manager`](proposed/0155-transactional-people-and-tag-vocabulary-manager.md)
 - **TASK-0156 (Proposed)**: [`0156-missing-details-backfill-filters-e2e-and-diataxis-docs`](proposed/0156-missing-details-backfill-filters-e2e-and-diataxis-docs.md)
