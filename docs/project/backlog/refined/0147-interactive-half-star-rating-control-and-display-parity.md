@@ -1,7 +1,7 @@
 ---
 id: '0147'
 title: "Interactive half-star StarRating control and 0.5–5.0 display formatting parity"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Quinn
 target_bc: web
