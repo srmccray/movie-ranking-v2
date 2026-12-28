@@ -242,6 +242,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/vocabulary/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Vocabulary Token */
+        post: operations["delete_vocabulary_token_api_v1_library_vocabulary_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/vocabulary/rename": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rename Vocabulary Token */
+        post: operations["rename_vocabulary_token_api_v1_library_vocabulary_rename_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/library/watches": {
         parameters: {
             query?: never;
@@ -1562,6 +1596,19 @@ export interface components {
             type: string;
         };
         /**
+         * VocabularyDeleteRequestDTO
+         * @description Request payload for POST /api/v1/library/vocabulary/delete.
+         */
+        VocabularyDeleteRequestDTO: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tag" | "person";
+            /** Value */
+            value: string;
+        };
+        /**
          * VocabularyItemDTO
          * @description Single owner-scoped tag or companion vocabulary entry with usage count.
          */
@@ -1570,6 +1617,41 @@ export interface components {
             count: number;
             /** Value */
             value: string;
+        };
+        /**
+         * VocabularyMutationResponseDTO
+         * @description Affected counts and refreshed owner vocabulary after rename/merge/delete.
+         */
+        VocabularyMutationResponseDTO: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tag" | "person";
+            /** Total Updated */
+            total_updated: number;
+            /** Updated Library Entries */
+            updated_library_entries: number;
+            /** Updated Watches */
+            updated_watches: number;
+            /** Updated Watchlist Entries */
+            updated_watchlist_entries: number;
+            vocabulary: components["schemas"]["LibraryVocabularyDTO"];
+        };
+        /**
+         * VocabularyRenameRequestDTO
+         * @description Request payload for POST /api/v1/library/vocabulary/rename.
+         */
+        VocabularyRenameRequestDTO: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tag" | "person";
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
         };
         /** WatchBookendDTO */
         WatchBookendDTO: {
@@ -2317,6 +2399,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryVocabularyDTO"];
+                };
+            };
+        };
+    };
+    delete_vocabulary_token_api_v1_library_vocabulary_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabularyDeleteRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocabularyMutationResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_vocabulary_token_api_v1_library_vocabulary_rename_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabularyRenameRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocabularyMutationResponseDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

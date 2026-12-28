@@ -9,6 +9,7 @@ import { useExitPresence, setInertOnElement } from "../hooks/useExitPresence";
 import type { ThemePreference } from "../hooks/useTheme";
 import { BrandLogo } from "./BrandLogo";
 import { LoadingSpinner } from "./LoadingSpinner";
+import { VocabularyManagerDrawer } from "./VocabularyManagerDrawer";
 
 type Props = {
   tab: NavTabKey;
@@ -19,6 +20,7 @@ type Props = {
   backdropPreference?: BackdropPreference;
   onBackdropChange?: (next: BackdropPreference) => void;
   onSelectTab: (tab: NavTabKey) => void;
+  onVocabularyMutated?: () => Promise<void> | void;
   onSignOut: () => Promise<void>;
 };
 
@@ -37,9 +39,11 @@ export function TopNavBar({
   backdropPreference = "genre_aura",
   onBackdropChange,
   onSelectTab,
+  onVocabularyMutated,
   onSignOut,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [vocabOpen, setVocabOpen] = useState(false);
   const [exportingFormat, setExportingFormat] = useState<"json" | "csv" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const menuWrapRef = useRef<HTMLDivElement | null>(null);
@@ -243,6 +247,16 @@ export function TopNavBar({
                   {exportError}
                 </div>
               )}
+              <button
+                type="button"
+                className="btn btn-chip"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setVocabOpen(true);
+                }}
+              >
+                Manage People &amp; Tags
+              </button>
             </div>
             <button
               type="button"
@@ -255,6 +269,12 @@ export function TopNavBar({
           </div>
         )}
       </div>
+      <VocabularyManagerDrawer
+        open={vocabOpen}
+        returnFocusTo={triggerRef}
+        onMutated={onVocabularyMutated}
+        onClose={() => setVocabOpen(false)}
+      />
     </header>
   );
 }
