@@ -59,6 +59,7 @@ component: web
 - [`US-0102`: Convert LogWatchModal to unified DrawerShell flyout with in-drawer rewatch push and mobile visualViewport sheet](../../user_stories/accepted/us-0102-unify-log-watch-flyout-drawer-in-drawer-rewatch-and-mobile-visual-viewport-sheet.md)
 - [`US-0104`: Animate AnimatedAccordion collapse smoothly with flex-gap compensation and remove lingering CompactWatchRow divider](../../user_stories/accepted/us-0104-animate-accordion-collapse-eliminate-flex-gap-snap-and-remove-lingering-row-divider.md)
 - [`US-0105`: Fade out Account popover and transient bars smoothly using an accelerating exit curve](../../user_stories/accepted/us-0105-fade-and-accelerate-account-popover-and-transient-bar-exit-transitions.md)
+- [`US-0161`: Keep desktop Movies and Watchlist toolbars on one row with concise view-mode chips and 1040px shell](../../user_stories/accepted/us-0161-prevent-desktop-library-toolbar-wrapping-and-widen-app-shell.md)
 
 ## Implementing Backlog Tasks
 
@@ -83,3 +84,4 @@ component: web
 - [`TASK-0102`: Convert LogWatchModal to unified DrawerShell flyout, in-drawer rewatch push, and mobile visualViewport sheet](../../backlog/complete/0102-convert-log-watch-modal-to-flyout-drawer-in-drawer-rewatch-and-visual-viewport-mobile-sheet.md)
 - [`TASK-0104`: Add AnimatedAccordion fold keyframes, flex-gap compensation, and remove lingering compact editor divider](../../backlog/complete/0104-add-accordion-fold-keyframes-flex-gap-compensation-and-remove-compact-editor-divider.md)
 - [`TASK-0105`: Add opacity fade and ease-in exit curve to Account popover and transient bars](../../backlog/complete/0105-add-opacity-fade-and-ease-in-exit-curve-to-account-popover-and-transient-bars.md)
+- [`TASK-0161`: Shorten view-mode chips to Feed/List/Poster/Rank and widen desktop app-shell to 1040px](../../backlog/refined/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)

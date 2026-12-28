@@ -157,3 +157,4 @@
 | `US-0158` | Query optimal head-to-head duel pairs, record outcomes, and view scoped #1..#N leaderboards via API | Accepted | Sam | FEAT-LIBR-158 | `PRD-0016` |
 | `US-0159` | Launch standalone Duel Arena and #1..#N Ranked Leaderboard from Movies | Accepted | Quinn | FEAT-WEB-159 | `PRD-0016` |
 | `US-0160` | Streamline watch input and analytics by removing watch platform tracking | Accepted | Quinn | FEAT-LIBR-160 | `PRD-0014` |
+| `US-0161` | Keep desktop Movies and Watchlist toolbars on one row with concise view-mode chips and 1040px shell | Accepted | Quinn | FEAT-WEB-161 | `PRD-0011` |
