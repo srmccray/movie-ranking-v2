@@ -87,7 +87,16 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
 
     const pickBtn = screen.getByRole("button", { name: "Pick a Watch" });
     const viewModeGroup = screen.getByRole("group", { name: "Watchlist view mode" });
-    const sortSelect = screen.getByLabelText("Sort by");
+    const sortSelect = screen.getByLabelText("Sort by") as HTMLSelectElement;
+    expect(screen.getByRole("heading", { name: /^Recently Added \(2\)$/i })).toBeInTheDocument();
+    expect(Array.from(sortSelect.options).map((o) => o.text)).toEqual([
+      "Recently Added",
+      "Oldest Added",
+      "TMDB Score",
+      "Shortest Runtime",
+      "Title (A–Z)",
+      "Release Year",
+    ]);
     expect(viewModeGroup).toHaveClass("view-mode-toggle");
     expect(pickBtn.compareDocumentPosition(viewModeGroup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(viewModeGroup.compareDocumentPosition(sortSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -96,6 +105,7 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
     // Switch to Watched status chip
     await user.click(screen.getByRole("button", { name: "Watched (1)" }));
     await screen.findByText("Blade Runner 2049");
+    expect(screen.getByRole("heading", { name: /^Watched \(1\)$/i })).toBeInTheDocument();
     expect(screen.getByText(/Watched · 5 ★/)).toBeInTheDocument();
 
     // Open WatchlistFilterFlyout, select Genre + Recommender chip + Tag chip, and apply
@@ -118,6 +128,7 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
       ).toBe(true);
     });
 
+    expect(screen.getByRole("heading", { name: /Filtered Watchlist/i })).toBeInTheDocument();
     expect(screen.getByText("Genre: Science Fiction")).toBeInTheDocument();
     expect(screen.getByText("From: Alice")).toBeInTheDocument();
     expect(screen.getByText("#date-night")).toBeInTheDocument();
@@ -138,7 +149,19 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
       expect(screen.queryByText("Genre: Science Fiction")).not.toBeInTheDocument();
     });
 
-    // Change sort mode to Shortest Runtime -> updates heading & API query
+    // Change sort mode -> updates heading & API query concisely
+    await user.selectOptions(screen.getByLabelText("Sort by"), "oldest");
+    await waitFor(() => {
+      expect(requestedUrls.some((u) => u.includes("sort=oldest"))).toBe(true);
+    });
+    expect(screen.getByRole("heading", { name: /Oldest Added/i })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Sort by"), "tmdb_rating");
+    await waitFor(() => {
+      expect(requestedUrls.some((u) => u.includes("sort=tmdb_rating"))).toBe(true);
+    });
+    expect(screen.getByRole("heading", { name: /Top TMDB Score/i })).toBeInTheDocument();
+
     await user.selectOptions(screen.getByLabelText("Sort by"), "runtime");
     await waitFor(() => {
       expect(requestedUrls.some((u) => u.includes("sort=runtime"))).toBe(true);

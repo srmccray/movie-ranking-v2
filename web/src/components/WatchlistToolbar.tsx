@@ -6,15 +6,15 @@ import { LoadingSpinner } from "./LoadingSpinner";
 export type WatchlistViewMode = "feed" | "list" | "wall";
 
 const STATUS_HEADINGS: Record<WatchlistStatus, string> = {
-  unwatched: "Unwatched Recommendations",
-  watched: "Watched Recommendations",
-  all: "All Recommendations",
+  unwatched: "Recently Added",
+  watched: "Watched",
+  all: "All Watchlist",
 };
 
 const UNWATCHED_SORT_HEADINGS: Record<WatchlistSort, string> = {
-  recent: "Unwatched Recommendations",
-  oldest: "Oldest Recommendations",
-  tmdb_rating: "Highest TMDB Score",
+  recent: "Recently Added",
+  oldest: "Oldest Added",
+  tmdb_rating: "Top TMDB Score",
   runtime: "Shortest Runtime",
   title: "Watchlist (A–Z)",
   year: "By Release Year",
@@ -125,7 +125,7 @@ export function WatchlistToolbar({
   onPickWatch?: () => Promise<void>;
 }) {
   const heading = hasNonStatusFilters
-    ? "Filtered Recommendations"
+    ? "Filtered Watchlist"
     : status === "unwatched"
       ? UNWATCHED_SORT_HEADINGS[sort]
       : STATUS_HEADINGS[status];
@@ -184,9 +184,9 @@ export function WatchlistToolbar({
             value={sort}
             onChange={(e) => onSortChange(e.target.value as WatchlistSort)}
           >
-            <option value="recent">Recently Recommended</option>
-            <option value="oldest">Oldest Recommendations</option>
-            <option value="tmdb_rating">Highest TMDB Score</option>
+            <option value="recent">Recently Added</option>
+            <option value="oldest">Oldest Added</option>
+            <option value="tmdb_rating">TMDB Score</option>
             <option value="runtime">Shortest Runtime</option>
             <option value="title">Title (A–Z)</option>
             <option value="year">Release Year</option>
