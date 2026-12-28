@@ -497,16 +497,22 @@ export interface components {
          * @description Payload for PATCH /api/v1/library/watches/bulk.
          */
         BulkEditWatchesRequestDTO: {
+            /** Add Standout Aspects */
+            add_standout_aspects?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe")[] | null;
             /** Add Tags */
             add_tags?: string[] | null;
             /** Add Watched With */
             add_watched_with?: string[] | null;
+            /** Has Exact Date */
+            has_exact_date?: boolean | null;
             /** Is Favorite */
             is_favorite?: boolean | null;
             /** Watch Format */
             watch_format?: ("theater" | "home" | "airplane") | null;
             /** Watch Ids */
             watch_ids: string[];
+            /** Watch Platform */
+            watch_platform?: string | null;
             /** Would Not Rewatch */
             would_not_rewatch?: boolean | null;
         };
@@ -804,6 +810,8 @@ export interface components {
          * @description Request body for PATCH /api/v1/library/watches/{watch_id}.
          */
         EditWatchRequestDTO: {
+            /** Has Exact Date */
+            has_exact_date?: boolean | null;
             /** Is Favorite */
             is_favorite?: boolean | null;
             /** Notes */
@@ -812,6 +820,8 @@ export interface components {
             rating?: number | null;
             /** Recommended By */
             recommended_by?: string[] | null;
+            /** Standout Aspects */
+            standout_aspects?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe")[] | null;
             /** Tags */
             tags?: string[] | null;
             /**
@@ -819,6 +829,11 @@ export interface components {
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
+            /**
+             * Watch Platform
+             * @description Optional streaming service or theatrical format (max 48 chars).
+             */
+            watch_platform?: string | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -1035,6 +1050,8 @@ export interface components {
             recommended_by?: components["schemas"]["VocabularyItemDTO"][];
             /** Tags */
             tags: components["schemas"]["VocabularyItemDTO"][];
+            /** Watch Platforms */
+            watch_platforms?: components["schemas"]["VocabularyItemDTO"][];
             /** Watched With */
             watched_with: components["schemas"]["VocabularyItemDTO"][];
             /** Watchlist Tags */
@@ -1045,6 +1062,11 @@ export interface components {
          * @description Request body for POST /api/v1/library/watches.
          */
         LogWatchRequestDTO: {
+            /**
+             * Has Exact Date
+             * @default true
+             */
+            has_exact_date: boolean;
             /** Is Favorite */
             is_favorite?: boolean | null;
             /** Notes */
@@ -1053,6 +1075,8 @@ export interface components {
             rating: number;
             /** Recommended By */
             recommended_by?: string[] | null;
+            /** Standout Aspects */
+            standout_aspects?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe")[] | null;
             /** Tags */
             tags?: string[] | null;
             /** Tmdb Id */
@@ -1062,6 +1086,11 @@ export interface components {
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
+            /**
+             * Watch Platform
+             * @description Optional streaming service or theatrical format (max 48 chars).
+             */
+            watch_platform?: string | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -1514,6 +1543,11 @@ export interface components {
          * @description Serialized watch/rewatch event.
          */
         WatchEventDTO: {
+            /**
+             * Has Exact Date
+             * @default true
+             */
+            has_exact_date: boolean;
             /** Id */
             id: string;
             /** Notes */
@@ -1525,11 +1559,15 @@ export interface components {
              * @enum {string}
              */
             source: "manual" | "v1_migration";
+            /** Standout Aspects */
+            standout_aspects?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe")[];
             /**
              * Watch Format
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
+            /** Watch Platform */
+            watch_platform?: string | null;
             /**
              * Watched At
              * Format: date-time
@@ -1569,6 +1607,11 @@ export interface components {
             /** Genre Names */
             genre_names: string[];
             /**
+             * Has Exact Date
+             * @default true
+             */
+            has_exact_date: boolean;
+            /**
              * Is Favorite
              * @default false
              */
@@ -1590,6 +1633,8 @@ export interface components {
              * @enum {string}
              */
             source: "manual" | "v1_migration";
+            /** Standout Aspects */
+            standout_aspects?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe")[];
             /** Tags */
             tags?: string[];
             /** Title */
@@ -1607,6 +1652,8 @@ export interface components {
             watch_id: string;
             /** Watch Number */
             watch_number: number;
+            /** Watch Platform */
+            watch_platform?: string | null;
             /**
              * Watched At
              * Format: date-time
@@ -2206,6 +2253,9 @@ export interface operations {
                 tag?: string | null;
                 watched_with?: string | null;
                 watch_format?: ("theater" | "home" | "airplane") | null;
+                watch_platform?: string | null;
+                standout_aspect?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe") | null;
+                has_exact_date?: boolean | null;
                 exclude_would_not_rewatch?: boolean;
             };
             header?: never;

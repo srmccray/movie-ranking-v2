@@ -11,7 +11,15 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
 from core.time import normalize_utc
-from library.domain import WatchFormat, WatchSource, normalize_rating, normalize_watch_format
+from library.domain import (
+    StandoutAspect,
+    WatchFormat,
+    WatchSource,
+    normalize_rating,
+    normalize_standout_aspects,
+    normalize_watch_format,
+    normalize_watch_platform,
+)
 from library.models import LibraryEntryModel, WatchEventModel
 from library.watchlist_models import WatchlistEntryModel
 
@@ -22,7 +30,25 @@ def _validate_watch_format(value: object) -> WatchFormat | None:
     raise ValueError("watch_format must be a string or null.")
 
 
+def _validate_watch_platform(value: object) -> str | None:
+    if value is None or isinstance(value, str):
+        return normalize_watch_platform(value)
+    raise ValueError("watch_platform must be a string or null.")
+
+
+def _validate_standout_aspects(value: object) -> list[StandoutAspect] | None:
+    if value is None:
+        return None
+    if isinstance(value, list) and all(isinstance(v, str) for v in value):
+        return list(normalize_standout_aspects(value))
+    raise ValueError("standout_aspects must be a list of valid standout aspect slugs or null.")
+
+
 NormalizedWatchFormat = Annotated[WatchFormat | None, BeforeValidator(_validate_watch_format)]
+NormalizedWatchPlatform = Annotated[str | None, BeforeValidator(_validate_watch_platform)]
+ValidatedStandoutAspects = Annotated[
+    list[StandoutAspect] | None, BeforeValidator(_validate_standout_aspects)
+]
 HalfStarRating = Annotated[float, AfterValidator(normalize_rating)]
 
 
@@ -37,6 +63,11 @@ class LogWatchRequestDTO(BaseModel):
     watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watch_platform: NormalizedWatchPlatform = Field(
+        default=None, description="Optional streaming service or theatrical format (max 48 chars)."
+    )
+    standout_aspects: ValidatedStandoutAspects = None
+    has_exact_date: bool = True
     watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
@@ -53,6 +84,11 @@ class EditWatchRequestDTO(BaseModel):
     watch_format: NormalizedWatchFormat = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watch_platform: NormalizedWatchPlatform = Field(
+        default=None, description="Optional streaming service or theatrical format (max 48 chars)."
+    )
+    standout_aspects: ValidatedStandoutAspects = None
+    has_exact_date: bool | None = None
     watched_with: list[str] | None = None
     is_favorite: bool | None = None
     tags: list[str] | None = None
@@ -71,6 +107,9 @@ class WatchEventDTO(BaseModel):
     watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watch_platform: str | None = None
+    standout_aspects: list[StandoutAspect] = Field(default_factory=list)
+    has_exact_date: bool = True
     watched_with: list[str] = Field(default_factory=list)
 
 
@@ -117,6 +156,7 @@ class LibraryVocabularyDTO(BaseModel):
     watched_with: list[VocabularyItemDTO]
     watchlist_tags: list[VocabularyItemDTO] = Field(default_factory=list)
     recommended_by: list[VocabularyItemDTO] = Field(default_factory=list)
+    watch_platforms: list[VocabularyItemDTO] = Field(default_factory=list)
 
 
 class WatchTileDTO(BaseModel):
@@ -142,6 +182,9 @@ class WatchTileDTO(BaseModel):
     watch_format: WatchFormat | None = Field(
         default=None, description="Optional watch format: theater, home, or airplane."
     )
+    watch_platform: str | None = None
+    standout_aspects: list[StandoutAspect] = Field(default_factory=list)
+    has_exact_date: bool = True
     watched_with: list[str] = Field(default_factory=list)
     is_favorite: bool = False
     tags: list[str] = Field(default_factory=list)
@@ -207,6 +250,9 @@ def _serialize_watches(watches: Sequence[WatchEventModel]) -> list[WatchEventDTO
             notes=w.notes,
             would_not_rewatch=bool(w.would_not_rewatch),
             watch_format=cast(WatchFormat | None, w.watch_format),
+            watch_platform=w.watch_platform,
+            standout_aspects=cast(list[StandoutAspect], list(w.standout_aspects or [])),
+            has_exact_date=bool(w.has_exact_date),
             watched_with=list(w.watched_with or []),
         )
         for w in ordered_watches
@@ -241,6 +287,9 @@ def serialize_watch_tile(
         notes=watch.notes,
         would_not_rewatch=bool(watch.would_not_rewatch),
         watch_format=cast(WatchFormat | None, watch.watch_format),
+        watch_platform=watch.watch_platform,
+        standout_aspects=cast(list[StandoutAspect], list(watch.standout_aspects or [])),
+        has_exact_date=bool(watch.has_exact_date),
         watched_with=list(watch.watched_with or []),
         is_favorite=bool(entry.is_favorite),
         tags=list(entry.tags or []),

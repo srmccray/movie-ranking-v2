@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -12,15 +11,33 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
-from catalog.ports import LibrarySearchOverlay
 from core.owner import OwnerId
 from library.domain import (
-    aggregate_vocabulary,
+    StandoutAspect,
     normalize_entry_tags,
+    normalize_standout_aspects,
+    normalize_watch_platform,
     normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
-from library.watchlist_models import WatchlistEntryModel
+from library.vocabulary_queries import (
+    lookup_library_overlays_by_tmdb,
+    query_owner_vocabulary,
+    query_recommended_by_map,
+)
+
+__all__ = [
+    "WatchFilterParams",
+    "WatchSortMode",
+    "get_entry_by_id",
+    "get_entry_by_movie_id",
+    "get_entry_with_movie_by_movie_id",
+    "lookup_library_overlays_by_tmdb",
+    "pick_random_rewatch_candidate",
+    "query_owner_vocabulary",
+    "query_recommended_by_map",
+    "query_watch_events",
+]
 
 WatchSortMode = Literal["recent", "oldest", "rating", "title", "year"]
 _RNG = random.SystemRandom()
@@ -39,66 +56,10 @@ class WatchFilterParams:
     tag: str | None = None
     watched_with: str | None = None
     watch_format: str | None = None
+    watch_platform: str | None = None
+    standout_aspect: StandoutAspect | None = None
+    has_exact_date: bool | None = None
     exclude_would_not_rewatch: bool = False
-
-
-async def lookup_library_overlays_by_tmdb(
-    session: AsyncSession,
-    owner_id: OwnerId,
-    tmdb_ids: Sequence[int],
-) -> dict[int, LibrarySearchOverlay]:
-    """Return owner library and watchlist summary overlays keyed by TMDB ID."""
-    if not tmdb_ids:
-        return {}
-    id_list = list(tmdb_ids)
-    lib_stmt = (
-        select(
-            MovieModel.tmdb_id,
-            LibraryEntryModel.id,
-            LibraryEntryModel.current_rating,
-            LibraryEntryModel.watch_count,
-        )
-        .join(LibraryEntryModel, LibraryEntryModel.movie_id == MovieModel.id)
-        .where(
-            LibraryEntryModel.owner_id == owner_id.value,
-            MovieModel.tmdb_id.in_(id_list),
-        )
-    )
-    wl_stmt = (
-        select(MovieModel.tmdb_id, WatchlistEntryModel.id)
-        .join(WatchlistEntryModel, WatchlistEntryModel.movie_id == MovieModel.id)
-        .where(
-            WatchlistEntryModel.owner_id == owner_id.value,
-            MovieModel.tmdb_id.in_(id_list),
-        )
-    )
-    lib_rows = (await session.execute(lib_stmt)).all()
-    wl_rows = (await session.execute(wl_stmt)).all()
-
-    overlays: dict[int, LibrarySearchOverlay] = {}
-    for tmdb_id, entry_id, rating, watch_count in lib_rows:
-        overlays[int(tmdb_id)] = LibrarySearchOverlay(
-            entry_id=str(entry_id),
-            current_rating=float(rating),
-            watch_count=int(watch_count),
-        )
-    for tmdb_id, watchlist_id in wl_rows:
-        tid = int(tmdb_id)
-        prev = overlays.get(tid)
-        if prev is not None:
-            overlays[tid] = LibrarySearchOverlay(
-                entry_id=prev.entry_id,
-                current_rating=prev.current_rating,
-                watch_count=prev.watch_count,
-                watchlist_id=str(watchlist_id),
-                on_watchlist=True,
-            )
-        else:
-            overlays[tid] = LibrarySearchOverlay(
-                watchlist_id=str(watchlist_id),
-                on_watchlist=True,
-            )
-    return overlays
 
 
 async def get_entry_by_id(
@@ -159,7 +120,7 @@ async def _resolve_json_filtered_watch_ids(
     owner_id: OwnerId,
     active: WatchFilterParams,
 ) -> set[str] | None:
-    """Run at most one lightweight owner scan when q, genre_id, tag, or watched_with is active."""
+    """Run one lightweight owner scan for text, genre, tag, companion, platform, or aspect."""
     q_norm = (active.q or "").strip().lower()
     tag_slug = normalize_entry_tags([active.tag])[0] if active.tag and active.tag.strip() else None
     companion_norm = (
@@ -167,13 +128,27 @@ async def _resolve_json_filtered_watch_ids(
         if active.watched_with and active.watched_with.strip()
         else None
     )
-    if not q_norm and active.genre_id is None and tag_slug is None and companion_norm is None:
+    platform_raw = normalize_watch_platform(active.watch_platform)
+    platform_norm = platform_raw.lower() if platform_raw is not None else None
+    aspect_norm = (
+        normalize_standout_aspects([active.standout_aspect])[0] if active.standout_aspect else None
+    )
+    if (
+        not q_norm
+        and active.genre_id is None
+        and tag_slug is None
+        and companion_norm is None
+        and platform_norm is None
+        and aspect_norm is None
+    ):
         return None
 
     stmt = (
         select(
             WatchEventModel.id,
             WatchEventModel.watched_with,
+            WatchEventModel.watch_platform,
+            WatchEventModel.standout_aspects,
             LibraryEntryModel.tags,
             MovieModel.title,
             MovieModel.director,
@@ -186,7 +161,7 @@ async def _resolve_json_filtered_watch_ids(
     )
     rows = (await session.execute(stmt)).all()
     matched: set[str] = set()
-    for wid, ww, etags, title, director, top_cast, genre_ids in rows:
+    for wid, ww, wplat, aspects, etags, title, director, top_cast, genre_ids in rows:
         genres = [int(g) for g in (genre_ids or [])]
         if active.genre_id is not None and active.genre_id not in genres:
             continue
@@ -199,6 +174,10 @@ async def _resolve_json_filtered_watch_ids(
         if companion_norm is not None and not any(
             str(c).lower() == companion_norm for c in (ww or [])
         ):
+            continue
+        if platform_norm is not None and (wplat or "").strip().lower() != platform_norm:
+            continue
+        if aspect_norm is not None and aspect_norm not in [str(a) for a in (aspects or [])]:
             continue
         matched.add(str(wid))
     return matched
@@ -234,6 +213,8 @@ async def query_watch_events(
         predicates.append(LibraryEntryModel.is_favorite.is_(True))
     if active.watch_format is not None:
         predicates.append(WatchEventModel.watch_format == active.watch_format)
+    if active.has_exact_date is not None:
+        predicates.append(WatchEventModel.has_exact_date.is_(active.has_exact_date))
     if active.exclude_would_not_rewatch:
         predicates.append(WatchEventModel.would_not_rewatch.is_(False))
 
@@ -324,61 +305,3 @@ async def pick_random_rewatch_candidate(
         return None
     chosen_id = _RNG.choice(eligible_ids)
     return await get_entry_by_id(session, owner_id, chosen_id)
-
-
-async def query_owner_vocabulary(
-    session: AsyncSession,
-    *,
-    owner_id: OwnerId,
-) -> tuple[
-    tuple[tuple[str, int], ...],
-    tuple[tuple[str, int], ...],
-    tuple[tuple[str, int], ...],
-    tuple[tuple[str, int], ...],
-]:
-    """Return pooled (tags, people) and watchlist-scoped (tags, recommenders)."""
-    tag_rows = (
-        await session.scalars(
-            select(LibraryEntryModel.tags).where(LibraryEntryModel.owner_id == owner_id.value)
-        )
-    ).all()
-    companion_rows = (
-        await session.scalars(
-            select(WatchEventModel.watched_with).where(WatchEventModel.owner_id == owner_id.value)
-        )
-    ).all()
-    wl_rows = (
-        await session.execute(
-            select(WatchlistEntryModel.tags, WatchlistEntryModel.recommended_by).where(
-                WatchlistEntryModel.owner_id == owner_id.value
-            )
-        )
-    ).all()
-    lib_tags = [list(r or ()) for r in tag_rows]
-    lib_comps = [list(r or ()) for r in companion_rows]
-    wl_tags = [list(r[0] or ()) for r in wl_rows]
-    wl_recs = [list(r[1] or ()) for r in wl_rows]
-    pooled_tags, pooled_people = aggregate_vocabulary([*lib_tags, *wl_tags], [*lib_comps, *wl_recs])
-    scoped_wl_tags, scoped_wl_recs = aggregate_vocabulary(wl_tags, wl_recs)
-    return pooled_tags, pooled_people, scoped_wl_tags, scoped_wl_recs
-
-
-async def query_recommended_by_map(
-    session: AsyncSession,
-    *,
-    owner_id: OwnerId,
-    movie_ids: Sequence[str],
-) -> dict[str, list[str]]:
-    """Batch-fetch recommended_by lists keyed by movie_id for an owner."""
-    unique_ids = list(dict.fromkeys(mid for mid in movie_ids if mid))
-    if not unique_ids:
-        return {}
-    rows = (
-        await session.execute(
-            select(WatchlistEntryModel.movie_id, WatchlistEntryModel.recommended_by).where(
-                WatchlistEntryModel.owner_id == owner_id.value,
-                WatchlistEntryModel.movie_id.in_(unique_ids),
-            )
-        )
-    ).all()
-    return {str(mid): list(recs or ()) for mid, recs in rows}

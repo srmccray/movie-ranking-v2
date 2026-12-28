@@ -5,7 +5,11 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from library.domain import WatchFormat
-from library.schemas import LibraryEntryDTO
+from library.schemas import (
+    LibraryEntryDTO,
+    NormalizedWatchPlatform,
+    ValidatedStandoutAspects,
+)
 
 
 class BulkEditWatchesRequestDTO(BaseModel):
@@ -13,6 +17,9 @@ class BulkEditWatchesRequestDTO(BaseModel):
 
     watch_ids: list[str] = Field(min_length=1, max_length=100)
     watch_format: WatchFormat | None = None
+    watch_platform: NormalizedWatchPlatform = None
+    add_standout_aspects: ValidatedStandoutAspects = None
+    has_exact_date: bool | None = None
     add_tags: list[str] | None = None
     add_watched_with: list[str] | None = None
     is_favorite: bool | None = None

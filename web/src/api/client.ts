@@ -45,8 +45,9 @@ export type WatchFilters = {
 };
 
 type RawLogWatchRequest = components["schemas"]["LogWatchRequestDTO"];
-export type LogWatchPayload = Omit<RawLogWatchRequest, "would_not_rewatch"> & {
+export type LogWatchPayload = Omit<RawLogWatchRequest, "would_not_rewatch" | "has_exact_date"> & {
   would_not_rewatch?: RawLogWatchRequest["would_not_rewatch"];
+  has_exact_date?: RawLogWatchRequest["has_exact_date"];
 };
 export type EditWatchPayload = components["schemas"]["EditWatchRequestDTO"];
 
@@ -189,6 +190,11 @@ export const api = {
     if (filters?.tag?.trim()) params.set("tag", filters.tag.trim());
     if (filters?.watched_with?.trim()) params.set("watched_with", filters.watched_with.trim());
     if (filters?.watch_format) params.set("watch_format", filters.watch_format);
+    if (filters?.watch_platform?.trim()) params.set("watch_platform", filters.watch_platform.trim());
+    if (filters?.standout_aspect) params.set("standout_aspect", filters.standout_aspect);
+    if (filters?.has_exact_date !== undefined) {
+      params.set("has_exact_date", String(filters.has_exact_date));
+    }
     if (filters?.exclude_would_not_rewatch) params.set("exclude_would_not_rewatch", "true");
     return apiFetch<WatchFeedPage>(`/api/v1/library/watches?${params.toString()}`, { signal });
   },
