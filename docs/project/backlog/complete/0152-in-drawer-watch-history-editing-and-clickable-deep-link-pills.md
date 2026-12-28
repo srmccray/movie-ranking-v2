@@ -1,7 +1,9 @@
 ---
 id: '0152'
 title: "In-drawer per-watch editing and clickable Director, Cast, Genre, Tag, Companion, and Recommender pills"
-status: Refined
+status: Complete
+prs:
+  - "#254"
 created: 2026-12-27
 persona: Quinn
 target_bc: web

@@ -1,7 +1,9 @@
 ---
 id: '0153'
 title: "Exclude undated backfills from rhythm/Wrapped and add Platforms & Standout Craft Analytics cards and drilldowns"
-status: Refined
+status: Complete
+prs:
+  - "#255"
 created: 2026-12-27
 persona: Sam
 target_bc: analytics

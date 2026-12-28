@@ -136,7 +136,7 @@
 - Upgrade `Rating` / `WatchEvent` / Alembic `0009` and library API to `0.5–5.0` half-star increments (`TASK-0146`), interactive `<StarRating>` + `4.5 ★` formatting parity (`TASK-0147`), and 10-bucket Bell Curve & Wrapped adaptation (`TASK-0148`).
 - Surface `Format`, `Favorite`, and quick companion chips above the fold in `LogWatchModal`, add direct `Recommended by` attribution on watch log/edit, and offer 1-tap `Watched with [Recommender]` on Watchlist logs (`TASK-0149`).
 
-## Milestone 26 (In Progress): Rich Per-Watch Context, Craft Chips & Historical Backfill (`PRD-0014`, `US-0150`–`US-0153`, `TASK-0150`–`TASK-0153`)
+## Milestone 26 (Complete — PRs #252–#255): Rich Per-Watch Context, Craft Chips & Historical Backfill (`PRD-0014`, `US-0150`–`US-0153`, `TASK-0150`–`TASK-0153`)
 - Persist `watch_platform`, 8 curated `standout_aspects`, and `has_exact_date` (`Seen previously`) via Alembic `0010` and filter API (`TASK-0150`).
 - Surface contextual platform chips, 8-chip craft palette, and undated toggle across `LogWatchModal`, cards, compact rows, bulk edits, and filters (`TASK-0151`), plus in-drawer watch editing and clickable credit/person pills (`TASK-0152`).
 - Exclude undated backfills from streaks/heatmap/yearly Wrapped and add Platforms & Standout Craft Analytics (`TASK-0153`).
