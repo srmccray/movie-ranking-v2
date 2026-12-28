@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api, triggerBlobDownload } from "../api/client";
 import { NAV_TABS, type NavTabKey } from "../constants";
 import {
   BACKDROP_OPTIONS,
@@ -39,6 +40,8 @@ export function TopNavBar({
   onSignOut,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<"json" | "csv" | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const menuWrapRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const {
@@ -193,6 +196,54 @@ export function TopNavBar({
                 </div>
               </div>
             )}
+            <div className="account-theme-section">
+              <span className="account-theme-label">Personal Data Vault</span>
+              <div className="header-actions">
+                <button
+                  type="button"
+                  className="btn btn-chip"
+                  disabled={exportingFormat !== null}
+                  onClick={async () => {
+                    setExportingFormat("json");
+                    setExportError(null);
+                    try {
+                      const { filename, blob } = await api.exportVault("json");
+                      triggerBlobDownload(filename, blob);
+                    } catch (err) {
+                      setExportError(err instanceof Error ? err.message : "Export failed");
+                    } finally {
+                      setExportingFormat(null);
+                    }
+                  }}
+                >
+                  {exportingFormat === "json" ? "Exporting…" : "Export JSON"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-chip"
+                  disabled={exportingFormat !== null}
+                  onClick={async () => {
+                    setExportingFormat("csv");
+                    setExportError(null);
+                    try {
+                      const { filename, blob } = await api.exportVault("csv");
+                      triggerBlobDownload(filename, blob);
+                    } catch (err) {
+                      setExportError(err instanceof Error ? err.message : "Export failed");
+                    } finally {
+                      setExportingFormat(null);
+                    }
+                  }}
+                >
+                  {exportingFormat === "csv" ? "Exporting…" : "Export CSV"}
+                </button>
+              </div>
+              {exportError && (
+                <div className="error-banner" role="alert">
+                  {exportError}
+                </div>
+              )}
+            </div>
             <button
               type="button"
               className="btn btn-danger account-signout-btn"
