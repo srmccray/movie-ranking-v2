@@ -69,5 +69,5 @@ component: library
 - [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/complete/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
 - [`TASK-0093`: Float MovieAutocomplete and TokenPillInput menus with outside-click dismissal and keyboard selection](../../backlog/complete/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
 - [`TASK-0095`: Add one-tap Log Rewatch and interactive Favorite toggle to MovieDetailDrawer and RewatchPickBanner](../../backlog/complete/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
-- [`TASK-0146`: Half-star rating (0.5–5.0) domain, Alembic migration, and library API](../../backlog/refined/0146-half-star-rating-domain-schema-and-api.md)
-- [`TASK-0147`: Interactive half-star StarRating control and 0.5–5.0 display formatting parity](../../backlog/refined/0147-interactive-half-star-rating-control-and-display-parity.md)
+- [`TASK-0146`: Half-star rating (0.5–5.0) domain, Alembic migration, and library API](../../backlog/complete/0146-half-star-rating-domain-schema-and-api.md)
+- [`TASK-0147`: Interactive half-star StarRating control and 0.5–5.0 display formatting parity](../../backlog/complete/0147-interactive-half-star-rating-control-and-display-parity.md)

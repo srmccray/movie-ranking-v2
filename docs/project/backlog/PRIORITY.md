@@ -2,10 +2,6 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0146 (Refined)**: [`0146-half-star-rating-domain-schema-and-api`](refined/0146-half-star-rating-domain-schema-and-api.md)
-- **TASK-0147 (Refined)**: [`0147-interactive-half-star-rating-control-and-display-parity`](refined/0147-interactive-half-star-rating-control-and-display-parity.md)
-- **TASK-0148 (Refined)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](refined/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
-- **TASK-0149 (Refined)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](refined/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
 - **TASK-0150 (Proposed)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](proposed/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
 - **TASK-0151 (Proposed)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](proposed/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
 - **TASK-0152 (Proposed)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](proposed/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)
@@ -16,6 +12,10 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0157 (Proposed)**: [`0157-tier-seeded-head-to-head-ranking-domain-engine`](proposed/0157-tier-seeded-head-to-head-ranking-domain-engine.md)
 - **TASK-0158 (Proposed)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](proposed/0158-head-to-head-duel-and-scoped-leaderboard-api.md)
 - **TASK-0159 (Proposed)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](proposed/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
+- **TASK-0149 (Complete)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](complete/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
+- **TASK-0148 (Complete)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](complete/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
+- **TASK-0147 (Complete)**: [`0147-interactive-half-star-rating-control-and-display-parity`](complete/0147-interactive-half-star-rating-control-and-display-parity.md)
+- **TASK-0146 (Complete)**: [`0146-half-star-rating-domain-schema-and-api`](complete/0146-half-star-rating-domain-schema-and-api.md)
 - **TASK-0145 (Complete)**: [`0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping`](complete/0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
 - **TASK-0142 (Complete)**: [`0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls`](complete/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
 - **TASK-0143 (Complete)**: [`0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping`](complete/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)

@@ -1,7 +1,8 @@
 ---
 id: '0146'
 title: "Half-star rating (0.5–5.0) domain, Alembic migration, and library API"
-status: Refined
+status: Complete
+prs: ["#246"]
 created: 2026-12-27
 persona: Sam
 target_bc: library
