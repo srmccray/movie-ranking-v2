@@ -52,6 +52,8 @@ component: library
 - [`US-0075`: Decouple catalog-library boundary, retire legacy entry routes, unify write repository, and optimize feed and import queries](../../user_stories/accepted/us-0075-decouple-catalog-library-boundary-retire-legacy-entry-routes-and-optimize-library-queries.md)
 - [`US-0093`: Float MovieAutocomplete and TokenPillInput dropdowns above layout flow with outside-click dismissal, keyboard selection, and non-destructive quick chips](../../user_stories/accepted/us-0093-floating-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
 - [`US-0095`: Log a rewatch or toggle Favorite directly from MovieDetailDrawer and RewatchPickBanner without re-searching TMDB](../../user_stories/accepted/us-0095-one-tap-log-rewatch-and-favorite-toggle-in-movie-detail-drawer-and-rewatch-banner.md)
+- [`US-0146`: Support 0.5 to 5.0 half-star ratings across domain, persistence, and library API](../../user_stories/accepted/us-0146-half-star-rating-domain-schema-and-api.md)
+- [`US-0147`: Rate and display movies in 0.5-star increments across LogWatchModal, cards, compact rows, and drawer](../../user_stories/accepted/us-0147-interactive-half-star-rating-control-and-display-parity.md)
 
 ## Implementing Backlog Tasks
 
@@ -67,3 +69,5 @@ component: library
 - [`TASK-0075`: Decouple catalog->library reverse import, retire legacy entry routes, unify Library write repository, and optimize feed/import queries](../../backlog/complete/0075-decouple-catalog-library-retire-legacy-entry-routes-and-optimize-feed-import-queries.md)
 - [`TASK-0093`: Float MovieAutocomplete and TokenPillInput menus with outside-click dismissal and keyboard selection](../../backlog/complete/0093-float-autocomplete-and-token-combobox-menus-with-outside-click-dismissal-and-keyboard-selection.md)
 - [`TASK-0095`: Add one-tap Log Rewatch and interactive Favorite toggle to MovieDetailDrawer and RewatchPickBanner](../../backlog/complete/0095-add-one-tap-log-rewatch-and-favorite-toggle-to-movie-detail-drawer-and-rewatch-banner.md)
+- [`TASK-0146`: Half-star rating (0.5–5.0) domain, Alembic migration, and library API](../../backlog/proposed/0146-half-star-rating-domain-schema-and-api.md)
+- [`TASK-0147`: Interactive half-star StarRating control and 0.5–5.0 display formatting parity](../../backlog/proposed/0147-interactive-half-star-rating-control-and-display-parity.md)

@@ -14,3 +14,6 @@
 | [`PRD-0011`](accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md) | Responsive Cinema UI and Mobile UX Revamp | Accepted | Quinn | `web` |
 | [`PRD-0012`](accepted/prd-0012-year-in-review-wrapped.md) | Year in Review (Wrapped) | Accepted | Sam | `analytics` |
 | [`PRD-0013`](accepted/prd-0013-watchlist-and-recommendations.md) | Watchlist and Recommendations | Accepted | Sam | `library` |
+| [`PRD-0014`](accepted/prd-0014-rich-post-watch-context-and-historical-backfill.md) | Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill | Accepted | Sam | `library` |
+| [`PRD-0015`](accepted/prd-0015-personal-data-vault-and-vocabulary-hygiene.md) | Personal Data Vault Export and Vocabulary Hygiene | Accepted | Sam | `library` |
+| [`PRD-0016`](accepted/prd-0016-standalone-head-to-head-movie-ranker.md) | Standalone Head-to-Head Movie Ranker and Personal Leaderboard | Accepted | Sam | `library` |

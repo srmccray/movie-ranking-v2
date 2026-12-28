@@ -54,6 +54,7 @@ component: analytics
 - [`US-0129`: Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating](../../user_stories/accepted/us-0129-add-hero-kpi-flyouts-for-watches-watch-time-and-avg-rating.md)
 - [`US-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../user_stories/accepted/us-0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
 - [`US-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../user_stories/accepted/us-0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
+- [`US-0148`: Render 10-bucket half-star Rating Bell Curve, drilldowns, and Wrapped dud/hot-take metrics](../../user_stories/accepted/us-0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
 
 ## Implementing Backlog Tasks
 
@@ -82,3 +83,4 @@ component: analytics
 - [`TASK-0130`: Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites](../../backlog/complete/0130-add-hero-kpi-flyouts-for-rewatches-best-streak-and-favorites.md)
 - [`TASK-0131`: Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns](../../backlog/complete/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - [`TASK-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links](../../backlog/complete/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
+- [`TASK-0148`: Upgrade Analytics 10-bucket half-star Bell Curve, Calibration, drilldowns, and Wrapped](../../backlog/proposed/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)

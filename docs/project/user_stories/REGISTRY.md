@@ -142,3 +142,17 @@
 | `US-0143` | Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers | Accepted | Quinn | FEAT-WEB-143 | `PRD-0013` |
 | `US-0144` | Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies | Accepted | Sam | FEAT-WEB-144 | `PRD-0013` |
 | `US-0145` | Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping | Accepted | Quinn | FEAT-WEB-145 | `PRD-0013` |
+| `US-0146` | Support 0.5 to 5.0 half-star ratings across domain, persistence, and library API | Accepted | Sam | FEAT-LIBR-146 | `PRD-0002` |
+| `US-0147` | Rate and display movies in 0.5-star increments across LogWatchModal, cards, compact rows, and drawer | Accepted | Quinn | FEAT-WEB-147 | `PRD-0002` |
+| `US-0148` | Render 10-bucket half-star Rating Bell Curve, drilldowns, and Wrapped dud/hot-take metrics | Accepted | Sam | FEAT-ANLY-148 | `PRD-0003` |
+| `US-0149` | Surface Watch Format, Favorite, quick companions above the fold in LogWatchModal and attribute Recommended by directly on watch log/edit | Accepted | Sam | FEAT-WEB-149 | `PRD-0010` |
+| `US-0150` | Persist watch platform, standout craft aspects, and undated backfill flag via API | Accepted | Sam | FEAT-LIBR-150 | `PRD-0014` |
+| `US-0151` | Capture platform chips, 8-chip standout palette, and undated backfill toggle across composer and feed UI | Accepted | Quinn | FEAT-WEB-151 | `PRD-0014` |
+| `US-0152` | Edit individual watches in MovieDetailDrawer and deep-link credit and person pills to filtered views | Accepted | Quinn | FEAT-WEB-152 | `PRD-0014` |
+| `US-0153` | Exclude undated backfills from streaks and cadence while adding Platforms and Standout Craft Analytics | Accepted | Sam | FEAT-ANLY-153 | `PRD-0014` |
+| `US-0154` | Export full watched library, watch events, and watchlist as JSON or CSV | Accepted | Sam | FEAT-LIBR-154 | `PRD-0015` |
+| `US-0155` | Rename, merge, and delete people and tags transactionally across Movies and Watchlist | Accepted | Sam | FEAT-LIBR-155 | `PRD-0015` |
+| `US-0156` | Filter watches by missing enrichment details and verify E2E and Diataxis documentation | Accepted | Robin | FEAT-WEB-156 | `PRD-0015` |
+| `US-0157` | Maintain tier-seeded head-to-head personal movie rank ordering in pure domain logic | Accepted | Sam | FEAT-LIBR-157 | `PRD-0016` |
+| `US-0158` | Query optimal head-to-head duel pairs, record outcomes, and view scoped #1..#N leaderboards via API | Accepted | Sam | FEAT-LIBR-158 | `PRD-0016` |
+| `US-0159` | Launch standalone Duel Arena and #1..#N Ranked Leaderboard from Movies | Accepted | Quinn | FEAT-WEB-159 | `PRD-0016` |
