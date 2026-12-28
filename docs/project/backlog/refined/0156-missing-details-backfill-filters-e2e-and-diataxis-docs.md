@@ -1,7 +1,7 @@
 ---
 id: '0156'
 title: "Missing-details backfill filters, Playwright E2E WCAG AA suite, and Diataxis documentation refresh"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Robin
 target_bc: web

@@ -1,7 +1,7 @@
 ---
 id: '0155'
 title: "Transactional people and tag vocabulary rename/merge/delete API and Account manager flyout"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: library
