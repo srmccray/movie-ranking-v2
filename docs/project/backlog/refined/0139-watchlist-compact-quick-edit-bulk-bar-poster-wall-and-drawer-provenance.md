@@ -1,7 +1,7 @@
 ---
 id: '0139'
 title: "Watchlist compact quick-edit list, bulk enrichment bar, poster wall, and MovieDetailDrawer provenance"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: web

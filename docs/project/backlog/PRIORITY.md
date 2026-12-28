@@ -2,13 +2,13 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0135 (Proposed)**: [`0135-watchlist-domain-persistence-catalog-overlay-and-crud`](proposed/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
-- **TASK-0136 (Proposed)**: [`0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance`](proposed/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
-- **TASK-0137 (Proposed)**: [`0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed`](proposed/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
-- **TASK-0138 (Proposed)**: [`0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner`](proposed/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
-- **TASK-0139 (Proposed)**: [`0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance`](proposed/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
-- **TASK-0140 (Proposed)**: [`0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links`](proposed/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
-- **TASK-0141 (Proposed)**: [`0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs`](proposed/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- **TASK-0135 (Refined)**: [`0135-watchlist-domain-persistence-catalog-overlay-and-crud`](refined/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
+- **TASK-0136 (Refined)**: [`0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance`](refined/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
+- **TASK-0137 (Refined)**: [`0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed`](refined/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
+- **TASK-0138 (Refined)**: [`0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner`](refined/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
+- **TASK-0139 (Refined)**: [`0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance`](refined/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
+- **TASK-0140 (Refined)**: [`0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links`](refined/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
+- **TASK-0141 (Refined)**: [`0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs`](refined/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
 - **TASK-0131 (Complete)**: [`0131-enforce-exact-100-percent-largest-remainder-apportionment`](complete/0131-enforce-exact-100-percent-largest-remainder-apportionment.md)
 - **TASK-0121 (Complete)**: [`0121-animate-wrapped-viewing-rhythm-bars-sequentially`](complete/0121-animate-wrapped-viewing-rhythm-bars-sequentially.md)
 - **TASK-0122 (Complete)**: [`0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade`](complete/0122-enlarge-wrapped-genre-aura-triptych-fanout-and-slow-rank-cascade.md)

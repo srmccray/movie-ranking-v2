@@ -1,7 +1,7 @@
 ---
 id: '0138'
 title: "Watchlist search, Unwatched/Watched/All status chips, filter flyout, and Pick a Watch banner"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: web
