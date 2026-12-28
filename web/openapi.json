@@ -400,6 +400,65 @@
         "title": "BulkEditWatchesResponseDTO",
         "type": "object"
       },
+      "BulkEditWatchlistRequestDTO": {
+        "description": "Request body for transactional bulk Watchlist updates or deletion.",
+        "properties": {
+          "add_recommended_by": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Add Recommended By",
+            "type": "array"
+          },
+          "add_tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Add Tags",
+            "type": "array"
+          },
+          "delete": {
+            "default": false,
+            "title": "Delete",
+            "type": "boolean"
+          },
+          "watchlist_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Watchlist Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "watchlist_ids"
+        ],
+        "title": "BulkEditWatchlistRequestDTO",
+        "type": "object"
+      },
+      "BulkEditWatchlistResponseDTO": {
+        "description": "Summary counts returned from transactional bulk Watchlist updates.",
+        "properties": {
+          "deleted_count": {
+            "title": "Deleted Count",
+            "type": "integer"
+          },
+          "updated_count": {
+            "title": "Updated Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated_count",
+          "deleted_count"
+        ],
+        "title": "BulkEditWatchlistResponseDTO",
+        "type": "object"
+      },
       "CalibrationHighlightDTO": {
         "properties": {
           "delta": {
@@ -5382,6 +5441,48 @@
           }
         },
         "summary": "Add To Watchlist",
+        "tags": [
+          "library",
+          "watchlist"
+        ]
+      }
+    },
+    "/api/v1/library/watchlist/bulk": {
+      "patch": {
+        "operationId": "bulk_edit_watchlist_api_v1_library_watchlist_bulk_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkEditWatchlistRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkEditWatchlistResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bulk Edit Watchlist",
         "tags": [
           "library",
           "watchlist"

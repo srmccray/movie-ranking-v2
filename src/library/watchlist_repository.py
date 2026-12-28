@@ -153,3 +153,47 @@ async def delete_watchlist_entry(
     await session.delete(model)
     await session.flush()
     return True
+
+
+async def bulk_modify_watchlist_entries(
+    session: AsyncSession,
+    *,
+    owner_id: OwnerId,
+    watchlist_ids: list[str],
+    add_recommended_by: list[str],
+    add_tags: list[str],
+    delete: bool,
+) -> tuple[int, int] | None:
+    """Atomically enrich or delete owner-scoped Watchlist entries."""
+    unique_ids = list(dict.fromkeys(watchlist_ids))
+    models = list(
+        (
+            await session.scalars(
+                select(WatchlistEntryModel).where(
+                    WatchlistEntryModel.id.in_(unique_ids),
+                    WatchlistEntryModel.owner_id == owner_id.value,
+                )
+            )
+        ).all()
+    )
+    if len(models) != len(unique_ids):
+        return None
+    if delete:
+        for model in models:
+            await session.delete(model)
+        await session.flush()
+        return 0, len(models)
+
+    now = datetime.now(UTC)
+    for model in models:
+        agg = _to_aggregate(model)
+        next_recommenders = (
+            [*agg.recommended_by, *add_recommended_by] if add_recommended_by else None
+        )
+        next_tags = [*agg.tags, *add_tags] if add_tags else None
+        updated = agg.edit(recommended_by=next_recommenders, tags=next_tags)
+        model.recommended_by = list(updated.recommended_by)
+        model.tags = list(updated.tags)
+        model.updated_at = now
+    await session.flush()
+    return len(models), 0

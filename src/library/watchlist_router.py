@@ -14,6 +14,7 @@ from catalog.ports import MovieMetadataPort
 from core.database import get_db_session
 from core.errors import ConflictProblem, NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
+from library.watchlist_bulk_router import build_watchlist_bulk_router
 from library.watchlist_domain import AlreadyWatchedMovieError
 from library.watchlist_queries import (
     WatchlistFilterParams,
@@ -50,6 +51,7 @@ def build_watchlist_router(
 ) -> APIRouter:
     """Create the owner-scoped Watchlist CRUD router."""
     router = APIRouter(prefix="/watchlist", tags=["watchlist"])
+    router.include_router(build_watchlist_bulk_router(current_owner_dep))
 
     @router.get("", response_model=WatchlistPageDTO)
     async def list_watchlist(

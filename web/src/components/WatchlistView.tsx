@@ -1,17 +1,26 @@
-import { useCallback, useEffect, useRef } from "react";
-import type { WatchlistFilters, WatchlistItem, WatchlistPage, WatchlistSort } from "../api/client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  BulkEditWatchlistPayload,
+  WatchlistFilters,
+  WatchlistItem,
+  WatchlistPage,
+  WatchlistSort,
+} from "../api/client";
 import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
+import { CompactWatchlistList } from "./CompactWatchlistList";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { LogWatchModal } from "./LogWatchModal";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { WatchlistCard } from "./WatchlistCard";
 import { WatchlistFilterBar } from "./WatchlistFilterBar";
+import { WatchlistPosterWallGrid } from "./WatchlistPosterWallGrid";
 import {
   WatchlistEmptyState,
   WatchlistPickBanner,
   WatchlistToolbar,
+  type WatchlistViewMode,
 } from "./WatchlistToolbar";
 
 type Props = {
@@ -33,6 +42,7 @@ type Props = {
   onRefresh: () => Promise<void>;
   onRetry?: () => Promise<void>;
   onLoadMore?: () => Promise<void>;
+  onBulkPatchWatchlist?: (payload: BulkEditWatchlistPayload) => Promise<void>;
   onWatchLogged?: () => Promise<void>;
 };
 
@@ -55,8 +65,10 @@ export function WatchlistView({
   onRefresh,
   onRetry,
   onLoadMore,
+  onBulkPatchWatchlist,
   onWatchLogged,
 }: Props) {
+  const [viewMode, setViewMode] = useState<WatchlistViewMode>("feed");
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const {
     open: drawerOpen,
@@ -202,23 +214,42 @@ export function WatchlistView({
           status={filters.status ?? "unwatched"}
           loading={loading}
           sort={sort}
+          viewMode={viewMode}
           hasNonStatusFilters={hasNonStatusFilters}
           picking={picking}
           onSortChange={onSortChange}
+          onViewModeChange={setViewMode}
           onPickWatch={onPickWatch}
         />
 
-        <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-          {pageData.items.map((item) => (
-            <WatchlistCard
-              key={item.id}
-              item={item}
-              onUpdated={onRefresh}
-              onLogWatch={openLogWatch}
-              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-            />
-          ))}
-        </div>
+        {viewMode === "list" ? (
+          <CompactWatchlistList
+            items={pageData.items}
+            loading={loading}
+            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            onLogWatch={openLogWatch}
+            onBulkPatchWatchlist={onBulkPatchWatchlist}
+            onUpdated={onRefresh}
+          />
+        ) : viewMode === "wall" ? (
+          <WatchlistPosterWallGrid
+            items={pageData.items}
+            loading={loading}
+            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+          />
+        ) : (
+          <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+            {pageData.items.map((item) => (
+              <WatchlistCard
+                key={item.id}
+                item={item}
+                onUpdated={onRefresh}
+                onLogWatch={openLogWatch}
+                onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+              />
+            ))}
+          </div>
+        )}
 
         {feedError && (
           <div className="error-banner" role="alert">

@@ -4,6 +4,8 @@ import { createWatchlistApi } from "./watchlistClient";
 
 export type {
   AddWatchlistPayload,
+  BulkEditWatchlistPayload,
+  BulkEditWatchlistResponse,
   EditWatchlistPayload,
   WatchlistFilters,
   WatchlistItem,

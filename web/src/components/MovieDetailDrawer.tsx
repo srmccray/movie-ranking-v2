@@ -6,6 +6,7 @@ import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { DrawerShell } from "./DrawerShell";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { LogWatchFormContent } from "./LogWatchModal";
+import { MovieDetailSections } from "./MovieDetailSections";
 import { PosterArtwork } from "./PosterArtwork";
 import { WatchPillsRow } from "./WatchPillsRow";
 
@@ -24,15 +25,6 @@ type Props = {
   onLibraryMutated?: () => Promise<void> | void;
   onClose: () => void;
 };
-
-function formatCurrency(amount: number | null | undefined): string | null {
-  if (!amount || amount <= 0) return null;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 export function MovieDetailDrawer({
   open,
@@ -58,8 +50,6 @@ export function MovieDetailDrawer({
     lastDetailRef.current = detail;
   }
   const activeDetail = open ? detail : (detail ?? lastDetailRef.current);
-  const budgetLabel = formatCurrency(activeDetail?.budget);
-  const revenueLabel = formatCurrency(activeDetail?.revenue);
   const runtimeLabel = formatRuntime(activeDetail?.runtime_minutes);
 
   const handleRewatchSaved = useCallback(
@@ -103,7 +93,9 @@ export function MovieDetailDrawer({
     }
   }
 
-  const inRewatchPush = rewatchMode && Boolean(activeDetail);
+  const inRewatchPush = rewatchMode && Boolean(rewatchComposer.modalProps.movie);
+  const hasWatches = (activeDetail?.watches.length ?? 0) > 0;
+  const isWatched = hasWatches || (activeDetail?.watch_count ?? 0) > 0;
 
   return (
     <DrawerShell
@@ -115,9 +107,7 @@ export function MovieDetailDrawer({
       }
       closeLabel={inRewatchPush ? "Close log watch dialog" : "Close movie details"}
       backdropClassName={inRewatchPush ? "drawer-backdrop-form" : undefined}
-      panelClassName={
-        inRewatchPush ? "log-watch-drawer-panel is-pushing" : panelClassName
-      }
+      panelClassName={inRewatchPush ? "log-watch-drawer-panel is-pushing" : panelClassName}
       panelRef={panelRef}
       initialFocusRef={inRewatchPush ? firstStarRef : undefined}
       closeDisabled={inRewatchPush && rewatchComposer.modalProps.saving}
@@ -192,7 +182,7 @@ export function MovieDetailDrawer({
                 <div className="drawer-hero-meta">
                   {activeDetail.tagline && <p className="drawer-tagline">“{activeDetail.tagline}”</p>}
                   <div className="header-actions">
-                    {activeDetail.watches.length > 0 && (
+                    {hasWatches && (
                       <button
                         type="button"
                         className={`btn btn-chip ${activeDetail.is_favorite ? "btn-active" : ""}`}
@@ -225,7 +215,7 @@ export function MovieDetailDrawer({
                         setRewatchMode(true);
                       }}
                     >
-                      + Log Rewatch
+                      {isWatched ? "+ Log Rewatch" : "+ Log Watch"}
                     </button>
                     {activeDetail.genre_names.map((g) => (
                       <span key={g} className="badge">
@@ -248,7 +238,9 @@ export function MovieDetailDrawer({
                   {activeDetail.vote_average !== null && activeDetail.vote_average !== undefined && (
                     <p className="muted" style={{ margin: 0 }}>
                       <strong>TMDB Score:</strong> {activeDetail.vote_average.toFixed(1)} / 10
-                      {activeDetail.vote_count ? ` (${activeDetail.vote_count.toLocaleString()} votes)` : ""}
+                      {activeDetail.vote_count
+                        ? ` (${activeDetail.vote_count.toLocaleString()} votes)`
+                        : ""}
                     </p>
                   )}
                   {activeDetail.imdb_url && (
@@ -269,68 +261,7 @@ export function MovieDetailDrawer({
                 </div>
               </div>
 
-              {activeDetail.overview && (
-                <div>
-                  <h3 className="drawer-section-heading">Synopsis</h3>
-                  <p className="drawer-overview">{activeDetail.overview}</p>
-                </div>
-              )}
-
-              {(activeDetail.top_cast?.length ?? 0) > 0 && (
-                <div>
-                  <h3 className="drawer-section-heading">Top Cast</h3>
-                  <div className="header-actions">
-                    {(activeDetail.top_cast ?? []).map((actor) => (
-                      <span key={actor} className="badge">
-                        {actor}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {(budgetLabel || revenueLabel) && (
-                <div className="drawer-financials">
-                  {budgetLabel && (
-                    <div className="card">
-                      <span className="muted">Budget</span>
-                      <strong>{budgetLabel}</strong>
-                    </div>
-                  )}
-                  {revenueLabel && (
-                    <div className="card">
-                      <span className="muted">Box Office</span>
-                      <strong>{revenueLabel}</strong>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div>
-                <h3 className="drawer-section-heading">
-                  Watch History ({activeDetail.watch_count})
-                </h3>
-                <ul className="drawer-watch-list">
-                  {activeDetail.watches.map((w, idx) => (
-                    <li key={w.id} className="drawer-watch-row">
-                      <div>
-                        <div>
-                          Watch #{activeDetail.watches.length - idx} · {w.watched_at.slice(0, 10)}
-                          <WatchPillsRow
-                            watchFormat={w.watch_format}
-                            wouldNotRewatch={w.would_not_rewatch}
-                            watchedWith={w.watched_with}
-                            showTags={false}
-                            inlineMargin
-                          />
-                        </div>
-                        {w.notes && <p className="watch-note-preview" style={{ marginTop: 4 }}>{w.notes}</p>}
-                      </div>
-                      <span className="rating-pill">{w.rating} ★</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <MovieDetailSections detail={activeDetail} />
             </div>
           )}
         </>

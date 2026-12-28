@@ -274,6 +274,7 @@ export function App() {
                 onRefresh={watchlist.refreshCurrent}
                 onRetry={() => watchlist.loadWatchlist(1, watchlist.sort)}
                 onLoadMore={watchlist.loadMore}
+                onBulkPatchWatchlist={watchlist.bulkPatchWatchlist}
                 onWatchLogged={refreshCurrent}
               />
             </div>
