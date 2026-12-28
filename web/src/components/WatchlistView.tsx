@@ -1,22 +1,38 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { WatchlistFilters, WatchlistItem, WatchlistPage, WatchlistSort } from "../api/client";
+import { prefersReducedMotion, WATCH_FEED_PAGE_SIZE } from "../constants";
 import { useLogWatchComposer } from "../hooks/useLogWatchComposer";
 import { useMovieDetailInspector } from "../hooks/useMovieDetailInspector";
 import { LoadingSpinner } from "./LoadingSpinner";
 import { LogWatchModal } from "./LogWatchModal";
 import { MovieDetailDrawer } from "./MovieDetailDrawer";
 import { WatchlistCard } from "./WatchlistCard";
+import { WatchlistFilterBar } from "./WatchlistFilterBar";
+import {
+  WatchlistEmptyState,
+  WatchlistPickBanner,
+  WatchlistToolbar,
+} from "./WatchlistToolbar";
 
 type Props = {
   pageData: WatchlistPage | null;
   feedError?: string | null;
   loading: boolean;
-  hasActiveFilters?: boolean;
-  sort?: WatchlistSort;
+  loadingMore?: boolean;
+  sort: WatchlistSort;
   filters?: WatchlistFilters;
+  hasActiveFilters?: boolean;
+  pickItem?: WatchlistItem | null;
+  pickError?: string | null;
+  picking?: boolean;
+  onSortChange: (sort: WatchlistSort) => void;
+  onFiltersChange?: (next: WatchlistFilters) => void;
   onClearFilters?: () => void;
+  onPickWatch?: () => Promise<void>;
+  onDismissPick?: () => void;
   onRefresh: () => Promise<void>;
   onRetry?: () => Promise<void>;
+  onLoadMore?: () => Promise<void>;
   onWatchLogged?: () => Promise<void>;
 };
 
@@ -24,12 +40,24 @@ export function WatchlistView({
   pageData,
   feedError = null,
   loading,
+  loadingMore = false,
+  sort,
+  filters = { status: "unwatched" },
   hasActiveFilters = false,
+  pickItem = null,
+  pickError = null,
+  picking = false,
+  onSortChange,
+  onFiltersChange,
   onClearFilters,
+  onPickWatch,
+  onDismissPick,
   onRefresh,
   onRetry,
+  onLoadMore,
   onWatchLogged,
 }: Props) {
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const {
     open: drawerOpen,
     detail: detailData,
@@ -49,6 +77,25 @@ export function WatchlistView({
   }, [onRefresh, onWatchLogged]);
 
   const logComposer = useLogWatchComposer(handleWatchSaved);
+  const hasMore = Boolean(pageData && pageData.items.length < pageData.total);
+
+  useEffect(() => {
+    if (!hasMore || !onLoadMore || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const target = sentinelRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void onLoadMore();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, onLoadMore, pageData?.items.length]);
 
   function openLogWatch(item: WatchlistItem, triggerEl: HTMLElement) {
     logComposer.openForMovie(
@@ -71,9 +118,33 @@ export function WatchlistView({
     );
   }
 
+  const unwatchedTotal = pageData?.unwatched_total ?? 0;
+  const watchedTotal = pageData?.watched_total ?? 0;
+  const showFilterBar = Boolean(
+    onFiltersChange &&
+      onClearFilters &&
+      (hasActiveFilters || unwatchedTotal + watchedTotal > 0),
+  );
+  const hasNonStatusFilters = Boolean(
+    filters.q?.trim() ||
+      filters.genre_id !== undefined ||
+      filters.tag?.trim() ||
+      filters.recommended_by?.trim(),
+  );
+
   if (!pageData || pageData.items.length === 0) {
     return (
       <section aria-label="Watchlist recommendations" className="movies-page-stack">
+        {showFilterBar && onFiltersChange && onClearFilters && (
+          <WatchlistFilterBar
+            filters={filters}
+            hasActiveFilters={hasActiveFilters}
+            unwatchedTotal={unwatchedTotal}
+            watchedTotal={watchedTotal}
+            onFiltersChange={onFiltersChange}
+            onClearFilters={onClearFilters}
+          />
+        )}
         {feedError ? (
           <div className="error-banner" role="alert">
             <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
@@ -88,51 +159,111 @@ export function WatchlistView({
             </div>
           </div>
         ) : (
-          <section className="card" aria-label={hasActiveFilters ? "No matching recommendations" : "Empty watchlist"}>
-            <h2 className="card-title">
-              {hasActiveFilters
-                ? "No recommendations match your filters"
-                : "Your watchlist is empty"}
-            </h2>
-            <p className="muted">
-              {hasActiveFilters
-                ? "Try broadening your search or clearing active filters."
-                : "Use the search bar above to save a movie recommendation."}
-            </p>
-            {hasActiveFilters && onClearFilters && (
-              <div>
-                <button type="button" className="btn" onClick={onClearFilters}>
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </section>
+          <WatchlistEmptyState
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={onClearFilters}
+          />
         )}
       </section>
     );
   }
 
+  const showBackToTop = pageData.items.length > WATCH_FEED_PAGE_SIZE || pageData.page > 1;
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
   return (
     <section aria-label="Watchlist recommendations" className="movies-page-stack">
-      <div className="section-header">
-        <div className="header-actions">
-          <h2 className="section-title">
-            Unwatched Recommendations <span className="muted">({pageData.total})</span>
-          </h2>
-          {loading && <LoadingSpinner size="sm" label="Updating..." inline />}
-        </div>
-      </div>
+      {showFilterBar && onFiltersChange && onClearFilters && (
+        <WatchlistFilterBar
+          filters={filters}
+          hasActiveFilters={hasActiveFilters}
+          unwatchedTotal={unwatchedTotal}
+          watchedTotal={watchedTotal}
+          onFiltersChange={onFiltersChange}
+          onClearFilters={onClearFilters}
+        />
+      )}
 
-      <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
-        {pageData.items.map((item) => (
-          <WatchlistCard
-            key={item.id}
-            item={item}
-            onUpdated={onRefresh}
-            onLogWatch={openLogWatch}
-            onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
-          />
-        ))}
+      <WatchlistPickBanner
+        pickItem={pickItem}
+        pickError={pickError}
+        onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+        onLogWatch={openLogWatch}
+        onDismiss={onDismissPick}
+      />
+
+      <div>
+        <WatchlistToolbar
+          total={pageData.total}
+          unwatchedTotal={unwatchedTotal}
+          status={filters.status ?? "unwatched"}
+          loading={loading}
+          sort={sort}
+          hasNonStatusFilters={hasNonStatusFilters}
+          picking={picking}
+          onSortChange={onSortChange}
+          onPickWatch={onPickWatch}
+        />
+
+        <div className={`movie-list-grid ${loading ? "grid-busy" : ""}`} aria-busy={loading}>
+          {pageData.items.map((item) => (
+            <WatchlistCard
+              key={item.id}
+              item={item}
+              onUpdated={onRefresh}
+              onLogWatch={openLogWatch}
+              onInspectMovie={(movieId, triggerEl) => void inspectMovie(movieId, triggerEl)}
+            />
+          ))}
+        </div>
+
+        {feedError && (
+          <div className="error-banner" role="alert">
+            <div className="header-actions" style={{ justifyContent: "space-between", width: "100%" }}>
+              <span>{feedError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void (hasMore && onLoadMore ? onLoadMore() : onRefresh())}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="feed-scroll-footer">
+          <span className="muted">
+            Showing {pageData.items.length} of {pageData.total}
+          </span>
+
+          <div className="header-actions">
+            {hasMore && onLoadMore && (
+              <button
+                type="button"
+                className="btn"
+                disabled={loadingMore}
+                onClick={() => void onLoadMore()}
+              >
+                {loadingMore ? (
+                  <LoadingSpinner size="sm" label="Loading more..." inline />
+                ) : (
+                  "Load more"
+                )}
+              </button>
+            )}
+            {showBackToTop && (
+              <button type="button" className="btn" onClick={scrollToTop}>
+                Back to top
+              </button>
+            )}
+          </div>
+        </div>
+
+        {hasMore && <div ref={sentinelRef} data-testid="watchlist-scroll-sentinel" aria-hidden="true" />}
       </div>
 
       <MovieDetailDrawer

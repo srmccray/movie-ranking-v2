@@ -259,12 +259,21 @@ export function App() {
                 pageData={watchlist.feedPage}
                 feedError={watchlist.feedError}
                 loading={watchlist.loading}
+                loadingMore={watchlist.loadingMore}
                 hasActiveFilters={watchlist.hasActiveFilters}
                 sort={watchlist.sort}
                 filters={watchlist.filters}
+                pickItem={watchlist.pickItem}
+                pickError={watchlist.pickError}
+                picking={watchlist.picking}
+                onSortChange={watchlist.changeSort}
+                onFiltersChange={watchlist.applyFilters}
                 onClearFilters={watchlist.clearFilters}
+                onPickWatch={watchlist.triggerPick}
+                onDismissPick={watchlist.dismissPick}
                 onRefresh={watchlist.refreshCurrent}
                 onRetry={() => watchlist.loadWatchlist(1, watchlist.sort)}
+                onLoadMore={watchlist.loadMore}
                 onWatchLogged={refreshCurrent}
               />
             </div>
