@@ -4,8 +4,8 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0135 (Complete)**: [`0135-watchlist-domain-persistence-catalog-overlay-and-crud`](complete/0135-watchlist-domain-persistence-catalog-overlay-and-crud.md)
 - **TASK-0136 (Complete)**: [`0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance`](complete/0136-filtered-watchlist-feed-derived-watched-status-picker-and-detail-provenance.md)
-- **TASK-0137 (Refined)**: [`0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed`](refined/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
-- **TASK-0138 (Refined)**: [`0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner`](refined/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
+- **TASK-0137 (Complete)**: [`0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed`](complete/0137-watchlist-navigation-contextual-mobile-cta-composer-and-detailed-feed.md)
+- **TASK-0138 (Complete)**: [`0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner`](complete/0138-watchlist-search-status-chips-filter-flyout-and-random-pick-banner.md)
 - **TASK-0139 (Refined)**: [`0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance`](refined/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
 - **TASK-0140 (Refined)**: [`0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links`](refined/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
 - **TASK-0141 (Refined)**: [`0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs`](refined/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)

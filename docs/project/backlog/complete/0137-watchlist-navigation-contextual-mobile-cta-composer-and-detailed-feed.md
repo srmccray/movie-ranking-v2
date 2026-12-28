@@ -1,7 +1,9 @@
 ---
 id: '0137'
 title: "Watchlist navigation, contextual mobile + Add CTA, inline composer, and detailed feed"
-status: Refined
+status: Complete
+prs:
+  - "#224"
 created: 2026-12-27
 persona: Quinn
 target_bc: web
