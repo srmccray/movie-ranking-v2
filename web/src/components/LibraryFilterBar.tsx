@@ -55,7 +55,6 @@ export function LibraryFilterBar({
     Boolean(filters.tag),
     Boolean(filters.watched_with),
     Boolean(filters.watch_format),
-    Boolean(filters.watch_platform),
     Boolean(filters.standout_aspect),
     filters.has_exact_date !== undefined,
     Boolean(filters.missing),
@@ -146,14 +145,6 @@ export function LibraryFilterBar({
       label: `Format: ${label}`,
       removeLabel: `Remove ${label} format filter`,
       onRemove: () => onFiltersChange({ ...filters, watch_format: undefined }),
-    });
-  }
-  if (filters.watch_platform) {
-    activePills.push({
-      key: "watch_platform",
-      label: `Platform: ${filters.watch_platform}`,
-      removeLabel: `Remove ${filters.watch_platform} platform filter`,
-      onRemove: () => onFiltersChange({ ...filters, watch_platform: undefined }),
     });
   }
   if (filters.standout_aspect) {

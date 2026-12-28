@@ -65,7 +65,6 @@ describe("Milestone 16 Wave 1 UX Fixes (US-0102..US-0104)", () => {
           notes: "",
           wouldNotRewatch: false,
           watchFormat: "home",
-          watchPlatform: "",
           standoutAspects: [],
           hasExactDate: true,
           isFavorite: false,

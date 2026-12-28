@@ -133,16 +133,6 @@ class FormatBreakdownPoint:
 
 
 @dataclass(frozen=True, slots=True)
-class PlatformBreakdownPoint:
-    """Streaming service or theatrical format summary."""
-
-    platform: str
-    watches: int
-    share_pct: float
-    average_rating: float
-
-
-@dataclass(frozen=True, slots=True)
 class StandoutAspectPoint:
     """Curated craft/vibe standout aspect summary."""
 
@@ -241,6 +231,5 @@ class DashboardReport:
     top_tags: tuple[TagCountPoint, ...]
     companions: CompanionAnalytics
     budget_scale: BudgetScaleAnalytics
-    platforms: tuple[PlatformBreakdownPoint, ...] = ()
     standout_aspects: tuple[StandoutAspectPoint, ...] = ()
     recommendations: RecommendationsAnalytics | None = field(default=None)

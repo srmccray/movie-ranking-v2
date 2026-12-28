@@ -21,7 +21,6 @@ async def test_missing_details_filters_surface_unenriched_and_undated_watches(
             "watched_at": "2026-12-10T20:00:00Z",
             "has_exact_date": True,
             "watch_format": "theater",
-            "watch_platform": "IMAX",
             "standout_aspects": ["visuals"],
             "watched_with": ["Alice"],
             "notes": "Great theater experience.",
@@ -29,7 +28,7 @@ async def test_missing_details_filters_surface_unenriched_and_undated_watches(
     )
     assert full_resp.status_code == 201
 
-    # Unenriched undated watch missing format, platform, companions, and notes/aspects
+    # Unenriched undated watch missing format, companions, and notes/aspects
     sparse_resp = await auth_client.post(
         "/api/v1/library/watches",
         headers=sam_headers,
@@ -44,7 +43,6 @@ async def test_missing_details_filters_surface_unenriched_and_undated_watches(
 
     for missing_kind in (
         "format",
-        "platform",
         "companions",
         "notes_or_aspects",
         "undated_or_migrated",

@@ -131,7 +131,6 @@ describe("Overlay Portals, Exit Choreography, Accordions & Focus Trapping (US-00
           notes: "",
           wouldNotRewatch: false,
           watchFormat: "home",
-          watchPlatform: "",
           standoutAspects: [],
           hasExactDate: true,
           isFavorite: false,

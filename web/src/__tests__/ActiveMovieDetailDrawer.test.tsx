@@ -42,7 +42,6 @@ describe("Active MovieDetailDrawer Watch Editing & Deep-Link Pills (US-0152)", (
                   notes: "Initial note",
                   would_not_rewatch: false,
                   watch_format: "theater",
-                  watch_platform: "IMAX",
                   standout_aspects: ["visuals"],
                   has_exact_date: true,
                   watched_with: ["Alice"],
@@ -103,7 +102,6 @@ describe("Active MovieDetailDrawer Watch Editing & Deep-Link Pills (US-0152)", (
     expect(patchCalls[0].body).toMatchObject({
       rating: 5,
       notes: "Updated in drawer",
-      watch_platform: "IMAX",
     });
 
     await user.click(within(drawer).getByRole("button", { name: /^Delete$/i }));

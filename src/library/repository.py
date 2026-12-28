@@ -23,7 +23,6 @@ from library.domain import (
     normalize_entry_tags,
     normalize_standout_aspects,
     normalize_watch_format,
-    normalize_watch_platform,
     normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
@@ -43,7 +42,6 @@ def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
             notes=w.notes,
             would_not_rewatch=bool(w.would_not_rewatch),
             watch_format=normalize_watch_format(w.watch_format),
-            watch_platform=normalize_watch_platform(w.watch_platform),
             standout_aspects=normalize_standout_aspects(w.standout_aspects),
             has_exact_date=bool(w.has_exact_date),
             watched_with=normalize_watched_with(w.watched_with),
@@ -72,7 +70,6 @@ async def add_watch_to_library(
     notes: str | None = None,
     would_not_rewatch: bool = False,
     watch_format: str | None = None,
-    watch_platform: str | None = None,
     standout_aspects: Sequence[str] | None = None,
     has_exact_date: bool = True,
     watched_with: list[str] | None = None,
@@ -97,7 +94,6 @@ async def add_watch_to_library(
         notes=notes,
         would_not_rewatch=would_not_rewatch,
         watch_format=normalize_watch_format(watch_format),
-        watch_platform=normalize_watch_platform(watch_platform),
         standout_aspects=normalize_standout_aspects(standout_aspects),
         has_exact_date=has_exact_date,
         watched_with=normalize_watched_with(watched_with),
@@ -143,7 +139,6 @@ async def add_watch_to_library(
             notes=new_watch.notes,
             would_not_rewatch=new_watch.would_not_rewatch,
             watch_format=new_watch.watch_format,
-            watch_platform=new_watch.watch_platform,
             standout_aspects=list(new_watch.standout_aspects),
             has_exact_date=new_watch.has_exact_date,
             watched_with=list(new_watch.watched_with),
@@ -167,6 +162,8 @@ async def add_watch_to_library(
         notes=new_watch.notes,
         would_not_rewatch=new_watch.would_not_rewatch,
         watch_format=new_watch.watch_format,
+        standout_aspects=list(new_watch.standout_aspects),
+        has_exact_date=new_watch.has_exact_date,
         watched_with=list(new_watch.watched_with),
         created_at=now,
         updated_at=now,
@@ -198,8 +195,6 @@ async def update_watch_in_library(
     would_not_rewatch: bool | None = None,
     watch_format: str | None = None,
     watch_format_provided: bool = False,
-    watch_platform: str | None = None,
-    watch_platform_provided: bool = False,
     standout_aspects: Sequence[str] | None = None,
     has_exact_date: bool | None = None,
     watched_with: list[str] | None = None,
@@ -228,8 +223,6 @@ async def update_watch_in_library(
         would_not_rewatch=would_not_rewatch,
         watch_format=watch_format,
         watch_format_provided=watch_format_provided,
-        watch_platform=watch_platform,
-        watch_platform_provided=watch_platform_provided,
         standout_aspects=standout_aspects,
         has_exact_date=has_exact_date,
         watched_with=watched_with,
@@ -246,7 +239,6 @@ async def update_watch_in_library(
             w_model.notes = updated_rec.notes
             w_model.would_not_rewatch = updated_rec.would_not_rewatch
             w_model.watch_format = updated_rec.watch_format
-            w_model.watch_platform = updated_rec.watch_platform
             w_model.standout_aspects = list(updated_rec.standout_aspects)
             w_model.has_exact_date = updated_rec.has_exact_date
             w_model.watched_with = list(updated_rec.watched_with)
@@ -268,8 +260,6 @@ async def bulk_update_watches_in_library(
     watch_ids: Sequence[str],
     watch_format: str | None = None,
     watch_format_provided: bool = False,
-    watch_platform: str | None = None,
-    watch_platform_provided: bool = False,
     add_standout_aspects: Sequence[str] | None = None,
     has_exact_date: bool | None = None,
     would_not_rewatch: bool | None = None,
@@ -305,12 +295,9 @@ async def bulk_update_watches_in_library(
     ).all()
     now = datetime.now(UTC)
     next_fmt = normalize_watch_format(watch_format) if watch_format_provided else None
-    next_platform = normalize_watch_platform(watch_platform) if watch_platform_provided else None
     for w in watch_rows:
         if watch_format_provided:
             w.watch_format = next_fmt
-        if watch_platform_provided:
-            w.watch_platform = next_platform
         if add_standout_aspects:
             w.standout_aspects = list(
                 merge_standout_aspects(w.standout_aspects, add_standout_aspects)

@@ -28,7 +28,6 @@ async def test_export_vault_json_and_csv_include_all_fields_and_isolate_owners(
             "watched_at": "2026-12-10T20:00:00Z",
             "has_exact_date": False,
             "watch_format": "theater",
-            "watch_platform": "IMAX",
             "standout_aspects": ["visuals", "score"],
             "watched_with": ["Alice", "Bob"],
             "tags": ["sci-fi", "rewatch-worthy"],
@@ -75,7 +74,7 @@ async def test_export_vault_json_and_csv_include_all_fields_and_isolate_owners(
     assert watch_item["rating"] == 4.5
     assert watch_item["has_exact_date"] is False
     assert watch_item["watch_format"] == "theater"
-    assert watch_item["watch_platform"] == "IMAX"
+    assert "watch_platform" not in watch_item
     assert watch_item["standout_aspects"] == ["visuals", "score"]
     assert watch_item["watched_with"] == ["Alice", "Bob"]
     assert watch_item["tags"] == ["sci-fi", "rewatch-worthy"]
@@ -99,7 +98,7 @@ async def test_export_vault_json_and_csv_include_all_fields_and_isolate_owners(
     watch_row = next(r for r in rows if r["record_type"] == "watch")
     wl_row = next(r for r in rows if r["record_type"] == "watchlist")
     assert watch_row["rating"] == "4.5"
-    assert watch_row["watch_platform"] == "IMAX"
+    assert "watch_platform" not in watch_row
     assert watch_row["standout_aspects"] == "visuals; score"
     assert watch_row["has_exact_date"] == "false"
     assert watch_row["watched_with"] == "Alice; Bob"

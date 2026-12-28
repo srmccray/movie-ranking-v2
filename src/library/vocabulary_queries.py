@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from catalog.models import MovieModel
 from catalog.ports import LibrarySearchOverlay
 from core.owner import OwnerId
-from library.domain import aggregate_platforms, aggregate_vocabulary
+from library.domain import aggregate_vocabulary
 from library.models import LibraryEntryModel, WatchEventModel
 from library.watchlist_models import WatchlistEntryModel
 
@@ -83,19 +83,16 @@ async def query_owner_vocabulary(
     tuple[tuple[str, int], ...],
     tuple[tuple[str, int], ...],
     tuple[tuple[str, int], ...],
-    tuple[tuple[str, int], ...],
 ]:
-    """Return pooled (tags, people), watchlist (tags, recommenders), and watch platforms."""
+    """Return pooled (tags, people) and watchlist (tags, recommenders)."""
     tag_rows = (
         await session.scalars(
             select(LibraryEntryModel.tags).where(LibraryEntryModel.owner_id == owner_id.value)
         )
     ).all()
     watch_rows = (
-        await session.execute(
-            select(WatchEventModel.watched_with, WatchEventModel.watch_platform).where(
-                WatchEventModel.owner_id == owner_id.value
-            )
+        await session.scalars(
+            select(WatchEventModel.watched_with).where(WatchEventModel.owner_id == owner_id.value)
         )
     ).all()
     wl_rows = (
@@ -106,14 +103,12 @@ async def query_owner_vocabulary(
         )
     ).all()
     lib_tags = [list(r or ()) for r in tag_rows]
-    lib_comps = [list(r[0] or ()) for r in watch_rows]
-    platform_rows = [r[1] for r in watch_rows]
+    lib_comps = [list(r or ()) for r in watch_rows]
     wl_tags = [list(r[0] or ()) for r in wl_rows]
     wl_recs = [list(r[1] or ()) for r in wl_rows]
     pooled_tags, pooled_people = aggregate_vocabulary([*lib_tags, *wl_tags], [*lib_comps, *wl_recs])
     scoped_wl_tags, scoped_wl_recs = aggregate_vocabulary(wl_tags, wl_recs)
-    platforms = aggregate_platforms(platform_rows)
-    return pooled_tags, pooled_people, scoped_wl_tags, scoped_wl_recs, platforms
+    return pooled_tags, pooled_people, scoped_wl_tags, scoped_wl_recs
 
 
 async def query_recommended_by_map(

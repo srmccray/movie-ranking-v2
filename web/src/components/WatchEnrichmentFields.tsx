@@ -7,13 +7,12 @@ import {
 import { useLibraryVocabulary } from "../hooks/useLibraryVocabulary";
 import { TokenPillInput } from "./TokenPillInput";
 import { WatchFormatIcon } from "./WatchFormatIcon";
-import { WatchPlatformAndAspectsControls } from "./WatchPlatformAndAspectsControls";
+import { WatchStandoutAspectsControls } from "./WatchStandoutAspectsControls";
 
 export type WatchEnrichmentDraft = {
   notes: string;
   wouldNotRewatch: boolean;
   watchFormat: WatchFormatKey | "";
-  watchPlatform: string;
   standoutAspects: StandoutAspectKey[];
   hasExactDate: boolean;
   isFavorite: boolean;
@@ -75,7 +74,6 @@ export function makeEnrichmentDraft(tile: WatchTile): WatchEnrichmentDraft {
     notes: tile.notes ?? "",
     wouldNotRewatch: Boolean(tile.would_not_rewatch),
     watchFormat: tile.watch_format ?? "",
-    watchPlatform: tile.watch_platform ?? "",
     standoutAspects: [...(tile.standout_aspects ?? [])],
     hasExactDate: tile.has_exact_date ?? true,
     isFavorite: Boolean(tile.is_favorite),
@@ -90,7 +88,6 @@ export function draftToWatchPayload(draft: WatchEnrichmentDraft): EditWatchPaylo
     notes: draft.notes.trim() || null,
     would_not_rewatch: draft.wouldNotRewatch,
     watch_format: draft.watchFormat || null,
-    watch_platform: draft.watchPlatform.trim() || null,
     standout_aspects: draft.standoutAspects,
     has_exact_date: draft.hasExactDate,
     is_favorite: draft.isFavorite,
@@ -106,7 +103,6 @@ export function applyDraftToLogWatchPayload(
 ): LogWatchPayload {
   const payload: LogWatchPayload = { ...base };
   if (draft.watchFormat) payload.watch_format = draft.watchFormat;
-  if (draft.watchPlatform.trim()) payload.watch_platform = draft.watchPlatform.trim();
   if (draft.standoutAspects.length > 0) payload.standout_aspects = draft.standoutAspects;
   if (!draft.hasExactDate) payload.has_exact_date = false;
   if (draft.notes.trim()) payload.notes = draft.notes.trim();
@@ -196,13 +192,10 @@ export function WatchEnrichmentFields({
       </div>
 
       {showPlatformAndAspects && (
-        <WatchPlatformAndAspectsControls
-          watchFormat={draft.watchFormat}
-          watchPlatform={draft.watchPlatform}
+        <WatchStandoutAspectsControls
           standoutAspects={draft.standoutAspects}
           disabled={disabled}
-          onPlatformChange={(nextPlatform) => onChange({ ...draft, watchPlatform: nextPlatform })}
-          onStandoutAspectsChange={(nextAspects) =>
+          onAspectsChange={(nextAspects) =>
             onChange({ ...draft, standoutAspects: nextAspects })
           }
         />

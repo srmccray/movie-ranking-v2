@@ -7,10 +7,7 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 
 from analytics.dashboard_companions_scale import compute_budget_scale, compute_companion_analytics
-from analytics.dashboard_craft_platforms import (
-    compute_platform_breakdown,
-    compute_standout_breakdown,
-)
+from analytics.dashboard_craft import compute_standout_breakdown
 from analytics.dashboard_models import (
     DashboardReport,
     DashboardScope,
@@ -216,7 +213,6 @@ def compute_dashboard_report(
         top_tags=top_tags,
         companions=compute_companion_analytics(scoped),
         budget_scale=compute_budget_scale(scoped),
-        platforms=compute_platform_breakdown(scoped),
         standout_aspects=compute_standout_breakdown(scoped),
         recommendations=compute_recommendations_analytics(
             filter_watchlist_scope(

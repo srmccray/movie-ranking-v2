@@ -647,8 +647,6 @@ export interface components {
             watch_format?: ("theater" | "home" | "airplane") | null;
             /** Watch Ids */
             watch_ids: string[];
-            /** Watch Platform */
-            watch_platform?: string | null;
             /** Would Not Rewatch */
             would_not_rewatch?: boolean | null;
         };
@@ -794,11 +792,6 @@ export interface components {
             languages: components["schemas"]["LanguagePointDTO"][];
             /** Monthly Pace */
             monthly_pace: components["schemas"]["MonthlyPaceDTO"][];
-            /**
-             * Platforms
-             * @default []
-             */
-            platforms: components["schemas"]["PlatformBreakdownDTO"][];
             /** Rating Distribution */
             rating_distribution: components["schemas"]["RatingDistPointDTO"][];
             /**
@@ -902,7 +895,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "platform" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
+            kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
             /** Label */
             label: string;
             /**
@@ -988,11 +981,6 @@ export interface components {
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
-            /**
-             * Watch Platform
-             * @description Optional streaming service or theatrical format (max 48 chars).
-             */
-            watch_platform?: string | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -1223,8 +1211,6 @@ export interface components {
             recommended_by?: components["schemas"]["VocabularyItemDTO"][];
             /** Tags */
             tags: components["schemas"]["VocabularyItemDTO"][];
-            /** Watch Platforms */
-            watch_platforms?: components["schemas"]["VocabularyItemDTO"][];
             /** Watched With */
             watched_with: components["schemas"]["VocabularyItemDTO"][];
             /** Watchlist Tags */
@@ -1259,11 +1245,6 @@ export interface components {
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
-            /**
-             * Watch Platform
-             * @description Optional streaming service or theatrical format (max 48 chars).
-             */
-            watch_platform?: string | null;
             /** Watched At */
             watched_at?: string | null;
             /** Watched With */
@@ -1469,17 +1450,6 @@ export interface components {
             sample_movies: components["schemas"]["PosterSampleDTO"][];
             /** Watch Count */
             watch_count: number;
-        };
-        /** PlatformBreakdownDTO */
-        PlatformBreakdownDTO: {
-            /** Average Rating */
-            average_rating: number;
-            /** Platform */
-            platform: string;
-            /** Share Pct */
-            share_pct: number;
-            /** Watches */
-            watches: number;
         };
         /** PodiumMovieDTO */
         PodiumMovieDTO: {
@@ -1891,8 +1861,6 @@ export interface components {
              * @description Optional watch format: theater, home, or airplane.
              */
             watch_format?: ("theater" | "home" | "airplane") | null;
-            /** Watch Platform */
-            watch_platform?: string | null;
             /**
              * Watched At
              * Format: date-time
@@ -1977,8 +1945,6 @@ export interface components {
             watch_id: string;
             /** Watch Number */
             watch_number: number;
-            /** Watch Platform */
-            watch_platform?: string | null;
             /**
              * Watched At
              * Format: date-time
@@ -2244,7 +2210,7 @@ export interface operations {
     get_analytics_drilldown_api_v1_analytics_drilldown_get: {
         parameters: {
             query: {
-                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "platform" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
+                kind: "genre" | "director" | "cast" | "decade" | "tag" | "day" | "rating" | "month" | "weekday" | "format" | "aspect" | "runtime" | "language" | "companion" | "budget_tier" | "kpi" | "recommender" | "recommendation";
                 value: string;
                 scope?: "all" | "rolling_12m" | "year";
                 year?: number | null;
@@ -2827,10 +2793,9 @@ export interface operations {
                 tag?: string | null;
                 watched_with?: string | null;
                 watch_format?: ("theater" | "home" | "airplane") | null;
-                watch_platform?: string | null;
                 standout_aspect?: ("direction" | "acting" | "screenplay" | "visuals" | "score" | "pacing" | "ending" | "vibe") | null;
                 has_exact_date?: boolean | null;
-                missing?: ("format" | "platform" | "companions" | "notes_or_aspects" | "undated_or_migrated") | null;
+                missing?: ("format" | "companions" | "notes_or_aspects" | "undated_or_migrated") | null;
                 exclude_would_not_rewatch?: boolean;
             };
             header?: never;

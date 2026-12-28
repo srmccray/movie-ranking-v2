@@ -8,7 +8,7 @@ from datetime import date
 from typing import Literal
 
 from analytics.dashboard_companions_scale import BUDGET_TIER_SPECS, match_budget_tier
-from analytics.dashboard_craft_platforms import ASPECT_LABELS
+from analytics.dashboard_craft import ASPECT_LABELS
 from analytics.dashboard_models import DashboardWatchSample
 from analytics.dimensions import RUNTIME_BUCKETS, movie_decade
 
@@ -23,7 +23,6 @@ DrilldownKind = Literal[
     "month",
     "weekday",
     "format",
-    "platform",
     "aspect",
     "runtime",
     "language",
@@ -204,15 +203,6 @@ def match_drilldown_samples(
         low = clean.lower()
         matched = [s for s in scoped if (s.watch_format or "").strip().lower() == low]
         return matched, _FORMAT_LABELS.get(low, f"{clean.capitalize()} Watches")
-
-    if kind == "platform":
-        low = clean.lower()
-        matched = [s for s in scoped if (s.watch_platform or "").strip().lower() == low]
-        display = next(
-            (" ".join((s.watch_platform or "").strip().split()) for s in matched),
-            clean,
-        )
-        return matched, f"{display} Watches"
 
     if kind == "aspect":
         low = clean.lower()

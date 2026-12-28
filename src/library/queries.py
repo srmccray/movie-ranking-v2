@@ -17,7 +17,6 @@ from library.domain import (
     StandoutAspect,
     normalize_entry_tags,
     normalize_standout_aspects,
-    normalize_watch_platform,
     normalize_watched_with,
 )
 from library.models import LibraryEntryModel, WatchEventModel
@@ -57,7 +56,6 @@ class WatchFilterParams:
     tag: str | None = None
     watched_with: str | None = None
     watch_format: str | None = None
-    watch_platform: str | None = None
     standout_aspect: StandoutAspect | None = None
     has_exact_date: bool | None = None
     missing: MissingDetailFilter | None = None
@@ -130,8 +128,6 @@ async def _resolve_json_filtered_watch_ids(
         if active.watched_with and active.watched_with.strip()
         else None
     )
-    platform_raw = normalize_watch_platform(active.watch_platform)
-    platform_norm = platform_raw.lower() if platform_raw is not None else None
     aspect_norm = (
         normalize_standout_aspects([active.standout_aspect])[0] if active.standout_aspect else None
     )
@@ -141,7 +137,6 @@ async def _resolve_json_filtered_watch_ids(
         and active.genre_id is None
         and tag_slug is None
         and companion_norm is None
-        and platform_norm is None
         and aspect_norm is None
         and not needs_json_missing
     ):
@@ -151,7 +146,6 @@ async def _resolve_json_filtered_watch_ids(
         select(
             WatchEventModel.id,
             WatchEventModel.watched_with,
-            WatchEventModel.watch_platform,
             WatchEventModel.standout_aspects,
             WatchEventModel.notes,
             LibraryEntryModel.tags,
@@ -166,7 +160,7 @@ async def _resolve_json_filtered_watch_ids(
     )
     rows = (await session.execute(stmt)).all()
     matched: set[str] = set()
-    for wid, ww, wplat, aspects, notes, etags, title, director, top_cast, genre_ids in rows:
+    for wid, ww, aspects, notes, etags, title, director, top_cast, genre_ids in rows:
         genres = [int(g) for g in (genre_ids or [])]
         if active.genre_id is not None and active.genre_id not in genres:
             continue
@@ -179,8 +173,6 @@ async def _resolve_json_filtered_watch_ids(
         if companion_norm is not None and not any(
             str(c).lower() == companion_norm for c in (ww or [])
         ):
-            continue
-        if platform_norm is not None and (wplat or "").strip().lower() != platform_norm:
             continue
         if aspect_norm is not None and aspect_norm not in [str(a) for a in (aspects or [])]:
             continue
@@ -228,10 +220,6 @@ async def query_watch_events(
         predicates.append(WatchEventModel.has_exact_date.is_(active.has_exact_date))
     if active.missing == "format":
         predicates.append(WatchEventModel.watch_format.is_(None))
-    elif active.missing == "platform":
-        predicates.append(
-            or_(WatchEventModel.watch_platform.is_(None), WatchEventModel.watch_platform == "")
-        )
     elif active.missing == "undated_or_migrated":
         predicates.append(
             or_(

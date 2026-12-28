@@ -204,8 +204,7 @@ export const api = {
     if (filters?.tag?.trim()) params.set("tag", filters.tag.trim());
     if (filters?.watched_with?.trim()) params.set("watched_with", filters.watched_with.trim());
     if (filters?.watch_format) params.set("watch_format", filters.watch_format);
-    if (filters?.watch_platform?.trim()) params.set("watch_platform", filters.watch_platform.trim());
-    if (filters?.standout_aspect) params.set("standout_aspect", filters.standout_aspect);
+      if (filters?.standout_aspect) params.set("standout_aspect", filters.standout_aspect);
     if (filters?.has_exact_date !== undefined) {
       params.set("has_exact_date", String(filters.has_exact_date));
     }

@@ -387,17 +387,6 @@
             "title": "Watch Ids",
             "type": "array"
           },
-          "watch_platform": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Watch Platform"
-          },
           "would_not_rewatch": {
             "anyOf": [
               {
@@ -828,14 +817,6 @@
             "title": "Monthly Pace",
             "type": "array"
           },
-          "platforms": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/PlatformBreakdownDTO"
-            },
-            "title": "Platforms",
-            "type": "array"
-          },
           "rating_distribution": {
             "items": {
               "$ref": "#/components/schemas/RatingDistPointDTO"
@@ -1111,7 +1092,6 @@
               "month",
               "weekday",
               "format",
-              "platform",
               "aspect",
               "runtime",
               "language",
@@ -1402,18 +1382,6 @@
             ],
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
-          },
-          "watch_platform": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional streaming service or theatrical format (max 48 chars).",
-            "title": "Watch Platform"
           },
           "watched_at": {
             "anyOf": [
@@ -2120,13 +2088,6 @@
             "title": "Tags",
             "type": "array"
           },
-          "watch_platforms": {
-            "items": {
-              "$ref": "#/components/schemas/VocabularyItemDTO"
-            },
-            "title": "Watch Platforms",
-            "type": "array"
-          },
           "watched_with": {
             "items": {
               "$ref": "#/components/schemas/VocabularyItemDTO"
@@ -2258,18 +2219,6 @@
             ],
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
-          },
-          "watch_platform": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional streaming service or theatrical format (max 48 chars).",
-            "title": "Watch Platform"
           },
           "watched_at": {
             "anyOf": [
@@ -2997,34 +2946,6 @@
           "sample_movies"
         ],
         "title": "PersonStatDTO",
-        "type": "object"
-      },
-      "PlatformBreakdownDTO": {
-        "properties": {
-          "average_rating": {
-            "title": "Average Rating",
-            "type": "number"
-          },
-          "platform": {
-            "title": "Platform",
-            "type": "string"
-          },
-          "share_pct": {
-            "title": "Share Pct",
-            "type": "number"
-          },
-          "watches": {
-            "title": "Watches",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "platform",
-          "watches",
-          "share_pct",
-          "average_rating"
-        ],
-        "title": "PlatformBreakdownDTO",
         "type": "object"
       },
       "PodiumMovieDTO": {
@@ -4089,17 +4010,6 @@
             "description": "Optional watch format: theater, home, or airplane.",
             "title": "Watch Format"
           },
-          "watch_platform": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Watch Platform"
-          },
           "watched_at": {
             "format": "date-time",
             "title": "Watched At",
@@ -4310,17 +4220,6 @@
           "watch_number": {
             "title": "Watch Number",
             "type": "integer"
-          },
-          "watch_platform": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Watch Platform"
           },
           "watched_at": {
             "format": "date-time",
@@ -5181,7 +5080,6 @@
                 "month",
                 "weekday",
                 "format",
-                "platform",
                 "aspect",
                 "runtime",
                 "language",
@@ -6223,23 +6121,6 @@
           },
           {
             "in": "query",
-            "name": "watch_platform",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 48,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Watch Platform"
-            }
-          },
-          {
-            "in": "query",
             "name": "standout_aspect",
             "required": false,
             "schema": {
@@ -6289,7 +6170,6 @@
                 {
                   "enum": [
                     "format",
-                    "platform",
                     "companions",
                     "notes_or_aspects",
                     "undated_or_migrated"

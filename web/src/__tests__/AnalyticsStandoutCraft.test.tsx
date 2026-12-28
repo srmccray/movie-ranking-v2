@@ -9,7 +9,7 @@ import {
   setTestCsrfCookie,
 } from "./testHelpers";
 
-describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
+describe("Standout Craft Analytics Bento Card (US-0153, US-0160)", () => {
   beforeEach(() => {
     setTestCsrfCookie();
   });
@@ -19,7 +19,7 @@ describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Platforms & Screenings and What Stood Out cards and opens drilldowns + Movies cross-links", async () => {
+  it("renders What Stood Out card and opens aspect drilldowns + Movies cross-links", async () => {
     const user = userEvent.setup();
     const watchRequests: string[] = [];
 
@@ -27,31 +27,6 @@ describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
       (url) => {
         if (url.startsWith("/api/v1/library/watches?")) {
           watchRequests.push(url);
-        }
-        if (url.startsWith("/api/v1/analytics/drilldown?kind=platform")) {
-          return mockJsonResponse({
-            kind: "platform",
-            value: "IMAX",
-            label: "IMAX Watches",
-            scope: "all",
-            selected_year: null,
-            total_watches: 2,
-            unique_movies: 2,
-            average_rating: 4.75,
-            items: [
-              {
-                movie_id: "mov_1",
-                title: "Dune: Part Two",
-                year: 2024,
-                poster_url: null,
-                watches: 2,
-                latest_rating: 5,
-                average_rating: 4.75,
-                last_watched_date: "2026-12-10",
-                is_favorite: true,
-              },
-            ],
-          });
         }
         if (url.startsWith("/api/v1/analytics/drilldown?kind=aspect")) {
           return mockJsonResponse({
@@ -63,7 +38,19 @@ describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
             total_watches: 3,
             unique_movies: 3,
             average_rating: 4.5,
-            items: [],
+            items: [
+              {
+                movie_id: "mov_1",
+                title: "Dune: Part Two",
+                year: 2024,
+                poster_url: null,
+                watches: 1,
+                latest_rating: 5,
+                average_rating: 4.75,
+                last_watched_date: "2026-12-10",
+                is_favorite: true,
+              },
+            ],
           });
         }
         return null;
@@ -84,10 +71,6 @@ describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
             favorites_count: 1,
             most_rewatched_movie: null,
           },
-          platforms: [
-            { platform: "IMAX", watches: 2, share_pct: 66.7, average_rating: 4.75 },
-            { platform: "Criterion", watches: 1, share_pct: 33.3, average_rating: 4.0 },
-          ],
           standout_aspects: [
             { aspect: "visuals", label: "Visuals", watches: 3, share_pct: 100.0, average_rating: 4.5 },
           ],
@@ -99,15 +82,17 @@ describe("Platforms & Standout Craft Analytics Bento Cards (US-0153)", () => {
     const analyticsTabs = await screen.findAllByRole("button", { name: /^Analytics/i });
     await user.click(analyticsTabs[0]);
 
-    expect(await screen.findByRole("heading", { name: /Platforms & Screenings/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /What Stood Out \(Craft & Vibes\)/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /What Stood Out \(Craft & Vibes\)/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Platforms & Screenings/i })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: /Inspect IMAX platform watches/i }));
-    expect(await screen.findByRole("heading", { name: "IMAX Watches" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Inspect Visuals standout watches/i }));
+    expect(await screen.findByRole("heading", { name: "Standout: Visuals" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Open in Movies/i }));
     await waitFor(() =>
-      expect(watchRequests.some((u) => u.includes("watch_platform=IMAX"))).toBe(true),
+      expect(watchRequests.some((u) => u.includes("standout_aspect=visuals"))).toBe(true),
     );
   });
 });

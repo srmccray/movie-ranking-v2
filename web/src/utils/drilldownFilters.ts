@@ -10,7 +10,6 @@ export function canDrilldownOpenInMovies(
     kind === "tag" ||
     kind === "rating" ||
     kind === "format" ||
-    kind === "platform" ||
     kind === "aspect" ||
     kind === "director" ||
     kind === "cast" ||
@@ -36,9 +35,6 @@ export function applyDrilldownToWatchFilters(
   }
   if (kind === "format") {
     return { ...filters, watch_format: value as WatchFormatKey };
-  }
-  if (kind === "platform") {
-    return { ...filters, watch_platform: value };
   }
   if (kind === "aspect") {
     return { ...filters, standout_aspect: value as StandoutAspectKey };
