@@ -10,6 +10,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -28,7 +29,8 @@ class LibraryEntryModel(Base):
     __table_args__ = (
         UniqueConstraint("owner_id", "movie_id", name="uq_library_owner_movie"),
         CheckConstraint(
-            "current_rating >= 1 AND current_rating <= 5",
+            "current_rating >= 0.5 AND current_rating <= 5.0 "
+            "AND (current_rating * 2) = CAST(current_rating * 2 AS INTEGER)",
             name="ck_library_entries_current_rating",
         ),
         CheckConstraint("watch_count >= 1", name="ck_library_entries_watch_count"),
@@ -39,7 +41,7 @@ class LibraryEntryModel(Base):
     movie_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("movies.id", ondelete="RESTRICT"), index=True, nullable=False
     )
-    current_rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    current_rating: Mapped[float] = mapped_column(Float, nullable=False)
     watch_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     first_watched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     last_watched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -67,7 +69,10 @@ class WatchEventModel(Base):
         UniqueConstraint("library_entry_id", "external_key", name="uq_watch_entry_external_key"),
         Index("ix_watch_events_owner_watched_id", "owner_id", "watched_at", "id"),
         Index("ix_watch_events_owner_external_key", "owner_id", "external_key"),
-        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_watch_events_rating"),
+        CheckConstraint(
+            "rating >= 0.5 AND rating <= 5.0 AND (rating * 2) = CAST(rating * 2 AS INTEGER)",
+            name="ck_watch_events_rating",
+        ),
         CheckConstraint(
             "watch_format IS NULL OR watch_format IN ('theater', 'home', 'airplane')",
             name="ck_watch_events_watch_format",
@@ -82,7 +87,7 @@ class WatchEventModel(Base):
     watched_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), index=True, nullable=False
     )
-    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    rating: Mapped[float] = mapped_column(Float, nullable=False)
     source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual")
     external_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
     notes: Mapped[str | None] = mapped_column(String(1000), nullable=True)

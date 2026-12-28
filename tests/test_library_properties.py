@@ -17,15 +17,22 @@ from library.domain import (
     normalize_utc,
 )
 
-_RATING_STRAT = st.integers(min_value=1, max_value=5)
+_RATING_STRAT = st.sampled_from([step / 2.0 for step in range(1, 11)])
 _BASE_DT = datetime(2025, 1, 1, tzinfo=UTC)
 _DT_STRAT = st.integers(min_value=0, max_value=700).map(lambda d: _BASE_DT + timedelta(days=d))
 
 
-@given(bad=st.one_of(st.integers(max_value=0), st.integers(min_value=6)))
-def test_rating_rejects_out_of_bounds_values(bad: int) -> None:
-    with pytest.raises(ValueError, match="between 1 and 5"):
-        Rating(bad)
+@given(
+    bad=st.one_of(
+        st.integers(max_value=0),
+        st.integers(min_value=6),
+        st.floats(min_value=0.6, max_value=4.9).filter(lambda x: abs(x * 2 - round(x * 2)) > 1e-6),
+        st.just(True),
+    )
+)
+def test_rating_rejects_out_of_bounds_values(bad: int | float | bool) -> None:
+    with pytest.raises(ValueError):
+        Rating(bad)  # type: ignore[arg-type]
 
 
 @given(
@@ -36,7 +43,7 @@ def test_rating_rejects_out_of_bounds_values(bad: int) -> None:
     )
 )
 def test_aggregate_preserves_watch_count_and_latest_rating(
-    events: list[tuple[datetime, int]],
+    events: list[tuple[datetime, float]],
 ) -> None:
     owner = OwnerId("usr_prop")
     records = [
@@ -64,7 +71,7 @@ def test_aggregate_preserves_watch_count_and_latest_rating(
     r2=_RATING_STRAT,
     edited_rating=_RATING_STRAT,
 )
-def test_edit_watch_never_changes_watch_count(r1: int, r2: int, edited_rating: int) -> None:
+def test_edit_watch_never_changes_watch_count(r1: float, r2: float, edited_rating: float) -> None:
     owner = OwnerId("usr_prop")
     w1 = WatchRecord(id="w1", watched_at=_BASE_DT, rating=r1)
     w2 = WatchRecord(id="w2", watched_at=_BASE_DT + timedelta(days=10), rating=r2)
@@ -85,7 +92,7 @@ def test_edit_watch_never_changes_watch_count(r1: int, r2: int, edited_rating: i
 
 
 @given(
-    new_rating=st.integers(min_value=1, max_value=5),
+    new_rating=_RATING_STRAT,
     watch_format=st.sampled_from(["theater", "home", "airplane", None]),
     is_favorite=st.booleans(),
     would_not_rewatch=st.booleans(),

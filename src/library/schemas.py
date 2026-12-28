@@ -6,12 +6,12 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated, cast
 
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
 from core.time import normalize_utc
-from library.domain import WatchFormat, WatchSource, normalize_watch_format
+from library.domain import WatchFormat, WatchSource, normalize_rating, normalize_watch_format
 from library.models import LibraryEntryModel, WatchEventModel
 from library.watchlist_models import WatchlistEntryModel
 
@@ -23,13 +23,14 @@ def _validate_watch_format(value: object) -> WatchFormat | None:
 
 
 NormalizedWatchFormat = Annotated[WatchFormat | None, BeforeValidator(_validate_watch_format)]
+HalfStarRating = Annotated[float, AfterValidator(normalize_rating)]
 
 
 class LogWatchRequestDTO(BaseModel):
     """Request body for POST /api/v1/library/watches."""
 
     tmdb_id: int = Field(ge=1)
-    rating: int = Field(ge=1, le=5)
+    rating: HalfStarRating = Field(ge=0.5, le=5.0)
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool = False
@@ -44,7 +45,7 @@ class LogWatchRequestDTO(BaseModel):
 class EditWatchRequestDTO(BaseModel):
     """Request body for PATCH /api/v1/library/watches/{watch_id}."""
 
-    rating: int | None = Field(default=None, ge=1, le=5)
+    rating: HalfStarRating | None = Field(default=None, ge=0.5, le=5.0)
     watched_at: datetime | None = None
     notes: str | None = None
     would_not_rewatch: bool | None = None
@@ -61,7 +62,7 @@ class WatchEventDTO(BaseModel):
 
     id: str
     watched_at: datetime
-    rating: int
+    rating: float
     source: WatchSource
     notes: str | None = None
     would_not_rewatch: bool = False
@@ -90,7 +91,7 @@ class LibraryEntryDTO(BaseModel):
     imdb_id: str | None = None
     budget: int | None = None
     revenue: int | None = None
-    current_rating: int
+    current_rating: float
     watch_count: int
     first_watched_at: datetime
     last_watched_at: datetime
@@ -128,7 +129,7 @@ class WatchTileDTO(BaseModel):
     genre_names: list[str]
     runtime_minutes: int | None = None
     director: str | None = None
-    rating: int
+    rating: float
     watched_at: datetime
     source: WatchSource
     watch_number: int
@@ -176,7 +177,7 @@ class MovieDetailResponseDTO(BaseModel):
     imdb_id: str | None = None
     imdb_url: str | None = None
     original_language: str | None = None
-    current_rating: int | None = None
+    current_rating: float | None = None
     watch_count: int = 0
     first_watched_at: datetime | None = None
     last_watched_at: datetime | None = None

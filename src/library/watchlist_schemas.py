@@ -54,7 +54,7 @@ class WatchlistItemDTO(BaseModel):
     notes: str | None = None
     is_watched: bool = False
     library_entry_id: str | None = None
-    current_rating: int | None = None
+    current_rating: float | None = None
     watch_count: int = 0
     first_watched_at: datetime | None = None
     last_watched_at: datetime | None = None

@@ -28,7 +28,7 @@ class MovieSearchResultDTO(BaseModel):
     overview: str | None = None
     director: str | None = None
     library_entry_id: str | None = None
-    current_rating: int | None = None
+    current_rating: float | None = None
     watch_count: int = 0
     watchlist_id: str | None = None
     on_watchlist: bool = False

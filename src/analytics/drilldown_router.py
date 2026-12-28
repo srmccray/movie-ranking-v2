@@ -36,7 +36,7 @@ class DrilldownMovieItemDTO(BaseModel):
     year: int | None
     poster_url: str | None
     watches: int
-    latest_rating: int
+    latest_rating: float
     average_rating: float
     last_watched_date: date
     is_favorite: bool

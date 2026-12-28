@@ -490,7 +490,7 @@
           },
           "user_rating": {
             "title": "User Rating",
-            "type": "integer"
+            "type": "number"
           },
           "year": {
             "anyOf": [
@@ -972,7 +972,7 @@
           },
           "latest_rating": {
             "title": "Latest Rating",
-            "type": "integer"
+            "type": "number"
           },
           "movie_id": {
             "title": "Movie Id",
@@ -1222,9 +1222,9 @@
           "rating": {
             "anyOf": [
               {
-                "maximum": 5.0,
-                "minimum": 1.0,
-                "type": "integer"
+                "ge": 0.5,
+                "le": 5.0,
+                "type": "number"
               },
               {
                 "type": "null"
@@ -1566,7 +1566,7 @@
           "rating_mode": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -1727,7 +1727,7 @@
           },
           "current_rating": {
             "title": "Current Rating",
-            "type": "integer"
+            "type": "number"
           },
           "director": {
             "anyOf": [
@@ -1975,9 +1975,9 @@
           },
           "rating": {
             "maximum": 5.0,
-            "minimum": 1.0,
+            "minimum": 0.5,
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "tags": {
             "anyOf": [
@@ -2136,7 +2136,7 @@
           "current_rating": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -2506,7 +2506,7 @@
           "current_rating": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -2736,7 +2736,7 @@
           },
           "rating": {
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "title": {
             "title": "Title",
@@ -2808,7 +2808,7 @@
           },
           "rating": {
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "share_pct": {
             "title": "Share Pct",
@@ -3362,7 +3362,7 @@
           },
           "rating": {
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "title": {
             "title": "Title",
@@ -3416,7 +3416,7 @@
           },
           "rating": {
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "source": {
             "enum": [
@@ -3560,7 +3560,7 @@
           },
           "rating": {
             "title": "Rating",
-            "type": "integer"
+            "type": "number"
           },
           "runtime_minutes": {
             "anyOf": [
@@ -3678,7 +3678,7 @@
           "current_rating": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "number"
               },
               {
                 "type": "null"
@@ -4920,11 +4920,11 @@
             "name": "min_rating",
             "required": false,
             "schema": {
-              "default": 4,
-              "maximum": 5,
-              "minimum": 1,
+              "default": 4.0,
+              "maximum": 5.0,
+              "minimum": 0.5,
               "title": "Min Rating",
-              "type": "integer"
+              "type": "number"
             }
           }
         ],
@@ -5045,9 +5045,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "maximum": 5,
-                  "minimum": 1,
-                  "type": "integer"
+                  "maximum": 5.0,
+                  "minimum": 0.5,
+                  "type": "number"
                 },
                 {
                   "type": "null"
@@ -5063,9 +5063,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "maximum": 5,
-                  "minimum": 1,
-                  "type": "integer"
+                  "maximum": 5.0,
+                  "minimum": 0.5,
+                  "type": "number"
                 },
                 {
                   "type": "null"

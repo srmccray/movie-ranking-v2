@@ -31,8 +31,8 @@ class WatchFilterParams:
     """Optional owner-scoped filters for GET /api/v1/library/watches."""
 
     q: str | None = None
-    rating: int | None = None
-    min_rating: int | None = None
+    rating: float | None = None
+    min_rating: float | None = None
     genre_id: int | None = None
     rewatches_only: bool = False
     favorites_only: bool = False
@@ -79,7 +79,7 @@ async def lookup_library_overlays_by_tmdb(
     for tmdb_id, entry_id, rating, watch_count in lib_rows:
         overlays[int(tmdb_id)] = LibrarySearchOverlay(
             entry_id=str(entry_id),
-            current_rating=int(rating),
+            current_rating=float(rating),
             watch_count=int(watch_count),
         )
     for tmdb_id, watchlist_id in wl_rows:
@@ -300,7 +300,7 @@ async def pick_random_rewatch_candidate(
     session: AsyncSession,
     *,
     owner_id: OwnerId,
-    min_rating: int = 4,
+    min_rating: float = 4.0,
 ) -> tuple[LibraryEntryModel, MovieModel] | None:
     """Select a random qualifying high-rated library entry for the owner."""
     blocked_subq = exists(
