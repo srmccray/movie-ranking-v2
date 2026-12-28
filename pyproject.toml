@@ -103,6 +103,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_catalog_properties.py",
     "tests/test_library_properties.py",
     "tests/test_library_enrichment_properties.py",
+    "tests/test_vocabulary_hygiene_properties.py",
     "tests/test_watchlist_properties.py",
     "tests/test_analytics_properties.py",
     "tests/test_analytics_dashboard_properties.py",

@@ -20,10 +20,13 @@ from library.enrichment_domain import (
     VALID_STANDOUT_ASPECTS,
     VALID_WATCH_FORMATS,
     StandoutAspect,
+    VocabularyKind,
     WatchFormat,
     WatchSource,
     aggregate_platforms,
     aggregate_vocabulary,
+    delete_entry_tag,
+    delete_person_token,
     merge_entry_tags,
     merge_standout_aspects,
     merge_watched_with,
@@ -33,6 +36,8 @@ from library.enrichment_domain import (
     normalize_watch_notes,
     normalize_watch_platform,
     normalize_watched_with,
+    rename_entry_tag,
+    rename_person_token,
 )
 
 __all__ = [
@@ -49,11 +54,14 @@ __all__ = [
     "LibraryEntryAggregate",
     "Rating",
     "StandoutAspect",
+    "VocabularyKind",
     "WatchFormat",
     "WatchRecord",
     "WatchSource",
     "aggregate_platforms",
     "aggregate_vocabulary",
+    "delete_entry_tag",
+    "delete_person_token",
     "merge_entry_tags",
     "merge_standout_aspects",
     "merge_watched_with",
@@ -64,6 +72,8 @@ __all__ = [
     "normalize_watch_notes",
     "normalize_watch_platform",
     "normalize_watched_with",
+    "rename_entry_tag",
+    "rename_person_token",
 ]
 
 VALID_HALF_STAR_RATINGS: tuple[float, ...] = tuple(step / 2.0 for step in range(1, 11))

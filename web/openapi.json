@@ -3579,6 +3579,31 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VocabularyDeleteRequestDTO": {
+        "description": "Request payload for POST /api/v1/library/vocabulary/delete.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "tag",
+              "person"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "VocabularyDeleteRequestDTO",
+        "type": "object"
+      },
       "VocabularyItemDTO": {
         "description": "Single owner-scoped tag or companion vocabulary entry with usage count.",
         "properties": {
@@ -3596,6 +3621,80 @@
           "count"
         ],
         "title": "VocabularyItemDTO",
+        "type": "object"
+      },
+      "VocabularyMutationResponseDTO": {
+        "description": "Affected counts and refreshed owner vocabulary after rename/merge/delete.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "tag",
+              "person"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "total_updated": {
+            "title": "Total Updated",
+            "type": "integer"
+          },
+          "updated_library_entries": {
+            "title": "Updated Library Entries",
+            "type": "integer"
+          },
+          "updated_watches": {
+            "title": "Updated Watches",
+            "type": "integer"
+          },
+          "updated_watchlist_entries": {
+            "title": "Updated Watchlist Entries",
+            "type": "integer"
+          },
+          "vocabulary": {
+            "$ref": "#/components/schemas/LibraryVocabularyDTO"
+          }
+        },
+        "required": [
+          "kind",
+          "updated_watches",
+          "updated_library_entries",
+          "updated_watchlist_entries",
+          "total_updated",
+          "vocabulary"
+        ],
+        "title": "VocabularyMutationResponseDTO",
+        "type": "object"
+      },
+      "VocabularyRenameRequestDTO": {
+        "description": "Request payload for POST /api/v1/library/vocabulary/rename.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "tag",
+              "person"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "target"
+        ],
+        "title": "VocabularyRenameRequestDTO",
         "type": "object"
       },
       "WatchBookendDTO": {
@@ -5348,6 +5447,88 @@
           }
         },
         "summary": "Get Library Vocabulary",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/vocabulary/delete": {
+      "post": {
+        "operationId": "delete_vocabulary_token_api_v1_library_vocabulary_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VocabularyDeleteRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyMutationResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Vocabulary Token",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/vocabulary/rename": {
+      "post": {
+        "operationId": "rename_vocabulary_token_api_v1_library_vocabulary_rename_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VocabularyRenameRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyMutationResponseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename Vocabulary Token",
         "tags": [
           "library"
         ]

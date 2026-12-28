@@ -41,6 +41,7 @@ from library.schemas import (
     serialize_entry,
     serialize_watch_tile,
 )
+from library.vocabulary_router import build_vocabulary_router
 from library.watchlist_repository import sync_watch_recommendation_provenance
 from library.watchlist_router import build_watchlist_router
 
@@ -61,6 +62,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
     router.include_router(build_movie_detail_router(current_owner_dep))
     router.include_router(build_watchlist_router(current_owner_dep))
     router.include_router(build_export_router(current_owner_dep))
+    router.include_router(build_vocabulary_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)
     async def log_watch(

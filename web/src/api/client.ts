@@ -32,6 +32,10 @@ export type WrappedScope = NonNullable<
 export type AnalyticsDrilldownResponse = components["schemas"]["DrilldownResponseDTO"];
 export type VocabularyItem = components["schemas"]["VocabularyItemDTO"];
 export type LibraryVocabulary = components["schemas"]["LibraryVocabularyDTO"];
+export type VocabularyKind = components["schemas"]["VocabularyRenameRequestDTO"]["kind"];
+export type VocabularyRenamePayload = components["schemas"]["VocabularyRenameRequestDTO"];
+export type VocabularyDeletePayload = components["schemas"]["VocabularyDeleteRequestDTO"];
+export type VocabularyMutationResponse = components["schemas"]["VocabularyMutationResponseDTO"];
 export type BulkEditWatchesPayload = components["schemas"]["BulkEditWatchesRequestDTO"];
 export type BulkEditWatchesResponse = components["schemas"]["BulkEditWatchesResponseDTO"];
 
@@ -262,6 +266,26 @@ export const api = {
     const vocab = await apiFetch<LibraryVocabulary>("/api/v1/library/vocabulary");
     vocabularyCache = vocab;
     return vocab;
+  },
+  renameVocabulary: async (payload: VocabularyRenamePayload): Promise<VocabularyMutationResponse> => {
+    const res = await apiFetch<VocabularyMutationResponse>("/api/v1/library/vocabulary/rename", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    invalidateClientCaches();
+    vocabularyCache = res.vocabulary;
+    return res;
+  },
+  deleteVocabulary: async (payload: VocabularyDeletePayload): Promise<VocabularyMutationResponse> => {
+    const res = await apiFetch<VocabularyMutationResponse>("/api/v1/library/vocabulary/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    invalidateClientCaches();
+    vocabularyCache = res.vocabulary;
+    return res;
   },
   getAnalyticsDashboard: (params?: {
     scope?: AnalyticsScope;

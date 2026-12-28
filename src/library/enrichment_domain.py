@@ -9,6 +9,7 @@ from typing import Literal, cast
 
 WatchSource = Literal["manual", "v1_migration"]
 WatchFormat = Literal["theater", "home", "airplane"]
+VocabularyKind = Literal["tag", "person"]
 StandoutAspect = Literal[
     "direction",
     "acting",
@@ -209,3 +210,93 @@ def aggregate_vocabulary(
         )
     )
     return sorted_tags, sorted_comps
+
+
+def _require_single_tag(raw: str, field_name: str) -> str:
+    tokens = normalize_entry_tags([raw])
+    if len(tokens) != 1:
+        raise ValueError(f"{field_name} must be a non-empty valid tag.")
+    return tokens[0]
+
+
+def _require_single_person(raw: str, field_name: str) -> str:
+    tokens = normalize_watched_with([raw])
+    if len(tokens) != 1:
+        raise ValueError(f"{field_name} must be a non-empty person name.")
+    return tokens[0]
+
+
+def rename_entry_tag(
+    existing: Sequence[str] | None,
+    source: str,
+    target: str,
+) -> tuple[tuple[str, ...], bool]:
+    """Rename or merge a single normalized tag slug, preserving order and uniqueness."""
+    src = _require_single_tag(source, "source")
+    dst = _require_single_tag(target, "target")
+    current = normalize_entry_tags(existing)
+    if src == dst or src not in current:
+        return current, False
+    updated: list[str] = []
+    seen: set[str] = set()
+    for item in current:
+        candidate = dst if item == src else item
+        if candidate not in seen:
+            seen.add(candidate)
+            updated.append(candidate)
+    result = tuple(updated)
+    return result, result != current
+
+
+def delete_entry_tag(
+    existing: Sequence[str] | None,
+    target: str,
+) -> tuple[tuple[str, ...], bool]:
+    """Remove a normalized tag slug from an entry's tag list."""
+    slug = _require_single_tag(target, "value")
+    current = normalize_entry_tags(existing)
+    if slug not in current:
+        return current, False
+    return tuple(item for item in current if item != slug), True
+
+
+def rename_person_token(
+    existing: Sequence[str] | None,
+    source: str,
+    target: str,
+) -> tuple[tuple[str, ...], bool]:
+    """Rename or merge a person name (supporting case-only updates), deduplicated."""
+    src = _require_single_person(source, "source")
+    dst = _require_single_person(target, "target")
+    current = normalize_watched_with(existing)
+    src_key = src.lower()
+    dst_key = dst.lower()
+    if src == dst or not any(item.lower() == src_key for item in current):
+        return current, False
+
+    updated: list[str] = []
+    seen_keys: set[str] = set()
+    for item in current:
+        item_key = item.lower()
+        if item_key in (src_key, dst_key):
+            if dst_key not in seen_keys:
+                seen_keys.add(dst_key)
+                updated.append(dst)
+        elif item_key not in seen_keys:
+            seen_keys.add(item_key)
+            updated.append(item)
+    result = tuple(updated)
+    return result, result != current
+
+
+def delete_person_token(
+    existing: Sequence[str] | None,
+    target: str,
+) -> tuple[tuple[str, ...], bool]:
+    """Case-insensitively remove a person token from a companion or recommender list."""
+    person = _require_single_person(target, "value")
+    current = normalize_watched_with(existing)
+    target_key = person.lower()
+    if not any(item.lower() == target_key for item in current):
+        return current, False
+    return tuple(item for item in current if item.lower() != target_key), True

@@ -190,6 +190,13 @@ export function App() {
         backdropPreference={backdrop}
         onBackdropChange={setBackdrop}
         onSelectTab={selectTab}
+        onVocabularyMutated={async () => {
+          watchlist.markStale();
+          await refreshCurrent();
+          if (tab === "watchlist") {
+            await watchlist.refreshCurrent();
+          }
+        }}
         onSignOut={async () => {
           setSigningOut(true);
           try {
