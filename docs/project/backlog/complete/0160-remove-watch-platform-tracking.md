@@ -1,8 +1,10 @@
 ---
 id: '0160'
 title: "Remove watch_platform tracking from watch input, filters, exports, analytics, and schema"
-status: Refined
+status: Complete
 created: 2026-12-28
+prs:
+  - "#268"
 persona: Quinn
 target_bc: library
 dependencies:

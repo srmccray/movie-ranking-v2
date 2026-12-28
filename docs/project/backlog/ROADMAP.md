@@ -147,5 +147,5 @@
 ## Milestone 28 (Complete — PRs #263–#265): Standalone Head-to-Head Movie Ranker & Leaderboard (`PRD-0016`, `US-0157`–`US-0159`, `TASK-0157`–`TASK-0159`)
 - Deliver tier-seeded binary-insertion ranking engine (`TASK-0157`), duel & scoped leaderboard API endpoints (`TASK-0158`), and standalone `Rank` Duel Arena & `#1..#N` Leaderboard in `Movies` (`TASK-0159`).
 
-## Milestone 29 (In Progress): Streamline Movie Input by Removing Platform Tracking (`PRD-0014`, `PRD-0015`, `US-0160`, `TASK-0160`)
+## Milestone 29 (Complete — PR #268): Streamline Movie Input by Removing Platform Tracking (`PRD-0014`, `PRD-0015`, `US-0160`, `TASK-0160`)
 - Remove `watch_platform` tracking from the watch composer, editors, filters, vocabulary, exports, analytics, and schema (`0012_drop_watch_platform`) while preserving `Theater | Home | Airplane` format, 8 craft chips, and undated backfills (`TASK-0160`).
