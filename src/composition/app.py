@@ -17,8 +17,12 @@ from catalog.fake_adapter import FakeMovieMetadataAdapter
 from catalog.ports import MovieMetadataPort
 from catalog.router import build_catalog_router
 from catalog.tmdb_adapter import TmdbMovieMetadataAdapter
-from composition.auth_acl import build_verifier, create_auth_dependencies
-from composition.auth_bff import build_auth_bff_router
+from composition.auth_acl import (
+    build_bff_config,
+    build_verifier,
+    create_auth_dependencies,
+    mount_bff_router,
+)
 from composition.webhooks import OwnerPurgeHandler, build_webhook_router
 from core.config import Settings, get_settings
 from core.database import check_db_ready, create_engine_and_sessionmaker
@@ -68,7 +72,8 @@ def create_app(
         verifier=verifier,
         transport=identity_http_transport,
     )
-    current_principal, current_owner_id = create_auth_dependencies(jwt_verifier)
+    bff_config = build_bff_config(runtime_settings)
+    current_principal, current_owner_id = create_auth_dependencies(bff_config, jwt_verifier)
     identity_http_client = httpx.AsyncClient(
         transport=identity_http_transport,
         base_url=runtime_settings.identity_issuer.rstrip("/"),
@@ -132,7 +137,15 @@ def create_app(
             db_checked=check_db,
         )
 
-    app.include_router(build_auth_bff_router(runtime_settings, jwt_verifier, current_principal))
+    app.include_router(
+        mount_bff_router(
+            bff_config,
+            jwt_verifier,
+            current_principal,
+            transport=identity_http_transport,
+            http_client=identity_http_client,
+        )
+    )
     app.include_router(build_webhook_router(runtime_settings))
     app.include_router(build_catalog_router(current_owner_id))
     app.include_router(build_library_router(current_owner_id))

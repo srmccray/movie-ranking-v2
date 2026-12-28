@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     identity_idp_hint: str = "google"
     identity_jwks_url: str | None = None
     identity_webhook_secret: str = ""
+    identity_owner_emails: str = ""
     public_base_url: str = "http://localhost:5173"
 
     bff_state_signing_key: str = ""

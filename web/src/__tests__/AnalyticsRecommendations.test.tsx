@@ -24,7 +24,7 @@ describe("Analytics Recommendations & Top Recommenders Bento Card (US-0140)", ()
       const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
 
       if (url === "/api/v1/auth/me") {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches")) {
         return mockJsonResponse({ page: 1, page_size: 12, total: 1, items: [makeWatchTile()] });

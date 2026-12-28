@@ -19,7 +19,7 @@ describe("Watchlist Search, Status Chips, Filter Flyout & Pick a Watch (US-0138)
       requestedUrls.push(url);
 
       if (url === "/api/v1/auth/me") {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches")) {
         return mockJsonResponse({ page: 1, page_size: 12, total: 1, items: [makeWatchTile()] });

@@ -259,7 +259,7 @@ export function createMockApiFetch(
     const handled = customHandler?.(url, init);
     if (handled) return handled;
     if (url.endsWith("/api/v1/auth/me")) {
-      return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+      return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
     }
     if (url.startsWith("/api/v1/library/watches?") && (!init?.method || init.method === "GET")) {
       const items = defaults.watches ?? [];

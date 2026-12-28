@@ -32,7 +32,7 @@ describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?")) {
         const params = new URL(url, "http://localhost").searchParams;
@@ -103,7 +103,7 @@ describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?")) {
         return mockJsonResponse({
@@ -204,7 +204,7 @@ describe("Watched Library Search, Filters & Rewatch Picker (US-0028)", () => {
       const url = typeof input === "string" ? input : input.toString();
       calls.push(url);
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.endsWith("/api/v1/library/vocabulary")) {
         return mockJsonResponse({ tags: [], watched_with: [] });

@@ -20,7 +20,7 @@ describe("Immediate Companion/Tag Save & Pattern A Combobox (US-0049)", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?") && (!init?.method || init.method === "GET")) {
         return mockJsonResponse({
@@ -132,7 +132,7 @@ describe("Immediate Companion/Tag Save & Pattern A Combobox (US-0049)", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?")) {
         watchCalls.push(url);

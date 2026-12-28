@@ -183,8 +183,8 @@
         "title": "AnchoredPersonDTO",
         "type": "object"
       },
-      "AuthMeResponseDTO": {
-        "description": "Typed response for GET /api/v1/auth/me.",
+      "BFFUserResponse": {
+        "description": "Typed response returned by ``GET <auth_prefix>/me``.",
         "properties": {
           "email": {
             "anyOf": [
@@ -197,15 +197,51 @@
             ],
             "title": "Email"
           },
-          "owner_id": {
-            "title": "Owner Id",
+          "perms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perms",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
             "type": "string"
+          },
+          "ws_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws Id"
+          },
+          "ws_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws Role"
           }
         },
         "required": [
-          "owner_id"
+          "sub"
         ],
-        "title": "AuthMeResponseDTO",
+        "title": "BFFUserResponse",
         "type": "object"
       },
       "BudgetScaleAnalyticsDTO": {
@@ -4969,6 +5005,13 @@
         "title": "WrappedTagStatDTO",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "cookieSession": {
+        "in": "cookie",
+        "name": "mr_access_token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -5054,6 +5097,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Dashboard",
         "tags": [
           "analytics"
@@ -5177,6 +5225,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Analytics Drilldown",
         "tags": [
           "analytics"
@@ -5259,6 +5312,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Wrapped",
         "tags": [
           "analytics"
@@ -5371,20 +5429,25 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "operationId": "get_me_api_v1_auth_me_get",
+        "operationId": "me_api_v1_auth_me_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthMeResponseDTO"
+                  "$ref": "#/components/schemas/BFFUserResponse"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Get Me",
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
+        "summary": "Me",
         "tags": [
           "auth"
         ]
@@ -5399,6 +5462,47 @@
           }
         },
         "summary": "Refresh",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/resume": {
+      "get": {
+        "operationId": "resume_api_v1_auth_resume_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "return_to",
+            "required": false,
+            "schema": {
+              "default": "/",
+              "title": "Return To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume",
         "tags": [
           "auth"
         ]
@@ -5439,6 +5543,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Import V1 Bundle",
         "tags": [
           "imports"
@@ -5460,6 +5569,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Verify V1 Migration",
         "tags": [
           "imports"
@@ -5506,6 +5620,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Export Vault",
         "tags": [
           "library"
@@ -5548,6 +5667,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Movie Detail",
         "tags": [
           "library"
@@ -5616,6 +5740,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Rankings",
         "tags": [
           "library"
@@ -5657,6 +5786,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Record Duel",
         "tags": [
           "library"
@@ -5703,6 +5837,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Next Duel",
         "tags": [
           "library"
@@ -5724,6 +5863,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Seed Rankings",
         "tags": [
           "library"
@@ -5776,6 +5920,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Reorder Ranking",
         "tags": [
           "library"
@@ -5821,6 +5970,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Rewatch Pick",
         "tags": [
           "library"
@@ -5842,6 +5996,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Get Library Vocabulary",
         "tags": [
           "library"
@@ -5883,6 +6042,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Delete Vocabulary Token",
         "tags": [
           "library"
@@ -5924,6 +6088,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Rename Vocabulary Token",
         "tags": [
           "library"
@@ -6216,6 +6385,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "List Watches Feed",
         "tags": [
           "library"
@@ -6255,6 +6429,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Log Watch",
         "tags": [
           "library"
@@ -6296,6 +6475,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Bulk Edit Watches",
         "tags": [
           "library"
@@ -6331,6 +6515,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Delete Watch",
         "tags": [
           "library"
@@ -6381,6 +6570,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Edit Watch",
         "tags": [
           "library"
@@ -6538,6 +6732,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "List Watchlist",
         "tags": [
           "library",
@@ -6578,6 +6777,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Add To Watchlist",
         "tags": [
           "library",
@@ -6620,6 +6824,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Bulk Edit Watchlist",
         "tags": [
           "library",
@@ -6722,6 +6931,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Pick Watchlist Movie",
         "tags": [
           "library",
@@ -6758,6 +6972,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Remove From Watchlist",
         "tags": [
           "library",
@@ -6809,6 +7028,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Edit Watchlist Item",
         "tags": [
           "library",
@@ -6866,6 +7090,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "cookieSession": []
+          }
+        ],
         "summary": "Search Movies",
         "tags": [
           "catalog"

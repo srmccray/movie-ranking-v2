@@ -78,7 +78,7 @@ describe("Single-Flight Token Refresh & Session-Expiry Recovery (TASK-0039)", ()
         if (meCalls === 1) {
           return mockJsonResponse({ detail: "Expired" }, 401);
         }
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       return mockJsonResponse({ detail: "Unexpected" }, 404);
     });
@@ -108,7 +108,7 @@ describe("Single-Flight Token Refresh & Session-Expiry Recovery (TASK-0039)", ()
     vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url === "/api/v1/auth/me") {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?")) {
         return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });

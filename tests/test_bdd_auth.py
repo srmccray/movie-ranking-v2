@@ -144,7 +144,7 @@ def then_cookies_and_me(auth_ctx: dict[str, Any]) -> None:
     assert client.cookies.get("mr_refresh_token")
     assert client.cookies.get("csrf_token")
     me = auth_ctx["run"](client.get("/api/v1/auth/me"))
-    assert me.status_code == 200 and me.json()["owner_id"] == "usr_sam_v1"
+    assert me.status_code == 200 and me.json()["sub"] == "usr_sam_v1"
 
 
 @then("POST /api/v1/auth/refresh without X-CSRF-Token returns 403")
@@ -253,3 +253,56 @@ async def test_invalid_webhook_owner_id_returns_422_validation_problem(
         resp = await client.post("/api/v1/webhooks/identity", content=body, headers=headers)
         assert resp.status_code == 422
         assert resp.json()["title"] == "Validation Error"
+
+
+@pytest.mark.asyncio
+async def test_auth_resume_refreshes_or_redirects_to_login(
+    test_settings: Settings,
+    issuer: LocalIssuer,
+) -> None:
+    transport = _build_mock_identity_transport(issuer)
+    async with open_auth_client(
+        test_settings,
+        issuer,
+        follow_redirects=False,
+        identity_http_transport=transport,
+    ) as (_app, client):
+        unauth = await client.get("/api/v1/auth/resume", params={"return_to": "/library"})
+        assert unauth.status_code == 302
+        assert unauth.headers["location"].startswith("/api/v1/auth/login")
+
+        client.cookies.set(
+            "mr_refresh_token",
+            "rt_initial_1",
+            domain="testserver.local",
+            path="/api/v1/auth",
+        )
+        resumed = await client.get("/api/v1/auth/resume", params={"return_to": "/library"})
+        assert resumed.status_code == 302
+        assert resumed.headers["location"] == "/library"
+        assert client.cookies.get("mr_refresh_token", path="/api/v1/auth") == "rt_rotated_2"
+
+
+@pytest.mark.asyncio
+async def test_owner_emails_policy_rejects_non_owner_with_403(
+    db_url: str,
+    issuer: LocalIssuer,
+) -> None:
+    restricted = Settings(
+        app_env="test",
+        database_url=db_url,
+        identity_issuer=issuer.issuer,
+        identity_client_id=issuer.audience,
+        identity_owner_emails="sam@example.com",
+        tmdb_mode="fake",
+    )
+    async with open_auth_client(restricted, issuer) as (_app, client):
+        sam_token = issuer.mint_token(sub="usr_sam", email="sam@example.com")
+        ok = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {sam_token}"})
+        assert ok.status_code == 200 and ok.json()["sub"] == "usr_sam"
+
+        stranger_token = issuer.mint_token(sub="usr_stranger", email="stranger@example.com")
+        denied = await client.get(
+            "/api/v1/auth/me", headers={"Authorization": f"Bearer {stranger_token}"}
+        )
+        assert denied.status_code == 403

@@ -113,8 +113,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Me */
-        get: operations["get_me_api_v1_auth_me_get"];
+        /** Me */
+        get: operations["me_api_v1_auth_me_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -134,6 +134,23 @@ export interface paths {
         put?: never;
         /** Refresh */
         post: operations["refresh_api_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume */
+        get: operations["resume_api_v1_auth_resume_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -596,14 +613,22 @@ export interface components {
             watches: number;
         };
         /**
-         * AuthMeResponseDTO
-         * @description Typed response for GET /api/v1/auth/me.
+         * BFFUserResponse
+         * @description Typed response returned by ``GET <auth_prefix>/me``.
          */
-        AuthMeResponseDTO: {
+        BFFUserResponse: {
             /** Email */
             email?: string | null;
-            /** Owner Id */
-            owner_id: string;
+            /** Perms */
+            perms?: string[];
+            /** Roles */
+            roles?: string[];
+            /** Sub */
+            sub: string;
+            /** Ws Id */
+            ws_id?: string | null;
+            /** Ws Role */
+            ws_role?: string | null;
         };
         /** BudgetScaleAnalyticsDTO */
         BudgetScaleAnalyticsDTO: {
@@ -2356,7 +2381,7 @@ export interface operations {
             };
         };
     };
-    get_me_api_v1_auth_me_get: {
+    me_api_v1_auth_me_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2371,7 +2396,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthMeResponseDTO"];
+                    "application/json": components["schemas"]["BFFUserResponse"];
                 };
             };
         };
@@ -2391,6 +2416,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    resume_api_v1_auth_resume_get: {
+        parameters: {
+            query?: {
+                return_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

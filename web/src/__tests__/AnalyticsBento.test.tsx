@@ -18,7 +18,7 @@ describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {
       const url = typeof input === "string" ? input : input.toString();
       calls.push(url);
       if (url.endsWith("/api/v1/auth/me")) {
-        return mockJsonResponse({ owner_id: "usr_sam", email: "sam@example.com" });
+        return mockJsonResponse({ sub: "usr_sam", email: "sam@example.com" });
       }
       if (url.startsWith("/api/v1/library/watches?")) {
         return mockJsonResponse({ page: 1, page_size: 12, total: 0, items: [] });

@@ -9,8 +9,7 @@ import string
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-
-from core.pkce import (
+from identity_client import (
     decode_signed_state,
     encode_signed_state,
     generate_pkce_pair,
@@ -84,7 +83,7 @@ def test_signed_state_round_trips_and_rejects_expiry_or_tamper(
     decoded = decode_signed_state(key, token, now_ts=now_ts + 100)
     assert decoded == {"state": state, "code_verifier": verifier, "return_to": "/library"}
 
-    with pytest.raises(ValueError, match="Expired"):
+    with pytest.raises(ValueError, match="(?i)expired"):
         decode_signed_state(key, token, now_ts=now_ts + 301)
 
     tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
@@ -106,9 +105,9 @@ def test_pkce_and_state_edge_cases() -> None:
         "secret-key-123456", state="st", code_verifier="cv", return_to="/", now_ts=100
     )
     assert decode_signed_state("secret-key-123456", tok, now_ts=400)["state"] == "st"
-    with pytest.raises(ValueError, match="Expired"):
+    with pytest.raises(ValueError, match="(?i)expired"):
         decode_signed_state("secret-key-123456", tok, now_ts=401)
-    with pytest.raises(ValueError, match="Malformed"):
+    with pytest.raises(ValueError, match="(?i)malformed"):
         decode_signed_state("secret-key-123456", "nodot", now_ts=100)
-    with pytest.raises(ValueError, match="Invalid"):
+    with pytest.raises(ValueError, match="(?i)invalid"):
         decode_signed_state("wrong-key-123456", tok, now_ts=100)
