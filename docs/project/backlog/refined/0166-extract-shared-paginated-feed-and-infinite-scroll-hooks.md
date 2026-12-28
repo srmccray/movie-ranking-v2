@@ -1,7 +1,7 @@
 ---
 id: '0166'
 title: "Extract shared usePaginatedFeed and useInfiniteScrollSentinel hooks"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Quinn
 target_bc: web

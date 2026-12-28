@@ -1,7 +1,7 @@
 ---
 id: '0167'
 title: "Unify compact range selection, auto-save date, poster wall, and CSS layout utilities"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Quinn
 target_bc: web

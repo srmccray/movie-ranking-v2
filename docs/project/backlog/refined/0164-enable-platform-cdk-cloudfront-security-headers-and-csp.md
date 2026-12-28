@@ -1,7 +1,7 @@
 ---
 id: '0164'
 title: "Enable platform-cdk CloudFront securityHeaders and CSP in isolated infra PR"
-status: Proposed
+status: Refined
 created: 2026-12-28
 persona: Robin
 target_bc: infra
