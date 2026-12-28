@@ -1,7 +1,9 @@
 ---
 id: '0138'
 title: "Watchlist search, Unwatched/Watched/All status chips, filter flyout, and Pick a Watch banner"
-status: Refined
+status: Complete
+prs:
+  - "#225"
 created: 2026-12-27
 persona: Sam
 target_bc: web
