@@ -27,20 +27,38 @@ from scripts._ops_helpers import build_alembic_config  # noqa: E402
 
 def _build_mock_oidc_app(issuer: LocalIssuer) -> FastAPI:
     oidc = FastAPI(title="E2E Mock OIDC")
+    seq = 0
+    code_subs: dict[str, str] = {}
+    refresh_subs: dict[str, str] = {}
 
     @oidc.get("/oauth/authorize")
     async def authorize(
         redirect_uri: str = Query(...),
         state: str = Query(...),
     ) -> RedirectResponse:
-        qs = urlencode({"code": "e2e_auth_code", "state": state})
+        nonlocal seq
+        seq += 1
+        code = f"e2e_auth_code_{seq}"
+        code_subs[code] = f"usr_sam_e2e_{seq}"
+        qs = urlencode({"code": code, "state": state})
         return RedirectResponse(url=f"{redirect_uri}?{qs}", status_code=302)
 
     @oidc.post("/oauth/token")
-    async def token(grant_type: str = Form(...)) -> dict[str, str]:
-        access = issuer.mint_token(sub="usr_sam_e2e", email="sam@example.com")
-        refresh = "rt_e2e_2" if grant_type == "refresh_token" else "rt_e2e_1"
-        return {"access_token": access, "refresh_token": refresh}
+    async def token(
+        grant_type: str = Form(...),
+        code: str = Form(default=""),
+        refresh_token: str = Form(default=""),
+    ) -> dict[str, str]:
+        nonlocal seq
+        if grant_type == "refresh_token":
+            sub = refresh_subs.get(refresh_token, "usr_sam_e2e")
+        else:
+            sub = code_subs.pop(code, "usr_sam_e2e")
+        seq += 1
+        next_rt = f"rt_e2e_{seq}"
+        refresh_subs[next_rt] = sub
+        access = issuer.mint_token(sub=sub, email="sam@example.com")
+        return {"access_token": access, "refresh_token": next_rt}
 
     return oidc
 

@@ -116,7 +116,7 @@ test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityH
   // 4e. Inline companion/tag save renders immediately sorted A-Z + 1-tap filter pill + ♥ Favorites (US-0030, US-0049, US-0057)
   await page.getByRole("button", { name: /\+ Details/i }).first().click();
   await page.getByLabel("Watched with").fill("Zoe, Alice");
-  await page.getByLabel("Tags").fill("Thriller, Date Night");
+  await page.getByLabel("Tags", { exact: true }).fill("Thriller, Date Night");
   await page.getByRole("button", { name: /Save Details/i }).click();
   await expect(page.getByText("👤 Alice").first()).toBeVisible();
   await expect(page.getByText("#date-night").first()).toBeVisible();

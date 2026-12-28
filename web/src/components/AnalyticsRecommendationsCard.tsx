@@ -1,17 +1,13 @@
 import type { AnalyticsDashboardResponse, DrilldownKind } from "../api/client";
-import { PosterArtwork } from "./PosterArtwork";
+import { PosterCalloutButton } from "./AnalyticsPrimitives";
 
 type Props = {
   dashboard: AnalyticsDashboardResponse;
-  onInspectMovie: (movieId: string, triggerEl: HTMLElement | null) => void;
+  onInspectMovie?: (movieId: string, triggerEl: HTMLElement | null) => void;
   onDrilldown: (kind: DrilldownKind, value: string, triggerEl: HTMLElement | null) => void;
 };
 
-export function AnalyticsRecommendationsCard({
-  dashboard,
-  onInspectMovie,
-  onDrilldown,
-}: Props) {
+export function AnalyticsRecommendationsCard({ dashboard, onDrilldown }: Props) {
   const rec = dashboard.recommendations;
   if (!rec || rec.total_recommended === 0) {
     return null;
@@ -60,43 +56,22 @@ export function AnalyticsRecommendationsCard({
       </div>
 
       {(rec.recommenders?.length ?? 0) > 0 && (
-        <div className="people-leader-list" style={{ marginTop: 12 }}>
+        <div className="calibration-grid" style={{ marginTop: 12 }}>
           {(rec.recommenders ?? []).map((person) => (
-            <div key={person.name} className="poster-callout-row">
-              {person.top_movie && (
-                <button
-                  type="button"
-                  className="poster-callout-thumb-btn"
-                  aria-label={`Inspect ${person.top_movie.title}`}
-                  onClick={(e) => onInspectMovie(person.top_movie!.movie_id, e.currentTarget)}
-                >
-                  <PosterArtwork
-                    posterUrl={person.top_movie.poster_url}
-                    title={person.top_movie.title}
-                    size="sm"
-                  />
-                </button>
-              )}
-              <button
-                type="button"
-                className="poster-callout-body"
-                aria-label={`Inspect recommendations from ${person.name}`}
-                onClick={(e) => onDrilldown("recommender", person.name, e.currentTarget)}
-              >
-                <div className="poster-callout-title">{person.name}</div>
-                <div className="muted poster-callout-meta">
-                  {person.watched_count}/{person.total_recommended} watched ({person.hit_rate_pct}%)
-                  {person.watched_avg_rating != null
-                    ? ` · ${person.watched_avg_rating.toFixed(2)} ★`
-                    : ""}
-                </div>
-                {person.top_movie && (
-                  <div className="muted poster-callout-meta">
-                    Top pick: {person.top_movie.title}
-                  </div>
-                )}
-              </button>
-            </div>
+            <PosterCalloutButton
+              key={person.name}
+              posterUrl={person.top_movie?.poster_url}
+              posterTitle={person.top_movie?.title ?? person.name}
+              title={person.name}
+              meta={`${person.watched_count}/${person.total_recommended} watched (${person.hit_rate_pct}%)${
+                person.watched_avg_rating != null
+                  ? ` · ${person.watched_avg_rating.toFixed(2)} ★`
+                  : ""
+              }`}
+              subMeta={person.top_movie ? `Top pick: ${person.top_movie.title}` : undefined}
+              ariaLabel={`Inspect recommendations from ${person.name}`}
+              onClick={(el) => onDrilldown("recommender", person.name, el)}
+            />
           ))}
         </div>
       )}
