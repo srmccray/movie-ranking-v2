@@ -125,7 +125,7 @@ describe("Watchlist Navigation, Contextual Mobile CTA, Composer & Detailed Feed 
     const topNav = screen.getByRole("navigation", { name: "Primary sections" });
     await user.click(within(topNav).getByRole("button", { name: "Watchlist" }));
 
-    await screen.findByText("Unwatched Recommendations");
+    await screen.findByRole("heading", { name: /Recently Added/i });
     expect(within(bottomNav).getByRole("button", { name: "+ Add" })).toBeInTheDocument();
     expect(screen.getByText("👤 Alice")).toBeInTheDocument();
     expect(screen.getByText("#sci-fi")).toBeInTheDocument();

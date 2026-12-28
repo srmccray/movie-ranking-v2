@@ -34,10 +34,18 @@ test("Watchlist lifecycle: add/merge recommender, filter/pick, 3 view modes, aut
   await addDialog.getByRole("button", { name: "Save to Watchlist" }).click();
   await expect(addDialog).toHaveCount(0);
 
-  await expect(page.getByRole("heading", { name: /Unwatched Recommendations/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Recently Added/i })).toBeVisible();
   await expect(
     watchlistSection.getByRole("button", { name: "Dune: Part Two", exact: true }),
   ).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const headingBox = await watchlistSection.getByRole("heading", { name: /Recently Added/i }).boundingBox();
+  const sortBox = await watchlistSection.getByLabel("Sort by").boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(sortBox).not.toBeNull();
+  expect(Math.abs(headingBox!.y - sortBox!.y)).toBeLessThan(24);
+  await page.setViewportSize({ width: 412, height: 915 });
 
   // 2. Add Arrival with recommender Sam & tag sci-fi
   await wlSearch.fill("Arrival");
@@ -155,7 +163,7 @@ test("Watchlist lifecycle: add/merge recommender, filter/pick, 3 view modes, aut
   await drilldown.getByRole("button", { name: "Open in Watchlist →" }).click();
   await expect(drilldown).toHaveCount(0);
 
-  await expect(page.getByRole("heading", { name: /Filtered Recommendations/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Filtered Watchlist/i })).toBeVisible();
   await expect(
     watchlistSection.getByRole("button", { name: "Dune: Part Two", exact: true }),
   ).toBeVisible();
