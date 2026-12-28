@@ -115,6 +115,7 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     import catalog.models  # noqa: F401
     import composition.webhooks  # noqa: F401
     import library.models  # noqa: F401
+    import library.ranking_models  # noqa: F401
     import library.watchlist_models  # noqa: F401
 
     assert {
@@ -123,6 +124,8 @@ def test_alembic_env_registers_all_orm_tables() -> None:
         "library_entries",
         "watch_events",
         "watchlist_entries",
+        "movie_ranks",
+        "movie_duels",
     } <= set(Base.metadata.tables)
     env_text = (Path(__file__).resolve().parent.parent / "alembic" / "env.py").read_text(
         encoding="utf-8"
@@ -130,6 +133,7 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     assert "catalog.models" in env_text
     assert "composition.webhooks" in env_text
     assert "library.models" in env_text
+    assert "library.ranking_models" in env_text
     assert "library.watchlist_models" in env_text
     _ = Config
 
