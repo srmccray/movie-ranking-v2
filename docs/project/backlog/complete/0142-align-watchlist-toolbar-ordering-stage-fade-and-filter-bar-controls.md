@@ -1,7 +1,8 @@
 ---
 id: '0142'
 title: "Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies"
-status: Refined
+status: Complete
+prs: ["#234"]
 created: 2026-12-27
 persona: Quinn
 target_bc: web

@@ -1,7 +1,8 @@
 ---
 id: '0144'
 title: "Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies"
-status: Refined
+status: Complete
+prs: ["#236"]
 created: 2026-12-27
 persona: Sam
 target_bc: web
