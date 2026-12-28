@@ -2,10 +2,10 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0146 (Proposed)**: [`0146-half-star-rating-domain-schema-and-api`](proposed/0146-half-star-rating-domain-schema-and-api.md)
-- **TASK-0147 (Proposed)**: [`0147-interactive-half-star-rating-control-and-display-parity`](proposed/0147-interactive-half-star-rating-control-and-display-parity.md)
-- **TASK-0148 (Proposed)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](proposed/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
-- **TASK-0149 (Proposed)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](proposed/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
+- **TASK-0146 (Refined)**: [`0146-half-star-rating-domain-schema-and-api`](refined/0146-half-star-rating-domain-schema-and-api.md)
+- **TASK-0147 (Refined)**: [`0147-interactive-half-star-rating-control-and-display-parity`](refined/0147-interactive-half-star-rating-control-and-display-parity.md)
+- **TASK-0148 (Refined)**: [`0148-half-star-analytics-bell-curve-and-wrapped-adaptation`](refined/0148-half-star-analytics-bell-curve-and-wrapped-adaptation.md)
+- **TASK-0149 (Refined)**: [`0149-above-the-fold-watch-composer-and-direct-recommender-attribution`](refined/0149-above-the-fold-watch-composer-and-direct-recommender-attribution.md)
 - **TASK-0150 (Proposed)**: [`0150-watch-platform-standout-aspects-and-undated-backfill-api`](proposed/0150-watch-platform-standout-aspects-and-undated-backfill-api.md)
 - **TASK-0151 (Proposed)**: [`0151-platform-chips-standout-craft-palette-and-undated-toggle-ui`](proposed/0151-platform-chips-standout-craft-palette-and-undated-toggle-ui.md)
 - **TASK-0152 (Proposed)**: [`0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills`](proposed/0152-in-drawer-watch-history-editing-and-clickable-deep-link-pills.md)

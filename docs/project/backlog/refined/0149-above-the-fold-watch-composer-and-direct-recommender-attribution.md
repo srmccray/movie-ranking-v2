@@ -1,7 +1,7 @@
 ---
 id: '0149'
 title: "Above-the-fold Format/Favorite/Companions composer and direct Recommended by attribution on watch log/edit"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: web
