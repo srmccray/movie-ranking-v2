@@ -131,6 +131,3 @@
 - Align `WatchlistToolbar` ordering (`Pick a Watch` -> `.view-mode-toggle` -> `Sort by`), sort-aware section headings, `.library-feed-stage` view transitions, and `40px` `WatchlistFilterBar` status buttons (`TASK-0142`), and tighten toolbar headings/sort copy so the desktop toolbar fits on a single row (`TASK-0145`).
 - Align `WatchlistCard` inline details hierarchy (`.enrichment-panel`, `.btn-link` toggle, hidden note preview while editing) and fix clipped `.input:focus-visible` / `:hover` outlines and accordion suggestion popovers (`TASK-0143`).
 - Rebuild `CompactWatchlistList` / `CompactWatchlistRow` (`compact_list.css` horizontal layout, inline date commit, details accordion, two-step delete) and `WatchlistPosterWallGrid` (`cinema.css` clean borderless poster cards with zero unwatched overlay clutter) (`TASK-0144`).
-
-## Future Horizon (`Idea`): Amazon Prime Watch-History Import (`PRD-0004`)
-- Re-introduce idempotent Amazon Prime CSV watch-history import when needed.
