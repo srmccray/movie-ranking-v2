@@ -5,7 +5,7 @@ import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { GitHubOidcRoleStack } from "@srmccray/platform-cdk";
-import { MovieRankingStack } from "../lib/movie-ranking-stack";
+import { CSP_FILE, MovieRankingStack, sitePolicy } from "../lib/movie-ranking-stack";
 
 function synthTemplate(extraProps?: Partial<cdk.StackProps> & {
   hostedZoneId?: string;
@@ -267,5 +267,38 @@ test("ALERT_EMAIL from the reusable deploy adds exactly one email subscription",
   } finally {
     if (previous === undefined) delete process.env.ALERT_EMAIL;
     else process.env.ALERT_EMAIL = previous;
+  }
+});
+
+test("every CloudFront behavior attaches csp.json and security response headers (US-0164)", () => {
+  const policy = JSON.parse(fs.readFileSync(CSP_FILE, "utf8")) as {
+    reportOnly: boolean;
+    directives: Record<string, string[]>;
+  };
+  const policies = Object.values(template.findResources("AWS::CloudFront::ResponseHeadersPolicy"));
+  assert.equal(policies.length, 1);
+
+  const config = policies[0].Properties.ResponseHeadersPolicyConfig;
+  const header = sitePolicy().header;
+  assert.match(header, /https:\/\/image\.tmdb\.org/);
+  assert.deepEqual(
+    header.split("; ").map((d) => d.split(" ")[0]),
+    Object.keys(policy.directives),
+  );
+
+  const security = config.SecurityHeadersConfig;
+  assert.equal(security.ContentSecurityPolicy.ContentSecurityPolicy, header);
+  assert.equal(security.StrictTransportSecurity.AccessControlMaxAgeSec, 31536000);
+  assert.equal(security.FrameOptions.FrameOption, "DENY");
+  assert.equal(security.ReferrerPolicy.ReferrerPolicy, "strict-origin-when-cross-origin");
+  assert.equal(security.ContentTypeOptions.Override, true);
+
+  const dist = Object.values(template.findResources("AWS::CloudFront::Distribution"))[0];
+  const dc = dist.Properties.DistributionConfig;
+  for (const behavior of [dc.DefaultCacheBehavior, ...dc.CacheBehaviors]) {
+    assert.ok(
+      behavior.ResponseHeadersPolicyId,
+      `${behavior.PathPattern ?? "default"} attaches ResponseHeadersPolicyId`,
+    );
   }
 });

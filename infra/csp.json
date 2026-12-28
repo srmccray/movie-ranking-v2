@@ -1,0 +1,18 @@
+{
+  "$comment": "Content-Security-Policy for Movie Ranking v2 (TASK-0164). Attached at CloudFront via platform-cdk securityHeaders. Lives under infra/ so policy edits trigger CDK deployment.",
+  "reportOnly": false,
+  "directives": {
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'"],
+    "img-src": ["'self'", "data:", "blob:", "https://image.tmdb.org"],
+    "connect-src": ["'self'"],
+    "worker-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "font-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"]
+  }
+}
