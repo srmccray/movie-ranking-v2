@@ -30,6 +30,8 @@ class MovieSearchResultDTO(BaseModel):
     library_entry_id: str | None = None
     current_rating: int | None = None
     watch_count: int = 0
+    watchlist_id: str | None = None
+    on_watchlist: bool = False
 
 
 class MovieSearchResponseDTO(BaseModel):
@@ -82,6 +84,8 @@ def build_catalog_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
                     library_entry_id=entry.entry_id if entry else None,
                     current_rating=entry.current_rating if entry else None,
                     watch_count=entry.watch_count if entry else 0,
+                    watchlist_id=entry.watchlist_id if entry else None,
+                    on_watchlist=entry.on_watchlist if entry else False,
                 )
             )
         return MovieSearchResponseDTO(query=q, page=page, results=results)

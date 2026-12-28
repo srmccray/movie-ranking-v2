@@ -25,6 +25,7 @@ from library.domain import (
 )
 from library.models import LibraryEntryModel, WatchEventModel
 from library.queries import get_entry_by_id, get_entry_by_movie_id
+from library.watchlist_models import WatchlistEntryModel
 
 
 def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:
@@ -90,13 +91,20 @@ async def add_watch_to_library(
     )
 
     if existing is None:
+        wl_tags = await session.scalar(
+            select(WatchlistEntryModel.tags).where(
+                WatchlistEntryModel.owner_id == owner_id.value,
+                WatchlistEntryModel.movie_id == movie.id,
+            )
+        )
+        initial_tags = list(merge_entry_tags(wl_tags or (), tags))
         agg = LibraryEntryAggregate.create_initial(
             entry_id=str(uuid.uuid4()),
             owner_id=owner_id,
             movie_id=movie.id,
             watch=new_watch,
             is_favorite=bool(is_favorite) if is_favorite is not None else False,
-            tags=list(normalize_entry_tags(tags)),
+            tags=initial_tags,
         )
         entry_model = LibraryEntryModel(
             id=agg.id,
@@ -320,13 +328,17 @@ async def delete_watch_from_library(
 
 
 async def purge_owner_library(session: AsyncSession, owner_id: OwnerId) -> int:
-    """Delete all watch_events and library_entries for owner_id on user.deleted."""
+    """Delete all watch_events, library_entries, and watchlist_entries for owner_id."""
     res_watches = await session.execute(
         delete(WatchEventModel).where(WatchEventModel.owner_id == owner_id.value)
     )
     res_entries = await session.execute(
         delete(LibraryEntryModel).where(LibraryEntryModel.owner_id == owner_id.value)
     )
+    res_watchlist = await session.execute(
+        delete(WatchlistEntryModel).where(WatchlistEntryModel.owner_id == owner_id.value)
+    )
     w_count = int(getattr(res_watches, "rowcount", 0) or 0)
     e_count = int(getattr(res_entries, "rowcount", 0) or 0)
-    return w_count + e_count
+    wl_count = int(getattr(res_watchlist, "rowcount", 0) or 0)
+    return w_count + e_count + wl_count

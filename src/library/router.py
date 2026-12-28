@@ -39,6 +39,7 @@ from library.schemas import (
     serialize_entry,
     serialize_watch_tile,
 )
+from library.watchlist_router import build_watchlist_router
 
 
 def _has_rich_metadata(movie: MovieModel | None) -> bool:
@@ -55,6 +56,7 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
     router = APIRouter(prefix="/api/v1/library", tags=["library"])
     router.include_router(build_bulk_router(current_owner_dep))
     router.include_router(build_movie_detail_router(current_owner_dep))
+    router.include_router(build_watchlist_router(current_owner_dep))
 
     @router.post("/watches", response_model=LibraryEntryDTO, status_code=status.HTTP_201_CREATED)
     async def log_watch(
@@ -161,10 +163,14 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryVocabularyDTO:
-        tags, watched_with = await query_owner_vocabulary(session, owner_id=owner_id)
+        tags, watched_with, wl_tags, wl_recs = await query_owner_vocabulary(
+            session, owner_id=owner_id
+        )
         return LibraryVocabularyDTO(
             tags=[VocabularyItemDTO(value=v, count=c) for v, c in tags],
             watched_with=[VocabularyItemDTO(value=v, count=c) for v, c in watched_with],
+            watchlist_tags=[VocabularyItemDTO(value=v, count=c) for v, c in wl_tags],
+            recommended_by=[VocabularyItemDTO(value=v, count=c) for v, c in wl_recs],
         )
 
     @router.patch("/watches/{watch_id}", response_model=LibraryEntryDTO)

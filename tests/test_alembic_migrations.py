@@ -43,6 +43,7 @@ def test_alembic_upgrade_downgrade_upgrade_round_trip(tmp_path: Path) -> None:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         movie_cols = {r[1] for r in conn.execute("PRAGMA table_info(movies)")}
     assert "processed_webhook_events" in tables
+    assert "watchlist_entries" in tables
     expected_cols = {
         "vote_count",
         "overview",
@@ -63,6 +64,7 @@ def test_alembic_upgrade_downgrade_upgrade_round_trip(tmp_path: Path) -> None:
     with sqlite3.connect(db_path) as conn:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert "processed_webhook_events" in tables
+    assert "watchlist_entries" in tables
 
 
 def test_alembic_0005_normalizes_legacy_watch_formats(tmp_path: Path) -> None:
@@ -113,12 +115,14 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     import catalog.models  # noqa: F401
     import composition.webhooks  # noqa: F401
     import library.models  # noqa: F401
+    import library.watchlist_models  # noqa: F401
 
     assert {
         "processed_webhook_events",
         "movies",
         "library_entries",
         "watch_events",
+        "watchlist_entries",
     } <= set(Base.metadata.tables)
     env_text = (Path(__file__).resolve().parent.parent / "alembic" / "env.py").read_text(
         encoding="utf-8"
@@ -126,6 +130,7 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     assert "catalog.models" in env_text
     assert "composition.webhooks" in env_text
     assert "library.models" in env_text
+    assert "library.watchlist_models" in env_text
     _ = Config
 
 
