@@ -1,7 +1,7 @@
 ---
 id: '0158'
 title: "Head-to-head duel pair, record/skip, manual reorder, and scoped leaderboard API endpoints"
-status: Proposed
+status: Refined
 created: 2026-12-27
 persona: Sam
 target_bc: library
