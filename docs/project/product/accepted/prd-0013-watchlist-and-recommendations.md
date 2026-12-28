@@ -45,6 +45,9 @@ component: library
 - [`US-0139`: Watchlist compact quick-edit list, bulk action bar, poster wall, and MovieDetailDrawer provenance](../../user_stories/accepted/us-0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
 - [`US-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyouts, and Watchlist cross-links](../../user_stories/accepted/us-0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
 - [`US-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../user_stories/accepted/us-0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- [`US-0142`: Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies](../../user_stories/accepted/us-0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
+- [`US-0143`: Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers](../../user_stories/accepted/us-0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
+- [`US-0144`: Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies](../../user_stories/accepted/us-0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
 
 ## Implementing Backlog Tasks
 
@@ -55,3 +58,6 @@ component: library
 - [`TASK-0139`: Watchlist compact quick-edit list, bulk enrichment bar, poster wall, and MovieDetailDrawer provenance](../../backlog/complete/0139-watchlist-compact-quick-edit-bulk-bar-poster-wall-and-drawer-provenance.md)
 - [`TASK-0140`: Analytics Recommendations & Top Recommenders Bento card, drilldown flyout, and cross-links](../../backlog/complete/0140-analytics-recommendations-and-top-recommenders-card-drilldown-and-cross-links.md)
 - [`TASK-0141`: Watchlist Playwright E2E BDD, WCAG AA axe suite, and Diataxis documentation refresh](../../backlog/complete/0141-watchlist-playwright-e2e-bdd-wcag-axe-and-diataxis-docs.md)
+- [`TASK-0142`: Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies](../../backlog/proposed/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
+- [`TASK-0143`: Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers](../../backlog/proposed/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
+- [`TASK-0144`: Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies](../../backlog/proposed/0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
