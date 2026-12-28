@@ -48,6 +48,7 @@ component: library
 - [`US-0142`: Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies](../../user_stories/accepted/us-0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
 - [`US-0143`: Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers](../../user_stories/accepted/us-0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
 - [`US-0144`: Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies](../../user_stories/accepted/us-0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
+- [`US-0145`: Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping](../../user_stories/accepted/us-0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
 
 ## Implementing Backlog Tasks
 
@@ -61,3 +62,4 @@ component: library
 - [`TASK-0142`: Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies](../../backlog/complete/0142-align-watchlist-toolbar-ordering-stage-fade-and-filter-bar-controls.md)
 - [`TASK-0143`: Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers](../../backlog/complete/0143-align-watchlist-card-enrichment-hierarchy-and-fix-input-focus-clipping.md)
 - [`TASK-0144`: Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies](../../backlog/complete/0144-rebuild-watchlist-compact-quick-edit-list-and-clean-poster-wall.md)
+- [`TASK-0145`: Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping](../../backlog/refined/0145-tighten-watchlist-toolbar-copy-to-prevent-desktop-wrapping.md)
