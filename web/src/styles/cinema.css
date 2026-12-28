@@ -236,8 +236,8 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    gap: 6px;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--nav-glass);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--border-subtle);
@@ -245,7 +245,8 @@
 
   .bottom-nav-btn {
     min-height: 48px;
-    min-width: 48px;
+    min-width: 0;
+    padding: 0 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -254,7 +255,8 @@
     background: var(--bg-surface);
     color: var(--text-primary);
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
     cursor: pointer;
   }
 

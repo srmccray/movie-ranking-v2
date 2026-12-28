@@ -1,9 +1,10 @@
 import type { components } from "./api/schema.generated";
 
-export type NavTabKey = "movies" | "analytics" | "wrapped";
+export type NavTabKey = "movies" | "watchlist" | "analytics" | "wrapped";
 
 export const NAV_TABS: ReadonlyArray<{ key: NavTabKey; label: string }> = [
   { key: "movies", label: "Movies" },
+  { key: "watchlist", label: "Watchlist" },
   { key: "analytics", label: "Analytics" },
   { key: "wrapped", label: "Wrapped" },
 ];

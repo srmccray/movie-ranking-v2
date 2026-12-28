@@ -4,9 +4,12 @@ type Props = {
   tab: NavTabKey;
   onSelectTab: (tab: NavTabKey) => void;
   onQuickLog: () => void;
+  onQuickAddWatchlist?: () => void;
 };
 
-export function BottomNav({ tab, onSelectTab, onQuickLog }: Props) {
+export function BottomNav({ tab, onSelectTab, onQuickLog, onQuickAddWatchlist }: Props) {
+  const isWatchlist = tab === "watchlist";
+
   return (
     <nav className="bottom-nav" aria-label="Mobile navigation">
       <button
@@ -16,6 +19,15 @@ export function BottomNav({ tab, onSelectTab, onQuickLog }: Props) {
         onClick={() => onSelectTab("movies")}
       >
         Movies
+      </button>
+
+      <button
+        type="button"
+        className={`bottom-nav-btn ${isWatchlist ? "is-active" : ""}`}
+        aria-current={isWatchlist ? "page" : undefined}
+        onClick={() => onSelectTab("watchlist")}
+      >
+        Watchlist
       </button>
 
       <button
@@ -36,8 +48,12 @@ export function BottomNav({ tab, onSelectTab, onQuickLog }: Props) {
         Wrapped
       </button>
 
-      <button type="button" className="bottom-nav-btn is-accent" onClick={onQuickLog}>
-        + Log
+      <button
+        type="button"
+        className="bottom-nav-btn is-accent"
+        onClick={isWatchlist ? (onQuickAddWatchlist ?? onQuickLog) : onQuickLog}
+      >
+        {isWatchlist ? "+ Add" : "+ Log"}
       </button>
     </nav>
   );
