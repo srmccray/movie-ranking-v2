@@ -61,6 +61,17 @@ class WatchlistItemDTO(BaseModel):
     is_favorite: bool = False
 
 
+class WatchlistPageDTO(BaseModel):
+    """Paginated Watchlist feed response with filtered unwatched/watched counts."""
+
+    page: int
+    page_size: int
+    total: int
+    unwatched_total: int
+    watched_total: int
+    items: list[WatchlistItemDTO]
+
+
 def serialize_watchlist_item(
     entry: WatchlistEntryModel,
     movie: MovieModel,

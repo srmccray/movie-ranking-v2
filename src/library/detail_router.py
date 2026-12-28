@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
-from library.queries import get_entry_with_movie_by_movie_id
 from library.schemas import MovieDetailResponseDTO, serialize_movie_detail
+from library.watchlist_queries import get_movie_detail_with_provenance
 
 
 def build_movie_detail_router(
@@ -26,9 +26,9 @@ def build_movie_detail_router(
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> MovieDetailResponseDTO:
-        row = await get_entry_with_movie_by_movie_id(session, owner_id, movie_id)
+        row = await get_movie_detail_with_provenance(session, owner_id, movie_id)
         if row is None:
-            raise NotFoundProblem(f"Movie '{movie_id}' not found in your library.")
-        return serialize_movie_detail(row[0], row[1])
+            raise NotFoundProblem(f"Movie '{movie_id}' not found in your library or watchlist.")
+        return serialize_movie_detail(row[1], row[0], row[2])
 
     return router

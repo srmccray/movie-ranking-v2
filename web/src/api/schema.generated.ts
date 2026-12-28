@@ -285,10 +285,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Watchlist */
+        get: operations["list_watchlist_api_v1_library_watchlist_get"];
         put?: never;
         /** Add To Watchlist */
         post: operations["add_to_watchlist_api_v1_library_watchlist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/watchlist/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pick Watchlist Movie */
+        get: operations["pick_watchlist_movie_api_v1_library_watchlist_pick_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1023,16 +1041,13 @@ export interface components {
             /** Budget */
             budget?: number | null;
             /** Current Rating */
-            current_rating: number;
+            current_rating?: number | null;
             /** Director */
             director?: string | null;
             /** Entry Id */
-            entry_id: string;
-            /**
-             * First Watched At
-             * Format: date-time
-             */
-            first_watched_at: string;
+            entry_id?: string | null;
+            /** First Watched At */
+            first_watched_at?: string | null;
             /** Genre Names */
             genre_names: string[];
             /** Imdb Id */
@@ -1044,11 +1059,8 @@ export interface components {
              * @default false
              */
             is_favorite: boolean;
-            /**
-             * Last Watched At
-             * Format: date-time
-             */
-            last_watched_at: string;
+            /** Last Watched At */
+            last_watched_at?: string | null;
             /** Movie Id */
             movie_id: string;
             /** Original Language */
@@ -1057,6 +1069,12 @@ export interface components {
             overview?: string | null;
             /** Poster Url */
             poster_url: string | null;
+            /** Recommendation Notes */
+            recommendation_notes?: string | null;
+            /** Recommended At */
+            recommended_at?: string | null;
+            /** Recommended By */
+            recommended_by?: string[];
             /** Release Date */
             release_date?: string | null;
             /** Revenue */
@@ -1077,10 +1095,15 @@ export interface components {
             vote_average?: number | null;
             /** Vote Count */
             vote_count?: number | null;
-            /** Watch Count */
+            /**
+             * Watch Count
+             * @default 0
+             */
             watch_count: number;
             /** Watches */
             watches: components["schemas"]["WatchEventDTO"][];
+            /** Watchlist Id */
+            watchlist_id?: string | null;
             /** Year */
             year: number | null;
         };
@@ -1550,6 +1573,24 @@ export interface components {
             watch_count: number;
             /** Year */
             year: number | null;
+        };
+        /**
+         * WatchlistPageDTO
+         * @description Paginated Watchlist feed response with filtered unwatched/watched counts.
+         */
+        WatchlistPageDTO: {
+            /** Items */
+            items: components["schemas"]["WatchlistItemDTO"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Unwatched Total */
+            unwatched_total: number;
+            /** Watched Total */
+            watched_total: number;
         };
         /**
          * WebhookReceiptDTO
@@ -2209,6 +2250,44 @@ export interface operations {
             };
         };
     };
+    list_watchlist_api_v1_library_watchlist_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: "unwatched" | "watched" | "all";
+                sort?: "recent" | "oldest" | "tmdb_rating" | "runtime" | "title" | "year";
+                q?: string | null;
+                genre_id?: number | null;
+                tag?: string | null;
+                recommended_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistPageDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_to_watchlist_api_v1_library_watchlist_post: {
         parameters: {
             query?: never;
@@ -2224,6 +2303,40 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistItemDTO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pick_watchlist_movie_api_v1_library_watchlist_pick_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                genre_id?: number | null;
+                tag?: string | null;
+                recommended_by?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
