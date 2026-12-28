@@ -2,6 +2,7 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0161 (Refined)**: [`0161-concise-view-mode-labels-and-1040px-desktop-app-shell`](refined/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)
 - **TASK-0160 (Complete)**: [`0160-remove-watch-platform-tracking`](complete/0160-remove-watch-platform-tracking.md)
 - **TASK-0159 (Complete)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](complete/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
 - **TASK-0158 (Complete)**: [`0158-head-to-head-duel-and-scoped-leaderboard-api`](complete/0158-head-to-head-duel-and-scoped-leaderboard-api.md)

@@ -149,3 +149,6 @@
 
 ## Milestone 29 (Complete — PR #268): Streamline Movie Input by Removing Platform Tracking (`PRD-0014`, `PRD-0015`, `US-0160`, `TASK-0160`)
 - Remove `watch_platform` tracking from the watch composer, editors, filters, vocabulary, exports, analytics, and schema (`0012_drop_watch_platform`) while preserving `Theater | Home | Airplane` format, 8 craft chips, and undated backfills (`TASK-0160`).
+
+## Milestone 30 (In Progress): Single-Row Desktop Library Toolbar & 1040px Cinema Shell (`PRD-0011`, `PRD-0013`, `PRD-0016`, `US-0161`, `TASK-0161`)
+- Shorten view-mode chips to `Feed | List | Poster | Rank` / `Feed | List | Poster`, widen `.app-shell` to `1040px`, and scale desktop `ActivityHeatmap` cells proportionally (`TASK-0161`).
