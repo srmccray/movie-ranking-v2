@@ -16,7 +16,7 @@ class AnalyticsWatchSample:
 
     movie_id: str
     watched_at: datetime
-    rating: int
+    rating: float
     genre_ids: tuple[int, ...] = ()
     runtime_minutes: int | None = None
     title: str = ""
@@ -157,11 +157,11 @@ def compute_genre_breakdown(
 ) -> list[GenreStat]:
     """Compute per-genre watch counts and average ratings."""
     counts: Counter[int] = Counter()
-    rating_sums: Counter[int] = Counter()
+    rating_sums: dict[int, float] = {}
     for sample in samples:
         for gid in set(sample.genre_ids):
             counts[gid] += 1
-            rating_sums[gid] += sample.rating
+            rating_sums[gid] = rating_sums.get(gid, 0.0) + sample.rating
     stats = [
         GenreStat(
             genre_id=gid,
@@ -174,7 +174,7 @@ def compute_genre_breakdown(
     return sorted(stats, key=lambda g: (-g.watch_count, g.genre_name))
 
 
-def compute_rating_distribution(samples: Sequence[WatchAnalyticsSample]) -> list[tuple[int, int]]:
+def compute_rating_distribution(samples: Sequence[WatchAnalyticsSample]) -> list[tuple[float, int]]:
     """Return deterministic (rating, count) pairs for ratings 1 through 5."""
-    counts: Counter[int] = Counter(s.rating for s in samples)
-    return [(rating, counts.get(rating, 0)) for rating in range(1, 6)]
+    counts: Counter[float] = Counter(float(s.rating) for s in samples)
+    return [(float(rating), counts.get(float(rating), 0)) for rating in range(1, 6)]

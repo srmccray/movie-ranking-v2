@@ -214,7 +214,9 @@ def build_v1_migration_router(current_owner_dep: Callable[..., Awaitable[OwnerId
             )
         )
         rows = (await session.execute(stmt)).all()
-        records = [V1RankingRecord(tmdb_id=r[0], rating=r[1], rated_at=r[2]) for r in rows]
+        records = [
+            V1RankingRecord(tmdb_id=r[0], rating=int(round(r[1])), rated_at=r[2]) for r in rows
+        ]
         unique_tmdbs = {r.tmdb_id for r in records}
         return V1MigrationVerifyDTO(
             movie_count=len(unique_tmdbs),

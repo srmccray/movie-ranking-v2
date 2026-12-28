@@ -25,7 +25,7 @@ class AnalyticsWatchlistSample:
     tags: tuple[str, ...]
     notes: str | None
     is_watched: bool
-    current_rating: int | None
+    current_rating: float | None
     watch_count: int
     last_watched_date: date | None
     is_favorite: bool

@@ -36,7 +36,7 @@ class WatchBookendDTO(_WrappedDTO):
     year: int | None
     poster_url: str | None
     watched_date: date
-    rating: int
+    rating: float
 
 
 class WrappedGenreStatDTO(_WrappedDTO):
@@ -67,7 +67,7 @@ class PodiumMovieDTO(_WrappedDTO):
     title: str
     year: int | None
     poster_url: str | None
-    rating: int
+    rating: float
     is_favorite: bool
     watch_count: int
 

@@ -137,7 +137,7 @@ class WatchBookend:
     year: int | None
     poster_url: str | None
     watched_date: date
-    rating: int
+    rating: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,7 +201,7 @@ class PodiumMovie:
     title: str
     year: int | None
     poster_url: str | None
-    rating: int
+    rating: float
     is_favorite: bool
     watch_count: int
 

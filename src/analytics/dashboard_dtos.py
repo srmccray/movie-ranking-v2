@@ -57,7 +57,7 @@ class HeroSummaryDTO(_AnalyticsDTO):
     total_hours: float
     average_runtime_minutes: int
     average_rating: float
-    rating_mode: int | None
+    rating_mode: float | None
     total_rewatches: int
     rewatch_rate: float
     current_streak_days: int
@@ -79,7 +79,7 @@ class CalibrationHighlightDTO(_AnalyticsDTO):
     title: str
     year: int | None
     poster_url: str | None
-    user_rating: int
+    user_rating: float
     tmdb_five_star: float
     delta: float
 
@@ -108,7 +108,7 @@ class WeekdayPointDTO(_AnalyticsDTO):
 
 
 class RatingDistPointDTO(_AnalyticsDTO):
-    rating: int
+    rating: float
     count: int
     share_pct: float
 

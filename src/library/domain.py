@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections import Counter
 from collections.abc import Sequence
@@ -15,6 +16,7 @@ from core.time import normalize_utc
 WatchSource = Literal["manual", "v1_migration"]
 WatchFormat = Literal["theater", "home", "airplane"]
 VALID_WATCH_FORMATS: frozenset[str] = frozenset({"theater", "home", "airplane"})
+VALID_HALF_STAR_RATINGS: tuple[float, ...] = tuple(step / 2.0 for step in range(1, 11))
 MAX_WATCH_NOTES_LEN = 1000
 MAX_ENTRY_TAGS = 12
 MAX_TAG_LEN = 32
@@ -107,28 +109,37 @@ def merge_watched_with(
     return normalize_watched_with(combined)
 
 
+def normalize_rating(raw: int | float) -> float:
+    """Validate and normalize a rating in 0.5 increments between 0.5 and 5.0."""
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        raise ValueError("Rating must be a number in 0.5 increments between 0.5 and 5.0.")
+    val = float(raw)
+    if not math.isfinite(val):
+        raise ValueError("Rating must be a finite number between 0.5 and 5.0.")
+    doubled = val * 2.0
+    rounded = round(doubled)
+    if not math.isclose(doubled, rounded, rel_tol=0.0, abs_tol=1e-9) or not 1 <= rounded <= 10:
+        raise ValueError("Rating must be in 0.5 increments between 0.5 and 5.0.")
+    return rounded / 2.0
+
+
 @dataclass(frozen=True, slots=True)
 class Rating:
-    """Validated 1..5 integer rating value object."""
+    """Validated 0.5..5.0 half-star rating value object."""
 
-    value: int
+    value: float
 
     def __post_init__(self) -> None:
-        if (
-            isinstance(self.value, bool)
-            or not isinstance(self.value, int)
-            or not 1 <= self.value <= 5
-        ):
-            raise ValueError("Rating must be an integer between 1 and 5.")
+        object.__setattr__(self, "value", normalize_rating(self.value))
 
 
 @dataclass(frozen=True, slots=True)
 class WatchRecord:
-    """Immutable single viewing event with watched_at UTC timestamp and 1..5 rating."""
+    """Immutable single viewing event with watched_at UTC timestamp and 0.5..5.0 rating."""
 
     id: str
     watched_at: datetime
-    rating: int
+    rating: float
     source: WatchSource = "manual"
     external_key: str | None = None
     notes: str | None = None
@@ -139,7 +150,7 @@ class WatchRecord:
     def __post_init__(self) -> None:
         if not self.id.strip():
             raise ValueError("WatchRecord id must not be empty.")
-        Rating(self.rating)
+        object.__setattr__(self, "rating", Rating(self.rating).value)
         object.__setattr__(self, "watched_at", normalize_utc(self.watched_at))
         object.__setattr__(self, "notes", normalize_watch_notes(self.notes))
         object.__setattr__(self, "watch_format", normalize_watch_format(self.watch_format))
@@ -174,7 +185,7 @@ class LibraryEntryAggregate:
         return len(self.watches)
 
     @property
-    def current_rating(self) -> int:
+    def current_rating(self) -> float:
         """Rating of the chronologically latest watch."""
         return self.watches[0].rating
 
@@ -227,7 +238,7 @@ class LibraryEntryAggregate:
         watch_id: str,
         *,
         watched_at: datetime | None = None,
-        rating: int | None = None,
+        rating: float | None = None,
         notes: str | None = None,
         notes_provided: bool = False,
         would_not_rewatch: bool | None = None,

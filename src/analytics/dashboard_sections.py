@@ -182,7 +182,7 @@ def compute_formats_and_buckets(
     tuple[TagCountPoint, ...],
 ]:
     """Compute M7 venue format, runtime sweet-spot, world cinema language, and tag stats."""
-    fmt_groups: dict[str, list[int]] = defaultdict(list)
+    fmt_groups: dict[str, list[float]] = defaultdict(list)
     for s in scoped:
         if s.watch_format:
             fmt_groups[s.watch_format].append(s.rating)
@@ -214,7 +214,7 @@ def compute_formats_and_buckets(
         for (label, _, _), matched, pct in zip(RUNTIME_BUCKETS, rt_matched, rt_pcts, strict=True)
     ]
 
-    lang_groups: dict[str, list[int]] = defaultdict(list)
+    lang_groups: dict[str, list[float]] = defaultdict(list)
     for s in scoped:
         if s.original_language and s.original_language.strip():
             lang_groups[s.original_language.strip().lower()].append(s.rating)

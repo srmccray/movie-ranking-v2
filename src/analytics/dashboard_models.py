@@ -48,7 +48,7 @@ class HeroSummary:
     total_hours: float
     average_runtime_minutes: int
     average_rating: float
-    rating_mode: int | None
+    rating_mode: float | None
     total_rewatches: int
     rewatch_rate: float
     current_streak_days: int
@@ -76,7 +76,7 @@ class CalibrationHighlight:
     title: str
     year: int | None
     poster_url: str | None
-    user_rating: int
+    user_rating: float
     tmdb_five_star: float
     delta: float
 
@@ -117,7 +117,7 @@ class WeekdayPoint:
 class RatingDistributionPoint:
     """Rating bell-curve bucket (1..5 stars)."""
 
-    rating: int
+    rating: float
     count: int
     share_pct: float
 

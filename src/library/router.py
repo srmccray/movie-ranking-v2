@@ -16,7 +16,7 @@ from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
 from library.bulk_router import build_bulk_router
 from library.detail_router import build_movie_detail_router
-from library.domain import WatchFormat
+from library.domain import WatchFormat, normalize_rating
 from library.queries import (
     WatchFilterParams,
     WatchSortMode,
@@ -104,8 +104,8 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         page_size: int = Query(default=20, ge=1, le=100),
         sort: WatchSortMode = Query(default="recent"),
         q: str | None = Query(default=None, max_length=120),
-        rating: int | None = Query(default=None, ge=1, le=5),
-        min_rating: int | None = Query(default=None, ge=1, le=5),
+        rating: float | None = Query(default=None, ge=0.5, le=5.0),
+        min_rating: float | None = Query(default=None, ge=0.5, le=5.0),
         genre_id: int | None = Query(default=None, ge=1),
         rewatches_only: bool = Query(default=False),
         favorites_only: bool = Query(default=False),
@@ -116,6 +116,11 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> WatchFeedPageDTO:
+        try:
+            norm_rating = normalize_rating(rating) if rating is not None else None
+            norm_min_rating = normalize_rating(min_rating) if min_rating is not None else None
+        except ValueError as exc:
+            raise ValidationProblem(str(exc)) from exc
         rows, total = await query_watch_events(
             session,
             owner_id=owner_id,
@@ -124,8 +129,8 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
             sort=sort,
             filters=WatchFilterParams(
                 q=q,
-                rating=rating,
-                min_rating=min_rating,
+                rating=norm_rating,
+                min_rating=norm_min_rating,
                 genre_id=genre_id,
                 rewatches_only=rewatches_only,
                 favorites_only=favorites_only,
@@ -147,12 +152,16 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
 
     @router.get("/rewatch-pick", response_model=LibraryEntryDTO)
     async def get_rewatch_pick(
-        min_rating: int = Query(default=4, ge=1, le=5),
+        min_rating: float = Query(default=4.0, ge=0.5, le=5.0),
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryEntryDTO:
+        try:
+            norm_min = normalize_rating(min_rating)
+        except ValueError as exc:
+            raise ValidationProblem(str(exc)) from exc
         picked = await pick_random_rewatch_candidate(
-            session, owner_id=owner_id, min_rating=min_rating
+            session, owner_id=owner_id, min_rating=norm_min
         )
         if picked is None:
             raise NotFoundProblem("No qualifying high-rated movies found for a rewatch pick.")
