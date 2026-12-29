@@ -30,6 +30,9 @@ async def test_v1_migration_route_disabled_by_default_in_production(
 
     app = create_app(prod_settings, verifier=issuer.verifier())
     try:
+        openapi_paths = app.openapi()["paths"]
+        assert "/api/v1/imports/v1-migration" not in openapi_paths
+        assert "/api/v1/imports/v1-migration/verify" not in openapi_paths
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="https://movies.example.com"
         ) as client:

@@ -155,7 +155,13 @@ async def run_migration(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Migrate v1 Neon ratings into v2.")
+    parser = argparse.ArgumentParser(
+        description="Migrate v1 Neon ratings into v2.",
+        epilog=(
+            "Note: /api/v1/imports/v1-migration* is dormant/archived in production "
+            "(omitted from prod router & OpenAPI unless ENABLE_V1_MIGRATION=true)."
+        ),
+    )
     parser.add_argument("--v1-database-url", default=os.environ.get("V1_DATABASE_URL"))
     parser.add_argument("--bundle", type=Path, default=None)
     parser.add_argument("--email", default=None)
