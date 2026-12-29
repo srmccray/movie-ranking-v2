@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectAccessible, logMovieWatch, signInWithGoogle } from "./helpers";
 
 test("Cookie BFF login, per-watch inline-editable tiles, rewatch tile, ActivityHeatmap, and WCAG AA", async ({

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectAccessible, logMovieWatch, signInWithGoogle } from "./helpers";
 
 test("Watchlist lifecycle: add/merge recommender, filter/pick, 3 view modes, auto-watched sync, Analytics cross-link & WCAG AA", async ({
