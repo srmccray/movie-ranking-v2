@@ -1,8 +1,9 @@
 ---
 id: '0168'
 title: "Centralize catalog movie hydration, read-only ranking GETs, and v1-migration gate"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: catalog
 dependencies:
@@ -17,6 +18,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0168
+prs:
+  - '#287'
 ---
 
 # TASK-0168: Centralize catalog movie hydration, read-only ranking GETs, and v1-migration gate
