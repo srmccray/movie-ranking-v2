@@ -7,11 +7,11 @@ from datetime import UTC, date, datetime
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.dashboard import compute_dashboard_report
-from analytics.dashboard_craft import ASPECT_LABELS, compute_standout_breakdown
+from analytics.dashboard.craft import ASPECT_LABELS, compute_standout_breakdown
+from analytics.dashboard.report import compute_dashboard_report
 from analytics.domain import AnalyticsWatchSample, compute_activity_days, compute_summary_stats
-from analytics.drilldown import compute_drilldown_report
-from analytics.wrapped import compute_wrapped_report
+from analytics.drilldown.report import compute_drilldown_report
+from analytics.wrapped.report import compute_wrapped_report
 
 
 @given(

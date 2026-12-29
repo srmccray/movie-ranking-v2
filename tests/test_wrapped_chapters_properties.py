@@ -7,14 +7,14 @@ from datetime import UTC, datetime
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.wrapped import compute_wrapped_report
-from analytics.wrapped_chapters import (
+from analytics.wrapped.chapters import (
     compute_crew_chapter,
     compute_duds_chapter,
     compute_hot_takes_chapter,
     compute_world_passport,
 )
-from analytics.wrapped_models import WrappedWatchSample
+from analytics.wrapped.models import WrappedWatchSample
+from analytics.wrapped.report import compute_wrapped_report
 from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _GENRES = {878: "Science Fiction", 18: "Drama"}

@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from analytics.loader import load_owner_watch_samples
-from analytics.wrapped import WrappedScope, compute_wrapped_report
-from analytics.wrapped_dtos import WrappedResponseDTO, wrapped_report_to_dto
+from analytics.wrapped.dtos import WrappedResponseDTO, wrapped_report_to_dto
+from analytics.wrapped.report import WrappedScope, compute_wrapped_report
 from catalog.domain import TMDB_GENRE_NAMES
 from core.database import get_db_session
 from core.owner import OwnerId

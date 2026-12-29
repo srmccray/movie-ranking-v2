@@ -7,7 +7,7 @@ from datetime import date
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.dashboard_recommendations import (
+from analytics.dashboard.recommendations import (
     AnalyticsWatchlistSample,
     compute_recommendations_analytics,
     filter_watchlist_scope,

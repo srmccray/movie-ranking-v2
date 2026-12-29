@@ -6,12 +6,12 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Literal
 
-from analytics.dashboard_models import DashboardScope
-from analytics.dashboard_recommendations import (
+from analytics.dashboard.models import DashboardScope
+from analytics.dashboard.recommendations import (
     AnalyticsWatchlistSample,
     filter_watchlist_scope,
 )
-from analytics.drilldown import DrilldownKpiStat, DrilldownMovieItem, DrilldownReport
+from analytics.drilldown.report import DrilldownKpiStat, DrilldownMovieItem, DrilldownReport
 
 
 def _to_watched_item(s: AnalyticsWatchlistSample) -> DrilldownMovieItem:

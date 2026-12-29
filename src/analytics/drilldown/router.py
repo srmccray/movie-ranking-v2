@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from analytics.dashboard_models import DashboardScope
-from analytics.drilldown import DrilldownKind, compute_drilldown_report
+from analytics.dashboard.models import DashboardScope
+from analytics.drilldown.report import DrilldownKind, compute_drilldown_report
 from analytics.loader import load_owner_watch_samples, load_owner_watchlist_samples
 from catalog.domain import TMDB_GENRE_NAMES
 from core.database import get_db_session

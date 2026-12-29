@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from analytics.dashboard_models import AnchoredMovieStat, DashboardScope
+from analytics.dashboard.models import AnchoredMovieStat, DashboardScope
 from analytics.dimensions import apportion_percentages
 
 

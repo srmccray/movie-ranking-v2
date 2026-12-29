@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 
-from analytics.dashboard_models import (
+from analytics.dashboard.models import (
     AnchoredMovieStat,
     AnchoredPersonStat,
     CalibrationHighlight,

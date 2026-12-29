@@ -7,8 +7,8 @@ from datetime import UTC, date, datetime, timedelta
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.dashboard import compute_dashboard_report
-from analytics.dashboard_models import DashboardWatchSample
+from analytics.dashboard.models import DashboardWatchSample
+from analytics.dashboard.report import compute_dashboard_report
 from catalog.domain import TMDB_GENRE_NAMES
 from tests.analytics_strategies import analytics_watch_sample_strategy
 

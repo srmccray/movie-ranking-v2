@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 
-from analytics.dashboard_models import DashboardWatchSample, StandoutAspectPoint
+from analytics.dashboard.models import DashboardWatchSample, StandoutAspectPoint
 from analytics.dimensions import apportion_percentages
 
 ASPECT_SPECS: tuple[tuple[str, str], ...] = (

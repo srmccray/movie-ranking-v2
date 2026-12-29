@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.wrapped import WrappedWatchSample, compute_wrapped_report
+from analytics.wrapped.report import WrappedWatchSample, compute_wrapped_report
 from catalog.domain import TMDB_GENRE_NAMES
 from tests.analytics_strategies import analytics_watch_sample_strategy
 

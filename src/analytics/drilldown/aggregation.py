@@ -1,4 +1,4 @@
-"""Pure time-scoped analytics drill-down aggregator (ADR-0007)."""
+"""Pure drill-down item aggregation and KPI presentation helpers (ADR-0007)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
-from analytics.dashboard_models import DashboardScope, DashboardWatchSample
-from analytics.dashboard_recommendations import AnalyticsWatchlistSample
-from analytics.dimensions import resolve_time_scope
+from analytics.dashboard.models import DashboardScope, DashboardWatchSample
 from analytics.domain import best_streak_window
-from analytics.drilldown_matchers import DrilldownKind, match_drilldown_samples
+from analytics.drilldown.matchers import DrilldownKind
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,9 +62,10 @@ def _format_minutes_meta(total_minutes: int) -> str:
     return f"{total_minutes}m ({hours}h {rem}m)" if hours else f"{total_minutes}m"
 
 
-def _aggregate_movie_items(
+def aggregate_movie_items(
     by_movie: dict[str, list[DashboardWatchSample]],
 ) -> list[DrilldownMovieItem]:
+    """Aggregate per-movie watch samples into sorted DrilldownMovieItem rows."""
     items: list[DrilldownMovieItem] = []
     for mid, group in by_movie.items():
         ordered = sorted(group, key=lambda w: (w.watched_at, w.rating), reverse=True)
@@ -96,7 +95,7 @@ def _aggregate_movie_items(
     return items
 
 
-def _build_kpi_presentation(
+def build_kpi_presentation(
     kpi_key: str,
     matched: Sequence[DashboardWatchSample],
     by_movie: dict[str, list[DashboardWatchSample]],
@@ -111,6 +110,7 @@ def _build_kpi_presentation(
     str | None,
     tuple[DrilldownMovieItem, ...],
 ]:
+    """Build KPI-specific item ordering, summary badges, and candidate lists."""
     total_watches = len(matched)
     unique_movies = len(items)
     if kpi_key == "watches":
@@ -238,7 +238,7 @@ def _build_kpi_presentation(
         by_streak_movie: dict[str, list[DashboardWatchSample]] = defaultdict(list)
         for s in streak_samples:
             by_streak_movie[s.movie_id].append(s)
-        streak_items = _aggregate_movie_items(by_streak_movie)
+        streak_items = aggregate_movie_items(by_streak_movie)
         first_day = {mid: min(w.watched_date for w in grp) for mid, grp in by_streak_movie.items()}
         first_ts = {
             mid: min(w.watched_at for w in grp).timestamp() for mid, grp in by_streak_movie.items()
@@ -289,97 +289,3 @@ def _build_kpi_presentation(
         return fav_items, fav_total, fav_avg, None, kpis, None, ()
 
     return items, total_watches, avg_rating, None, (), None, ()
-
-
-def compute_drilldown_report(
-    samples: Sequence[DashboardWatchSample],
-    *,
-    kind: DrilldownKind,
-    value: str,
-    scope: DashboardScope,
-    requested_year: int | None,
-    reference_date: date,
-    genre_names_map: dict[int, str],
-    watchlist_samples: Sequence[AnalyticsWatchlistSample] = (),
-) -> DrilldownReport:
-    """Compute time-scoped film drill-down breakdown in one deterministic pure pass."""
-    scoped, selected_year, _, start_d, end_d = resolve_time_scope(
-        samples,
-        scope=scope,
-        requested_year=requested_year,
-        reference_date=reference_date,
-    )
-    if kind in ("recommender", "recommendation"):
-        from analytics.drilldown_recommendations import build_recommendation_drilldown
-
-        return build_recommendation_drilldown(
-            watchlist_samples,
-            kind=kind,
-            value=value,
-            scope=scope,
-            selected_year=selected_year,
-            start_date=start_d,
-            end_date=end_d,
-        )
-    matched, label = match_drilldown_samples(
-        scoped,
-        kind=kind,
-        value=value,
-        genre_names_map=genre_names_map,
-    )
-    if not matched:
-        return DrilldownReport(
-            kind=kind,
-            value=value.strip(),
-            label=label,
-            scope=scope,
-            selected_year=selected_year,
-            total_watches=0,
-            unique_movies=0,
-            average_rating=0.0,
-            items=(),
-        )
-
-    by_movie: dict[str, list[DashboardWatchSample]] = defaultdict(list)
-    for s in matched:
-        by_movie[s.movie_id].append(s)
-
-    items = _aggregate_movie_items(by_movie)
-    total_watches = len(matched)
-    avg_rating = round(sum(s.rating for s in matched) / total_watches, 2)
-    subtitle: str | None = None
-    summary_kpis: tuple[DrilldownKpiStat, ...] = ()
-    secondary_label: str | None = None
-    secondary_items: tuple[DrilldownMovieItem, ...] = ()
-    if kind == "kpi":
-        (
-            items,
-            total_watches,
-            avg_rating,
-            subtitle,
-            summary_kpis,
-            secondary_label,
-            secondary_items,
-        ) = _build_kpi_presentation(
-            value.strip().lower(),
-            matched,
-            by_movie,
-            items,
-            avg_rating,
-        )
-
-    return DrilldownReport(
-        kind=kind,
-        value=value.strip(),
-        label=label,
-        scope=scope,
-        selected_year=selected_year,
-        total_watches=total_watches,
-        unique_movies=len(items),
-        average_rating=avg_rating,
-        items=tuple(items),
-        subtitle=subtitle,
-        summary_kpis=summary_kpis,
-        secondary_label=secondary_label,
-        secondary_items=secondary_items,
-    )
