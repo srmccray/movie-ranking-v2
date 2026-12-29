@@ -9,8 +9,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from core.owner import OwnerId
-from library.domain import MAX_ENTRY_TAGS, MAX_WATCH_NOTES_LEN, MAX_WATCHED_WITH
-from library.watchlist_domain import WatchlistEntryAggregate
+from library.watches.domain import MAX_ENTRY_TAGS, MAX_WATCH_NOTES_LEN, MAX_WATCHED_WITH
+from library.watchlist.domain import WatchlistEntryAggregate
 
 _VALID_TAGS = st.lists(st.from_regex(r"[a-z0-9][a-z0-9-]{0,12}", fullmatch=True), max_size=6)
 _VALID_PEOPLE = st.lists(

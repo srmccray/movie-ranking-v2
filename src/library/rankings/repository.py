@@ -10,8 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.models import LibraryEntryModel
-from library.ranking_domain import (
+from library.rankings.domain import (
     RankCandidate,
     RankedMovieState,
     apply_duel_outcome,
@@ -21,14 +20,15 @@ from library.ranking_domain import (
     seed_unranked_movies,
     select_next_duel_pair,
 )
-from library.ranking_models import MovieDuelModel, MovieRankModel
-from library.ranking_schemas import (
+from library.rankings.models import MovieDuelModel, MovieRankModel
+from library.rankings.schemas import (
     DuelPairDTO,
     LeaderboardResponseDTO,
     NextDuelResponseDTO,
     RankedMovieItemDTO,
     RecordDuelResponseDTO,
 )
+from library.watches.models import LibraryEntryModel
 
 
 async def _load_owner_library_context(

@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from library.ranking_domain import (
+from library.rankings.domain import (
     RankCandidate,
     RankedMovieState,
     apply_duel_outcome,

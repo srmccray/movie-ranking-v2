@@ -12,9 +12,9 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import normalize_entry_tags, normalize_watched_with
-from library.models import LibraryEntryModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.domain import normalize_entry_tags, normalize_watched_with
+from library.watches.models import LibraryEntryModel
+from library.watchlist.models import WatchlistEntryModel
 
 WatchlistStatusFilter = Literal["unwatched", "watched", "all"]
 WatchlistSortMode = Literal["recent", "oldest", "tmdb_rating", "runtime", "title", "year"]

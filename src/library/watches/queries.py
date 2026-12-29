@@ -12,19 +12,19 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import (
+from library.vault.vocabulary_queries import (
+    lookup_library_overlays_by_tmdb,
+    query_owner_vocabulary,
+    query_recommended_by_map,
+)
+from library.watches.domain import (
     MissingDetailFilter,
     StandoutAspect,
     normalize_entry_tags,
     normalize_standout_aspects,
     normalize_watched_with,
 )
-from library.models import LibraryEntryModel, WatchEventModel
-from library.vocabulary_queries import (
-    lookup_library_overlays_by_tmdb,
-    query_owner_vocabulary,
-    query_recommended_by_map,
-)
+from library.watches.models import LibraryEntryModel, WatchEventModel
 
 __all__ = [
     "WatchFilterParams",

@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
-from library.watchlist_repository import bulk_modify_watchlist_entries
-from library.watchlist_schemas import (
+from library.watchlist.repository import bulk_modify_watchlist_entries
+from library.watchlist.schemas import (
     BulkEditWatchlistRequestDTO,
     BulkEditWatchlistResponseDTO,
 )

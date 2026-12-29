@@ -16,8 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from catalog.models import MovieModel
 from core.database import get_db_session
 from core.owner import OwnerId
-from library.models import LibraryEntryModel, WatchEventModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watchlist.models import WatchlistEntryModel
 
 CSV_COLUMNS: tuple[str, ...] = (
     "record_type",

@@ -13,17 +13,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import ValidationProblem
 from core.owner import OwnerId
-from library.domain import (
+from library.watches.domain import (
     VocabularyKind,
     delete_entry_tag,
     delete_person_token,
     rename_entry_tag,
     rename_person_token,
 )
-from library.models import LibraryEntryModel, WatchEventModel
-from library.queries import query_owner_vocabulary
-from library.schemas import LibraryVocabularyDTO, VocabularyItemDTO
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watches.queries import query_owner_vocabulary
+from library.watches.schemas import LibraryVocabularyDTO, VocabularyItemDTO
+from library.watchlist.models import WatchlistEntryModel
 
 
 class VocabularyRenameRequestDTO(BaseModel):

@@ -9,8 +9,8 @@ from pydantic import BaseModel, Field, model_validator
 from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
 from core.time import normalize_utc
-from library.models import LibraryEntryModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel
+from library.watchlist.models import WatchlistEntryModel
 
 
 class AddWatchlistRequestDTO(BaseModel):

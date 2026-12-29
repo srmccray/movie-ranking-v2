@@ -10,10 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
-from library.bulk_schemas import BulkEditWatchesRequestDTO, BulkEditWatchesResponseDTO
-from library.queries import query_recommended_by_map
-from library.repository import bulk_update_watches_in_library
-from library.schemas import serialize_entry
+from library.watches.bulk_schemas import BulkEditWatchesRequestDTO, BulkEditWatchesResponseDTO
+from library.watches.queries import query_recommended_by_map
+from library.watches.repository import bulk_update_watches_in_library
+from library.watches.schemas import serialize_entry
 
 
 def build_bulk_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:

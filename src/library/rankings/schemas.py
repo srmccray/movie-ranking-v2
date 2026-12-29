@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from library.ranking_domain import DuelReason
+from library.rankings.domain import DuelReason
 
 
 class RankedMovieItemDTO(BaseModel):

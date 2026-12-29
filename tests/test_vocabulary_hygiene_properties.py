@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from library.domain import (
+from library.watches.domain import (
     MAX_ENTRY_TAGS,
     MAX_WATCHED_WITH,
     delete_entry_tag,

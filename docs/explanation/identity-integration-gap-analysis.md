@@ -5,7 +5,7 @@ diataxis_type: explanation
 
 # Identity Integration Gap Analysis
 
-> **Status (Milestone 14)**: Historical pre-implementation gap analysis from Milestone 1. All v2 integration items below (`G1`–`G10`) have been resolved and shipped in production at `movies.stephenmccray.com`.
+> **Status (Milestone 31)**: Historical pre-implementation gap analysis from Milestone 1. All v2 integration items below (`G1`–`G10`) have been resolved and shipped in production at `movies.stephenmccray.com`, and `TASK-0162` replaced the local BFF with upstream `identity_client.build_bff_router` (`v0.4.0`).
 
 Compares what Movie Ranking v2 needs with what `identity-service` and `identity-client` `0.3.0` provide today. Nothing here has been changed in the `identity-service` repo. Items marked *verify* were inferred from reading code/docs and need confirmation by running the sandbox.
 
@@ -24,7 +24,7 @@ Compares what Movie Ranking v2 needs with what `identity-service` and `identity-
 
 | # | Gap | Proposed change | Owner repo | Priority | Status |
 |---|---|---|---|---|---|
-| G1 | `identity-client` has no built-in Cookie BFF `/login` + `/callback` + `/refresh` router helper | Implement stateless Cookie BFF routes in v2 (modeled on `examples/reference-app/app.py`), optionally upstream later | v2 (then `identity-client`) | High | Resolved (`ADR-0016`) |
+| G1 | `identity-client` has no built-in Cookie BFF `/login` + `/callback` + `/refresh` router helper | Implement stateless Cookie BFF routes in v2 (modeled on `examples/reference-app/app.py`), optionally upstream later | v2 (then `identity-client`) | High | Resolved (`ADR-0016`, `TASK-0162` `identity_client.build_bff_router` `0.4.0`) |
 | G2 | `clients.movie-ranking.json` lists `http://localhost:8000/auth/callback` (collides with sandbox `:8000`) and lacks BFF `/api/v1/auth/callback` | Update `clients.movie-ranking.json` redirect URIs to `https://movies.stephenmccray.com/api/v1/auth/callback`, `http://localhost:5173/api/v1/auth/callback`, `http://localhost:8100/api/v1/auth/callback` | `identity-service` | High | Resolved (`TASK-0018`, `register_oidc_client.py`) |
 | G3 | `dev.py up` lacks a detachable machine-readable readiness contract for sibling repos | Provide `dev.py up --detach` / `dev.py status --json` or probe `:8000/.well-known/openid-configuration` | `identity-service` | High | Resolved (`dev.py --offline` default) |
 | G4 | Sandbox CORS defaults (`localhost:3000`, prod) exclude `:5173` if direct browser calls occur | Keep same-origin via Vite `/api` proxy (`ADR-0016`) | `identity-service` | Low | Mitigated by BFF |

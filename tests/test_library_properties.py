@@ -10,7 +10,7 @@ from hypothesis import strategies as st
 
 from catalog.domain import resolve_genre_names
 from core.owner import OwnerId
-from library.domain import (
+from library.watches.domain import (
     LibraryEntryAggregate,
     Rating,
     WatchRecord,

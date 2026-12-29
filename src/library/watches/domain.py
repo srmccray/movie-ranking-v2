@@ -9,7 +9,7 @@ from datetime import datetime
 
 from core.owner import OwnerId
 from core.time import normalize_utc
-from library.enrichment_domain import (
+from library.watches.enrichment_domain import (
     MAX_COMPANION_LEN,
     MAX_ENTRY_TAGS,
     MAX_TAG_LEN,

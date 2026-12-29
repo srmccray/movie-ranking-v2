@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from library.domain import WatchFormat
-from library.schemas import LibraryEntryDTO, ValidatedStandoutAspects
+from library.watches.domain import WatchFormat
+from library.watches.schemas import LibraryEntryDTO, ValidatedStandoutAspects
 
 
 class BulkEditWatchesRequestDTO(BaseModel):

@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from catalog.models import MovieModel
 from catalog.ports import LibrarySearchOverlay
 from core.owner import OwnerId
-from library.domain import aggregate_vocabulary
-from library.models import LibraryEntryModel, WatchEventModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.domain import aggregate_vocabulary
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watchlist.models import WatchlistEntryModel
 
 
 async def lookup_library_overlays_by_tmdb(
