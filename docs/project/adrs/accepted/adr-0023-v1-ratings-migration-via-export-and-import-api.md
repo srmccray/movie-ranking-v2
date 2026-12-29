@@ -19,3 +19,4 @@ A throwaway read-only export script produces a versioned JSON bundle with movie/
 
 ## Consequences
 - Auditable, idempotent, frontdoor-compliant migration preserving original `rated_at` timestamps.
+- Post-cutover archival (`TASK-0168`, `TASK-0173`): `/api/v1/imports/v1-migration*` is gated off by default in `app_env="production"` (omitted from the production router and OpenAPI schema unless `ENABLE_V1_MIGRATION=true`), while `src/imports/` and `scripts/{export_v1_ratings,migrate_v1_to_v2}.py` remain preserved for repeatable verification.
