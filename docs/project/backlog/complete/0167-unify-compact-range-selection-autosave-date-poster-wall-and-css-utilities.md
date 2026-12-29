@@ -1,8 +1,9 @@
 ---
 id: '0167'
 title: "Unify compact range selection, auto-save date, poster wall, and CSS layout utilities"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Quinn
 target_bc: web
 dependencies:
@@ -15,6 +16,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0167
+prs:
+  - '#285'
 ---
 
 # TASK-0167: Unify compact range selection, auto-save date, poster wall, and CSS layout utilities
