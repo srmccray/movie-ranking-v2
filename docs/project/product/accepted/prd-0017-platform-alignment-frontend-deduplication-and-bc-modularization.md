@@ -57,4 +57,4 @@ component: core
 - [`TASK-0166`: Extract shared usePaginatedFeed and useInfiniteScrollSentinel hooks](../../backlog/complete/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
 - [`TASK-0167`: Unify compact range selection, auto-save date, poster wall, and CSS utilities](../../backlog/complete/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)
 - [`TASK-0168`: Centralize catalog hydration, read-only ranking GETs, and v1-migration gate](../../backlog/complete/0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate.md)
-- [`TASK-0169`: Modularize src/library sub-packages and update architecture docs](../../backlog/refined/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)
+- [`TASK-0169`: Modularize src/library sub-packages and update architecture docs](../../backlog/complete/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)

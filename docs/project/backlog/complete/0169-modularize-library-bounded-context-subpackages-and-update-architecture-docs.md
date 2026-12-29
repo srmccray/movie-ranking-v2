@@ -1,8 +1,9 @@
 ---
 id: '0169'
 title: "Modularize src/library into watches, watchlist, rankings, and vault sub-packages"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: library
 dependencies:
@@ -16,6 +17,8 @@ governing_prds:
   - PRD-0017
 governing_stories:
   - US-0169
+prs:
+  - '#289'
 ---
 
 # TASK-0169: Modularize src/library into watches, watchlist, rankings, and vault sub-packages
