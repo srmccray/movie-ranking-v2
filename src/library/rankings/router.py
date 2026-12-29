@@ -10,13 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
-from library.ranking_repository import (
+from library.rankings.repository import (
     manual_reorder_ranking,
     query_next_duel,
     query_scoped_leaderboard,
     record_duel_outcome,
 )
-from library.ranking_schemas import (
+from library.rankings.schemas import (
     LeaderboardResponseDTO,
     NextDuelResponseDTO,
     RecordDuelRequestDTO,

@@ -9,7 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from core.owner import OwnerId
-from library.domain import (
+from library.watches.domain import (
     MAX_COMPANION_LEN,
     MAX_WATCHED_WITH,
     VALID_STANDOUT_ASPECTS,

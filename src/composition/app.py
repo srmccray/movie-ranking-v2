@@ -28,9 +28,9 @@ from core.config import Settings, get_settings
 from core.database import check_db_ready, create_engine_and_sessionmaker
 from core.errors import ServiceUnavailableProblem, register_problem_handlers
 from imports.v1_migration_router import build_v1_migration_router
-from library.queries import lookup_library_overlays_by_tmdb
-from library.repository import purge_owner_library
 from library.router import build_library_router
+from library.watches.queries import lookup_library_overlays_by_tmdb
+from library.watches.repository import purge_owner_library
 
 
 class HealthResponseDTO(BaseModel):

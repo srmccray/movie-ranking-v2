@@ -13,7 +13,8 @@ from sqlalchemy.orm import selectinload
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import (
+from library.rankings.models import MovieDuelModel, MovieRankModel
+from library.watches.domain import (
     LibraryEntryAggregate,
     WatchRecord,
     WatchSource,
@@ -25,10 +26,9 @@ from library.domain import (
     normalize_watch_format,
     normalize_watched_with,
 )
-from library.models import LibraryEntryModel, WatchEventModel
-from library.queries import get_entry_by_id, get_entry_by_movie_id
-from library.ranking_models import MovieDuelModel, MovieRankModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watches.queries import get_entry_by_id, get_entry_by_movie_id
+from library.watchlist.models import WatchlistEntryModel
 
 
 def _to_aggregate(model: LibraryEntryModel) -> LibraryEntryAggregate:

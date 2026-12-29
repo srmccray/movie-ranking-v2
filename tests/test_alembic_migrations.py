@@ -114,9 +114,9 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     # Import ORM modules as alembic/env.py does and confirm Base.metadata is complete.
     import catalog.models  # noqa: F401
     import composition.webhooks  # noqa: F401
-    import library.models  # noqa: F401
-    import library.ranking_models  # noqa: F401
-    import library.watchlist_models  # noqa: F401
+    import library.rankings.models  # noqa: F401
+    import library.watches.models  # noqa: F401
+    import library.watchlist.models  # noqa: F401
 
     assert {
         "processed_webhook_events",
@@ -132,9 +132,9 @@ def test_alembic_env_registers_all_orm_tables() -> None:
     )
     assert "catalog.models" in env_text
     assert "composition.webhooks" in env_text
-    assert "library.models" in env_text
-    assert "library.ranking_models" in env_text
-    assert "library.watchlist_models" in env_text
+    assert "library.watches.models" in env_text
+    assert "library.rankings.models" in env_text
+    assert "library.watchlist.models" in env_text
     _ = Config
 
 

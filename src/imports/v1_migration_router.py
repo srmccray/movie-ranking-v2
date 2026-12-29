@@ -19,8 +19,8 @@ from core.database import get_db_session
 from core.errors import ProblemException
 from core.owner import OwnerId
 from imports.domain import V1RankingRecord, compute_v1_checksum, v1_watch_external_key
-from library.models import LibraryEntryModel, WatchEventModel
-from library.repository import add_watch_to_library
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watches.repository import add_watch_to_library
 
 
 class V1MovieDTO(BaseModel):

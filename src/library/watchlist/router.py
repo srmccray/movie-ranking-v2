@@ -12,21 +12,21 @@ from catalog.models import ensure_rich_catalog_movie
 from core.database import get_db_session
 from core.errors import ConflictProblem, NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
-from library.watchlist_bulk_router import build_watchlist_bulk_router
-from library.watchlist_domain import AlreadyWatchedMovieError
-from library.watchlist_queries import (
+from library.watchlist.bulk_router import build_watchlist_bulk_router
+from library.watchlist.domain import AlreadyWatchedMovieError
+from library.watchlist.queries import (
     WatchlistFilterParams,
     WatchlistSortMode,
     WatchlistStatusFilter,
     pick_random_watchlist_candidate,
     query_watchlist_entries,
 )
-from library.watchlist_repository import (
+from library.watchlist.repository import (
     delete_watchlist_entry,
     update_watchlist_entry,
     upsert_watchlist_entry,
 )
-from library.watchlist_schemas import (
+from library.watchlist.schemas import (
     AddWatchlistRequestDTO,
     EditWatchlistRequestDTO,
     WatchlistItemDTO,

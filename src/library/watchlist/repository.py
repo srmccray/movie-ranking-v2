@@ -11,11 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from catalog.models import MovieModel
 from core.owner import OwnerId
-from library.domain import merge_watched_with, normalize_watched_with
-from library.models import LibraryEntryModel
-from library.queries import get_entry_by_movie_id
-from library.watchlist_domain import AlreadyWatchedMovieError, WatchlistEntryAggregate
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.domain import merge_watched_with, normalize_watched_with
+from library.watches.models import LibraryEntryModel
+from library.watches.queries import get_entry_by_movie_id
+from library.watchlist.domain import AlreadyWatchedMovieError, WatchlistEntryAggregate
+from library.watchlist.models import WatchlistEntryModel
 
 
 def _to_aggregate(model: WatchlistEntryModel) -> WatchlistEntryAggregate:

@@ -10,8 +10,8 @@ from analytics.domain import AnalyticsWatchSample
 from catalog.models import MovieModel
 from core.owner import OwnerId
 from core.time import normalize_utc
-from library.models import LibraryEntryModel, WatchEventModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watchlist.models import WatchlistEntryModel
 
 
 async def load_owner_watch_samples(

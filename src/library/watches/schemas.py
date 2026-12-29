@@ -11,7 +11,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 from catalog.domain import resolve_genre_names
 from catalog.models import MovieModel
 from core.time import normalize_utc
-from library.domain import (
+from library.watches.domain import (
     StandoutAspect,
     WatchFormat,
     WatchSource,
@@ -19,8 +19,8 @@ from library.domain import (
     normalize_standout_aspects,
     normalize_watch_format,
 )
-from library.models import LibraryEntryModel, WatchEventModel
-from library.watchlist_models import WatchlistEntryModel
+from library.watches.models import LibraryEntryModel, WatchEventModel
+from library.watchlist.models import WatchlistEntryModel
 
 
 def _validate_watch_format(value: object) -> WatchFormat | None:

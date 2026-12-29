@@ -8,7 +8,7 @@ from datetime import datetime
 
 from core.owner import OwnerId
 from core.time import normalize_utc
-from library.domain import (
+from library.watches.domain import (
     merge_entry_tags,
     merge_watched_with,
     normalize_entry_tags,

@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db_session
 from core.errors import NotFoundProblem
 from core.owner import OwnerId
-from library.schemas import MovieDetailResponseDTO, serialize_movie_detail
-from library.watchlist_queries import get_movie_detail_with_provenance
+from library.watches.schemas import MovieDetailResponseDTO, serialize_movie_detail
+from library.watchlist.queries import get_movie_detail_with_provenance
 
 
 def build_movie_detail_router(
