@@ -48,4 +48,4 @@ governing_adrs:
 - [`TASK-0170`: Enforce Vite/Playwright CSP parity and CI E2E headroom](../../backlog/complete/0170-enforce-vite-playwright-csp-parity-and-ci-e2e-headroom.md)
 - [`TASK-0171`: Modularize src/analytics sub-packages and decompose drilldown](../../backlog/complete/0171-modularize-analytics-subpackages-and-decompose-drilldown.md)
 - [`TASK-0172`: Organize web/src/components into feature directories](../../backlog/complete/0172-organize-web-components-into-feature-directories.md)
-- [`TASK-0173`: Document dormant v1-migration archival and verify prod OpenAPI](../../backlog/refined/0173-document-dormant-v1-migration-archival-and-verify-prod-openapi.md)
+- [`TASK-0173`: Document dormant v1-migration archival and verify prod OpenAPI](../../backlog/complete/0173-document-dormant-v1-migration-archival-and-verify-prod-openapi.md)

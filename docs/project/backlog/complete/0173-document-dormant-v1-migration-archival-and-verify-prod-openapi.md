@@ -1,8 +1,9 @@
 ---
 id: '0173'
 title: "Document dormant v1-migration archival and verify production OpenAPI omission"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: imports
 dependencies:
@@ -14,6 +15,8 @@ governing_prds:
   - PRD-0018
 governing_stories:
   - US-0173
+prs:
+  - '#301'
 ---
 
 # TASK-0173: Document dormant v1-migration archival and verify production OpenAPI omission
