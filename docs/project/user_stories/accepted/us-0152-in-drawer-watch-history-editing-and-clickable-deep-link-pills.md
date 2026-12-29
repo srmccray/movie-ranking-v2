@@ -15,7 +15,7 @@ scenarios:
 # US-0152 — Edit individual watches in MovieDetailDrawer and deep-link credit and person pills to filtered views
 
 ## Governing PRD
-- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/accepted/prd-0014-rich-post-watch-context-and-historical-backfill.md)
+- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/shipped/prd-0014-rich-post-watch-context-and-historical-backfill.md)
 
 ## User Story
 

@@ -14,7 +14,7 @@ scenarios:
 # US-0057 — Display tags and Watched with companion pills sorted alphabetically on Detailed Feed watch cards and detail views
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

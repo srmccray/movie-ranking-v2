@@ -15,7 +15,7 @@ scenarios:
 # US-0055 — Switch to a Pattern A Compact List view for rapid single-click star, favorite, date, format, companion, and tag editing
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

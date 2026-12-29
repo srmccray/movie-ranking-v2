@@ -14,7 +14,7 @@ scenarios:
 # US-0112 — Add uniform API monitoring alarms from platform-cdk
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

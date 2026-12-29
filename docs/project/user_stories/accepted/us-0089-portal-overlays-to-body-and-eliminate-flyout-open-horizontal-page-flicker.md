@@ -16,7 +16,7 @@ scenarios:
 # US-0089 — Portal flyouts and modals to document.body, clear post-settle stage transforms, prevent off-screen focus scroll, and stabilize scrollbar gutter
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

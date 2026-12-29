@@ -15,7 +15,7 @@ scenarios:
 # US-0046 — Track who I watched a movie with via lightweight companion pills in add, edit, and feed views
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0101 — Pin LogWatchModal header and Save Watch footer around an independently scrollable body with compact mobile header and keyboard-safe scrolling
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

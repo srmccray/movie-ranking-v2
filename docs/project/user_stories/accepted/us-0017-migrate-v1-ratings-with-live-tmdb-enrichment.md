@@ -16,7 +16,7 @@ scenarios:
 # US-0017 — Migrate v1 ratings with live TMDB enrichment
 
 ## Governing PRD
-- [`PRD-0005: v1 Ratings Migration`](../../product/accepted/prd-0005-v1-ratings-migration.md)
+- [`PRD-0005: v1 Ratings Migration`](../../product/shipped/prd-0005-v1-ratings-migration.md)
 
 ## User Story
 

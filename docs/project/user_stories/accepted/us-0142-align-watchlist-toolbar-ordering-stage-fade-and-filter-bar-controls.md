@@ -15,7 +15,7 @@ scenarios:
 # US-0142 — Align Watchlist toolbar ordering, sort-aware headings, stage fade, and 40px filter bar controls with Movies
 
 ## Governing PRD
-- [`PRD-0013: Watchlist and Recommendations`](../../product/accepted/prd-0013-watchlist-and-recommendations.md)
+- [`PRD-0013: Watchlist and Recommendations`](../../product/shipped/prd-0013-watchlist-and-recommendations.md)
 
 ## User Story
 

@@ -1,7 +1,7 @@
 ---
 id: '0014'
 title: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill
-status: Accepted
+status: Shipped
 created: 2026-12-27
 target_persona: Sam
 component: library

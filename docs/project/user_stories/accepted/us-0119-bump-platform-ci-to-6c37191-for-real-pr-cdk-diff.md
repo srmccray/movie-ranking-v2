@@ -15,7 +15,7 @@ scenarios:
 # US-0119 — Bump platform-ci to 6c37191 so the PR cdk diff gate checks a real diff
 
 ## Governing PRD
-- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/accepted/prd-0007-guardrails--preflight-and-ai-evaluation.md)
+- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/shipped/prd-0007-guardrails--preflight-and-ai-evaluation.md)
 
 ## User Story
 

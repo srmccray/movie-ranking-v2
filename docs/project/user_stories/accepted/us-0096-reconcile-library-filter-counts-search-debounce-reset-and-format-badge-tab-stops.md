@@ -16,7 +16,7 @@ scenarios:
 # US-0096 — Synchronize LibraryFilterBar active counts and search debounce with LibraryFilterFlyout Reset and remove redundant format-badge tab stops
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

@@ -15,7 +15,7 @@ scenarios:
 # US-0032 — Explore Spotify Wrapped-style year in review
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

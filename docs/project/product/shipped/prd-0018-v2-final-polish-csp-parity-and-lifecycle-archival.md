@@ -1,7 +1,7 @@
 ---
 id: PRD-0018
 title: "v2 Final Polish, CSP Parity, Sub-Package Organization, and Lifecycle Archival"
-status: Accepted
+status: Shipped
 created: 2026-12-28
 target_persona: "Robin, Dev, Quinn"
 component: web

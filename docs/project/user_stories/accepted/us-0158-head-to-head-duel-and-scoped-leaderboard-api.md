@@ -14,7 +14,7 @@ scenarios:
 # US-0158 — Query optimal head-to-head duel pairs, record outcomes, and view scoped #1..#N leaderboards via API
 
 ## Governing PRD
-- [`PRD-0016: Standalone Head-to-Head Movie Ranker and Personal Leaderboard`](../../product/accepted/prd-0016-standalone-head-to-head-movie-ranker.md)
+- [`PRD-0016: Standalone Head-to-Head Movie Ranker and Personal Leaderboard`](../../product/shipped/prd-0016-standalone-head-to-head-movie-ranker.md)
 
 ## User Story
 

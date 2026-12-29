@@ -16,7 +16,7 @@ scenarios:
 # US-0088 — Align CDK Lambda ECR image reference and scope deploy-role IAM resource ARNs
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

@@ -15,7 +15,7 @@ scenarios:
 # US-0052 — Inspect matching watched films in place via a time-scoped slide-over flyout when clicking genres, directors, cast, release decades, or top tags in Analytics
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

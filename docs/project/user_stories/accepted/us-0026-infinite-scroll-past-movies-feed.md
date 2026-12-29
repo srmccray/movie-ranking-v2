@@ -15,7 +15,7 @@ scenarios:
 # US-0026 — Infinite scroll past movies feed
 
 ## Governing PRD
-- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

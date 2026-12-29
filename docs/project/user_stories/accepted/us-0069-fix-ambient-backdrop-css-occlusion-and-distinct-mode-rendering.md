@@ -16,7 +16,7 @@ scenarios:
 # US-0069 — Render all 5 Ambient Backdrop modes visibly without body background occlusion or vignette double-dimming across Dark and Light themes
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations, Accessibility & Performance`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations, Accessibility & Performance`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

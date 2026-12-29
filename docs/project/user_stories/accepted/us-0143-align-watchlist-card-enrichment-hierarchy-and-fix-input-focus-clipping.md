@@ -15,7 +15,7 @@ scenarios:
 # US-0143 — Align Watchlist Detailed Feed card hierarchy and fix clipped input focus/hover rings and accordion popovers
 
 ## Governing PRD
-- [`PRD-0013: Watchlist and Recommendations`](../../product/accepted/prd-0013-watchlist-and-recommendations.md)
+- [`PRD-0013: Watchlist and Recommendations`](../../product/shipped/prd-0013-watchlist-and-recommendations.md)
 
 ## User Story
 

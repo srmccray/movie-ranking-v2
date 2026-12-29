@@ -16,7 +16,7 @@ scenarios:
 # US-0013 — Autocomplete movie search as I type
 
 ## Governing PRD
-- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

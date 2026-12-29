@@ -16,7 +16,7 @@ scenarios:
 # US-0079 — Preserve collapsed add-watch details, unify enrichment/delete/pill primitives, and split LibraryView and useWatchFeed
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags & Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags & Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

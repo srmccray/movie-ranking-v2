@@ -16,7 +16,7 @@ scenarios:
 # US-0075 — Decouple catalog-library boundary, retire legacy entry routes, unify write repository, and optimize feed and import queries
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

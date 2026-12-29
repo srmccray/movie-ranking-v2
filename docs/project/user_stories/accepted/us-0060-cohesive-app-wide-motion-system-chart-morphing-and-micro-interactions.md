@@ -17,7 +17,7 @@ scenarios:
 # US-0060 — Experience cohesive 60fps app-wide motion across navigation, flyouts/modals, inline edit accordions, search menus, morphing analytics charts, and tactile micro-interactions
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

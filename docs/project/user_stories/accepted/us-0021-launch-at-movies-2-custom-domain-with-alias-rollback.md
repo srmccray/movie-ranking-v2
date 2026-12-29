@@ -15,7 +15,7 @@ scenarios:
 # US-0021 — Launch at movies-2 custom domain with alias rollback
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

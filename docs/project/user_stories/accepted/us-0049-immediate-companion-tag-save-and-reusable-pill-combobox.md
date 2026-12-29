@@ -15,7 +15,7 @@ scenarios:
 # US-0049 — Immediately reflect saved companions and tags on watch tiles and select existing people or tags via quick-tap chips and type-ahead combobox
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

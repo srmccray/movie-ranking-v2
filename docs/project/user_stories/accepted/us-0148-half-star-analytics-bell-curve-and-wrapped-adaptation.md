@@ -15,7 +15,7 @@ scenarios:
 # US-0148 — Render 10-bucket half-star Rating Bell Curve, drilldowns, and Wrapped dud/hot-take metrics
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

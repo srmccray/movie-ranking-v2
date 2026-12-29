@@ -16,7 +16,7 @@ scenarios:
 # US-0076 — Unify Analytics watch-sample projection, single SQL loader, shared dimension calculators, and retire legacy endpoints
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0094 — Prevent mid-keystroke date PATCH races in CompactWatchRow, align control sizing and max-date guards, surface watch notes, and show inline busy feedback
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

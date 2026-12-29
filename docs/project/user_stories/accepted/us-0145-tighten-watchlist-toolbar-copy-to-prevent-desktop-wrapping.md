@@ -14,7 +14,7 @@ scenarios:
 # US-0145 — Tighten Watchlist toolbar headings and sort labels to prevent desktop wrapping
 
 ## Governing PRD
-- [`PRD-0013: Watchlist and Recommendations`](../../product/accepted/prd-0013-watchlist-and-recommendations.md)
+- [`PRD-0013: Watchlist and Recommendations`](../../product/shipped/prd-0013-watchlist-and-recommendations.md)
 
 ## User Story
 

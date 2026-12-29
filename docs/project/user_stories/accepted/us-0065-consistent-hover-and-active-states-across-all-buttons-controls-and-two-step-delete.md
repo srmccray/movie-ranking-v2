@@ -16,7 +16,7 @@ scenarios:
 # US-0065 — Experience clear, WCAG-compliant hover and active states across all button variants, interactive controls, and two-step inline Delete confirmation
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

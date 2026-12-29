@@ -15,7 +15,7 @@ scenarios:
 # US-0023 — Cut over to movies.stephenmccray.com and retire v1
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0087 — Render Markdown tables and Diataxis navigation in docs builder and refresh README and all docs through Milestone 13
 
 ## Governing PRD
-- [`PRD-0006: Local Developer Experience`](../../product/accepted/prd-0006-local-developer-experience.md)
+- [`PRD-0006: Local Developer Experience`](../../product/shipped/prd-0006-local-developer-experience.md)
 
 ## User Story
 

@@ -1,7 +1,7 @@
 ---
 id: '0009'
 title: UX Foundations
-status: Accepted
+status: Shipped
 created: 2026-12-20
 target_persona: Quinn
 component: web

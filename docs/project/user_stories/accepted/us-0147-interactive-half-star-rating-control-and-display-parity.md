@@ -15,7 +15,7 @@ scenarios:
 # US-0147 — Rate and display movies in 0.5-star increments across LogWatchModal, cards, compact rows, and drawer
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0041 — Experience a unified viewport-fixed Obsidian Violet and Daylight theme system with System/Dark/Light controls
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

@@ -15,7 +15,7 @@ scenarios:
 # US-0050 — Experience Wrapped as a borderless full-viewport chapter stage with true stepped podium elevation, terminal Replay navigation, and clear disabled button styling
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Spotify Wrapped-Style Story Experience)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Spotify Wrapped-Style Story Experience)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

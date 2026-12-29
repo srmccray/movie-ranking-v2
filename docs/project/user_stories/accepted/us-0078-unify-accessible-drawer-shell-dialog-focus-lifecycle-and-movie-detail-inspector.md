@@ -16,7 +16,7 @@ scenarios:
 # US-0078 — Unify accessible DrawerShell, dialog focus lifecycle, MovieDetailInspector hook, and vocabulary hook
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

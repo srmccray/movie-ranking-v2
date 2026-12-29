@@ -16,7 +16,7 @@ scenarios:
 # US-0136 — Filtered watchlist feed, derived watched status, random picker, and detail provenance API
 
 ## Governing PRD
-- [`PRD-0013: Watchlist and Recommendations`](../../product/accepted/prd-0013-watchlist-and-recommendations.md)
+- [`PRD-0013: Watchlist and Recommendations`](../../product/shipped/prd-0013-watchlist-and-recommendations.md)
 
 ## User Story
 

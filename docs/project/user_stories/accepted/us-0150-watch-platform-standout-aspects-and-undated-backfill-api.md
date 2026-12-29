@@ -14,7 +14,7 @@ scenarios:
 # US-0150 — Persist watch platform, standout craft aspects, and undated backfill flag via API
 
 ## Governing PRD
-- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/accepted/prd-0014-rich-post-watch-context-and-historical-backfill.md)
+- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/shipped/prd-0014-rich-post-watch-context-and-historical-backfill.md)
 
 ## User Story
 

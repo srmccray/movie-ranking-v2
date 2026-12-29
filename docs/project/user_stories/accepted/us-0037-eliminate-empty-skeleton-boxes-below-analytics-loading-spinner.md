@@ -15,7 +15,7 @@ scenarios:
 # US-0037 — Render a cohesive analytics loading state without empty skeleton boxes underneath
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0085 — Synchronize DDD purity and mutmut domain scopes, score suspicious mutants, and expand local CI gates
 
 ## Governing PRD
-- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/accepted/prd-0007-guardrails--preflight-and-ai-evaluation.md)
+- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/shipped/prd-0007-guardrails--preflight-and-ai-evaluation.md)
 
 ## User Story
 

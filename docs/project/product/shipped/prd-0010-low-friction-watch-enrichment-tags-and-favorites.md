@@ -1,7 +1,7 @@
 ---
 id: '0010'
 title: Low-Friction Watch Enrichment, Tags, and Favorites
-status: Accepted
+status: Shipped
 created: 2026-12-21
 target_persona: Sam
 component: library

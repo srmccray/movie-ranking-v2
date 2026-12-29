@@ -15,7 +15,7 @@ scenarios:
 # US-0108 — Add slow GPU-composited ambient backdrop motion across Genre Aura, Velvet Cinema, Latest Watch, and Poster Mosaic
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations, Accessibility & Design System`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations, Accessibility & Design System`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

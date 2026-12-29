@@ -15,7 +15,7 @@ scenarios:
 # US-0103 — Prevent CompactWatchRow saving spinner and Delete confirmation from wrapping controls onto a second row
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags & Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags & Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

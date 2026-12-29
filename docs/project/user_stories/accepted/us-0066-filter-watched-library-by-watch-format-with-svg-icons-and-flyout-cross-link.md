@@ -15,7 +15,7 @@ scenarios:
 # US-0066 — Filter the watched library by Theater, Home, or Airplane watch format using SVG icon chips and jump from Analytics Venue Format flyouts into filtered Movies
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

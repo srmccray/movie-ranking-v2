@@ -14,7 +14,7 @@ scenarios:
 # US-0146 — Support 0.5 to 5.0 half-star ratings across domain, persistence, and library API
 
 ## Governing PRD
-- [`PRD-0002: Watch Log and Ratings`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log and Ratings`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

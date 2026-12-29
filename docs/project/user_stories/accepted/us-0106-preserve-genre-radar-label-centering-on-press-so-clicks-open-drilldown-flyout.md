@@ -15,7 +15,7 @@ scenarios:
 # US-0106 — Preserve GenreRadarChart label centering on press so clicks reliably open the genre drilldown flyout
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

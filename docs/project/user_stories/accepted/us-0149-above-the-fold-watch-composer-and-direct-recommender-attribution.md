@@ -15,7 +15,7 @@ scenarios:
 # US-0149 — Surface Watch Format, Favorite, quick companions above the fold in LogWatchModal and attribute Recommended by directly on watch log/edit
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

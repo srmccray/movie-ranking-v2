@@ -15,7 +15,7 @@ scenarios:
 # US-0107 — Anchor Wrapped and Analytics card positions with clean opacity fades and data-only motion
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

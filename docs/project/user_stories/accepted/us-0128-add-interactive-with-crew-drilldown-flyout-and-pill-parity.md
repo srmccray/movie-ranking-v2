@@ -15,7 +15,7 @@ scenarios:
 # US-0128 — Add interactive With Crew drilldown flyout and Viewing Companions split-pill visual parity
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 
