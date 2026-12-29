@@ -2,12 +2,12 @@ import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CompactWatchRow } from "../components/CompactWatchRow";
-import { LibraryFilterBar } from "../components/LibraryFilterBar";
-import { MovieAutocomplete } from "../components/MovieAutocomplete";
-import { MovieDetailDrawer } from "../components/MovieDetailDrawer";
-import { TokenPillInput } from "../components/TokenPillInput";
-import { WatchFormatBadge } from "../components/WatchFormatIcon";
+import { CompactWatchRow } from "../components/library/CompactWatchRow";
+import { LibraryFilterBar } from "../components/library/LibraryFilterBar";
+import { MovieAutocomplete } from "../components/common/MovieAutocomplete";
+import { MovieDetailDrawer } from "../components/common/MovieDetailDrawer";
+import { TokenPillInput } from "../components/common/TokenPillInput";
+import { WatchFormatBadge } from "../components/library/WatchFormatIcon";
 import type { MovieDetailResponse, WatchFilters, WatchTile } from "../api/client";
 import { mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 

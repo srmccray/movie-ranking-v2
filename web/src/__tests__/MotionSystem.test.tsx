@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AnalyticsRhythmAndBellCurve } from "../components/AnalyticsRhythmAndBellCurve";
-import { GenreRadarChart } from "../components/GenreRadarChart";
+import { AnalyticsRhythmAndBellCurve } from "../components/analytics/AnalyticsRhythmAndBellCurve";
+import { GenreRadarChart } from "../components/analytics/GenreRadarChart";
 import { useAnimatedNumberArray, useAnimatedNumbers } from "../hooks/useAnimatedNumbers";
 import { makeDashboardPayload } from "./testHelpers";
 

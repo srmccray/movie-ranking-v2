@@ -30,7 +30,7 @@ Inside `src/analytics/`, shared `domain.py`, `dimensions.py`, `loader.py`, and `
 
 ## Frontend Modularization & Reactive Sync
 
-`web/src/api/client.ts` provides transport, CSRF handling, response caching, and the `onLibraryMutated` event bus while delegating domain calls to `libraryClient.ts`, `analyticsClient.ts`, `rankingClient.ts`, and `watchlistClient.ts`. `Movies` and `Watchlist` share `usePaginatedFeed`, `useInfiniteScrollSentinel`, `useRangeSelection`, `useAutoSaveDate`, `<PosterWallTile>`, and `.row-between` / `.push-end` / `.mt-2` layout utilities.
+`web/src/api/client.ts` provides transport, CSRF handling, response caching, and the `onLibraryMutated` event bus while delegating domain calls to `libraryClient.ts`, `analyticsClient.ts`, `rankingClient.ts`, and `watchlistClient.ts`. `Movies` and `Watchlist` share `usePaginatedFeed`, `useInfiniteScrollSentinel`, `useRangeSelection`, `useAutoSaveDate`, `<PosterWallTile>`, and `.row-between` / `.push-end` / `.mt-2` layout utilities. UI components are organized under `web/src/components/{common,library,watchlist,analytics,rankings,wrapped}/`.
 
 ## Upstream Polyrepo Contracts
 

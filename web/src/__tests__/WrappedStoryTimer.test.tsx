@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { YearInReviewView } from "../components/YearInReviewView";
+import { YearInReviewView } from "../components/wrapped/YearInReviewView";
 import { getWrappedSlideDurationMs } from "../hooks/useWrappedStoryTimer";
 
 function mockWrappedFetch() {

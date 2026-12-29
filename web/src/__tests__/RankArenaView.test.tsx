@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, type RankedMovieItem } from "../api/client";
-import { RankArenaView } from "../components/RankArenaView";
+import { RankArenaView } from "../components/rankings/RankArenaView";
 
 const DUNE: RankedMovieItem = {
   scoped_rank: 1,

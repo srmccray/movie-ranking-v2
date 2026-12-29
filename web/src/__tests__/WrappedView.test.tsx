@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
+import { WrappedExtraChapterSlide } from "../components/wrapped/WrappedExtraChapters";
 import { renderWrappedSummaryPng } from "../utils/wrappedCanvas";
 import { mockJsonResponse } from "./testHelpers";
 

@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WatchlistView } from "../components/WatchlistView";
+import { WatchlistView } from "../components/watchlist/WatchlistView";
 import { makeWatchlistItem, mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 
 describe("Watchlist Compact List, Bulk Bar, Poster Wall & MovieDetailDrawer Provenance (US-0139)", () => {

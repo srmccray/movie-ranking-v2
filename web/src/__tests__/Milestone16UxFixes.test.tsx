@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CompactWatchRow } from "../components/CompactWatchRow";
-import { GenreRadarChart } from "../components/GenreRadarChart";
-import { LogWatchModal } from "../components/LogWatchModal";
-import { MovieDetailDrawer } from "../components/MovieDetailDrawer";
-import { TopNavBar } from "../components/TopNavBar";
+import { CompactWatchRow } from "../components/library/CompactWatchRow";
+import { GenreRadarChart } from "../components/analytics/GenreRadarChart";
+import { LogWatchModal } from "../components/library/LogWatchModal";
+import { MovieDetailDrawer } from "../components/common/MovieDetailDrawer";
+import { TopNavBar } from "../components/common/TopNavBar";
 import type { WatchTile } from "../api/client";
 import { makeMovieDetail, mockJsonResponse, setTestCsrfCookie } from "./testHelpers";
 

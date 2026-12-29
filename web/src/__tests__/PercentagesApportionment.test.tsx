@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { AnalyticsCompanionsAndScale } from "../components/AnalyticsCompanionsAndScale";
-import { AnalyticsDeepDiveCards } from "../components/AnalyticsDeepDiveCards";
+import { AnalyticsCompanionsAndScale } from "../components/analytics/AnalyticsCompanionsAndScale";
+import { AnalyticsDeepDiveCards } from "../components/analytics/AnalyticsDeepDiveCards";
 import {
   apportionCalibrationPercentages,
   apportionSliceWholePercentages,

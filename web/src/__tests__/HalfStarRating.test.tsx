@@ -2,9 +2,9 @@ import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { MovieDetailSections } from "../components/MovieDetailSections";
-import { PosterWallGrid } from "../components/PosterWallGrid";
-import { StarRating } from "../components/StarRating";
+import { MovieDetailSections } from "../components/common/MovieDetailSections";
+import { PosterWallGrid } from "../components/library/PosterWallGrid";
+import { StarRating } from "../components/common/StarRating";
 import { formatRating } from "../constants";
 import { makeMovieDetail, makeWatchTile } from "./testHelpers";
 
