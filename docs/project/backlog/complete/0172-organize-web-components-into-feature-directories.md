@@ -1,8 +1,9 @@
 ---
 id: '0172'
 title: "Organize web/src/components into feature directories"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: web
 dependencies:
@@ -14,6 +15,8 @@ governing_prds:
   - PRD-0018
 governing_stories:
   - US-0172
+prs:
+  - '#299'
 ---
 
 # TASK-0172: Organize web/src/components into feature directories
