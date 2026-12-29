@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectAccessible, logMovieWatch, signInWithGoogle } from "./helpers";
 
 test("Standalone Rank mode: Duel Arena, ArrowLeft duel, skip, scoped filter, manual reorder & WCAG AA", async ({

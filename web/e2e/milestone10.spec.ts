@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectAccessible, signInWithGoogle } from "./helpers";
 
 test("Theme System: System default, Light/Dark switching, non-repeating ambient canvas & WCAG AA", async ({

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectAccessible, signInWithGoogle } from "./helpers";
 
 test("Post-watch context, backfill filters, vocabulary manager, vault export & WCAG AA", async ({
