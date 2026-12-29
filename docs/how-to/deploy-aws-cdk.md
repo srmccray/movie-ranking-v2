@@ -28,8 +28,11 @@ uv run python scripts/register_oidc_client.py --admin-key-ssm /identity-service/
 ```bash
 npm --prefix infra ci --ignore-scripts
 npm --prefix infra test
-npx --prefix infra cdk deploy MovieRankingOidcRoleStack --require-approval never
+(cd infra && npx cdk diff MovieRankingOidcRoleStack)
+(cd infra && npx cdk deploy MovieRankingOidcRoleStack --require-approval never)
+(cd infra && npx cdk diff MovieRankingOidcRoleStack)
 ```
+Both `movie-ranking-v2-deploy` and `movie-ranking-v2-preflight` use least-privilege IAM policies scoped to the `hnb659fds` CDK bootstrap qualifier, `movie-ranking-v2-*` policies/roles, and the repository's CloudFront/ACM/Route53 resources.
 
 ## 4. Trigger CI/CD Rollout
 Set repository secrets (`AWS_DEPLOY_ROLE_ARN`, `AWS_PREFLIGHT_ROLE_ARN`) and variables (`HOSTED_ZONE_ID`, `DOMAIN_NAME`, `ENABLE_CDK_DEPLOY=true`, `ENABLE_SMOKE_CHECK=true`), then push to `main` or dispatch `.github/workflows/deploy.yml`.
