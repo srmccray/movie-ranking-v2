@@ -36,20 +36,16 @@ def build_ranking_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LeaderboardResponseDTO:
-        board = await query_scoped_leaderboard(
-            session, owner_id=owner_id, year=year, genre_id=genre_id
+        return await query_scoped_leaderboard(
+            session, owner_id=owner_id, year=year, genre_id=genre_id, commit_if_mutated=True
         )
-        await session.commit()
-        return board
 
     @router.post("/rankings/seed", response_model=LeaderboardResponseDTO)
     async def seed_rankings(
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LeaderboardResponseDTO:
-        board = await query_scoped_leaderboard(session, owner_id=owner_id)
-        await session.commit()
-        return board
+        return await query_scoped_leaderboard(session, owner_id=owner_id, commit_if_mutated=True)
 
     @router.get("/rankings/next-duel", response_model=NextDuelResponseDTO)
     async def get_next_duel(
@@ -57,9 +53,9 @@ def build_ranking_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> NextDuelResponseDTO:
-        res = await query_next_duel(session, owner_id=owner_id, exclude=exclude)
-        await session.commit()
-        return res
+        return await query_next_duel(
+            session, owner_id=owner_id, exclude=exclude, commit_if_mutated=True
+        )
 
     @router.post("/rankings/duels", response_model=RecordDuelResponseDTO)
     async def record_duel(

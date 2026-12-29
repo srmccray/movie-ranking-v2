@@ -150,6 +150,7 @@ def create_app(
     app.include_router(build_catalog_router(current_owner_id))
     app.include_router(build_library_router(current_owner_id))
     app.include_router(build_analytics_router(current_owner_id))
-    app.include_router(build_v1_migration_router(current_owner_id))
+    if runtime_settings.enable_v1_migration:
+        app.include_router(build_v1_migration_router(current_owner_id))
 
     return app

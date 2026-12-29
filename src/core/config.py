@@ -63,6 +63,7 @@ class Settings(BaseSettings):
 
     bff_state_signing_key: str = ""
     cookie_secure: bool = False
+    enable_v1_migration: bool | None = None
 
     tmdb_mode: Literal["fake", "http"] = "fake"
     tmdb_api_key: str = ""
@@ -76,6 +77,8 @@ class Settings(BaseSettings):
             self.identity_webhook_secret = secrets.token_urlsafe(32)
         if self.app_env in ("staging", "production"):
             self.cookie_secure = True
+        if self.enable_v1_migration is None:
+            self.enable_v1_migration = self.app_env not in ("staging", "production")
         self.validate_runtime_safety()
         return self
 
