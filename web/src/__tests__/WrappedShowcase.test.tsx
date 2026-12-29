@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { WrappedResponse } from "../api/client";
-import { WrappedExtraChapterSlide } from "../components/WrappedExtraChapters";
-import { WrappedSlideCard } from "../components/WrappedSlideCard";
+import { WrappedExtraChapterSlide } from "../components/wrapped/WrappedExtraChapters";
+import { WrappedSlideCard } from "../components/wrapped/WrappedSlideCard";
 import { formatLanguageDisplayName, parseHotTakeMetric } from "../utils/wrappedHelpers";
 
 function makeReport(overrides: Partial<WrappedResponse> = {}): WrappedResponse {

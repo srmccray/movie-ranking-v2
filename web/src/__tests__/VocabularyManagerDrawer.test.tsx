@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
-import { VocabularyManagerDrawer } from "../components/VocabularyManagerDrawer";
+import { VocabularyManagerDrawer } from "../components/library/VocabularyManagerDrawer";
 
 describe("VocabularyManagerDrawer", () => {
   afterEach(() => {

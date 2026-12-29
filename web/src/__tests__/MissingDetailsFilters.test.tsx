@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LibraryFilterBar } from "../components/LibraryFilterBar";
-import { MissingDetailsFilterSection } from "../components/MissingDetailsFilterSection";
+import { LibraryFilterBar } from "../components/library/LibraryFilterBar";
+import { MissingDetailsFilterSection } from "../components/library/MissingDetailsFilterSection";
 
 describe("MissingDetailsFilterSection & LibraryFilterBar", () => {
   afterEach(() => {

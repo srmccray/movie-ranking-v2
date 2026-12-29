@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { buildBellCurveGeometry } from "../components/AnalyticsRhythmAndBellCurve";
+import { buildBellCurveGeometry } from "../components/analytics/AnalyticsRhythmAndBellCurve";
 import { mockJsonResponse } from "./testHelpers";
 
 describe("Analytics Bento Core & Genre Cross-Link (US-0043)", () => {

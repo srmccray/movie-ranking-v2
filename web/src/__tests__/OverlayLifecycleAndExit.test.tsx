@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnimatedAccordion } from "../components/AnimatedAccordion";
-import { AnalyticsDrilldownDrawer } from "../components/AnalyticsDrilldownDrawer";
-import { DrawerShell } from "../components/DrawerShell";
-import { LogWatchModal } from "../components/LogWatchModal";
-import { TopNavBar } from "../components/TopNavBar";
+import { AnimatedAccordion } from "../components/common/AnimatedAccordion";
+import { AnalyticsDrilldownDrawer } from "../components/analytics/AnalyticsDrilldownDrawer";
+import { DrawerShell } from "../components/common/DrawerShell";
+import { LogWatchModal } from "../components/library/LogWatchModal";
+import { TopNavBar } from "../components/common/TopNavBar";
 import { useExitPresence } from "../hooks/useExitPresence";
 import { makeMovieDetail, mockJsonResponse } from "./testHelpers";
 

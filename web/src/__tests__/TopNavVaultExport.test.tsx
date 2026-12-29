@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
-import { TopNavBar } from "../components/TopNavBar";
+import { TopNavBar } from "../components/common/TopNavBar";
 
 describe("TopNavBar Personal Data Vault export", () => {
   afterEach(() => {

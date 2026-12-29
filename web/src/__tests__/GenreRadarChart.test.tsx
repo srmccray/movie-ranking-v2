@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { GenreRadarChart } from "../components/GenreRadarChart";
+import { GenreRadarChart } from "../components/analytics/GenreRadarChart";
 import {
   RADAR_CENTER,
   buildRadarAxes,

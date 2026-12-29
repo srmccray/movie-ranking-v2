@@ -2,12 +2,12 @@ import { useCallback, useState } from "react";
 import { api } from "../api/client";
 import { todayDateInput } from "../constants";
 import type { ReturnFocusTarget } from "./useDialogLifecycle";
-import type { SelectedWatchMovie } from "../components/LogWatchModal";
+import type { SelectedWatchMovie } from "../components/library/LogWatchModal";
 import {
   applyDraftToLogWatchPayload,
   sortPillsAlphabetically,
   type WatchEnrichmentDraft,
-} from "../components/WatchEnrichmentFields";
+} from "../components/library/WatchEnrichmentFields";
 
 export const DEFAULT_NEW_WATCH_ENRICHMENT: WatchEnrichmentDraft = {
   notes: "",

@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { ActivityHeatmap } from "../components/ActivityHeatmap";
-import { GenreRadarChart } from "../components/GenreRadarChart";
+import { ActivityHeatmap } from "../components/analytics/ActivityHeatmap";
+import { GenreRadarChart } from "../components/analytics/GenreRadarChart";
 import {
   applyDrilldownToWatchFilters,
   canDrilldownOpenInMovies,
