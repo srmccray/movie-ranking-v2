@@ -1,8 +1,9 @@
 ---
 id: '0171'
 title: "Modularize src/analytics into sub-packages and decompose drilldown"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: analytics
 dependencies:
@@ -15,6 +16,8 @@ governing_prds:
   - PRD-0018
 governing_stories:
   - US-0171
+prs:
+  - '#297'
 ---
 
 # TASK-0171: Modularize src/analytics into sub-packages and decompose drilldown
