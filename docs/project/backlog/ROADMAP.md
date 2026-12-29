@@ -159,5 +159,5 @@
 ## Milestone 32 (Complete — PRs #281, #283, #285): Frontend API Modularization, Reactive Sync & Deduplication (`PRD-0017`, `US-0165`–`US-0167`, `TASK-0165`–`TASK-0167`)
 - Split `web/src/api/client.ts` with `onLibraryMutated` cross-tab sync, extract `usePaginatedFeed` & `useInfiniteScrollSentinel`, and unify range selection, auto-save date, poster-wall tiles, and layout utilities.
 
-## Milestone 33 (In Progress): Backend Bounded-Context Modularization & Read-Path Hygiene (`PRD-0017`, `US-0168`–`US-0169`, `TASK-0168`–`TASK-0169`)
+## Milestone 33 (Complete — PRs #287, #289): Backend Bounded-Context Modularization & Read-Path Hygiene (`PRD-0017`, `US-0168`–`US-0169`, `TASK-0168`–`TASK-0169`)
 - Centralize `ensure_rich_catalog_movie`, make steady-state `GET /rankings*` read-only, gate `v1-migration` off in production, and organize `src/library/` into `watches/`, `watchlist/`, `rankings/`, and `vault/` sub-packages.

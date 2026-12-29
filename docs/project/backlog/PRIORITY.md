@@ -9,7 +9,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0166 (Complete)**: [`0166-extract-shared-paginated-feed-and-infinite-scroll-hooks`](complete/0166-extract-shared-paginated-feed-and-infinite-scroll-hooks.md)
 - **TASK-0167 (Complete)**: [`0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities`](complete/0167-unify-compact-range-selection-autosave-date-poster-wall-and-css-utilities.md)
 - **TASK-0168 (Complete)**: [`0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate`](complete/0168-centralize-catalog-movie-hydration-readonly-ranking-gets-and-v1-migration-gate.md)
-- **TASK-0169 (Refined)**: [`0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs`](refined/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)
+- **TASK-0169 (Complete)**: [`0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs`](complete/0169-modularize-library-bounded-context-subpackages-and-update-architecture-docs.md)
 - **TASK-0161 (Complete)**: [`0161-concise-view-mode-labels-and-1040px-desktop-app-shell`](complete/0161-concise-view-mode-labels-and-1040px-desktop-app-shell.md)
 - **TASK-0160 (Complete)**: [`0160-remove-watch-platform-tracking`](complete/0160-remove-watch-platform-tracking.md)
 - **TASK-0159 (Complete)**: [`0159-head-to-head-duel-arena-and-ranked-leaderboard-ui`](complete/0159-head-to-head-duel-arena-and-ranked-leaderboard-ui.md)
