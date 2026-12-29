@@ -2,8 +2,8 @@
 
 Strict sequential order of execution for engineering tasks.
 
-- **TASK-0172 (Refined)**: [`0172-organize-web-components-into-feature-directories`](refined/0172-organize-web-components-into-feature-directories.md)
 - **TASK-0173 (Refined)**: [`0173-document-dormant-v1-migration-archival-and-verify-prod-openapi`](refined/0173-document-dormant-v1-migration-archival-and-verify-prod-openapi.md)
+- **TASK-0172 (Complete)**: [`0172-organize-web-components-into-feature-directories`](complete/0172-organize-web-components-into-feature-directories.md)
 - **TASK-0171 (Complete)**: [`0171-modularize-analytics-subpackages-and-decompose-drilldown`](complete/0171-modularize-analytics-subpackages-and-decompose-drilldown.md)
 - **TASK-0170 (Complete)**: [`0170-enforce-vite-playwright-csp-parity-and-ci-e2e-headroom`](complete/0170-enforce-vite-playwright-csp-parity-and-ci-e2e-headroom.md)
 - **TASK-0113 (Complete)**: [`0113-deploy-movierankingoidcrolestack-to-apply-task-008`](complete/0113-deploy-movierankingoidcrolestack-to-apply-task-008.md)
