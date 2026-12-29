@@ -15,7 +15,7 @@ scenarios:
 # US-0036 — Refresh README and Diataxis documentation to match shipped architecture and APIs
 
 ## Governing PRD
-- [`PRD-0006: Local Developer Experience`](../../product/accepted/prd-0006-local-developer-experience.md)
+- [`PRD-0006: Local Developer Experience`](../../product/shipped/prd-0006-local-developer-experience.md)
 
 ## User Story
 

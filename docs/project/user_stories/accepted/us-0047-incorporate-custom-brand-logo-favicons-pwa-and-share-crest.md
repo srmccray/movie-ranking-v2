@@ -15,7 +15,7 @@ scenarios:
 # US-0047 — Incorporate custom clapperboard-podium brand logo across navigation, sign-in, favicons/PWA, Wrapped share cards, and README
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

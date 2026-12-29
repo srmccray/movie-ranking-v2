@@ -15,7 +15,7 @@ scenarios:
 # US-0054 — Inspect matching watched films via the unified slide-over flyout across Activity Heatmap days, Rating Bell Curve buckets, 12-Month Pace, Weekday Cadence, Venue Formats, Runtime buckets, and World Cinema languages
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

@@ -1,7 +1,7 @@
 ---
 id: '0015'
 title: Personal Data Vault Export and Vocabulary Hygiene
-status: Accepted
+status: Shipped
 created: 2026-12-27
 target_persona: Sam
 component: library

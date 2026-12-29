@@ -15,7 +15,7 @@ scenarios:
 # US-0130 — Add interactive Analytics Hero KPI flyouts for Rewatch Rate, Best Streak, and Favorites
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

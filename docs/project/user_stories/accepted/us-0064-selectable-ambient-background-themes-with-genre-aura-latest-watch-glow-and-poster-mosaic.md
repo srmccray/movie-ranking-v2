@@ -16,7 +16,7 @@ scenarios:
 # US-0064 — Customize the app's ambient background from the Account menu across Genre Aura (default), Latest Watch Glow, Poster Wall Mosaic, Velvet Cinema, and Obsidian Minimal
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

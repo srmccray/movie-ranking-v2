@@ -16,7 +16,7 @@ scenarios:
 # US-0072 — Experience perceptible 3-tier motion pacing across flyouts, views, and morphing charts with initial-load Analytics chart-draw choreography
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0029 — Inspect rich movie detail drawer
 
 ## Governing PRD
-- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

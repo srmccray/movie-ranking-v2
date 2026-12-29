@@ -14,7 +14,7 @@ scenarios:
 # US-0155 — Rename, merge, and delete people and tags transactionally across Movies and Watchlist
 
 ## Governing PRD
-- [`PRD-0015: Personal Data Vault Export and Vocabulary Hygiene`](../../product/accepted/prd-0015-personal-data-vault-and-vocabulary-hygiene.md)
+- [`PRD-0015: Personal Data Vault Export and Vocabulary Hygiene`](../../product/shipped/prd-0015-personal-data-vault-and-vocabulary-hygiene.md)
 
 ## User Story
 

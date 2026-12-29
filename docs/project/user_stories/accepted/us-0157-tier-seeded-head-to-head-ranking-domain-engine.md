@@ -14,7 +14,7 @@ scenarios:
 # US-0157 — Maintain tier-seeded head-to-head personal movie rank ordering in pure domain logic
 
 ## Governing PRD
-- [`PRD-0016: Standalone Head-to-Head Movie Ranker and Personal Leaderboard`](../../product/accepted/prd-0016-standalone-head-to-head-movie-ranker.md)
+- [`PRD-0016: Standalone Head-to-Head Movie Ranker and Personal Leaderboard`](../../product/shipped/prd-0016-standalone-head-to-head-movie-ranker.md)
 
 ## User Story
 

@@ -1,7 +1,7 @@
 ---
 id: '0008'
 title: Low-Cost Serverless Deployment
-status: Accepted
+status: Shipped
 created: 2026-12-20
 target_persona: Sam
 component: infra

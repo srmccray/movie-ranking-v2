@@ -1,7 +1,7 @@
 ---
 id: '0017'
 title: Upstream Platform Alignment, Frontend Deduplication, and Bounded-Context Modularization
-status: Accepted
+status: Shipped
 created: 2026-12-28
 target_persona: Robin
 component: core

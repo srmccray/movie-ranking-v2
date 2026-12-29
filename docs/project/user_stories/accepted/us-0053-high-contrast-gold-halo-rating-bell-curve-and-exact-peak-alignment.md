@@ -15,7 +15,7 @@ scenarios:
 # US-0053 — Distinguish the Rating Bell Curve overlay with softened translucent bars, a Cinema Gold dual-stroke halo curve, peak vertex dots, and exact bar-top alignment
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

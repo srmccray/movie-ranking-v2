@@ -15,7 +15,7 @@ scenarios:
 # US-0019 — View GitHub-style rolling-year activity heatmap
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

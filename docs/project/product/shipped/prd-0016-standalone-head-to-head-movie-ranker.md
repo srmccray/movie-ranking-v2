@@ -1,7 +1,7 @@
 ---
 id: '0016'
 title: Standalone Head-to-Head Movie Ranker and Personal Leaderboard
-status: Accepted
+status: Shipped
 created: 2026-12-27
 target_persona: Sam
 component: library

@@ -15,7 +15,7 @@ scenarios:
 # US-0124 — Render AmbientBackdrop across Wrapped page chrome while preserving opaque story stage
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

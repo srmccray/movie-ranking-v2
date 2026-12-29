@@ -1,7 +1,7 @@
 ---
 id: '0011'
 title: Responsive Cinema UI and Mobile UX Revamp
-status: Accepted
+status: Shipped
 created: 2026-12-21
 target_persona: Quinn
 component: web

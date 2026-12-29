@@ -1,7 +1,7 @@
 ---
 id: '0007'
 title: Guardrails, Preflight and AI Evaluation
-status: Accepted
+status: Shipped
 created: 2026-12-20
 target_persona: Robin
 component: core

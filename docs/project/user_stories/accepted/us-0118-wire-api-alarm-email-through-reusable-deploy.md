@@ -15,7 +15,7 @@ scenarios:
 # US-0118 — Wire the API alarm email through the reusable deploy so alarms reach a subscriber
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

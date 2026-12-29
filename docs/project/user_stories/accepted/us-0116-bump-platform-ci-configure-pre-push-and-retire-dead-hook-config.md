@@ -16,7 +16,7 @@ scenarios:
 # US-0116 — Bump platform-ci pin, configure repo pre-push hook, and retire dead hook and CI config
 
 ## Governing PRD
-- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/accepted/prd-0007-guardrails--preflight-and-ai-evaluation.md)
+- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/shipped/prd-0007-guardrails--preflight-and-ai-evaluation.md)
 
 ## User Story
 

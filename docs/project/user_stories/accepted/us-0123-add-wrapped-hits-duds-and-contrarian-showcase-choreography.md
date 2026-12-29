@@ -16,7 +16,7 @@ scenarios:
 # US-0123 — Add bespoke Wrapped showcase choreography for 5-Star Hits, Rough Cuts, and Contrarian chapters
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

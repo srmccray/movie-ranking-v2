@@ -16,7 +16,7 @@ scenarios:
 # US-0083 — Unify backend auth, BDD, and Hypothesis test fixtures and split near-limit drilldown property suite
 
 ## Governing PRD
-- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/accepted/prd-0007-guardrails--preflight-and-ai-evaluation.md)
+- [`PRD-0007: Guardrails, Preflight and AI Evaluation`](../../product/shipped/prd-0007-guardrails--preflight-and-ai-evaluation.md)
 
 ## User Story
 

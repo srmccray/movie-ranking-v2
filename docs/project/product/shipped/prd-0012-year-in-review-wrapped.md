@@ -1,7 +1,7 @@
 ---
 id: '0012'
 title: Year in Review (Wrapped)
-status: Accepted
+status: Shipped
 created: 2026-12-21
 target_persona: Sam
 component: analytics

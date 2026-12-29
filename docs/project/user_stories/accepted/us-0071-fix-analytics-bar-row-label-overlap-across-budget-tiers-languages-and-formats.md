@@ -16,7 +16,7 @@ scenarios:
 # US-0071 — Align Analytics horizontal bar rows with non-overlapping grid label tracks across Indie vs. Blockbuster, World Cinema, Venue Formats, and Runtime
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics & Insights`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics & Insights`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

@@ -16,7 +16,7 @@ scenarios:
 # US-0099 — Pin BulkWatchActionBar flush to top viewport spacing, unify 767px mobile bottom-sheet dvh/safe-area rules, and wrap LibraryToolbar cleanly on narrow screens
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI & Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

@@ -15,7 +15,7 @@ scenarios:
 # US-0058 — Represent watch formats with accessible House, Cinema Ticket, and Airplane SVG icon badges on cards/detail views and icon+text labels in pickers and charts
 
 ## Governing PRD
-- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/accepted/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
+- [`PRD-0010: Low-Friction Watch Enrichment, Tags, and Favorites`](../../product/shipped/prd-0010-low-friction-watch-enrichment-tags-and-favorites.md)
 
 ## User Story
 

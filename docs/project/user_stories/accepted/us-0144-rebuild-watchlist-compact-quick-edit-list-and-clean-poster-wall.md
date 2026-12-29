@@ -15,7 +15,7 @@ scenarios:
 # US-0144 — Rebuild Watchlist Compact Quick-Edit List and clean Poster Wall to match Movies
 
 ## Governing PRD
-- [`PRD-0013: Watchlist and Recommendations`](../../product/accepted/prd-0013-watchlist-and-recommendations.md)
+- [`PRD-0013: Watchlist and Recommendations`](../../product/shipped/prd-0013-watchlist-and-recommendations.md)
 
 ## User Story
 

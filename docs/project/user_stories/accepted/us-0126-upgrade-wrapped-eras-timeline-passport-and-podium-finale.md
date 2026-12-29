@@ -15,7 +15,7 @@ scenarios:
 # US-0126 — Upgrade Wrapped Eras chrono-timeline and World Passport stamps and add Hall of Fame podium countdown finale
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

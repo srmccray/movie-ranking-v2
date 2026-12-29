@@ -15,7 +15,7 @@ scenarios:
 # US-0125 — Add Wrapped Auteurs marquee fanfare and Crew split-meter, co-pilot spotlight, and solo tag layout
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

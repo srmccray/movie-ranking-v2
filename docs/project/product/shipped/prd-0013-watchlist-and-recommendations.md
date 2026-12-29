@@ -1,7 +1,7 @@
 ---
 id: '0013'
 title: Watchlist and Recommendations
-status: Accepted
+status: Shipped
 created: 2026-12-27
 target_persona: Sam
 component: library

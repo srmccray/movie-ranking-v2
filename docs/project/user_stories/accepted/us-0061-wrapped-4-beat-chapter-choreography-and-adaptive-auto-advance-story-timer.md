@@ -16,7 +16,7 @@ scenarios:
 # US-0061 — Experience Wrapped with 4-beat chapter choreography, count-up hero numbers, sequential podium reveals, and an accessible adaptive auto-advance story timer
 
 ## Governing PRD
-- [`PRD-0012: Year in Review (Wrapped)`](../../product/accepted/prd-0012-year-in-review-wrapped.md)
+- [`PRD-0012: Year in Review (Wrapped)`](../../product/shipped/prd-0012-year-in-review-wrapped.md)
 
 ## User Story
 

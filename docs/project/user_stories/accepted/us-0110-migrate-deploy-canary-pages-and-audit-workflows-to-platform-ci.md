@@ -15,7 +15,7 @@ scenarios:
 # US-0110 — Migrate deploy, canary, pages, mutation, and dependency audit workflows to platform-ci
 
 ## Governing PRD
-- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/accepted/prd-0008-low-cost-serverless-deployment.md)
+- [`PRD-0008: Low-Cost Serverless Deployment`](../../product/shipped/prd-0008-low-cost-serverless-deployment.md)
 
 ## User Story
 

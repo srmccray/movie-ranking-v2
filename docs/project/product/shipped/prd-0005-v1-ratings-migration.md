@@ -1,7 +1,7 @@
 ---
 id: '0005'
 title: v1 Ratings Migration
-status: Accepted
+status: Shipped
 created: 2026-12-20
 target_persona: Sam
 component: imports

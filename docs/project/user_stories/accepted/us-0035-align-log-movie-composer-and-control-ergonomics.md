@@ -15,7 +15,7 @@ scenarios:
 # US-0035 — Polish movie logging modal, control baseline alignment, and feed action hierarchy
 
 ## Governing PRD
-- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/accepted/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
+- [`PRD-0011: Responsive Cinema UI and Mobile UX Revamp`](../../product/shipped/prd-0011-responsive-cinema-ui-and-mobile-ux-revamp.md)
 
 ## User Story
 

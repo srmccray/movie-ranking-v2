@@ -14,7 +14,7 @@ scenarios:
 # US-0151 — Capture platform chips, 8-chip standout palette, and undated backfill toggle across composer and feed UI
 
 ## Governing PRD
-- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/accepted/prd-0014-rich-post-watch-context-and-historical-backfill.md)
+- [`PRD-0014: Rich Post-Watch Context, Standout Craft Chips, and Undated Historical Backfill`](../../product/shipped/prd-0014-rich-post-watch-context-and-historical-backfill.md)
 
 ## User Story
 

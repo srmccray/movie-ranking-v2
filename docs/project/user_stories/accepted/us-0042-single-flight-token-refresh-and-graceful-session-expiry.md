@@ -16,7 +16,7 @@ scenarios:
 # US-0042 — Deduplicate concurrent token refreshes and recover gracefully when a session expires
 
 ## Governing PRD
-- [`PRD-0001: Identity-Service Sign-In`](../../product/accepted/prd-0001-identity-service-sign-in.md)
+- [`PRD-0001: Identity-Service Sign-In`](../../product/shipped/prd-0001-identity-service-sign-in.md)
 
 ## User Story
 

@@ -14,7 +14,7 @@ scenarios:
 # US-0156 — Filter watches by missing enrichment details and verify E2E and Diataxis documentation
 
 ## Governing PRD
-- [`PRD-0015: Personal Data Vault Export and Vocabulary Hygiene`](../../product/accepted/prd-0015-personal-data-vault-and-vocabulary-hygiene.md)
+- [`PRD-0015: Personal Data Vault Export and Vocabulary Hygiene`](../../product/shipped/prd-0015-personal-data-vault-and-vocabulary-hygiene.md)
 
 ## User Story
 

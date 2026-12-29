@@ -16,7 +16,7 @@ scenarios:
 # US-0018 — View and edit each watch as its own feed tile
 
 ## Governing PRD
-- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/accepted/prd-0002-watch-log-and-ratings.md)
+- [`PRD-0002: Watch Log, Ratings, and Rewatch History`](../../product/shipped/prd-0002-watch-log-and-ratings.md)
 
 ## User Story
 

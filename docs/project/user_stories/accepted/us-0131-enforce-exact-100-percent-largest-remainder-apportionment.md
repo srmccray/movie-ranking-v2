@@ -15,7 +15,7 @@ scenarios:
 # US-0131 — Enforce exact 100% Largest-Remainder percentage apportionment across Analytics and Wrapped breakdowns
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

@@ -15,7 +15,7 @@ scenarios:
 # US-0129 — Add interactive Analytics Hero KPI flyouts for Watches, Watch Time, and Avg Rating
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

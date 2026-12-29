@@ -1,7 +1,7 @@
 ---
 id: '0001'
 title: Identity-Service Sign-In
-status: Accepted
+status: Shipped
 created: 2026-12-20
 target_persona: Sam
 component: web

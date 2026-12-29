@@ -15,7 +15,7 @@ scenarios:
 # US-0044 — Sign in to Movie Ranking exclusively with Google via OIDC idp_hint and per-client auth policy
 
 ## Governing PRD
-- [`PRD-0001: Identity-Service Sign-In`](../../product/accepted/prd-0001-identity-service-sign-in.md)
+- [`PRD-0001: Identity-Service Sign-In`](../../product/shipped/prd-0001-identity-service-sign-in.md)
 
 ## User Story
 

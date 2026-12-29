@@ -16,7 +16,7 @@ scenarios:
 # US-0043 — Explore time-scoped Bento viewing analytics, cinema deep dives, and dynamic year rollover
 
 ## Governing PRD
-- [`PRD-0003: Viewing Analytics`](../../product/accepted/prd-0003-viewing-analytics.md)
+- [`PRD-0003: Viewing Analytics`](../../product/shipped/prd-0003-viewing-analytics.md)
 
 ## User Story
 

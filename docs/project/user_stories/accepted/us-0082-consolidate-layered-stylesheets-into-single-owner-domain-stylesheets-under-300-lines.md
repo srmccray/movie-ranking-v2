@@ -16,7 +16,7 @@ scenarios:
 # US-0082 — Consolidate layered stylesheets into single-owner domain stylesheets under 300 lines
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 

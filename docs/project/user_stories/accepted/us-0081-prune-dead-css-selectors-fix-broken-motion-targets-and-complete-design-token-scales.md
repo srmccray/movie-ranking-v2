@@ -16,7 +16,7 @@ scenarios:
 # US-0081 — Prune dead CSS selectors, fix broken motion targets, and complete design token scales
 
 ## Governing PRD
-- [`PRD-0009: UX Foundations`](../../product/accepted/prd-0009-ux-foundations.md)
+- [`PRD-0009: UX Foundations`](../../product/shipped/prd-0009-ux-foundations.md)
 
 ## User Story
 
