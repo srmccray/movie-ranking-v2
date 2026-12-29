@@ -1,8 +1,9 @@
 ---
 id: '0170'
 title: "Enforce Vite/Playwright CSP parity and add CI E2E headroom"
-status: Refined
+status: Complete
 created: 2026-12-28
+completed: 2026-12-28
 persona: Robin
 target_bc: web
 dependencies:
@@ -15,6 +16,8 @@ governing_prds:
   - PRD-0018
 governing_stories:
   - US-0170
+prs:
+  - '#295'
 ---
 
 # TASK-0170: Enforce Vite/Playwright CSP parity and add CI E2E headroom
