@@ -162,11 +162,11 @@
 ## Milestone 33 (Complete — PRs #287, #289): Backend Bounded-Context Modularization & Read-Path Hygiene (`PRD-0017`, `US-0168`–`US-0169`, `TASK-0168`–`TASK-0169`)
 - Centralize `ensure_rich_catalog_movie`, make steady-state `GET /rankings*` read-only, gate `v1-migration` off in production, and organize `src/library/` into `watches/`, `watchlist/`, `rankings/`, and `vault/` sub-packages.
 
-## Milestone 34 (In Progress): OIDC Role Hardening & Local/E2E CSP Parity (`PRD-0008`, `PRD-0018`, `US-0088`, `US-0170`, `TASK-0113`, `TASK-0170`)
+## Milestone 34 (Complete — PRs #293, #295): OIDC Role Hardening & Local/E2E CSP Parity (`PRD-0008`, `PRD-0018`, `US-0088`, `US-0170`, `TASK-0113`, `TASK-0170`)
 - Deploy `MovieRankingOidcRoleStack` to apply TASK-0088 least-privilege policies with 0 replacements (`TASK-0113`).
 - Enforce Vite dev/preview and Playwright `cspGuard` parity with `infra/csp.json`, plus CI E2E timeout/retry headroom (`TASK-0170`).
 
-## Milestone 35 (Proposed): Analytics & Frontend Modularity and Lifecycle Archival (`PRD-0018`, `US-0171`–`US-0173`, `TASK-0171`–`TASK-0173`)
+## Milestone 35 (In Progress): Analytics & Frontend Modularity and Lifecycle Archival (`PRD-0018`, `US-0171`–`US-0173`, `TASK-0171`–`TASK-0173`)
 - Modularize `src/analytics/` into `dashboard/`, `drilldown/`, and `wrapped/` sub-packages and extract `drilldown/aggregation.py` (`TASK-0171`).
 - Organize `web/src/components/` into feature directories (`common/`, `library/`, `watchlist/`, `analytics/`, `rankings/`, `wrapped/`) (`TASK-0172`).
 - Document dormant `v1-migration` archival and verify production OpenAPI omission (`TASK-0173`).
