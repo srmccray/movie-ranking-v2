@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type EditWatchlistPayload, type WatchlistItem } from "../api/client";
 import { formatRating, formatRuntime, todayDateInput } from "../constants";
+import { useAutoSaveDate } from "../hooks/useAutoSaveDate";
 import { AnimatedAccordion } from "./AnimatedAccordion";
 import { ConfirmDeleteControl } from "./ConfirmDeleteControl";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -31,7 +32,6 @@ export function CompactWatchlistRow({
   onUpdated,
 }: Props) {
   const committedDate = item.recommended_at.slice(0, 10);
-  const [dateVal, setDateVal] = useState(committedDate);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [recByText, setRecByText] = useState(() =>
     sortPillsAlphabetically(item.recommended_by).join(", "),
@@ -40,26 +40,16 @@ export function CompactWatchlistRow({
   const [notes, setNotes] = useState(item.notes ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const dateTimerRef = useRef<number | null>(null);
-  const isTypingDateRef = useRef(false);
   const maxDate = todayDateInput();
   const runtimeLabel = formatRuntime(item.runtime_minutes);
 
   useEffect(() => {
-    setDateVal(committedDate);
     if (!detailsOpen) {
       setRecByText(sortPillsAlphabetically(item.recommended_by).join(", "));
       setTagsText(sortPillsAlphabetically(item.tags).join(", "));
       setNotes(item.notes ?? "");
     }
-  }, [item, committedDate, detailsOpen]);
-
-  useEffect(
-    () => () => {
-      if (dateTimerRef.current !== null) window.clearTimeout(dateTimerRef.current);
-    },
-    [],
-  );
+  }, [item, detailsOpen]);
 
   function resetDraft() {
     setRecByText(sortPillsAlphabetically(item.recommended_by).join(", "));
@@ -80,40 +70,13 @@ export function CompactWatchlistRow({
     }
   }
 
-  function isPlausibleDate(val: string): boolean {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
-    const year = Number(val.slice(0, 4));
-    return year >= 1888 && val <= maxDate;
-  }
-
-  function handleDateChange(nextDate: string) {
-    setDateVal(nextDate);
-    if (dateTimerRef.current !== null) {
-      window.clearTimeout(dateTimerRef.current);
-      dateTimerRef.current = null;
-    }
-    if (!isTypingDateRef.current && isPlausibleDate(nextDate) && nextDate !== committedDate) {
-      dateTimerRef.current = window.setTimeout(() => {
-        dateTimerRef.current = null;
-        void patchItem({ recommended_at: `${nextDate}T12:00:00Z` });
-      }, 120);
-    }
-  }
-
-  function commitDateOrRevert() {
-    isTypingDateRef.current = false;
-    if (dateTimerRef.current !== null) {
-      window.clearTimeout(dateTimerRef.current);
-      dateTimerRef.current = null;
-    }
-    if (isPlausibleDate(dateVal)) {
-      if (dateVal !== committedDate) {
-        void patchItem({ recommended_at: `${dateVal}T12:00:00Z` });
-      }
-    } else {
-      setDateVal(committedDate);
-    }
-  }
+  const { dateVal, handleDateChange, handleDateKeyDown, commitDateOrRevert } = useAutoSaveDate({
+    committedDate,
+    maxDate,
+    onCommit: (nextDate) => {
+      void patchItem({ recommended_at: `${nextDate}T12:00:00Z` });
+    },
+  });
 
   async function handleSaveDetails() {
     await patchItem({
@@ -185,14 +148,7 @@ export function CompactWatchlistRow({
             value={dateVal}
             max={maxDate}
             disabled={busy}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commitDateOrRevert();
-              } else if (/^[0-9]$/.test(e.key) || e.key === "Backspace" || e.key === "Delete") {
-                isTypingDateRef.current = true;
-              }
-            }}
+            onKeyDown={handleDateKeyDown}
             onChange={(e) => handleDateChange(e.target.value)}
             onBlur={commitDateOrRevert}
           />
@@ -256,7 +212,7 @@ export function CompactWatchlistRow({
             onTagsChange={setTagsText}
             onNotesChange={setNotes}
           />
-          <div className="header-actions" style={{ marginTop: 8 }}>
+          <div className="header-actions mt-2">
             <button
               type="button"
               className="btn btn-primary"

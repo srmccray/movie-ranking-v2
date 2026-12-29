@@ -61,7 +61,7 @@ export function MovieDetailSections({ detail, onMutated, onFilterLink }: Props) 
               )}
             </div>
             {detail.recommendation_notes && (
-              <p className="watch-note-preview" style={{ marginTop: 8 }}>
+              <p className="watch-note-preview mt-2">
                 {detail.recommendation_notes}
               </p>
             )}

@@ -188,7 +188,7 @@ export function MovieCard({ tile, onUpdated, onPatchWatch, onDelete, onInspectMo
             </div>
           )}
 
-          <div style={{ marginLeft: "auto" }} className="header-actions">
+          <div className="header-actions push-end">
             <ConfirmDeleteControl
               disabled={saving}
               onConfirmDelete={async () => {
