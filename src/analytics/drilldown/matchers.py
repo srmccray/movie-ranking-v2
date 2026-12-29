@@ -7,9 +7,9 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Literal
 
-from analytics.dashboard_companions_scale import BUDGET_TIER_SPECS, match_budget_tier
-from analytics.dashboard_craft import ASPECT_LABELS
-from analytics.dashboard_models import DashboardWatchSample
+from analytics.dashboard.companions_scale import BUDGET_TIER_SPECS, match_budget_tier
+from analytics.dashboard.craft import ASPECT_LABELS
+from analytics.dashboard.models import DashboardWatchSample
 from analytics.dimensions import RUNTIME_BUCKETS, movie_decade
 
 DrilldownKind = Literal[

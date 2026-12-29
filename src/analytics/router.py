@@ -6,9 +6,9 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter
 
-from analytics.dashboard_router import build_dashboard_router
-from analytics.drilldown_router import build_drilldown_router
-from analytics.wrapped_router import build_wrapped_router
+from analytics.dashboard.router import build_dashboard_router
+from analytics.drilldown.router import build_drilldown_router
+from analytics.wrapped.router import build_wrapped_router
 from core.owner import OwnerId
 
 

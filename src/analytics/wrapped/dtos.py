@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from analytics.wrapped_chapter_dtos import (
+from analytics.wrapped.chapter_dtos import (
     CrewChapterDTO,
     DudsChapterDTO,
     HitsChapterDTO,
@@ -16,7 +16,7 @@ from analytics.wrapped_chapter_dtos import (
     WorldPassportDTO,
     _WrappedDTO,
 )
-from analytics.wrapped_models import WrappedReport, WrappedScope
+from analytics.wrapped.models import WrappedReport, WrappedScope
 
 
 class PeakMonthDTO(_WrappedDTO):

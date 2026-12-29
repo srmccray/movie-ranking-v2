@@ -7,14 +7,14 @@ from datetime import UTC, datetime
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.wrapped import compute_wrapped_report
-from analytics.wrapped_models import WrappedWatchSample
-from analytics.wrapped_posters import (
+from analytics.wrapped.models import WrappedWatchSample
+from analytics.wrapped.posters import (
     curate_genre_posters,
     select_bookends,
     select_opening_posters,
     select_person_sample_movies,
 )
+from analytics.wrapped.report import compute_wrapped_report
 
 _GENRES = {878: "Science Fiction", 18: "Drama", 28: "Action", 53: "Thriller"}
 

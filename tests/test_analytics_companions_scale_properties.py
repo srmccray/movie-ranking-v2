@@ -7,13 +7,13 @@ from datetime import UTC, date, datetime
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.dashboard_companions_scale import (
+from analytics.dashboard.companions_scale import (
     compute_budget_scale,
     compute_companion_analytics,
 )
-from analytics.dashboard_models import DashboardScope, DashboardWatchSample
-from analytics.dashboard_sections import compute_calibration
-from analytics.drilldown import DrilldownKind, compute_drilldown_report
+from analytics.dashboard.models import DashboardScope, DashboardWatchSample
+from analytics.dashboard.sections import compute_calibration
+from analytics.drilldown.report import DrilldownKind, compute_drilldown_report
 from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _GENRES = {878: "Science Fiction", 18: "Drama"}

@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from analytics.dashboard_models import DashboardReport, DashboardScope
+from analytics.dashboard.models import DashboardReport, DashboardScope
 
 
 class _AnalyticsDTO(BaseModel):

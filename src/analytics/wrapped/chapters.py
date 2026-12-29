@@ -13,7 +13,7 @@ from analytics.dimensions import (
     compute_tmdb_deltas,
     group_companion_samples,
 )
-from analytics.wrapped_models import (
+from analytics.wrapped.models import (
     CrewChapter,
     DudsChapter,
     HitsChapter,
@@ -28,7 +28,7 @@ from analytics.wrapped_models import (
     WrappedTagStat,
     WrappedWatchSample,
 )
-from analytics.wrapped_posters import select_person_sample_movies
+from analytics.wrapped.posters import select_person_sample_movies
 
 __all__ = [
     "CrewChapter",

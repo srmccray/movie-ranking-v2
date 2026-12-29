@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 
-from analytics.dashboard_models import DashboardScope, DashboardWatchSample
-from analytics.drilldown import DrilldownKind, DrilldownReport, compute_drilldown_report
+from analytics.dashboard.models import DashboardScope, DashboardWatchSample
+from analytics.drilldown.report import DrilldownKind, DrilldownReport, compute_drilldown_report
 
 _GENRES = {878: "Science Fiction", 18: "Drama", 28: "Action"}
 _REF = date(2026, 12, 20)

@@ -6,9 +6,9 @@ from collections import Counter
 from collections.abc import Sequence
 from datetime import date, timedelta
 
-from analytics.dashboard_companions_scale import compute_budget_scale, compute_companion_analytics
-from analytics.dashboard_craft import compute_standout_breakdown
-from analytics.dashboard_models import (
+from analytics.dashboard.companions_scale import compute_budget_scale, compute_companion_analytics
+from analytics.dashboard.craft import compute_standout_breakdown
+from analytics.dashboard.models import (
     DashboardReport,
     DashboardScope,
     DashboardWatchSample,
@@ -17,12 +17,12 @@ from analytics.dashboard_models import (
     RatingDistributionPoint,
     WeekdayPoint,
 )
-from analytics.dashboard_recommendations import (
+from analytics.dashboard.recommendations import (
     AnalyticsWatchlistSample,
     compute_recommendations_analytics,
     filter_watchlist_scope,
 )
-from analytics.dashboard_sections import (
+from analytics.dashboard.sections import (
     compute_calibration,
     compute_decades,
     compute_formats_and_buckets,

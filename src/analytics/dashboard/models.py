@@ -7,7 +7,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
-    from analytics.dashboard_recommendations import RecommendationsAnalytics
+    from analytics.dashboard.recommendations import RecommendationsAnalytics
 
 from analytics.domain import AnalyticsWatchSample, GenreStat
 

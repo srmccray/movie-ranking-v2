@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from analytics.domain import GenreStat
-from analytics.wrapped_models import (
+from analytics.wrapped.models import (
     PosterSample,
     WatchBookend,
     WrappedGenreStat,

@@ -7,8 +7,8 @@ from datetime import date
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analytics.dashboard_models import DashboardScope, DashboardWatchSample
-from analytics.drilldown import DrilldownKind, compute_drilldown_report
+from analytics.dashboard.models import DashboardScope, DashboardWatchSample
+from analytics.drilldown.report import DrilldownKind, compute_drilldown_report
 from tests.analytics_strategies import analytics_watch_sample_strategy
 
 _GENRES = {878: "Science Fiction", 18: "Drama", 28: "Action"}

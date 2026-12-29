@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from analytics.dashboard_recommendations import AnalyticsWatchlistSample
+from analytics.dashboard.recommendations import AnalyticsWatchlistSample
 from analytics.domain import AnalyticsWatchSample
 from catalog.models import MovieModel
 from core.owner import OwnerId

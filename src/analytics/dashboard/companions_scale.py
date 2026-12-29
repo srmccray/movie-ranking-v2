@@ -6,7 +6,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Literal
 
-from analytics.dashboard_models import (
+from analytics.dashboard.models import (
     AnchoredMovieStat,
     AnchoredPersonStat,
     BudgetScaleAnalytics,

@@ -16,7 +16,7 @@ from analytics.domain import (
     GenreStat,
     compute_genre_breakdown,
 )
-from analytics.wrapped_chapters import (
+from analytics.wrapped.chapters import (
     compute_crew_chapter,
     compute_duds_chapter,
     compute_hits_chapter,
@@ -24,7 +24,7 @@ from analytics.wrapped_chapters import (
     compute_rhythm_chapter,
     compute_world_passport,
 )
-from analytics.wrapped_models import (
+from analytics.wrapped.models import (
     CinephileArchetype,
     EraSpan,
     FormatCount,
@@ -36,7 +36,7 @@ from analytics.wrapped_models import (
     WrappedScope,
     WrappedWatchSample,
 )
-from analytics.wrapped_posters import (
+from analytics.wrapped.posters import (
     curate_genre_posters,
     select_bookends,
     select_opening_posters,

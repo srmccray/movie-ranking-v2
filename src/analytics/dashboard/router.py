@@ -8,9 +8,9 @@ from datetime import UTC, date, datetime
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from analytics.dashboard import compute_dashboard_report
-from analytics.dashboard_dtos import DashboardResponseDTO, report_to_dto
-from analytics.dashboard_models import DashboardScope
+from analytics.dashboard.dtos import DashboardResponseDTO, report_to_dto
+from analytics.dashboard.models import DashboardScope
+from analytics.dashboard.report import compute_dashboard_report
 from analytics.loader import load_owner_watch_samples, load_owner_watchlist_samples
 from catalog.domain import TMDB_GENRE_NAMES
 from core.database import get_db_session
