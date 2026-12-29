@@ -6,11 +6,9 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from catalog.models import MovieModel, upsert_from_catalog
-from catalog.ports import MovieMetadataPort
+from catalog.models import ensure_rich_catalog_movie
 from core.database import get_db_session
 from core.errors import NotFoundProblem, ValidationProblem
 from core.owner import OwnerId
@@ -47,15 +45,6 @@ from library.watchlist_repository import sync_watch_recommendation_provenance
 from library.watchlist_router import build_watchlist_router
 
 
-def _has_rich_metadata(movie: MovieModel | None) -> bool:
-    return (
-        movie is not None
-        and movie.runtime_minutes is not None
-        and movie.director is not None
-        and movie.overview is not None
-    )
-
-
 def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -> APIRouter:
     """Create the owner-scoped library and watch-event router."""
     router = APIRouter(prefix="/api/v1/library", tags=["library"])
@@ -73,18 +62,9 @@ def build_library_router(current_owner_dep: Callable[..., Awaitable[OwnerId]]) -
         owner_id: OwnerId = Depends(current_owner_dep),
         session: AsyncSession = Depends(get_db_session),
     ) -> LibraryEntryDTO:
-        existing_movie = await session.scalar(
-            select(MovieModel).where(MovieModel.tmdb_id == body.tmdb_id)
+        movie_model = await ensure_rich_catalog_movie(
+            session, request.app.state.movie_metadata_port, body.tmdb_id
         )
-        if _has_rich_metadata(existing_movie):
-            assert existing_movie is not None
-            movie_model = existing_movie
-        else:
-            port: MovieMetadataPort = request.app.state.movie_metadata_port
-            catalog_movie = await port.get_movie(body.tmdb_id)
-            if catalog_movie is None:
-                raise NotFoundProblem(f"Movie tmdb_id={body.tmdb_id} not found in catalog.")
-            movie_model = await upsert_from_catalog(session, catalog_movie)
 
         watched_at = body.watched_at or datetime.now(UTC)
         try:

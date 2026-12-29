@@ -12,7 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
 from catalog.domain import CatalogMovie, merge_catalog_metadata
+from catalog.ports import MovieMetadataPort
 from core.database import Base
+from core.errors import NotFoundProblem
 
 
 class MovieModel(Base):
@@ -157,3 +159,30 @@ async def upsert_many_from_catalog(
 
     await session.flush()
     return by_tmdb
+
+
+def has_rich_metadata(movie: MovieModel | None) -> bool:
+    """Return True when the cached MovieModel already has rich TMDB detail columns."""
+    return (
+        movie is not None
+        and movie.runtime_minutes is not None
+        and movie.director is not None
+        and movie.overview is not None
+    )
+
+
+async def ensure_rich_catalog_movie(
+    session: AsyncSession,
+    port: MovieMetadataPort,
+    tmdb_id: int,
+) -> MovieModel:
+    """Return a cached MovieModel with rich metadata, hydrating via port if missing or sparse."""
+    existing = await session.scalar(select(MovieModel).where(MovieModel.tmdb_id == tmdb_id))
+    if has_rich_metadata(existing):
+        assert existing is not None
+        return existing
+
+    catalog_movie = await port.get_movie(tmdb_id)
+    if catalog_movie is None:
+        raise NotFoundProblem(f"Movie tmdb_id={tmdb_id} not found in catalog.")
+    return await upsert_from_catalog(session, catalog_movie)

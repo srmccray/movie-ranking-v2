@@ -65,13 +65,15 @@ async def _persist_rank_states(
     owner_id: OwnerId,
     next_states: tuple[RankedMovieState, ...],
     rank_by_movie: dict[str, MovieRankModel],
-) -> None:
+) -> bool:
     now = datetime.now(UTC)
     keep_ids = {s.movie_id for s in next_states}
+    mutated = False
     for movie_id, model in list(rank_by_movie.items()):
         if movie_id not in keep_ids:
             await session.delete(model)
             rank_by_movie.pop(movie_id, None)
+            mutated = True
 
     for state in next_states:
         existing_model = rank_by_movie.get(state.movie_id)
@@ -87,6 +89,7 @@ async def _persist_rank_states(
             )
             session.add(new_model)
             rank_by_movie[state.movie_id] = new_model
+            mutated = True
         elif (
             existing_model.rank_position != state.rank_position
             or existing_model.duel_wins != state.duel_wins
@@ -96,7 +99,10 @@ async def _persist_rank_states(
             existing_model.duel_wins = state.duel_wins
             existing_model.duel_losses = state.duel_losses
             existing_model.updated_at = now
-    await session.flush()
+            mutated = True
+    if mutated:
+        await session.flush()
+    return mutated
 
 
 async def sync_and_load_owner_ranks(
@@ -107,6 +113,7 @@ async def sync_and_load_owner_ranks(
     tuple[RankedMovieState, ...],
     dict[str, tuple[LibraryEntryModel, MovieModel]],
     dict[str, MovieRankModel],
+    bool,
 ]:
     """Tier-seed any unranked watched movies and prune deleted ones."""
     lib_by_movie, rank_by_movie = await _load_owner_library_context(session, owner_id=owner_id)
@@ -131,10 +138,10 @@ async def sync_and_load_owner_ranks(
         for row in rank_by_movie.values()
     ]
     next_states = seed_unranked_movies(existing_states, candidates)
-    await _persist_rank_states(
+    mutated = await _persist_rank_states(
         session, owner_id=owner_id, next_states=next_states, rank_by_movie=rank_by_movie
     )
-    return next_states, lib_by_movie, rank_by_movie
+    return next_states, lib_by_movie, rank_by_movie, mutated
 
 
 def _to_item_dto(
@@ -178,9 +185,12 @@ async def query_scoped_leaderboard(
     owner_id: OwnerId,
     year: int | None = None,
     genre_id: int | None = None,
+    commit_if_mutated: bool = False,
 ) -> LeaderboardResponseDTO:
     """Return owner's #1..#N personal leaderboard optionally scoped by release year or genre."""
-    states, lib_by_movie, _ = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    states, lib_by_movie, _, mutated = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    if commit_if_mutated and mutated:
+        await session.commit()
     available_years = sorted(
         {movie.year for _, movie in lib_by_movie.values() if movie.year is not None},
         reverse=True,
@@ -208,9 +218,12 @@ async def query_next_duel(
     *,
     owner_id: OwnerId,
     exclude: Sequence[str] = (),
+    commit_if_mutated: bool = False,
 ) -> NextDuelResponseDTO:
     """Return the next binary-insertion duel pair for the owner."""
-    states, lib_by_movie, _ = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    states, lib_by_movie, _, mutated = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    if commit_if_mutated and mutated:
+        await session.commit()
     total_duels = await _count_completed_duels(session, owner_id=owner_id)
     if len(states) < 2:
         return NextDuelResponseDTO(pair=None, total_ranked=len(states), total_duels=total_duels)
@@ -280,7 +293,7 @@ async def record_duel_outcome(
 ) -> RecordDuelResponseDTO:
     """Persist a duel win/loss or skip and update affected MovieRankModel positions."""
     canonical_pair_key(left_movie_id, right_movie_id)
-    states, _, rank_by_movie = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    states, _, rank_by_movie, _ = await sync_and_load_owner_ranks(session, owner_id=owner_id)
     if left_movie_id not in rank_by_movie or right_movie_id not in rank_by_movie:
         raise KeyError("Both duel movies must exist in the caller's watched library.")
 
@@ -326,7 +339,7 @@ async def manual_reorder_ranking(
     new_position: int,
 ) -> LeaderboardResponseDTO:
     """Manually move a movie to new_position and return the refreshed All-Time leaderboard."""
-    states, _, rank_by_movie = await sync_and_load_owner_ranks(session, owner_id=owner_id)
+    states, _, rank_by_movie, _ = await sync_and_load_owner_ranks(session, owner_id=owner_id)
     next_states = reorder_ranked_movie(states, movie_id=movie_id, new_position=new_position)
     await _persist_rank_states(
         session, owner_id=owner_id, next_states=next_states, rank_by_movie=rank_by_movie
