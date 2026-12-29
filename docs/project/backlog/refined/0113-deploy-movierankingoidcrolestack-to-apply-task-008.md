@@ -1,7 +1,7 @@
 ---
 id: '0113'
 title: "Deploy MovieRankingOidcRoleStack to apply TASK-0088 least-privilege policies"
-status: Proposed
+status: Refined
 created: 2026-12-24
 persona: Robin
 target_bc: infra

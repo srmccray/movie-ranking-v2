@@ -18,3 +18,4 @@
 | [`PRD-0015`](accepted/prd-0015-personal-data-vault-and-vocabulary-hygiene.md) | Personal Data Vault Export and Vocabulary Hygiene | Accepted | Sam | `library` |
 | [`PRD-0016`](accepted/prd-0016-standalone-head-to-head-movie-ranker.md) | Standalone Head-to-Head Movie Ranker and Personal Leaderboard | Accepted | Sam | `library` |
 | [`PRD-0017`](accepted/prd-0017-platform-alignment-frontend-deduplication-and-bc-modularization.md) | Upstream Platform Alignment, Frontend Deduplication, and Bounded-Context Modularization | Accepted | Robin | `core` |
+| [`PRD-0018`](accepted/prd-0018-v2-final-polish-csp-parity-and-lifecycle-archival.md) | v2 Final Polish, Local CSP Parity, Modularity & Lifecycle Archival | Accepted | Robin | `core` |
