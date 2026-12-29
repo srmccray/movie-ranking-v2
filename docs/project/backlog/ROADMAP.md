@@ -166,7 +166,7 @@
 - Deploy `MovieRankingOidcRoleStack` to apply TASK-0088 least-privilege policies with 0 replacements (`TASK-0113`).
 - Enforce Vite dev/preview and Playwright `cspGuard` parity with `infra/csp.json`, plus CI E2E timeout/retry headroom (`TASK-0170`).
 
-## Milestone 35 (In Progress): Analytics & Frontend Modularity and Lifecycle Archival (`PRD-0018`, `US-0171`–`US-0173`, `TASK-0171`–`TASK-0173`)
+## Milestone 35 (Complete — PRs #297, #299, #301): Analytics & Frontend Modularity and Lifecycle Archival (`PRD-0018`, `US-0171`–`US-0173`, `TASK-0171`–`TASK-0173`)
 - Modularize `src/analytics/` into `dashboard/`, `drilldown/`, and `wrapped/` sub-packages and extract `drilldown/aggregation.py` (`TASK-0171`).
 - Organize `web/src/components/` into feature directories (`common/`, `library/`, `watchlist/`, `analytics/`, `rankings/`, `wrapped/`) (`TASK-0172`).
 - Document dormant `v1-migration` archival and verify production OpenAPI omission (`TASK-0173`).
