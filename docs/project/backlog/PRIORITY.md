@@ -2,6 +2,11 @@
 
 Strict sequential order of execution for engineering tasks.
 
+- **TASK-0113 (Refined)**: [`0113-deploy-movierankingoidcrolestack-to-apply-task-008`](refined/0113-deploy-movierankingoidcrolestack-to-apply-task-008.md)
+- **TASK-0170 (Refined)**: [`0170-enforce-vite-playwright-csp-parity-and-ci-e2e-headroom`](refined/0170-enforce-vite-playwright-csp-parity-and-ci-e2e-headroom.md)
+- **TASK-0171 (Refined)**: [`0171-modularize-analytics-subpackages-and-decompose-drilldown`](refined/0171-modularize-analytics-subpackages-and-decompose-drilldown.md)
+- **TASK-0172 (Refined)**: [`0172-organize-web-components-into-feature-directories`](refined/0172-organize-web-components-into-feature-directories.md)
+- **TASK-0173 (Refined)**: [`0173-document-dormant-v1-migration-archival-and-verify-prod-openapi`](refined/0173-document-dormant-v1-migration-archival-and-verify-prod-openapi.md)
 - **TASK-0162 (Complete)**: [`0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce`](complete/0162-adopt-upstream-identity-client-bff-router-and-remove-local-pkce.md)
 - **TASK-0163 (Complete)**: [`0163-sync-platform-ci-agents-rules-and-static-revalidate-paths`](complete/0163-sync-platform-ci-agents-rules-and-static-revalidate-paths.md)
 - **TASK-0164 (Complete)**: [`0164-enable-platform-cdk-cloudfront-security-headers-and-csp`](complete/0164-enable-platform-cdk-cloudfront-security-headers-and-csp.md)
@@ -157,7 +162,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0009 (Complete)**: [`0009-low-cost-cdk-lambda-cloudfront-neon-deploy`](complete/0009-low-cost-cdk-lambda-cloudfront-neon-deploy.md)
 - **TASK-0012 (Complete)**: [`0012-rich-tmdb-metadata-and-v1-live-migration`](complete/0012-rich-tmdb-metadata-and-v1-live-migration.md)
 - **TASK-0013 (Complete)**: [`0013-inline-home-composer-autocomplete-and-poster-cards`](complete/0013-inline-home-composer-autocomplete-and-poster-cards.md)
-- **TASK-0113 (Proposed)**: [`0113-deploy-movierankingoidcrolestack-to-apply-task-008`](proposed/0113-deploy-movierankingoidcrolestack-to-apply-task-008.md)
 - **TASK-0114 (Complete)**: [`0114-supersede-adr-0024-and-fix-stale-local-script-references-in-docs`](complete/0114-supersede-adr-0024-and-fix-stale-local-script-references-in-docs.md)
 - **TASK-0115 (Complete)**: [`0115-retire-local-re-tests-of-platform-ci-internals`](complete/0115-retire-local-re-tests-of-platform-ci-internals.md)
 - **TASK-0116 (Complete)**: [`0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config`](complete/0116-bump-platform-ci-configure-pre-push-and-retire-dead-hook-config.md)

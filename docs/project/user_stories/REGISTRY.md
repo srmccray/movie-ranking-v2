@@ -166,3 +166,7 @@
 | `US-0167` | Unify compact range selection, auto-save date, poster wall, and layout utilities | Accepted | Quinn | FEAT-WEB-167 | `PRD-0017` |
 | `US-0168` | Centralize catalog hydration, read-only ranking GETs, and production migration gate | Accepted | Robin | FEAT-CATL-168 | `PRD-0017` |
 | `US-0169` | Modularize library sub-packages and codify CQRS read boundary | Accepted | Robin | FEAT-LIBR-169 | `PRD-0017` |
+| `US-0170` | Enforce local Vite and Playwright CSP parity with CI resilience | Accepted | Robin | FEAT-WEB-170 | `PRD-0018` |
+| `US-0171` | Modularize analytics sub-packages and decompose drilldown | Accepted | Robin | FEAT-ANAL-171 | `PRD-0018` |
+| `US-0172` | Organize web components into feature directories | Accepted | Robin | FEAT-WEB-172 | `PRD-0018` |
+| `US-0173` | Formalize dormant v1-migration archival and production OpenAPI omission | Accepted | Robin | FEAT-IMPT-173 | `PRD-0018` |
