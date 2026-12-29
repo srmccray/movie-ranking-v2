@@ -1,8 +1,9 @@
 ---
 id: '0113'
 title: "Deploy MovieRankingOidcRoleStack to apply TASK-0088 least-privilege policies"
-status: Refined
+status: Complete
 created: 2026-12-24
+completed: 2026-12-28
 persona: Robin
 target_bc: infra
 dependencies:
@@ -14,6 +15,8 @@ governing_prds:
   - PRD-0008
 governing_stories:
   - US-0088
+prs:
+  - '#293'
 ---
 
 # TASK-0113: Deploy MovieRankingOidcRoleStack to apply TASK-0088 least-privilege policies
@@ -38,3 +41,9 @@ Scenario: Live OIDC roles match the least-privilege code with no replacements
 1. The redacted `cdk diff` before deploy shows 2 in-place policy updates, 0 replacements and 0 deletions, and is recorded on the task.
 2. `cdk diff` after deploy shows no differences, and one `pr-aws-preflight` run and one `deploy.yml` run succeed.
 3. `platform-ci smoke-check --base-url https://movies.stephenmccray.com --check-db` passes.
+
+## Verification Evidence
+- Pre-deploy `cdk diff MovieRankingOidcRoleStack`: 2 in-place `AWS::IAM::Policy` updates (`GitHubActionsDeployRoleDefaultPolicy3AC475A7`, `GitHubActionsPreflightRoleDefaultPolicyFC4F21D7`) scoping `sts:AssumeRole` to `cdk-hnb659fds-*`, `iam:GetPolicy*` to `policy/movie-ranking-v2-*`, and `ssm:GetParameter` to `parameter/cdk-bootstrap/hnb659fds/*` (0 replacements, 0 deletions).
+- Post-deploy `cdk diff MovieRankingOidcRoleStack`: `Number of stacks with differences: 0`.
+- `uv run platform-ci smoke-check --base-url https://movies.stephenmccray.com --check-db`: PASS (`healthz` 200, `spa_html` 200).
+- `PR #293` (`pr-aws-preflight` & `CI Quality Gate`): PASS under the narrowed OIDC preflight role.
